@@ -5,10 +5,6 @@
 export const DESIGN_WIDTH = 720;
 export const DESIGN_HEIGHT = 1280;
 
-/**
- * The game's name. The title screen draws it as art with words in it, `res/i18n/<code>/title/wordmark.png`
- * (README, "Title art by language"): re-render that when the name changes.
- */
 export const GAME_TITLE = 'Xiangqi Quest';
 
 /** Console game key: leaderboard, metrics and the Settings theme family all hang off it. */

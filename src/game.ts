@@ -11,8 +11,6 @@ import {
 	hud,
 	MAP_BG_IMAGE,
 	PIECES_ATLAS,
-	TITLE_WORDMARK,
-	TITLE_WORDMARK_PATH,
 	UI_ATLAS,
 } from './game/view';
 
@@ -25,7 +23,6 @@ export default defineGame({
 		boot: {
 			atlases: [UI_ATLAS, PIECES_ATLAS],
 			images: [BOARD_IMAGE, BG_IMAGE, MAP_BG_IMAGE],
-			langArt: { images: [{ key: TITLE_WORDMARK, path: TITLE_WORDMARK_PATH }] },
 			audio: AUDIO,
 			opening: () => ({ level: devLevel() }),
 		},

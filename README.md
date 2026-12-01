@@ -19,17 +19,3 @@ test/setup.ts             in-memory localStorage for Vitest
 ```
 
 How each wiring line works (`nibi.yml` runtime, `vite.config.ts`, the entry): [project.md](node_modules/@zp/nibble-build/docs/project.md).
-
-## Title art by language
-
-The title wordmark is art with words in it, `res/i18n/<code>/title/wordmark.png` (`en` "Xiangqi Quest", `vi` "Game Mẫu", `pt` "Jogo Modelo", `th` "เกมตัวอย่าง", `id` "Game Contoh"), at the same path in every Lang. Each Lang other than `en` is the lazy group `lang-<code>` in `nibi.yml`, loaded through `boot.langArt` ("Text art by language" in [assets.md](node_modules/@zp/nibble-build/docs/assets.md)). When the game's name (`GAME_TITLE`) changes, render every one again with the new name. [`scripts/render-wordmark.swift`](scripts/render-wordmark.swift) renders them on macOS (CoreText) in the kit's fonts: Baloo, which has the Vietnamese marks, and KitThai for Thai; it fails on a missing glyph. From the game folder:
-
-```sh
-fonts=node_modules/@zp/nibble/assets/fonts
-mkdir -p res/i18n/{en,vi,pt,th,id}/title
-swift scripts/render-wordmark.swift $fonts/Baloo-Regular.ttf 'Xiangqi Quest' res/i18n/en/title/wordmark.png
-swift scripts/render-wordmark.swift $fonts/Baloo-Regular.ttf 'Game Mẫu' res/i18n/vi/title/wordmark.png
-swift scripts/render-wordmark.swift $fonts/Baloo-Regular.ttf 'Jogo Modelo' res/i18n/pt/title/wordmark.png
-swift scripts/render-wordmark.swift $fonts/KitThai-Medium.ttf 'เกมตัวอย่าง' res/i18n/th/title/wordmark.png
-swift scripts/render-wordmark.swift $fonts/Baloo-Regular.ttf 'Game Contoh' res/i18n/id/title/wordmark.png
-```

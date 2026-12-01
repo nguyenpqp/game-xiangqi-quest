@@ -2,10 +2,6 @@
 # `nibble-build sync` adds an entry for each new file; fill its source and license.
 # ZPS AI output: the portal states no separate license for generated files, so the license says so.
 
-art/ui/start-button.png: { source: nibble create placeholder, license: Nibble }
-res/i18n/:
-  source: "Rendered for this game by scripts/render-wordmark.swift in the kit's Baloo, KitThai for th (README)"
-
 art/pieces/:
   source: ZPS AI (image, /send and /send-reference; Hán characters drawn by the model)
   license: Generated with ZPS AI; the portal states no separate license

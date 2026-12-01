@@ -219,26 +219,6 @@
 				"w": 96,
 				"h": 96
 			}
-		},
-		"ui/start-button": {
-			"frame": {
-				"x": 397,
-				"y": 1,
-				"w": 300,
-				"h": 300
-			},
-			"rotated": false,
-			"trimmed": false,
-			"spriteSourceSize": {
-				"x": 0,
-				"y": 0,
-				"w": 300,
-				"h": 300
-			},
-			"sourceSize": {
-				"w": 300,
-				"h": 300
-			}
 		}
 	},
 	"meta": {
@@ -247,7 +227,7 @@
 		"scale": "1",
 		"image": "ui.png",
 		"size": {
-			"w": 698,
+			"w": 394,
 			"h": 438
 		}
 	}

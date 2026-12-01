@@ -8,12 +8,6 @@ runtime:
   compat: ^1.4.0
 assets:
   root: res
-  # Art with words in it, per Lang (res/i18n/<code>/): en installs with the game, each other Lang is a lazy group.
-  groups:
-    lang-vi: ["i18n/vi/**"]
-    lang-pt: ["i18n/pt/**"]
-    lang-th: ["i18n/th/**"]
-    lang-id: ["i18n/id/**"]
 # Portrait by default. A landscape game adds `orientation: landscape` and swaps DESIGN_WIDTH/HEIGHT in
 # src/game/config/game-config.ts: "Layout" in node_modules/@zp/nibble/docs/reference/phaser.md.
 permissions:
