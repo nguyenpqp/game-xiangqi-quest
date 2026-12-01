@@ -1,12 +1,12 @@
 import {
-	FILES,
 	fileOf,
 	type Kind,
+	legalMoves,
 	rankOf,
 	type Side,
 	type Square,
 } from '../../src/game/logic/xiangqi/index.ts';
-import { homeOf } from './board.ts';
+import { homeOf, rect } from './board.ts';
 import { near, type Start } from './recipe.ts';
 
 export interface Drill {
@@ -38,15 +38,25 @@ const horseFrom = (t: Square): Square[] =>
 		return df + dr === 3 && df > 0 && dr > 0;
 	});
 
-function facingBlocksGeneral({ position: { board } }: Start): boolean {
-	const g = board.findIndex((p) => p?.side === 'red' && p.kind === 'general');
-	const k = board.findIndex((p) => p?.side === 'black' && p.kind === 'general');
-	const palace = homeOf('red', 'general');
-	return [g - 1, g + 1].some((s) => {
-		if (!palace.includes(s) || fileOf(s) !== fileOf(k) || board[s]?.side === 'red') return false;
-		for (let sq = k + FILES; sq < s; sq += FILES) if (board[sq]) return false;
-		return true;
-	});
+/**
+ * The flying-general rule pins the target: it stands alone between the two generals, so it cannot
+ * leave their file, yet it could flee if the red general stepped aside.
+ */
+function pinnedByGeneral({ position, goal }: Start): boolean {
+	if (goal.type !== 'capture') return false;
+	const t = goal.square;
+	const offFile = (board: Start['position']['board']) =>
+		legalMoves({ board, turn: 'black' }, t).some((m) => fileOf(m.to) !== fileOf(t));
+	if (offFile(position.board)) return false;
+	const g = position.board.findIndex((p) => p?.side === 'red' && p.kind === 'general');
+	const aside = [g - 1, g + 1].find(
+		(s) => homeOf('red', 'general').includes(s) && !position.board[s],
+	);
+	if (aside === undefined) return false;
+	const board = [...position.board];
+	board[aside] = board[g] ?? null;
+	board[g] = null;
+	return offFile(board);
 }
 
 const INVADERS: Kind[] = ['soldier', 'horse', 'cannon'];
@@ -153,12 +163,10 @@ export const DRILLS: Record<number, Drill> = {
 	},
 	36: {
 		goal: 'capture',
-		moves: [1, 2],
-		mover: 'general',
-		walls: [1, 1],
-		target: { kinds: INVADERS, area: R('general') },
-		from: around(1),
-		accept: facingBlocksGeneral,
+		moves: [2, 2],
+		mover: 'chariot',
+		target: { kinds: ['horse', 'cannon'], area: rect(4, 4, 0, 9) },
+		accept: pinnedByGeneral,
 	},
 	37: { goal: 'check', moves: [1, 1], extra: ['chariot', 'cannon'], walls: [1, 2], guards: 1 },
 	38: {

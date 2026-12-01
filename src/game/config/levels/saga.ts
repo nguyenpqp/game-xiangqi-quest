@@ -377,12 +377,12 @@ export const SAGA: Level[] = [
 	{
 		id: 36,
 		kind: 'puzzle',
-		fen: '4k4/9/b7P/9/9/9/9/9/5K3/5p3 w - - 0 1',
-		goal: { type: 'capture', square: 86 },
-		moveLimit: 2,
-		minMoves: 1,
+		fen: '9/9/4k4/9/4n4/9/2R6/9/9/4K4 w - - 0 1',
+		goal: { type: 'capture', square: 40 },
+		moveLimit: 3,
+		minMoves: 2,
 		bot: 'line',
-		solution: ['f1f0'],
+		solution: ['c3c5', 'e7d7', 'c5e5'],
 	},
 	{
 		id: 37,

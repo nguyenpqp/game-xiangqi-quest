@@ -102,7 +102,7 @@ describe('level bank', () => {
 			[31, 32, 'soldier'],
 			[33, 33, 'elephant'],
 			[34, 34, 'advisor'],
-			[35, 36, 'general'],
+			[35, 35, 'general'],
 		];
 		for (const [from, to, kind] of blocks) {
 			for (const level of puzzles(from, to)) {
@@ -110,6 +110,24 @@ describe('level bank', () => {
 				expect(['capture', 'reach'], `level ${level.id}`).toContain(level.goal.type);
 			}
 		}
+	});
+
+	// The general's own rule: a piece alone between the generals cannot leave their file.
+	it('level 36 pins its target with the flying-general rule', () => {
+		const level = levelById(36) as Level;
+		const pos = parseFen(level.fen);
+		const target = level.goal.type === 'capture' ? level.goal.square : -1;
+		const onFile = pos.board.flatMap((p, sq) => (p && fileOf(sq) === fileOf(target) ? [sq] : []));
+		expect(onFile.map((sq) => pos.board[sq]?.kind)).toEqual([
+			'general',
+			expect.anything(),
+			'general',
+		]);
+		expect(onFile[1]).toBe(target);
+		const flees = legalMoves({ ...pos, turn: 'black' }, target).some(
+			(m) => fileOf(m.to) !== fileOf(target),
+		);
+		expect(flees).toBe(false);
 	});
 
 	it('sets teach on the first level of each new piece and nowhere else', () => {
