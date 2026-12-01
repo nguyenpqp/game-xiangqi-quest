@@ -11,7 +11,7 @@ import {
 	startHint,
 	takeBack,
 } from '../../logic/assist';
-import type { BotRun } from '../../logic/bot';
+import { type BotRun, stepFor } from '../../logic/bot';
 import { markHintUsed, type RoundState } from '../../logic/round-state';
 import type { Move, Square } from '../../logic/xiangqi';
 import { hud, playSfx, pointOf, SFX } from '../../view';
@@ -19,7 +19,6 @@ import { drawArrow, drawDanger, drawScan, pulseRing } from './assist-draw';
 import { type AssistContext, armIdleHint, RoundRecord, streakOf } from './round-assists';
 import { Teach } from './teach';
 
-const HINT_NODES_PER_FRAME = 30;
 const BOOSTER_ICONS = {
 	hint: 'ui/booster-hint',
 	undo: 'ui/booster-undo',
@@ -85,7 +84,7 @@ export class Assists {
 	}
 
 	update(): void {
-		const move = this.pending?.run.step(HINT_NODES_PER_FRAME);
+		const move = this.pending && stepFor(this.pending.run);
 		if (!move || !this.pending) return;
 		const { show } = this.pending;
 		this.pending = null;

@@ -3,7 +3,7 @@ import { applyHostCamera } from '@zp/nibble/library/platform';
 import { type GameObjects, Scene } from 'phaser';
 import { type Level, pieceStage, sagaLevels } from '../config';
 import { t } from '../i18n';
-import { type BotRun, createBot } from '../logic/bot';
+import { type BotRun, createBot, stepFor } from '../logic/bot';
 import { playMove, type RoundState, revive, startRound, verdict } from '../logic/round-state';
 import { inCheck, legalMoves, type Move, type Square, toFen } from '../logic/xiangqi';
 import type { Profile } from '../persistence';
@@ -18,8 +18,6 @@ import { reportVerdict } from './round-report';
 import { SCENE_BOARD, SCENE_MAP } from './scene-keys';
 import { ShowIcons } from './show-icons';
 
-/** Nodes the bot searches per frame: jitless V8 runs about 13–25 nodes per ms. */
-const BOT_NODES_PER_FRAME = 30;
 const INFO_HEIGHT = 110;
 
 type BoardContext = AssistContext & Pick<GameContext<undefined, Profile>, 'begin'>;
@@ -89,7 +87,7 @@ export class BoardScene extends Scene {
 		this.assists?.update();
 		this.showIcons?.update();
 		if (!this.bot || this.ctx.paused) return;
-		const move = this.bot.step(BOT_NODES_PER_FRAME);
+		const move = stepFor(this.bot);
 		if (!move) return;
 		this.bot = null;
 		this.play(move);

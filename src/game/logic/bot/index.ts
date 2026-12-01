@@ -4,6 +4,7 @@ import { Flee } from './flee';
 import { seeded } from './rng';
 import { type BotRun, Search } from './search';
 
+export { stepFor } from './frame';
 export type { BotRun } from './search';
 
 export interface BotOptions {
