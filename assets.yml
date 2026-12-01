@@ -16,7 +16,7 @@ art/ui/map-node.png: { source: ZPS AI (image /send-reference), license: Generate
 art/ui/map-node-locked.png: { source: ZPS AI (image /send-reference), license: Generated with ZPS AI; the portal states no separate license }
 art/ui/star.png: { source: ZPS AI (image /send), license: Generated with ZPS AI; the portal states no separate license }
 art/ui/marker-target.png: { source: ZPS AI (image /send), license: Generated with ZPS AI; the portal states no separate license }
-res/img/board.png: { source: "ZPS AI (image /send wood surface, /send-edit river characters; grid lines drawn by script)", license: Generated with ZPS AI; the portal states no separate license }
+res/img/board.png: { source: "ZPS AI (image /send, two wood surfaces; frame, river inlay and grid lines drawn by script, river characters from an earlier ZPS AI /send-edit)", license: Generated with ZPS AI; the portal states no separate license }
 res/img/bg.png: { source: ZPS AI (image /send), license: Generated with ZPS AI; the portal states no separate license }
 res/img/map-bg.png: { source: ZPS AI (image /send; made vertically tileable by script), license: Generated with ZPS AI; the portal states no separate license }
 res/icon.png: { source: ZPS AI (image /send-reference), license: Generated with ZPS AI; the portal states no separate license }
