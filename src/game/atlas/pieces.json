@@ -1,6 +1,6 @@
 {
 	"frames": {
-		"pieces/black-advisor": {
+		"pieces/char-black-advisor": {
 			"frame": {
 				"x": 1,
 				"y": 1,
@@ -20,7 +20,7 @@
 				"h": 128
 			}
 		},
-		"pieces/black-cannon": {
+		"pieces/char-black-cannon": {
 			"frame": {
 				"x": 133,
 				"y": 1,
@@ -40,7 +40,7 @@
 				"h": 128
 			}
 		},
-		"pieces/black-chariot": {
+		"pieces/char-black-chariot": {
 			"frame": {
 				"x": 1,
 				"y": 133,
@@ -60,7 +60,7 @@
 				"h": 128
 			}
 		},
-		"pieces/black-elephant": {
+		"pieces/char-black-elephant": {
 			"frame": {
 				"x": 133,
 				"y": 133,
@@ -80,7 +80,7 @@
 				"h": 128
 			}
 		},
-		"pieces/black-general": {
+		"pieces/char-black-general": {
 			"frame": {
 				"x": 265,
 				"y": 1,
@@ -100,7 +100,7 @@
 				"h": 128
 			}
 		},
-		"pieces/black-horse": {
+		"pieces/char-black-horse": {
 			"frame": {
 				"x": 265,
 				"y": 133,
@@ -120,7 +120,7 @@
 				"h": 128
 			}
 		},
-		"pieces/black-soldier": {
+		"pieces/char-black-soldier": {
 			"frame": {
 				"x": 1,
 				"y": 265,
@@ -140,7 +140,7 @@
 				"h": 128
 			}
 		},
-		"pieces/red-advisor": {
+		"pieces/char-red-advisor": {
 			"frame": {
 				"x": 133,
 				"y": 265,
@@ -160,7 +160,7 @@
 				"h": 128
 			}
 		},
-		"pieces/red-cannon": {
+		"pieces/char-red-cannon": {
 			"frame": {
 				"x": 265,
 				"y": 265,
@@ -180,7 +180,7 @@
 				"h": 128
 			}
 		},
-		"pieces/red-chariot": {
+		"pieces/char-red-chariot": {
 			"frame": {
 				"x": 397,
 				"y": 1,
@@ -200,7 +200,7 @@
 				"h": 128
 			}
 		},
-		"pieces/red-elephant": {
+		"pieces/char-red-elephant": {
 			"frame": {
 				"x": 397,
 				"y": 133,
@@ -220,7 +220,7 @@
 				"h": 128
 			}
 		},
-		"pieces/red-general": {
+		"pieces/char-red-general": {
 			"frame": {
 				"x": 397,
 				"y": 265,
@@ -240,7 +240,7 @@
 				"h": 128
 			}
 		},
-		"pieces/red-horse": {
+		"pieces/char-red-horse": {
 			"frame": {
 				"x": 1,
 				"y": 397,
@@ -260,7 +260,7 @@
 				"h": 128
 			}
 		},
-		"pieces/red-soldier": {
+		"pieces/char-red-soldier": {
 			"frame": {
 				"x": 133,
 				"y": 397,
@@ -280,7 +280,7 @@
 				"h": 128
 			}
 		},
-		"pieces/trad-black-advisor": {
+		"pieces/disc-black": {
 			"frame": {
 				"x": 265,
 				"y": 397,
@@ -300,7 +300,7 @@
 				"h": 128
 			}
 		},
-		"pieces/trad-black-cannon": {
+		"pieces/disc-red": {
 			"frame": {
 				"x": 397,
 				"y": 397,
@@ -320,7 +320,7 @@
 				"h": 128
 			}
 		},
-		"pieces/trad-black-chariot": {
+		"pieces/icon-advisor": {
 			"frame": {
 				"x": 529,
 				"y": 1,
@@ -340,7 +340,7 @@
 				"h": 128
 			}
 		},
-		"pieces/trad-black-elephant": {
+		"pieces/icon-cannon": {
 			"frame": {
 				"x": 529,
 				"y": 133,
@@ -360,7 +360,7 @@
 				"h": 128
 			}
 		},
-		"pieces/trad-black-general": {
+		"pieces/icon-chariot": {
 			"frame": {
 				"x": 529,
 				"y": 265,
@@ -380,7 +380,7 @@
 				"h": 128
 			}
 		},
-		"pieces/trad-black-horse": {
+		"pieces/icon-elephant": {
 			"frame": {
 				"x": 529,
 				"y": 397,
@@ -400,7 +400,7 @@
 				"h": 128
 			}
 		},
-		"pieces/trad-black-soldier": {
+		"pieces/icon-general": {
 			"frame": {
 				"x": 1,
 				"y": 529,
@@ -420,7 +420,7 @@
 				"h": 128
 			}
 		},
-		"pieces/trad-red-advisor": {
+		"pieces/icon-horse": {
 			"frame": {
 				"x": 133,
 				"y": 529,
@@ -440,110 +440,10 @@
 				"h": 128
 			}
 		},
-		"pieces/trad-red-cannon": {
+		"pieces/icon-soldier": {
 			"frame": {
 				"x": 265,
 				"y": 529,
-				"w": 128,
-				"h": 128
-			},
-			"rotated": false,
-			"trimmed": false,
-			"spriteSourceSize": {
-				"x": 0,
-				"y": 0,
-				"w": 128,
-				"h": 128
-			},
-			"sourceSize": {
-				"w": 128,
-				"h": 128
-			}
-		},
-		"pieces/trad-red-chariot": {
-			"frame": {
-				"x": 397,
-				"y": 529,
-				"w": 128,
-				"h": 128
-			},
-			"rotated": false,
-			"trimmed": false,
-			"spriteSourceSize": {
-				"x": 0,
-				"y": 0,
-				"w": 128,
-				"h": 128
-			},
-			"sourceSize": {
-				"w": 128,
-				"h": 128
-			}
-		},
-		"pieces/trad-red-elephant": {
-			"frame": {
-				"x": 529,
-				"y": 529,
-				"w": 128,
-				"h": 128
-			},
-			"rotated": false,
-			"trimmed": false,
-			"spriteSourceSize": {
-				"x": 0,
-				"y": 0,
-				"w": 128,
-				"h": 128
-			},
-			"sourceSize": {
-				"w": 128,
-				"h": 128
-			}
-		},
-		"pieces/trad-red-general": {
-			"frame": {
-				"x": 661,
-				"y": 1,
-				"w": 128,
-				"h": 128
-			},
-			"rotated": false,
-			"trimmed": false,
-			"spriteSourceSize": {
-				"x": 0,
-				"y": 0,
-				"w": 128,
-				"h": 128
-			},
-			"sourceSize": {
-				"w": 128,
-				"h": 128
-			}
-		},
-		"pieces/trad-red-horse": {
-			"frame": {
-				"x": 661,
-				"y": 133,
-				"w": 128,
-				"h": 128
-			},
-			"rotated": false,
-			"trimmed": false,
-			"spriteSourceSize": {
-				"x": 0,
-				"y": 0,
-				"w": 128,
-				"h": 128
-			},
-			"sourceSize": {
-				"w": 128,
-				"h": 128
-			}
-		},
-		"pieces/trad-red-soldier": {
-			"frame": {
-				"x": 661,
-				"y": 265,
 				"w": 128,
 				"h": 128
 			},
@@ -567,7 +467,7 @@
 		"scale": "1",
 		"image": "pieces.png",
 		"size": {
-			"w": 790,
+			"w": 658,
 			"h": 658
 		}
 	}
