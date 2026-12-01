@@ -21,11 +21,8 @@ const LAYERS: Record<string, number> = {
 /** Same-layer imports the module table allows, as `from -> to` modules. */
 const SAME_LAYER_ALLOWED = new Set(['src/game/logic/assist -> src/game/logic/round-state']);
 
-/** Deep imports the template shipped with; T04 moves these callers onto each module's index.ts. */
-const DEEP_ALLOWED = new Set([
-	'src/game.ts -> src/game/persistence/profile.ts',
-	'src/game/persistence/profile.test.ts -> src/game/config/game-config.ts',
-]);
+/** Deep imports allowed past a module's index.ts, as `from -> to` files; none are left. */
+const DEEP_ALLOWED = new Set<string>();
 
 interface Edge {
 	from: string;

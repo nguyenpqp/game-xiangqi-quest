@@ -1,0 +1,128 @@
+import { defineGame } from '@zp/nibble';
+import { fakeUi, runGame } from '@zp/nibble/testing';
+import { describe, expect, it } from 'vitest';
+import { GAME_SLUG, type Level, levelById } from '../../config';
+import { t } from '../../i18n';
+import { playMove, type RoundState, startRound } from '../../logic/round-state';
+import { parseMoveKey } from '../../logic/xiangqi';
+import { boosters, profile } from '../../persistence';
+import { armIdleHint, RoundRecord, streakOf } from './round-assists';
+
+const game = defineGame({
+	gameSlug: GAME_SLUG,
+	strings: t,
+	ui: fakeUi(),
+	start: () => null,
+	save: profile,
+	boosters,
+});
+const level = (id: number): Level => levelById(id) as Level;
+
+/** The level won by its solution in the minimum moves (3 stars), or with one move more (2 stars). */
+function won(id: number, stars: 2 | 3): RoundState {
+	const state = level(id).solution.reduce(
+		(round, key) => playMove(round, parseMoveKey(key)),
+		startRound(level(id)),
+	);
+	return stars === 3 ? state : { ...state, redMoves: state.redMoves + 1 };
+}
+
+const fail = (record: RoundRecord): void => record.ended(outOfMoves(5));
+
+/** The level with red out of moves, black to reply. */
+function outOfMoves(id: number): RoundState {
+	const state = startRound(level(id));
+	return { ...state, movesLeft: 0, position: { ...state.position, turn: 'black' } };
+}
+
+async function boot(storage?: Record<string, string>) {
+	const run = await runGame(game, storage ? { storage } : {});
+	const begin = (id: number) => run.ctx.begin({ level: id, play: () => undefined });
+	return { run, begin };
+}
+
+describe('boosters', () => {
+	it('unlock Hint at 2, Undo at 4 and Scan at 31, each with 3 free', async () => {
+		const { run, begin } = await boot();
+		const state = (id: string) => run.ctx.boosters.state(id);
+		begin(1);
+		expect(state('hint')).toEqual({ kind: 'locked', level: 2 });
+		begin(2);
+		expect(state('hint')).toEqual({ kind: 'owned', count: 3 });
+		expect(state('undo')).toEqual({ kind: 'locked', level: 4 });
+		begin(4);
+		expect(state('undo')).toEqual({ kind: 'owned', count: 3 });
+		expect(state('scan')).toEqual({ kind: 'locked', level: 31 });
+		begin(31);
+		expect(state('scan')).toEqual({ kind: 'owned', count: 3 });
+	});
+
+	it('give a Hint for the first 3-star clear of a level only', async () => {
+		const { run, begin } = await boot();
+		const win = (id: number, stars: 2 | 3) => {
+			begin(id);
+			const record = new RoundRecord(run.ctx, level(id));
+			record.ended(won(id, stars));
+		};
+		win(2, 3);
+		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 4 });
+		run.ctx.begin({ level: 2, play: () => undefined }).win({ stars: 3 });
+		win(2, 3);
+		win(3, 2);
+		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 4 });
+	});
+
+	it('let a shake give 1 Hint once none is left', async () => {
+		const { run, begin } = await boot();
+		begin(2);
+		for (let i = 0; i < 3; i++) await run.ctx.boosters.tap('hint', () => undefined);
+		expect(run.ctx.boosters.state('hint').kind).toBe('shake');
+		const used: number[] = [];
+		const tapped = run.ctx.boosters.tap('hint', () => void used.push(1));
+		await run.settle();
+		expect(run.ui.open('reward')?.host.label).toBe('+1 Hint');
+		run.ui.tap('reward', 'take');
+		expect(await tapped).toBe('used');
+		expect(used).toEqual([1]);
+	});
+});
+
+describe('the fail streak', () => {
+	it('counts one fail per round, takes it back on a revive, survives a restart and resets on a win', async () => {
+		const first = await boot();
+		for (let i = 0; i < 2; i++) {
+			const record = new RoundRecord(first.run.ctx, level(5));
+			fail(record);
+			fail(record);
+		}
+		const revived = new RoundRecord(first.run.ctx, level(5));
+		fail(revived);
+		revived.revived();
+		expect(streakOf(first.run.ctx, level(5))).toBe(2);
+
+		const again = await boot(first.run.ports.stored());
+		expect(streakOf(again.run.ctx, level(5))).toBe(2);
+		expect(streakOf(again.run.ctx, level(6))).toBe(0);
+		new RoundRecord(again.run.ctx, level(5)).ended(won(5, 2));
+		expect(streakOf(again.run.ctx, level(5))).toBe(0);
+	});
+});
+
+describe('the idle hint', () => {
+	it('shows after 8 s with no input on level 5, and never on level 41', async () => {
+		const { run, begin } = await boot();
+		const shown: number[] = [];
+		const show = (id: number) => () => void shown.push(id);
+		const five = armIdleHint(begin(5), level(5), show(5), () => undefined);
+		run.advance(7_000);
+		five?.input();
+		run.advance(7_000);
+		expect(shown).toEqual([]);
+		run.advance(1_000);
+		expect(shown).toEqual([5]);
+
+		expect(armIdleHint(begin(41), level(41), show(41), () => undefined)).toBeNull();
+		run.advance(30_000);
+		expect(shown).toEqual([5]);
+	});
+});

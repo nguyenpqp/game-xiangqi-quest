@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import { type Level, levelById } from '../../config';
+import { chooseMoveSync } from '../bot';
+import { playMove, type RoundState, revive, startRound, verdict } from '../round-state';
+import { legalMoves, type Move, moveKey, parseFen, parseMoveKey } from '../xiangqi';
+import {
+	dangerTargets,
+	guidance,
+	hasIdleHint,
+	scan,
+	showsDanger,
+	startHint,
+	takeBack,
+} from './index';
+
+const level = (id: number): Level => levelById(id) as Level;
+/** Black chariot on b1 and soldier on h5; red chariots on a0 and b5. */
+const THREAT = parseFen('3k5/9/9/9/1R5p1/9/9/9/1r7/R3K4 w - - 0 1');
+/** Board square of an ICCS point such as "b1". */
+const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
+
+function runHint(state: RoundState): { move: Move; maxStep: number } {
+	const run = startHint(state);
+	let maxStep = 0;
+	for (;;) {
+		const before = run.nodes;
+		const move = run.step(30);
+		maxStep = Math.max(maxStep, run.nodes - before);
+		if (move) return { move, maxStep };
+	}
+}
+
+describe('which levels get which free assist', () => {
+	it('shows danger squares up to level 30 and the idle hint up to level 40', () => {
+		expect(showsDanger(level(5))).toBe(true);
+		expect(showsDanger(level(31))).toBe(false);
+		expect(hasIdleHint(level(5))).toBe(true);
+		expect(hasIdleHint(level(41))).toBe(false);
+	});
+
+	it('shows the first move after 2 fails in a row and guides every move after 3', () => {
+		expect([0, 1, 2, 3, 7].map(guidance)).toEqual([
+			'none',
+			'none',
+			'firstMove',
+			'everyMove',
+			'everyMove',
+		]);
+	});
+});
+
+describe('what a beginner sees on the board', () => {
+	it('marks the targets where the moved piece would stand attacked', () => {
+		const moves = legalMoves(THREAT, at('a0'));
+		expect(dangerTargets(THREAT, moves).sort()).toEqual([at('a1'), at('b0')].sort());
+	});
+
+	it('scans the black piece that attacks and the red piece it attacks', () => {
+		expect(scan(THREAT)).toEqual({ attackers: [at('b1')], threatened: [at('b5')] });
+	});
+});
+
+describe('the hint', () => {
+	it('gives the next solution move while the player follows the solution', () => {
+		expect(moveKey(runHint(startRound(level(5))).move)).toBe(level(5).solution[0]);
+	});
+
+	it('searches off the line, a bounded number of nodes per step, for a move that still wins', () => {
+		for (const id of [1, 5]) {
+			const offLine = startRound({ ...level(id), solution: [] });
+			const { move, maxStep } = runHint(offLine);
+			expect(maxStep).toBeLessThanOrEqual(30);
+			let state = playMove(offLine, move);
+			for (const key of level(id).solution.slice(1)) {
+				state = playMove(state, parseMoveKey(key));
+			}
+			expect(verdict(state)).toBe('won');
+		}
+	});
+});
+
+describe('undo', () => {
+	it('restores the position and refunds the one move, a revive kept', () => {
+		const start = startRound(level(5));
+		const red = playMove(
+			start,
+			legalMoves(start.position).find((m) => moveKey(m) !== 'h0h9') as Move,
+		);
+		const replied = playMove(
+			red,
+			chooseMoveSync(red.level, red.position, red.history, { seed: 1 }),
+		);
+		const back = takeBack(replied);
+		expect(back.position).toEqual(start.position);
+		expect(back.movesLeft).toBe(start.movesLeft);
+		expect(takeBack(revive(replied)).movesLeft).toBe(start.movesLeft + 2);
+		expect(takeBack(back)).toBe(back);
+	});
+});

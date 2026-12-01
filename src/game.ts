@@ -2,7 +2,7 @@ import { defineGame } from '@zp/nibble';
 import { phaserUi } from '@zp/nibble/phaser';
 import { GAME_MODE, GAME_SLUG } from './game/config';
 import { t } from './game/i18n';
-import { profile } from './game/persistence/profile';
+import { boosters, profile } from './game/persistence';
 import { BoardScene, devLevel } from './game/scenes';
 import {
 	AUDIO,
@@ -36,4 +36,5 @@ export default defineGame({
 	}),
 	// The game's own data; the kit keeps the best score and the seen ids beside it.
 	save: profile,
+	boosters,
 });

@@ -1,0 +1,87 @@
+import type { BotRun } from '../bot';
+import { playMove, type RoundState, verdict } from '../round-state';
+import {
+	applyMove,
+	attackedBy,
+	legalMoves,
+	type Move,
+	type Position,
+	parseMoveKey,
+} from '../xiangqi';
+
+/** Nodes the off-line search may visit before it settles for the safest move. */
+const HINT_BUDGET = 3_000;
+/** Red moves deep the off-line search looks for a win. */
+const HINT_DEPTH = 2;
+
+/** True when the piece `move` moves would stand on a square black attacks. */
+export const standsAttacked = (position: Position, move: Move): boolean =>
+	attackedBy(applyMove(position, move).position, 'black').has(move.to);
+
+/** The next solution move while the round still follows the solution, red to move. */
+function solutionMove({ level, history, position }: RoundState): Move | null {
+	const key = level.solution[history.length];
+	if (position.turn !== 'red' || key === undefined) return null;
+	return history.every((k, i) => k === level.solution[i]) ? parseMoveKey(key) : null;
+}
+
+/**
+ * The move to hint at, red to move, found a few nodes per `step` as the bot's move is: the solution's next move on the
+ * line; off it, a move that meets the goal within `HINT_DEPTH` red moves against every reply, found by a bounded
+ * search; failing that, the first safe capture, else the first safe move.
+ */
+export function startHint(state: RoundState): BotRun {
+	const onLine = solutionMove(state);
+	if (onLine) return { nodes: 0, step: () => onLine };
+	const search = winning(state);
+	let result: Move | null = null;
+	const run = {
+		nodes: 0,
+		step(maxNodes: number): Move | null {
+			const stop = run.nodes + maxNodes;
+			while (!result && run.nodes < stop) {
+				const next = search.next();
+				run.nodes++;
+				if (next.done || run.nodes >= HINT_BUDGET) result = next.value ?? fallback(state);
+			}
+			return result;
+		},
+	};
+	return run;
+}
+
+/** Yields once per node; returns the winning red move at the shallowest depth, or null when none is proven. */
+function* winning(state: RoundState): Generator<void, Move | null> {
+	for (let depth = 1; depth <= Math.min(HINT_DEPTH, state.movesLeft); depth++) {
+		const move = yield* firstWin(state, depth);
+		if (move) return move;
+	}
+	return null;
+}
+
+/** Red to move: the first move that meets the goal within `depth` red moves against every reply. */
+function* firstWin(state: RoundState, depth: number): Generator<void, Move | null> {
+	for (const move of legalMoves(state.position)) {
+		if (yield* wins(playMove(state, move), depth)) return move;
+	}
+	return null;
+}
+
+/** After a red move: the goal is met, or red meets it within `depth - 1` more moves against every black reply. */
+function* wins(state: RoundState, depth: number): Generator<void, boolean> {
+	yield;
+	const v = verdict(state);
+	if (v !== null || depth <= 1) return v === 'won';
+	for (const reply of legalMoves(state.position)) {
+		yield;
+		if (!(yield* firstWin(playMove(state, reply), depth - 1))) return false;
+	}
+	return true;
+}
+
+function fallback({ position }: RoundState): Move {
+	const moves = legalMoves(position);
+	const safe = moves.filter((m) => !standsAttacked(position, m));
+	const capture = safe.find((m) => position.board[m.to] !== null);
+	return capture ?? safe[0] ?? (moves[0] as Move);
+}

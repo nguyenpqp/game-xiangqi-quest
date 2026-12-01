@@ -1,0 +1,53 @@
+import type { Level } from '../../config';
+import { type RoundState, undo } from '../round-state';
+import { attackedBy, type Move, type Position, type Square } from '../xiangqi';
+import { standsAttacked } from './hint';
+
+export { startHint } from './hint';
+
+/** The last level that shows danger squares, and the last with an idle hint. */
+const DANGER_UNTIL = 30;
+const IDLE_HINT_UNTIL = 40;
+/** No input for this long shows the piece to move. */
+export const IDLE_HINT_MS = 8_000;
+/** Fails in a row on a level before the first move shows, and before every move is guided. */
+const SHOW_FIRST_MOVE_AFTER = 2;
+const GUIDE_AFTER = 3;
+
+export const showsDanger = (level: Level): boolean => level.id <= DANGER_UNTIL;
+export const hasIdleHint = (level: Level): boolean => level.id <= IDLE_HINT_UNTIL;
+
+export type Guidance = 'none' | 'firstMove' | 'everyMove';
+
+export function guidance(failStreak: number): Guidance {
+	if (failStreak >= GUIDE_AFTER) return 'everyMove';
+	return failStreak >= SHOW_FIRST_MOVE_AFTER ? 'firstMove' : 'none';
+}
+
+/** The targets of `moves` where the moved piece would stand attacked by black. */
+export function dangerTargets(position: Position, moves: readonly Move[]): Square[] {
+	return moves.filter((m) => standsAttacked(position, m)).map((m) => m.to);
+}
+
+/** Black pieces that attack a red piece, and red pieces black attacks; pins ignored. */
+export function scan(position: Position): { attackers: Square[]; threatened: Square[] } {
+	const { board } = position;
+	const reds = board.flatMap((p, sq) => (p?.side === 'red' ? [sq] : []));
+	const threats = attackedBy(position, 'black');
+	const attackers = board.flatMap((p, sq) => {
+		if (p?.side !== 'black') return [];
+		// Every other black piece turns red: it still blocks the same lines, but only `sq` attacks.
+		const alone = board.map((q, i) =>
+			q?.side === 'black' && i !== sq ? { ...q, side: 'red' as const } : q,
+		);
+		const hits = attackedBy({ ...position, board: alone }, 'black');
+		return reds.some((r) => hits.has(r)) ? [sq] : [];
+	});
+	return { attackers, threatened: reds.filter((r) => threats.has(r)) };
+}
+
+/** Undo that refunds exactly the one red move it takes back, so moves a revive added stay. */
+export function takeBack(state: RoundState): RoundState {
+	const back = undo(state);
+	return back === state ? state : { ...back, movesLeft: state.movesLeft + 1 };
+}

@@ -6,20 +6,22 @@ import { t } from '../i18n';
 import { type BotRun, createBot } from '../logic/bot';
 import { playMove, type RoundState, revive, startRound } from '../logic/round-state';
 import { legalMoves, type Move, type Square, toFen } from '../logic/xiangqi';
-import { bakePieces, cells, GRID, hud, pieceFrame, pointOf } from '../view';
-import { DEPTH, drawBackground, drawBoard, drawInfo, drawSelection } from './board-draw';
+import type { Profile } from '../persistence';
+import { bakePieces, cells, GRID, hud, pointOf } from '../view';
+import { Assists } from './assists/assists';
+import type { AssistContext } from './assists/round-assists';
+import { drawBackground, drawBoard, drawInfo, drawSelection } from './board-draw';
+import { PieceLayer } from './board-pieces';
 import { installDebugHook } from './debug-hook';
 import { reportVerdict } from './round-report';
 import { SCENE_BOARD } from './scene-keys';
 
 /** Nodes the bot searches per frame: jitless V8 runs about 13–25 nodes per ms. */
 const BOT_NODES_PER_FRAME = 30;
-const MOVE_MS = 220;
-const PIECE_SIZE = GRID * 0.94;
 /** Room above the board for the goal line and the moves counter. */
 const INFO_HEIGHT = 110;
 
-type BoardContext = Pick<GameContext, 'begin' | 'paused'>;
+type BoardContext = AssistContext & Pick<GameContext<undefined, Profile>, 'begin'>;
 
 /** Plays one level: red is the player, black the bot. */
 export class BoardScene extends Scene {
@@ -28,13 +30,14 @@ export class BoardScene extends Scene {
 	private state: RoundState = startRound(this.level);
 	private round: LevelRound | null = null;
 	private bot: BotRun | null = null;
+	private assists: Assists | null = null;
 	private animating = false;
 	private over = false;
 	private top = 0;
 	private selected: Square | null = null;
 	private targets: Move[] = [];
 	private marks: GameObjects.GameObject[] = [];
-	private readonly sprites = new Map<Square, GameObjects.Image>();
+	private pieces: PieceLayer | null = null;
 	private movesText: GameObjects.Text | null = null;
 
 	constructor(ctx: BoardContext) {
@@ -53,7 +56,6 @@ export class BoardScene extends Scene {
 		this.selected = null;
 		this.targets = [];
 		this.marks = [];
-		this.sprites.clear();
 
 		bakePieces(this);
 		drawBackground(this);
@@ -61,7 +63,8 @@ export class BoardScene extends Scene {
 		this.top = infoY + INFO_HEIGHT - 30;
 		this.movesText = drawInfo(this, this.level, infoY);
 		drawBoard(this, this.level, this.top);
-		this.drawPieces();
+		this.pieces = new PieceLayer(this, this.top);
+		this.pieces.draw(this.state.position);
 		for (const { sq, name } of cells()) {
 			const { x, y } = pointOf(sq, this.top);
 			this.add
@@ -76,27 +79,21 @@ export class BoardScene extends Scene {
 			play: (level) => this.scene.restart({ level }),
 			busy: () => this.busy(),
 		});
+		this.assists = new Assists(this, this.ctx, this.round, this.level, this.top, {
+			state: () => this.state,
+			locked: () => this.locked(),
+			restore: (state) => this.restore(state),
+		});
 		installDebugHook(this, () => this.describe());
 	}
 
 	override update(): void {
+		this.assists?.update();
 		if (!this.bot || this.ctx.paused) return;
 		const move = this.bot.step(BOT_NODES_PER_FRAME);
 		if (!move) return;
 		this.bot = null;
 		this.play(move);
-	}
-
-	private drawPieces(): void {
-		this.state.position.board.forEach((piece, sq) => {
-			if (!piece) return;
-			const { x, y } = pointOf(sq, this.top);
-			const sprite = this.add
-				.image(x, y, pieceFrame(piece))
-				.setDisplaySize(PIECE_SIZE, PIECE_SIZE)
-				.setDepth(DEPTH.piece);
-			this.sprites.set(sq, sprite);
-		});
 	}
 
 	/** A move animates or the bot thinks. */
@@ -111,6 +108,7 @@ export class BoardScene extends Scene {
 	/** A target plays the move; a red piece selects it, or unselects it when tapped again; anything else is ignored. */
 	private tap(sq: Square): void {
 		if (this.locked()) return;
+		this.assists?.input();
 		const move = this.targets.find((m) => m.to === sq);
 		if (move) {
 			this.select(null);
@@ -133,26 +131,24 @@ export class BoardScene extends Scene {
 						this.targets,
 						(to) => this.state.position.board[to] !== null,
 						this.top,
-					);
+					).concat(this.assists?.onSelect(sq, this.targets) ?? []);
+	}
+
+	private restore(state: RoundState): void {
+		this.state = state;
+		this.select(null);
+		this.pieces?.draw(state.position);
+		this.showMovesLeft();
 	}
 
 	private play(move: Move): void {
 		this.state = playMove(this.state, move);
+		this.assists?.onMove(move);
 		this.showMovesLeft();
-		const sprite = this.sprites.get(move.from) as GameObjects.Image;
-		this.sprites.get(move.to)?.destroy();
-		this.sprites.delete(move.from);
-		this.sprites.set(move.to, sprite);
 		this.animating = true;
-		this.tweens.add({
-			targets: sprite,
-			...pointOf(move.to, this.top),
-			duration: MOVE_MS,
-			ease: 'Quad.easeOut',
-			onComplete: () => {
-				this.animating = false;
-				this.advance();
-			},
+		this.pieces?.move(move, () => {
+			this.animating = false;
+			this.advance();
 		});
 	}
 
@@ -160,18 +156,20 @@ export class BoardScene extends Scene {
 	private advance(): void {
 		const ended = reportVerdict(this.round as LevelRound, this.state, () => {
 			this.state = revive(this.state);
+			this.assists?.record.revived();
 			this.over = false;
 			this.showMovesLeft();
 			this.advance();
 		});
 		if (ended) {
+			this.assists?.record.ended(this.state);
 			this.over = true;
 			return;
 		}
 		const { position, history } = this.state;
 		if (position.turn === 'black') {
 			this.bot = createBot(this.level, position, history, { seed: this.level.id + history.length });
-		}
+		} else this.assists?.onRedTurn();
 	}
 
 	private showMovesLeft(): void {
@@ -189,6 +187,7 @@ export class BoardScene extends Scene {
 			targets: this.targets.map((m) => m.to),
 			busy: this.busy(),
 			over: this.over,
+			assists: this.assists?.describe(),
 		};
 	}
 }

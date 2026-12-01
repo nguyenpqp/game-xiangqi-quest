@@ -1,7 +1,7 @@
 import { defineGame } from '@zp/nibble';
 import { fakeUi, runGame } from '@zp/nibble/testing';
 import { describe, expect, it } from 'vitest';
-import { GAME_SLUG } from '../config/game-config';
+import { GAME_SLUG } from '../config';
 import { t } from '../i18n';
 import { profile } from './profile';
 
@@ -18,19 +18,20 @@ const game = defineGame({
 describe('the save of xiangqi-quest', () => {
 	it('starts a fresh device at zero plays', async () => {
 		const run = await runGame(game);
-		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 0 });
+		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 0, failStreaks: {} });
 	});
 
 	it('keeps the plays across a restart', async () => {
 		const first = await runGame(game);
 		first.ctx.save.update((s) => ({ ...s, gamesPlayed: s.gamesPlayed + 1 }));
 		const again = await runGame(game, { storage: first.ports.stored() });
-		expect(again.ctx.save.get()).toEqual({ gamesPlayed: 1 });
+		expect(again.ctx.save.get().gamesPlayed).toBe(1);
 	});
 
-	it('reads a broken field as zero', async () => {
-		const storage = { [SAVE_KEY]: JSON.stringify({ v: 1, data: { gamesPlayed: -4 } }) };
+	it('reads a broken field as zero and drops a broken streak', async () => {
+		const data = { gamesPlayed: -4, failStreaks: { 3: 2, 4: -1, 5: 'x' } };
+		const storage = { [SAVE_KEY]: JSON.stringify({ v: 1, data }) };
 		const run = await runGame(game, { storage });
-		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 0 });
+		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 0, failStreaks: { 3: 2 } });
 	});
 });
