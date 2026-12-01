@@ -1,45 +1,66 @@
 import type Phaser from 'phaser';
-import type { Move, Position, Square } from '../logic/xiangqi';
+import type { PieceStage } from '../config';
+import type { Move, Piece, Position, Square } from '../logic/xiangqi';
 import { GRID, pieceFrame, pointOf } from '../view';
 import { DEPTH } from './board-draw';
 
 const MOVE_MS = 220;
 const PIECE_SIZE = GRID * 0.94;
 
-/** The piece sprites of the board, one per occupied square. */
+interface Placed {
+	readonly sprite: Phaser.GameObjects.Image;
+	readonly piece: Piece;
+}
+
+/** The piece sprites of the board, one per occupied square, all drawn in one stage's look. */
 export class PieceLayer {
-	private readonly sprites = new Map<Square, Phaser.GameObjects.Image>();
+	private readonly placed = new Map<Square, Placed>();
 	private readonly scene: Phaser.Scene;
 	private readonly top: number;
+	private stage: PieceStage;
 
-	constructor(scene: Phaser.Scene, top: number) {
+	constructor(scene: Phaser.Scene, top: number, stage: PieceStage) {
 		this.scene = scene;
 		this.top = top;
+		this.stage = stage;
+	}
+
+	/** The look shown now; its textures must be baked. */
+	get shown(): PieceStage {
+		return this.stage;
+	}
+
+	/** Redraws every piece in `stage`'s look. */
+	setStage(stage: PieceStage): void {
+		this.stage = stage;
+		for (const { sprite, piece } of this.placed.values()) {
+			sprite.setTexture(pieceFrame(piece, stage));
+		}
 	}
 
 	/** Replaces every sprite with the pieces of `position`. */
 	draw(position: Position): void {
-		for (const sprite of this.sprites.values()) sprite.destroy();
-		this.sprites.clear();
+		for (const { sprite } of this.placed.values()) sprite.destroy();
+		this.placed.clear();
 		position.board.forEach((piece, sq) => {
 			if (!piece) return;
 			const { x, y } = pointOf(sq, this.top);
 			const sprite = this.scene.add
-				.image(x, y, pieceFrame(piece))
+				.image(x, y, pieceFrame(piece, this.stage))
 				.setDisplaySize(PIECE_SIZE, PIECE_SIZE)
 				.setDepth(DEPTH.piece);
-			this.sprites.set(sq, sprite);
+			this.placed.set(sq, { sprite, piece });
 		});
 	}
 
 	/** Slides the piece of `move` to its target, taking any piece there, then runs `done`. */
 	move(move: Move, done: () => void): void {
-		const sprite = this.sprites.get(move.from) as Phaser.GameObjects.Image;
-		this.sprites.get(move.to)?.destroy();
-		this.sprites.delete(move.from);
-		this.sprites.set(move.to, sprite);
+		const moving = this.placed.get(move.from) as Placed;
+		this.placed.get(move.to)?.sprite.destroy();
+		this.placed.delete(move.from);
+		this.placed.set(move.to, moving);
 		this.scene.tweens.add({
-			targets: sprite,
+			targets: moving.sprite,
 			...pointOf(move.to, this.top),
 			duration: MOVE_MS,
 			ease: 'Quad.easeOut',

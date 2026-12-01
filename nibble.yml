@@ -1,24 +1,33 @@
 # yaml-language-server: $schema=./node_modules/@zp/nibble-build/schema/nibble.v1.json
 # The listing of the game on Nibble, one block per Lang (en and vi required). `pnpm exec nibble-build check-listing` checks it.
-# Replace each TODO, the name and the images before `nibble submit`: `pnpm check` only warns of them, and the reviewers Reject them.
 listing:
   en:
     displayName: "Xiangqi Quest"
-    shortDescription: "TODO: one line that sells the game"
-    description: "TODO: a few lines on how the game plays"
+    shortDescription: "Learn Chinese chess from zero, one piece at a time, through short puzzles you solve in a few moves."
+    description: "Xiangqi Quest teaches Chinese chess (Xiangqi) to players who have never played it. Each level gives you a goal and a few moves: capture a piece, reach a point, give check or checkmate the black General. Tap a piece to see where it can go. New pieces arrive one at a time with a short guide, and every tenth level is a boss level against the computer. The pieces start as pictures and slowly turn into real Hán characters, so by the end you can read a real board."
     features:
-      - "TODO: what makes the game fun"
+      - "Learn from zero: one new piece at a time, each with a short guide"
+      - "60 levels where every puzzle is checked for a solution, then an endless run of checkmate puzzles"
+      - "Hint, Undo and Scan help you when you are stuck"
+      - "Pieces change from pictures to real Hán characters as you play"
     loadingTips:
-      - "TODO: a tip shown while the game loads"
+      - "Tap a piece to see every point it can move to."
+      - "Stuck? Hint shows the next move, and Undo takes back your last move."
+      - "From level 21, hold Show icons to see the pictures on the pieces again."
   vi:
-    displayName: "Xiangqi Quest"
-    shortDescription: "TODO: một câu giới thiệu game"
-    description: "TODO: vài câu về cách chơi"
+    displayName: "Hành Trình Cờ Tướng"
+    shortDescription: "Học cờ tướng từ con số không, từng quân một, qua các câu đố ngắn chỉ cần giải trong vài nước đi."
+    description: "Hành Trình Cờ Tướng dạy cờ tướng cho người chưa từng chơi. Mỗi màn có một mục tiêu và vài nước đi: ăn một quân, đi tới một điểm, chiếu hoặc chiếu bí Tướng đen. Chạm vào quân cờ để xem nó đi được đến đâu. Quân mới xuất hiện từng quân một, kèm hướng dẫn ngắn. Cứ mười màn lại có một màn trùm, đấu với máy. Lúc đầu quân cờ là hình ảnh, rồi dần dần chuyển thành chữ Hán thật. Đến cuối, bạn đã đọc được một bàn cờ thật."
     features:
-      - "TODO: điều làm game vui"
+      - "Học từ con số không: mỗi lần một quân mới, có hướng dẫn ngắn"
+      - "60 màn, mỗi câu đố đều được kiểm tra là có lời giải, sau đó là chuỗi câu đố chiếu bí không hồi kết"
+      - "Gợi ý, Đi lại và Quét giúp bạn khi bị kẹt"
+      - "Quân cờ đổi từ hình ảnh sang chữ Hán thật khi bạn chơi"
     loadingTips:
-      - "TODO: một mẹo hiện lúc game đang tải"
-tags: [casual]
+      - "Chạm vào một quân cờ để xem mọi điểm nó có thể đi tới."
+      - "Bị kẹt? Gợi ý chỉ nước đi kế tiếp, còn Đi lại lấy lại nước vừa đi."
+      - "Từ màn 21, giữ nút Hiện hình để xem lại hình trên quân cờ."
+tags: [puzzle, board, strategy, educational, casual]
 artwork:
   icon: res/icon.png
   cover: res/cover.png

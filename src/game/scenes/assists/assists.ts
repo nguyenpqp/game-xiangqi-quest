@@ -14,7 +14,7 @@ import {
 import type { BotRun } from '../../logic/bot';
 import { markHintUsed, type RoundState } from '../../logic/round-state';
 import type { Move, Square } from '../../logic/xiangqi';
-import { hud, pointOf } from '../../view';
+import { hud, playSfx, pointOf, SFX } from '../../view';
 import { drawArrow, drawDanger, drawScan, pulseRing } from './assist-draw';
 import { type AssistContext, armIdleHint, RoundRecord, streakOf } from './round-assists';
 import { Teach } from './teach';
@@ -96,8 +96,10 @@ export class Assists {
 		const { show } = this.pending;
 		this.pending = null;
 		this.found = { move, show };
-		if (show === 'arrow') this.marks.push(...drawArrow(this.scene, move, this.top));
-		else if (show === 'ring') this.marks.push(pulseRing(this.scene, move.from, this.top));
+		if (show === 'arrow') {
+			playSfx(SFX.hint);
+			this.marks.push(...drawArrow(this.scene, move, this.top));
+		} else if (show === 'ring') this.marks.push(pulseRing(this.scene, move.from, this.top));
 		else this.hand?.loopTap(pointOf(move.from, this.top));
 	}
 

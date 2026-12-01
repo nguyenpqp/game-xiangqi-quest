@@ -1,9 +1,9 @@
 import type { GameContext } from '@zp/nibble';
 import { applyHostCamera, designView, safeView } from '@zp/nibble/library/platform';
-import { makeText } from '@zp/nibble/library/ui';
+import { makeButton, uiKey } from '@zp/nibble/library/ui';
 import { nudge } from '@zp/nibble/phaser';
 import { type GameObjects, type Input, Scene } from 'phaser';
-import { t } from '../i18n';
+import { playSfx, SFX } from '../view';
 import { installDebugHook } from './debug-hook';
 import { isOpen, levelOfNode } from './level-route';
 import { type Block, drawBackground, drawNodes, drawPath } from './map-draw';
@@ -22,12 +22,15 @@ const VIEW_MARGIN = 150;
 const EDGE = 16;
 /** Above the path and the nodes. */
 const DEPTH_BUTTONS = 10;
-const BUTTON_TEXT = { size: 30, color: '#fff4d6', outline: { color: '#781e14', px: 4 } } as const;
+/** The kit HUD's button size, so the map's Home and Settings match the board's. */
+const BUTTON_SIZE = 72;
+/** A wood disc behind the kit's white icons, which the pale map would wash out. */
+const PLATE = { color: 0x6b3f1f, alpha: 0.85, rim: 0xf6e3bd, radius: 44 } as const;
 
 type MapContext = Pick<GameContext, 'menu' | 'progress' | 'buttons' | 'home' | 'settings'>;
 
 interface Pinned {
-	readonly object: GameObjects.Text;
+	readonly object: GameObjects.Container;
 	readonly side: 'left' | 'right';
 }
 
@@ -81,31 +84,38 @@ export class MapScene extends Scene {
 		installDebugHook(this, () => this.describe());
 	}
 
-	/** The kit draws no HUD here, so the map draws the Home and Settings the Console allows. */
+	/** The kit draws no HUD here, so the map draws the Home and Settings the Console allows, in the kit's HUD art. */
 	private drawButtons(): Pinned[] {
 		const { buttons } = this.ctx;
 		const make = (
 			key: 'map.home' | 'map.settings',
+			file: 'btnHome' | 'btnSetting',
 			side: Pinned['side'],
 			run: () => void,
 		): Pinned => {
-			const text = makeText(this, {
-				text: t(key),
-				originX: side === 'left' ? 0 : 1,
-				...BUTTON_TEXT,
+			const texture = uiKey('hud', file);
+			const source = this.textures.get(texture).getSourceImage();
+			const button = makeButton(this, {
+				texture,
+				scale: BUTTON_SIZE / Math.max(source.width, source.height),
+				onClick: () => {
+					if (this.dragged) return;
+					playSfx(SFX.tap);
+					run();
+				},
 			});
-			text
-				.setDepth(DEPTH_BUTTONS)
-				.setName(key)
-				.setInteractive()
-				.on('pointerup', () => {
-					if (!this.dragged) run();
-				});
-			return { object: text, side };
+			button.hit.setName(key);
+			const plate = this.add
+				.circle(0, 0, PLATE.radius / button.root.scale, PLATE.color, PLATE.alpha)
+				.setStrokeStyle(3 / button.root.scale, PLATE.rim);
+			button.root.addAt(plate, 0);
+			return { object: button.root.setDepth(DEPTH_BUTTONS), side };
 		};
 		return [
-			...(buttons.home ? [make('map.home', 'left', () => this.ctx.home())] : []),
-			...(buttons.settings ? [make('map.settings', 'right', () => this.ctx.settings())] : []),
+			...(buttons.home ? [make('map.home', 'btnHome', 'left', () => this.ctx.home())] : []),
+			...(buttons.settings
+				? [make('map.settings', 'btnSetting', 'right', () => this.ctx.settings())]
+				: []),
 		];
 	}
 
@@ -146,9 +156,10 @@ export class MapScene extends Scene {
 		const bottom = view.y + view.height + VIEW_MARGIN;
 		const safe = safeView(this);
 		for (const { object, side } of this.pinned) {
+			const inset = EDGE + BUTTON_SIZE / 2;
 			object.setPosition(
-				side === 'left' ? safe.x + EDGE : safe.x + safe.width - EDGE,
-				safe.y + EDGE,
+				side === 'left' ? safe.x + inset : safe.x + safe.width - inset,
+				safe.y + inset,
 			);
 		}
 		for (const block of this.blocks) {

@@ -1,5 +1,5 @@
 export * from './art';
-export { AUDIO } from './audio';
+export { AUDIO, SFX } from './audio';
 export { BOARD_HEIGHT, BOARD_SCALE, cells, GRID, pointOf } from './board-layout';
 export { addBackground, playSfx, vibrate, vibratePattern } from './core';
 export { hud } from './hud';

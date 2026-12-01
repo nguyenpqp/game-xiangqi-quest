@@ -1,21 +1,22 @@
 import type { GameContext, LevelRound } from '@zp/nibble';
 import { applyHostCamera } from '@zp/nibble/library/platform';
 import { type GameObjects, Scene } from 'phaser';
-import { type Level, sagaLevels } from '../config';
+import { type Level, pieceStage, sagaLevels } from '../config';
 import { t } from '../i18n';
 import { type BotRun, createBot } from '../logic/bot';
-import { playMove, type RoundState, revive, startRound } from '../logic/round-state';
-import { legalMoves, type Move, type Square, toFen } from '../logic/xiangqi';
+import { playMove, type RoundState, revive, startRound, verdict } from '../logic/round-state';
+import { inCheck, legalMoves, type Move, type Square, toFen } from '../logic/xiangqi';
 import type { Profile } from '../persistence';
-import { bakePieces, cells, GRID, hud, pointOf } from '../view';
+import { bakePieces, hud, playSfx, SFX } from '../view';
 import { Assists } from './assists/assists';
 import type { AssistContext } from './assists/round-assists';
-import { drawBackground, drawBoard, drawInfo, drawSelection } from './board-draw';
+import { drawBackground, drawBoard, drawCells, drawInfo, drawSelection } from './board-draw';
 import { PieceLayer } from './board-pieces';
 import { installDebugHook } from './debug-hook';
 import { playableLevel } from './level-route';
 import { reportVerdict } from './round-report';
 import { SCENE_BOARD, SCENE_MAP } from './scene-keys';
+import { ShowIcons } from './show-icons';
 
 /** Nodes the bot searches per frame: jitless V8 runs about 13–25 nodes per ms. */
 const BOT_NODES_PER_FRAME = 30;
@@ -40,6 +41,7 @@ export class BoardScene extends Scene {
 	private marks: GameObjects.GameObject[] = [];
 	private pieces: PieceLayer | null = null;
 	private movesText: GameObjects.Text | null = null;
+	private showIcons: ShowIcons | null = null;
 
 	constructor(ctx: BoardContext) {
 		super(SCENE_BOARD);
@@ -58,22 +60,17 @@ export class BoardScene extends Scene {
 		this.targets = [];
 		this.marks = [];
 
-		bakePieces(this);
+		const stage = pieceStage(this.level.id);
+		bakePieces(this, stage);
 		drawBackground(this);
 		const infoY = hud.layout().bottom + 30;
 		this.top = infoY + INFO_HEIGHT - 30;
 		this.movesText = drawInfo(this, this.level, infoY);
 		drawBoard(this, this.level, this.top);
-		this.pieces = new PieceLayer(this, this.top);
+		this.pieces = new PieceLayer(this, this.top, stage);
 		this.pieces.draw(this.state.position);
-		for (const { sq, name } of cells()) {
-			const { x, y } = pointOf(sq, this.top);
-			this.add
-				.zone(x, y, GRID, GRID)
-				.setName(name)
-				.setInteractive()
-				.on('pointerdown', () => this.tap(sq));
-		}
+		drawCells(this, this.top, (sq) => this.tap(sq));
+		this.showIcons = ShowIcons.forLevel(this, this.level.id, this.pieces, this.top, this.ctx);
 		this.showMovesLeft();
 		this.round = this.ctx.begin({
 			level: this.level.id,
@@ -91,6 +88,7 @@ export class BoardScene extends Scene {
 
 	override update(): void {
 		this.assists?.update();
+		this.showIcons?.update();
 		if (!this.bot || this.ctx.paused) return;
 		const move = this.bot.step(BOT_NODES_PER_FRAME);
 		if (!move) return;
@@ -116,6 +114,7 @@ export class BoardScene extends Scene {
 			this.select(null);
 			this.play(move);
 		} else if (this.state.position.board[sq]?.side === 'red') {
+			playSfx(SFX.tap);
 			this.select(sq === this.selected ? null : sq);
 		}
 	}
@@ -144,12 +143,15 @@ export class BoardScene extends Scene {
 	}
 
 	private play(move: Move): void {
+		const capture = this.state.position.board[move.to] !== null;
 		this.state = playMove(this.state, move);
 		this.assists?.onMove(move);
 		this.showMovesLeft();
 		this.animating = true;
 		this.pieces?.move(move, () => {
 			this.animating = false;
+			playSfx(capture ? SFX.capture : SFX.move);
+			if (inCheck(this.state.position, this.state.position.turn)) playSfx(SFX.check);
 			this.advance();
 		});
 	}
@@ -164,6 +166,7 @@ export class BoardScene extends Scene {
 			this.advance();
 		});
 		if (ended) {
+			playSfx(verdict(this.state) === 'won' ? SFX.win : SFX.lose);
 			this.assists?.record.ended(this.state);
 			this.over = true;
 			return;
@@ -186,6 +189,7 @@ export class BoardScene extends Scene {
 			goal: this.level.goal,
 			movesLeft: this.state.movesLeft,
 			selection: this.selected,
+			pieceStage: this.pieces?.shown.fromLevel,
 			targets: this.targets.map((m) => m.to),
 			busy: this.busy(),
 			over: this.over,

@@ -9,6 +9,7 @@ import {
 	BOARD_HEIGHT,
 	BOARD_IMAGE,
 	BOARD_SCALE,
+	cells,
 	GRID,
 	MARKER_TARGET,
 	pointOf,
@@ -45,6 +46,18 @@ export function drawBoard(scene: Phaser.Scene, level: Level, top: number): void 
 	if (level.goal.type === 'capture' || level.goal.type === 'reach') {
 		const { x, y } = pointOf(level.goal.square, top);
 		scene.add.image(x, y, MARKER_TARGET).setDepth(DEPTH.marker).setName('board.goal');
+	}
+}
+
+/** One tap zone per grid point, named `cell.<file>.<rank>`. */
+export function drawCells(scene: Phaser.Scene, top: number, tap: (sq: Square) => void): void {
+	for (const { sq, name } of cells()) {
+		const { x, y } = pointOf(sq, top);
+		scene.add
+			.zone(x, y, GRID, GRID)
+			.setName(name)
+			.setInteractive()
+			.on('pointerdown', () => tap(sq));
 	}
 }
 
