@@ -73,7 +73,8 @@ export class BoardScene extends Scene {
 		this.round = this.ctx.begin({
 			level: this.level.id,
 			play: (level) => this.scene.restart({ level }),
-			home: () => this.scene.start(SCENE_MAP),
+			// Phaser keeps the map's last data when start gets none, so `{}` drops a `level` from the boot.
+			home: () => this.scene.start(SCENE_MAP, {}),
 			busy: () => this.busy(),
 		});
 		this.assists = new Assists(this, this.ctx, this.round, this.level, this.top, {

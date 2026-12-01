@@ -1,3 +1,4 @@
+import { designView } from '@zp/nibble/library/platform';
 import { makeText } from '@zp/nibble/library/ui';
 import { type GameObjects, type Scene } from 'phaser';
 import { t } from '../i18n';
@@ -41,14 +42,16 @@ export interface Block {
 }
 
 export function drawBackground(scene: Scene): Block[] {
-	const tile = scene.textures.getFrame(MAP_BG_IMAGE.key).height * BG_SCALE;
+	const frame = scene.textures.getFrame(MAP_BG_IMAGE.key);
+	const scale = Math.max(BG_SCALE, designView(scene).width / frame.width);
+	const tile = frame.height * scale;
 	const count = Math.ceil((WORLD_HEIGHT + BG_BLEED * 2) / tile);
 	return Array.from({ length: count }, (_, i) => {
 		const top = -BG_BLEED + i * tile;
 		const object = scene.add
 			.image(360, top, MAP_BG_IMAGE.key)
 			.setOrigin(0.5, 0)
-			.setScale(BG_SCALE)
+			.setScale(scale)
 			.setDepth(DEPTH.bg);
 		return { top, bottom: top + tile, object };
 	});

@@ -135,7 +135,9 @@ export class Assists {
 
 	private button(id: keyof typeof BOOSTER_ICONS, use: () => void): Phaser.GameObjects.Container {
 		const canUse = () =>
-			!this.host.locked() && (id !== 'undo' || this.host.state().undo.length > 0);
+			!this.host.locked() &&
+			(id !== 'undo' || this.host.state().undo.length > 0) &&
+			(id !== 'hint' || (this.found ?? this.pending)?.show !== 'arrow');
 		return boosterButton(this.scene, id, {
 			boosters: this.ctx.boosters,
 			icon: BOOSTER_ICONS[id],

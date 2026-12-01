@@ -58,7 +58,7 @@ export class Search implements BotRun {
 	step(maxNodes: number): Move | null {
 		const stop = this.nodes + maxNodes;
 		while (!this.result && this.nodes < stop) {
-			if (this.nodes >= this.budget) {
+			if (this.nodes > 0 && this.nodes >= this.budget) {
 				this.result = this.iterationBest ?? (this.rootMoves[0] as Move);
 			} else if (this.nodes === 0) this.expandRoot();
 			else if (this.stack.length === 0) this.startIteration();
