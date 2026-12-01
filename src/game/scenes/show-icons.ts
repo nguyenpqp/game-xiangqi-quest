@@ -25,7 +25,6 @@ export class ShowIcons {
 	private readonly levelStage: PieceStage;
 	private readonly ctx: { readonly paused: boolean };
 	private readonly face: GameObjects.Container;
-	/** The id of the pointer that holds the button, null when nothing holds it. */
 	private holder: number | null = null;
 
 	static forLevel(
@@ -81,6 +80,7 @@ export class ShowIcons {
 			.on('pointerout', lift);
 		const game = scene.game.events;
 		scene.input.on('pointerup', lift);
+		scene.input.on('pointerupoutside', lift);
 		for (const event of FOCUS_LOST) game.on(event, release);
 		// The kit pauses the scene under its dialogs, and a paused scene runs no update().
 		scene.events.on(Scenes.Events.PAUSE, release);
