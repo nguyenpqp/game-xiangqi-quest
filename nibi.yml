@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://nibi.zingplay.dev/nibi.project.v1.json
+# nibi.project.v1
+packageId: "dev.nibi.xiangqi-quest"
+runtime:
+  # The oldest runtime the game runs on, and a fully bundled release for older apps: "Runtime" in
+  # node_modules/@zp/nibble-build/docs/project.md.
+  version: ^1.6.0
+  compat: ^1.4.0
+assets:
+  root: res
+  # Art with words in it, per Lang (res/i18n/<code>/): en installs with the game, each other Lang is a lazy group.
+  groups:
+    lang-vi: ["i18n/vi/**"]
+    lang-pt: ["i18n/pt/**"]
+    lang-th: ["i18n/th/**"]
+    lang-id: ["i18n/id/**"]
+# Portrait by default. A landscape game adds `orientation: landscape` and swaps DESIGN_WIDTH/HEIGHT in
+# src/game/config/game-config.ts: "Layout" in node_modules/@zp/nibble/docs/reference/phaser.md.
+permissions:
+  network:
+    "https://nibble-api.zingplay.dev/": Console dev API
+    "https://nibble-api.zingplay.com/": Console live API
+# Written by `nibble deploy` from nibble.yml: edit nibble.yml, not this block.
+catalog:
+  displayName: Xiangqi Quest
+  shortDescription: "TODO: one line that sells the game"
+  publisherName: ZPS
+  tags:
+    - casual
+  artwork:
+    icon: res/icon.png
+    cover: res/cover.png

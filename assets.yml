@@ -1,0 +1,8 @@
+# Where each file the game ships comes from: a path is a file, or a folder for every file under it.
+# `nibble-build sync` adds an entry for each new file; fill its source and license.
+
+res/icon.png: { source: nibble create placeholder, license: Nibble }
+res/cover.png: { source: nibble create placeholder, license: Nibble }
+art/ui/start-button.png: { source: nibble create placeholder, license: Nibble }
+res/i18n/:
+  source: "Rendered for this game by scripts/render-wordmark.swift in the kit's Baloo, KitThai for th (README)"

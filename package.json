@@ -1,0 +1,38 @@
+{
+	"name": "xiangqi-quest",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "nibble-build check",
+		"dev": "vite --host 127.0.0.1",
+		"dev:nibi": "nibi sim .",
+		"dev:qr": "nibi dev .",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run",
+		"lint": "biome check . && oxlint .",
+		"build": "nibi build . && vite build --outDir web-dist --emptyOutDir",
+		"pack-assets": "nibble-build pack-assets"
+	},
+	"dependencies": {
+		"nibi": "0.10.1",
+		"phaser": "4.2.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.15",
+		"@types/node": "24.19.1",
+		"@zp/nibble": "0.18.3",
+		"@zp/nibble-build": "0.18.3",
+		"oxlint": "1.86.0",
+		"typescript": "7.0.2",
+		"vite": "8.3.2",
+		"vitest": "4.1.11"
+	},
+	"packageManager": "pnpm@11.28.2",
+	"engines": {
+		"node": ">=24.0.0"
+	},
+	"nibble": {
+		"version": "0.18.3"
+	}
+}

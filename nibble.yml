@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=./node_modules/@zp/nibble-build/schema/nibble.v1.json
+# The listing of the game on Nibble, one block per Lang (en and vi required). `pnpm exec nibble-build check-listing` checks it.
+# Replace each TODO, the name and the images before `nibble submit`: `pnpm check` only warns of them, and the reviewers Reject them.
+listing:
+  en:
+    displayName: "Xiangqi Quest"
+    shortDescription: "TODO: one line that sells the game"
+    description: "TODO: a few lines on how the game plays"
+    features:
+      - "TODO: what makes the game fun"
+    loadingTips:
+      - "TODO: a tip shown while the game loads"
+  vi:
+    displayName: "Xiangqi Quest"
+    shortDescription: "TODO: một câu giới thiệu game"
+    description: "TODO: vài câu về cách chơi"
+    features:
+      - "TODO: điều làm game vui"
+    loadingTips:
+      - "TODO: một mẹo hiện lúc game đang tải"
+tags: [casual]
+artwork:
+  icon: res/icon.png
+  cover: res/cover.png
