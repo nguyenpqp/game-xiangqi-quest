@@ -1,5 +1,5 @@
 import { makeText } from '@zp/nibble/library/ui';
-import { Core, type GameObjects, type Scene, Scenes } from 'phaser';
+import { Core, type GameObjects, type Input, type Scene, Scenes } from 'phaser';
 import { DESIGN_WIDTH, PIECE_STAGES, type PieceStage } from '../config';
 import { t } from '../i18n';
 import { BOARD_HEIGHT, bakePieces, pieceFrame } from '../view';
@@ -25,7 +25,8 @@ export class ShowIcons {
 	private readonly levelStage: PieceStage;
 	private readonly ctx: { readonly paused: boolean };
 	private readonly face: GameObjects.Container;
-	private held = false;
+	/** The id of the pointer that holds the button, null when nothing holds it. */
+	private holder: number | null = null;
 
 	static forLevel(
 		scene: Scene,
@@ -69,34 +70,40 @@ export class ShowIcons {
 		});
 		this.face = scene.add.container(at.x, at.y, [plate, token, label]);
 		const release = () => this.release();
+		const lift = (pointer: Input.Pointer) => {
+			if (pointer.id === this.holder) this.release();
+		};
 		scene.add
 			.zone(at.x, at.y, SIZE.w, SIZE.h)
 			.setName('board.show-icons')
 			.setInteractive()
-			.on('pointerdown', () => this.hold())
-			.on('pointerout', release);
+			.on('pointerdown', (pointer: Input.Pointer) => this.hold(pointer.id))
+			.on('pointerout', lift);
 		const game = scene.game.events;
-		scene.input.on('pointerup', release);
+		scene.input.on('pointerup', lift);
 		for (const event of FOCUS_LOST) game.on(event, release);
+		// The kit pauses the scene under its dialogs, and a paused scene runs no update().
+		scene.events.on(Scenes.Events.PAUSE, release);
 		scene.events.once(Scenes.Events.SHUTDOWN, () => {
 			for (const event of FOCUS_LOST) game.off(event, release);
+			scene.events.off(Scenes.Events.PAUSE, release);
 		});
 	}
 
 	update(): void {
-		if (this.held && this.ctx.paused) this.release();
+		if (this.ctx.paused) this.release();
 	}
 
-	private hold(): void {
-		if (this.ctx.paused) return;
-		this.held = true;
+	private hold(pointer: number): void {
+		if (this.ctx.paused || this.holder !== null) return;
+		this.holder = pointer;
 		this.face.setScale(0.95);
 		this.pieces.setStage(PICTURE_STAGE);
 	}
 
 	private release(): void {
-		if (!this.held) return;
-		this.held = false;
+		if (this.holder === null) return;
+		this.holder = null;
 		this.face.setScale(1);
 		this.pieces.setStage(this.levelStage);
 	}
