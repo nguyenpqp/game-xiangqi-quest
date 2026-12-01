@@ -39,6 +39,12 @@ describe('goalMet', () => {
 		expect(goalMet(capture, r.position, r.lastMove, r.captures)).toBe(false);
 	});
 
+	it('capture: not met when black recaptures on the marked square', () => {
+		const r = play(hunt, ['a0a1', 'c2b4', 'a1a2', 'd9d8', 'a2c2', 'b4c2']);
+		expect(r.captures).toEqual([{ piece: { side: 'red', kind: 'chariot' }, square: sq('c2') }]);
+		expect(goalMet(capture, r.position, r.lastMove, r.captures)).toBe(false);
+	});
+
 	it('reach: met when a red move ends on the marked square', () => {
 		const reach = { type: 'reach', square: sq('a5') } as const;
 		const before = play(hunt, []);

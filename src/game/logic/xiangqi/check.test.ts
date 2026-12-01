@@ -38,6 +38,22 @@ describe('check and the flying general', () => {
 	});
 });
 
+const checks = (fen: string, side: 'red' | 'black') => inCheck(parseFen(fen), side);
+
+describe('soldier checks', () => {
+	it('checks the red general from in front or beside, never from behind', () => {
+		expect(checks('3k5/9/9/9/9/9/9/9/4p4/4K4 w - - 0 1', 'red')).toBe(true);
+		expect(checks('3k5/9/9/9/9/9/9/9/9/3pK4 w - - 0 1', 'red')).toBe(true);
+		expect(checks('3k5/9/9/9/9/9/9/9/4K4/4p4 w - - 0 1', 'red')).toBe(false);
+	});
+
+	it('checks the black general from in front or beside, never from behind', () => {
+		expect(checks('4k4/4P4/9/9/9/9/9/9/9/3K5 b - - 0 1', 'black')).toBe(true);
+		expect(checks('4kP3/9/9/9/9/9/9/9/9/3K5 b - - 0 1', 'black')).toBe(true);
+		expect(checks('4P4/4k4/9/9/9/9/9/9/9/3K5 b - - 0 1', 'black')).toBe(false);
+	});
+});
+
 describe('attackedBy', () => {
 	const pos = parseFen('r2k5/9/n8/9/9/9/P8/9/9/C3K4 w - - 0 1');
 	const red = attackedBy(pos, 'red');
