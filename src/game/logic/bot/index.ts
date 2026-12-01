@@ -23,7 +23,8 @@ function storedReply(level: Level, history: readonly MoveKey[]): MoveKey | null 
 }
 
 /**
- * Starts the choice of a move for the side to move in `position`, in the level's bot style.
+ * Starts the choice of a move for the side to move in `position`: the stored reply while `history`
+ * follows the solution, so a player who follows every hint wins; off it, the level's bot style.
  * `history` holds the moves played since the level's start, red first. Throws when the side to
  * move has no legal move: the round is already over.
  */
@@ -34,13 +35,13 @@ export function createBot(
 	options: BotOptions,
 ): BotRun {
 	if (outcome(position)) throw new Error('The side to move has no legal move');
-	const random = seeded(options.seed);
-	if (level.bot === 'flee') return new Flee(position, random);
-	const reply = level.bot === 'line' ? storedReply(level, history) : null;
+	const reply = storedReply(level, history);
 	if (reply) {
 		const move = parseMoveKey(reply);
 		return { nodes: 0, step: () => move };
 	}
+	const random = seeded(options.seed);
+	if (level.bot === 'flee') return new Flee(position, random);
 	const limits = level.bot === 'fight' ? FIGHT : OFF_LINE;
 	return new Search(position, options.budget ?? limits.budget, limits.maxDepth, random);
 }

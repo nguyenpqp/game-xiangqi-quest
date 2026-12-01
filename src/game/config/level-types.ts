@@ -7,7 +7,7 @@ export type Goal =
 	| { type: 'mate' }
 	| { type: 'captureAll' };
 
-/** line: replay the stored defence, shallow search off the line. */
+/** How black plays off the solution (every style replays the stored defence on it); line: a shallow search. */
 export type BotStyle = 'line' | 'flee' | 'fight';
 
 export interface Level {
