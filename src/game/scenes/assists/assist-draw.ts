@@ -32,7 +32,6 @@ export function pulseRing(
 	return ring;
 }
 
-/** The hint: a ring on the piece and an arrow to its target. */
 export function drawArrow(scene: Phaser.Scene, { from, to }: Move, top: number): Marks {
 	const a = pointOf(from, top);
 	const b = pointOf(to, top);
@@ -51,7 +50,6 @@ export function drawArrow(scene: Phaser.Scene, { from, to }: Move, top: number):
 	return [pulseRing(scene, from, top), line, arrowHead];
 }
 
-/** A red glow under each target where the moved piece would stand attacked. */
 export function drawDanger(scene: Phaser.Scene, squares: readonly Square[], top: number): Marks {
 	return squares.map((sq) => {
 		const { x, y } = pointOf(sq, top);
@@ -59,7 +57,6 @@ export function drawDanger(scene: Phaser.Scene, squares: readonly Square[], top:
 	});
 }
 
-/** Scan: an orange ring on each black attacker, a red one on each red piece under attack. */
 export function drawScan(
 	scene: Phaser.Scene,
 	{ attackers, threatened }: { attackers: readonly Square[]; threatened: readonly Square[] },

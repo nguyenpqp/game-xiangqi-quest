@@ -1,6 +1,4 @@
-/** How a piece face is composed from its layers: the illustration shrinks and fades while the character grows. */
 export interface PieceStage {
-	/** The first level of the stage. */
 	readonly fromLevel: number;
 	readonly iconScale: number;
 	readonly iconAlpha: number;

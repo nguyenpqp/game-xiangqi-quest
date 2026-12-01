@@ -16,7 +16,6 @@ export function vibrate(type: VibrationType): void {
 	Vibration.vibrate(type);
 }
 
-/** Several pulses, `intervalMs` apart. */
 export function vibratePattern(steps: HapticStep[], intervalMs: number): void {
 	Vibration.vibrateWithPattern(steps, intervalMs);
 }

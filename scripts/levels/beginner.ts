@@ -28,7 +28,6 @@ const WALLS: readonly Kind[] = ['soldier', 'elephant', 'advisor'];
 const SCREENS: readonly Kind[] = ['soldier', 'horse', 'elephant', 'advisor'];
 const GUARDS: readonly Kind[] = ['chariot', 'horse', 'cannon'];
 
-/** `count` squares in order along one random file or rank, each at least `gap` apart. */
 function lineOf(rng: Rng, count: number, gap: number): Square[] {
 	for (;;) {
 		const byFile = rng.int(2) === 0;
@@ -41,11 +40,9 @@ function lineOf(rng: Rng, count: number, gap: number): Square[] {
 	}
 }
 
-/** The marked black piece has no legal move, so it cannot step off the marked square. */
 const targetStuck = ({ position, goal }: Start): boolean =>
 	goal.type === 'capture' && legalMoves({ ...position, turn: 'black' }, goal.square).length === 0;
 
-/** Where the drill aims: the target's kind and square, where the mover starts, and any screen. */
 interface Aim {
 	kind: Kind;
 	t: Square;
@@ -55,7 +52,6 @@ interface Aim {
 
 const targetKinds = (d: Drill): readonly Kind[] => d.target?.kinds ?? (d.stuck ? STUCK : TARGETS);
 
-/** The target anywhere its kind may stand, or in the drill's target area; the mover around it. */
 function freeAim(rng: Rng, d: Drill): Aim {
 	const kind = rng.pick(targetKinds(d));
 	const t = rng.pick(homeOf('black', kind).filter((sq) => !d.target || d.target.area.includes(sq)));
@@ -63,7 +59,6 @@ function freeAim(rng: Rng, d: Drill): Aim {
 	return moverArea ? { kind, t, moverArea } : { kind, t };
 }
 
-/** The target, one screen of `side` and the mover on one line, with room between them. */
 function screenAim(rng: Rng, d: Drill, side: Side): Aim | null {
 	const [a = 0, b = 0, c = 0] = lineOf(rng, 3, 2);
 	const fits = targetKinds(d).filter((k) => homeOf('black', k).includes(a));
@@ -77,7 +72,6 @@ function screenAim(rng: Rng, d: Drill, side: Side): Aim | null {
 	};
 }
 
-/** A drill on the full board: target, screen, mover, other red pieces, generals, walls, guards. */
 function drill(d: Drill): Draft {
 	const layout = (rng: Rng): Layout | null => {
 		const aim = d.screen ? screenAim(rng, d, d.screen) : freeAim(rng, d);
@@ -111,12 +105,10 @@ function drill(d: Drill): Draft {
 interface Corner {
 	focus: Focus;
 	target: Kind;
-	/** How the chariot and its target line up at the start. */
 	align: 'file' | 'rank' | 'any';
 	teach?: Kind;
 }
 
-/** Levels 1–3: a chariot and one black piece in a lit corner, taken in one move. */
 const CORNERS: readonly Corner[] = [
 	{ focus: { files: [0, 3], ranks: [6, 9] }, target: 'soldier', align: 'file', teach: 'chariot' },
 	{ focus: { files: [0, 3], ranks: [6, 9] }, target: 'horse', align: 'rank' },
@@ -147,7 +139,6 @@ function corner({ focus, target, align, teach }: Corner): Draft {
 	};
 }
 
-/** The recipe of a beginner puzzle: levels 1–39 except the bosses. */
 export function beginnerRecipe(id: number): Draft {
 	const row = CORNERS[id - 1] ?? DRILLS[id];
 	if (!row) throw new Error(`no beginner recipe for level ${id}`);

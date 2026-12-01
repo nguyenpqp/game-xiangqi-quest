@@ -19,7 +19,6 @@ export class Teach {
 		void this.run(ctx, round, level, top);
 	}
 
-	/** The player selected a piece on `sq`, or moved one there. */
 	tapped(sq: Square): void {
 		if (sq !== this.waitFor) return;
 		this.waitFor = null;

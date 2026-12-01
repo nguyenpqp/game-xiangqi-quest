@@ -5,7 +5,6 @@ export interface Rng {
 	pick<T>(items: readonly T[]): T;
 }
 
-/** FNV-1a of `text`, so each level slot and attempt gets its own seed from a readable name. */
 export function seedOf(text: string): number {
 	let h = 0x811c9dc5;
 	for (let i = 0; i < text.length; i++) {
@@ -15,7 +14,6 @@ export function seedOf(text: string): number {
 	return h >>> 0;
 }
 
-/** mulberry32. */
 export function rngOf(seed: number): Rng {
 	let a = seed >>> 0;
 	const next = (): number => {

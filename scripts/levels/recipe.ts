@@ -15,23 +15,19 @@ export interface Focus {
 	ranks: [number, number];
 }
 
-/** One sampled layout: the pieces in placing order, and what the goal points at. */
 export interface Layout {
 	pieces: Placement[];
 	/** Capture goal: index in `pieces` of the black piece to take. */
 	target?: number;
-	/** Reach goal: where the star may go. */
 	star?: readonly Square[];
 }
 
 export interface Start {
 	position: Position;
 	goal: Goal;
-	/** Where each piece of the layout landed. */
 	at: readonly Square[];
 }
 
-/** How to sample one level slot, and what a sample must prove to be kept. */
 export interface Recipe {
 	kind: 'puzzle' | 'boss';
 	goal: Goal['type'];
@@ -51,11 +47,9 @@ export interface Recipe {
 	teach?: Kind;
 	/** Solver nodes one sample may spend. */
 	budget: number;
-	/** Extra test of the start, before any search. */
 	accept?(start: Start): boolean;
 }
 
-/** A recipe before the curriculum sets its slack and key-move rule. */
 export type Draft = Omit<Recipe, 'slack' | 'unique'>;
 
 export const piece = (side: Side, kind: Kind, area?: readonly Square[]): Placement =>
@@ -66,6 +60,5 @@ export const generals = (redArea?: readonly Square[]): Placement[] => [
 	piece('red', 'general', redArea),
 ];
 
-/** Squares at most `r` files and `r` ranks away from `sq`. */
 export const near = (sq: Square, r: number): Square[] =>
 	ALL.filter((s) => Math.abs(fileOf(s) - fileOf(sq)) <= r && Math.abs(rankOf(s) - rankOf(sq)) <= r);

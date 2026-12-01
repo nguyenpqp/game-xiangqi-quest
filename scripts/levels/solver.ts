@@ -87,7 +87,6 @@ export class Solver {
 		this.budget = budget;
 	}
 
-	/** Red, to move in `pos`, forces the goal within `n` red moves against every defence. */
 	wins(pos: Position, n: number): boolean {
 		if (n <= 0) return false;
 		return this.memo(pos, n, () => {
@@ -97,7 +96,6 @@ export class Solver {
 		});
 	}
 
-	/** Black is to move in `pos`; every black reply leaves red a win within `n`. */
 	holds(pos: Position, n: number): boolean {
 		return this.memo(pos, n, () => {
 			const replies = legalMoves(pos);

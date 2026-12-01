@@ -4,7 +4,6 @@ import { shuffle } from './rng';
 
 /** A move choice that runs a few nodes at a time; a node is one position the bot creates. */
 export interface BotRun {
-	/** Nodes visited so far. */
 	readonly nodes: number;
 	/** Visits at most `maxNodes` nodes; gives the move once chosen, and the same move after that. */
 	step(maxNodes: number): Move | null;
@@ -89,7 +88,6 @@ export class Search implements BotRun {
 		});
 	}
 
-	/** Searches the next move of the top frame, or closes the frame when it is done or cut off. */
 	private advance(): void {
 		const ply = this.stack.length - 1;
 		const f = this.stack[ply] as Frame;
@@ -118,7 +116,6 @@ export class Search implements BotRun {
 		});
 	}
 
-	/** Takes in the score of the move the frame searched last. */
 	private report(f: Frame, score: number): void {
 		if (score > f.best) {
 			f.best = score;

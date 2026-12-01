@@ -29,7 +29,6 @@ export class RoundRecord {
 		this.starsBefore = ctx.progress.stars(level.id);
 	}
 
-	/** The round ended in `state`: won, out of moves, or red with no move. */
 	ended(state: RoundState): void {
 		const end = verdict(state);
 		if (end === 'won') {

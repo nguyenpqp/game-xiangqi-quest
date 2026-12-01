@@ -14,7 +14,6 @@ const HINT_BUDGET = 3_000;
 /** Red moves deep the off-line search looks for a win. */
 const HINT_DEPTH = 2;
 
-/** True when the piece `move` moves would stand on a square black attacks. */
 export const standsAttacked = (position: Position, move: Move): boolean =>
 	attackedBy(applyMove(position, move).position, 'black').has(move.to);
 
@@ -59,7 +58,6 @@ function* winning(state: RoundState): Generator<void, Move | null> {
 	return null;
 }
 
-/** Red to move: the first move that meets the goal within `depth` red moves against every reply. */
 function* firstWin(state: RoundState, depth: number): Generator<void, Move | null> {
 	for (const move of legalMoves(state.position)) {
 		if (yield* wins(playMove(state, move), depth)) return move;

@@ -20,12 +20,10 @@ import { ShowIcons } from './show-icons';
 
 /** Nodes the bot searches per frame: jitless V8 runs about 13–25 nodes per ms. */
 const BOT_NODES_PER_FRAME = 30;
-/** Room above the board for the goal line and the moves counter. */
 const INFO_HEIGHT = 110;
 
 type BoardContext = AssistContext & Pick<GameContext<undefined, Profile>, 'begin'>;
 
-/** Plays one level: red is the player, black the bot. */
 export class BoardScene extends Scene {
 	private readonly ctx: BoardContext;
 	private level: Level = sagaLevels[0] as Level;
@@ -96,7 +94,6 @@ export class BoardScene extends Scene {
 		this.play(move);
 	}
 
-	/** A move animates or the bot thinks. */
 	private busy(): boolean {
 		return this.animating || this.bot !== null;
 	}
@@ -105,7 +102,6 @@ export class BoardScene extends Scene {
 		return this.over || this.busy() || this.ctx.paused || this.state.position.turn !== 'red';
 	}
 
-	/** A target plays the move; a red piece selects it, or unselects it when tapped again; anything else is ignored. */
 	private tap(sq: Square): void {
 		if (this.locked()) return;
 		this.assists?.input();
@@ -156,7 +152,6 @@ export class BoardScene extends Scene {
 		});
 	}
 
-	/** After each move and a revive: end the round, start the bot's reply, or hand the turn to the player. */
 	private advance(): void {
 		const ended = reportVerdict(this.round as LevelRound, this.state, () => {
 			this.state = revive(this.state);

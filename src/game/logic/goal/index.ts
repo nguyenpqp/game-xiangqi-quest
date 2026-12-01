@@ -1,7 +1,6 @@
 import type { Goal } from '../../config';
 import { inCheck, type Move, outcome, type Piece, type Position, type Square } from '../xiangqi';
 
-/** A black piece red took this round, and the square red took it on. */
 export interface Capture {
 	piece: Piece;
 	square: Square;

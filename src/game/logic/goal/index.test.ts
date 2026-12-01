@@ -4,7 +4,6 @@ import { type Capture, goalMet } from './index';
 
 const sq = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
 
-/** Plays ICCS moves from a FEN and returns what a round would hand to goalMet. */
 function play(fen: string, keys: string[]) {
 	let position: Position = parseFen(fen);
 	let lastMove: Move | null = null;

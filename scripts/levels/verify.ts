@@ -13,7 +13,6 @@ import { canStallBlack, endsAsTaught } from './build.ts';
 import { needsUniqueKey, slackOf } from './plan.ts';
 import { Solver } from './solver.ts';
 
-/** Plays the solution with the round's own goal check; problems with the replay, if any. */
 function replayProblems(level: Level, start: Position): string[] {
 	const out: string[] = [];
 	let pos = start;
@@ -34,11 +33,6 @@ function replayProblems(level: Level, start: Position): string[] {
 	return out;
 }
 
-/**
- * What is wrong with `level`, checked from its written data alone: a fair start, a solution that
- * replays legally and meets the goal only at its end, the fewest red moves proved by a fresh
- * solver, the move limit, and the single key move where one is due.
- */
 export function problemsOf(level: Level): string[] {
 	const start = parseFen(level.fen);
 	const out = replayProblems(level, start);

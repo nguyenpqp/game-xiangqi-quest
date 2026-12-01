@@ -6,7 +6,6 @@ import type { Rng } from './rng.ts';
 const ATTACKERS: readonly Kind[] = ['chariot', 'horse', 'cannon', 'soldier'];
 const DEFENDERS: readonly Kind[] = ['advisor', 'elephant'];
 
-/** Red attackers near the black palace, black defenders at home, black attackers in red's half. */
 function attackLayout(rng: Rng): Layout {
 	const pieces = generals();
 	for (let k = rng.int(3); k > 0; k--) pieces.push(piece('black', rng.pick(DEFENDERS)));
@@ -18,7 +17,6 @@ function attackLayout(rng: Rng): Layout {
 	return { pieces };
 }
 
-/** A mate puzzle with a single key move: no other first move mates within the limit. */
 export const mateRecipe = (lo: number, hi: number): Draft => ({
 	kind: 'puzzle',
 	goal: 'mate',
@@ -58,7 +56,6 @@ const BOSSES: Record<number, BossSpec> = {
 	},
 };
 
-/** A boss: an endgame against the bot, which flees (10, 20, 30) or fights (40, 50, 60). */
 export function bossRecipe(id: number): Draft {
 	const spec = BOSSES[id];
 	if (!spec) throw new Error(`no boss at level ${id}`);

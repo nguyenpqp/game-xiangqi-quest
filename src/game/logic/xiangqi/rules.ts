@@ -62,7 +62,6 @@ function collect(pos: Position, from: Square | undefined, limit: number): Move[]
 	return out;
 }
 
-/** The legal moves of the side to move, or only those of the piece on `from`. */
 export function legalMoves(pos: Position, from?: Square): Move[] {
 	return collect(pos, from, Number.POSITIVE_INFINITY);
 }
@@ -92,7 +91,6 @@ export function attackedBy(pos: Position, side: Side): Set<Square> {
 	return new Set(buf);
 }
 
-/** A side with no legal move loses: 'checkmate' when it is in check, else 'stalemate'. */
 export function outcome(pos: Position): Outcome | null {
 	if (collect(pos, undefined, 1).length > 0) return null;
 	return inCheck(pos, pos.turn) ? 'checkmate' : 'stalemate';

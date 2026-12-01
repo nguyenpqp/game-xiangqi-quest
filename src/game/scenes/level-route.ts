@@ -12,7 +12,6 @@ export function playableLevel(id: number): Level | undefined {
 	return { ...(endlessLevels[index] as Level), id };
 }
 
-/** A node is open when its level is the next one to clear or earlier. */
 export function isOpen(id: number, next: number): boolean {
 	return id <= next;
 }

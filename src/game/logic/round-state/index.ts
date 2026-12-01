@@ -10,10 +10,8 @@ import {
 	parseFen,
 } from '../xiangqi';
 
-/** Moves a revive adds when the player runs out. */
 export const REVIVE_MOVES = 2;
 
-/** What an undo puts back: the round just before a red move. */
 interface Snapshot {
 	readonly position: Position;
 	readonly movesLeft: number;

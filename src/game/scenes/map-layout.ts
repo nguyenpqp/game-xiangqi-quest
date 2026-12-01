@@ -40,12 +40,10 @@ export function nodePoint(id: number): Point {
 	return curve(id);
 }
 
-/** A boss closes each tenth level of the saga. */
 export function isBoss(id: number): boolean {
 	return id <= SAGA_COUNT && id % 10 === 0;
 }
 
-/** Bosses and the Endless node are larger. */
 export function nodeSize(id: number): number {
 	return isBoss(id) || id === ENDLESS_NODE ? BIG_NODE_SIZE : NODE_SIZE;
 }
@@ -95,7 +93,6 @@ export function clampOffset(offset: number): number {
 	return Math.min(Math.max(offset, 0), WORLD_HEIGHT - DESIGN_HEIGHT);
 }
 
-/** The frame's top row that puts node `id` in the focus position. */
 export function focusOffset(id: number): number {
 	return clampOffset(nodePoint(Math.min(id, ENDLESS_NODE)).y - FOCUS_Y);
 }

@@ -27,7 +27,6 @@ export class ShowIcons {
 	private readonly face: GameObjects.Container;
 	private held = false;
 
-	/** The button under the board whose top edge is at `top`, from level 21 on; none before. */
 	static forLevel(
 		scene: Scene,
 		levelId: number,
@@ -84,7 +83,6 @@ export class ShowIcons {
 		});
 	}
 
-	/** A kit dialog opened over the board ends the hold. */
 	update(): void {
 		if (this.held && this.ctx.paused) this.release();
 	}

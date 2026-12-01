@@ -9,7 +9,6 @@ import {
 import { homeOf } from './board.ts';
 import { near, type Start } from './recipe.ts';
 
-/** One beginner puzzle on the full board, levels 4–39. */
 export interface Drill {
 	goal: 'capture' | 'reach' | 'check';
 	moves: readonly [number, number];
@@ -21,11 +20,9 @@ export interface Drill {
 	walls?: [number, number];
 	/** Black chariots, horses or cannons that guard squares. */
 	guards?: number;
-	/** The target cannot move; the black walls stand next to it. */
 	stuck?: boolean;
 	/** The target, a screen of this side and the mover stand on one line, in that order. */
 	screen?: Side;
-	/** The black target's kinds and squares, when not any piece anywhere. */
 	target?: { kinds: Kind[]; area: readonly Square[] };
 	/** Where the mover starts, given the target or star square. */
 	from?: (t: Square) => readonly Square[];
@@ -41,7 +38,6 @@ const horseFrom = (t: Square): Square[] =>
 		return df + dr === 3 && df > 0 && dr > 0;
 	});
 
-/** Red's general has a sideways step it may not take because it would face the black general. */
 function facingBlocksGeneral({ position: { board } }: Start): boolean {
 	const g = board.findIndex((p) => p?.side === 'red' && p.kind === 'general');
 	const k = board.findIndex((p) => p?.side === 'black' && p.kind === 'general');
@@ -58,14 +54,12 @@ const R = (kind: Kind): readonly Square[] => homeOf('red', kind);
 const around = (r: number) => (t: Square) => near(t, r);
 
 export const DRILLS: Record<number, Drill> = {
-	// Chariot: slide in straight lines, stop at the first piece.
 	4: { goal: 'capture', moves: [1, 1], mover: 'chariot', walls: [2, 1] },
 	5: { goal: 'reach', moves: [2, 2], mover: 'chariot', walls: [2, 1] },
 	6: { goal: 'capture', moves: [2, 2], mover: 'chariot', walls: [1, 2], stuck: true },
 	7: { goal: 'reach', moves: [2, 2], mover: 'chariot', walls: [1, 1], guards: 1 },
 	8: { goal: 'reach', moves: [3, 3], mover: 'chariot', walls: [3, 2] },
 	9: { goal: 'capture', moves: [2, 2], mover: 'chariot', walls: [1, 2], guards: 1, stuck: true },
-	// Cannon: moves like a chariot, takes by jumping exactly one piece.
 	11: { goal: 'capture', moves: [1, 1], mover: 'cannon', screen: 'red', teach: 'cannon' },
 	12: { goal: 'capture', moves: [1, 1], mover: 'cannon', walls: [1, 1], screen: 'black' },
 	13: { goal: 'capture', moves: [2, 2], mover: 'cannon', walls: [1, 2], stuck: true },
@@ -75,7 +69,6 @@ export const DRILLS: Record<number, Drill> = {
 	17: { goal: 'capture', moves: [2, 2], mover: 'cannon', walls: [2, 2], guards: 1, stuck: true },
 	18: { goal: 'capture', moves: [1, 1], mover: 'cannon', walls: [2, 2], guards: 2 },
 	19: { goal: 'capture', moves: [2, 3], mover: 'cannon', walls: [2, 2], guards: 1, stuck: true },
-	// Horse: one step straight then one diagonal, blocked by a piece on its leg.
 	21: { goal: 'capture', moves: [1, 1], mover: 'horse', from: horseFrom, teach: 'horse' },
 	22: { goal: 'capture', moves: [1, 1], mover: 'horse', walls: [2, 1], from: around(2) },
 	23: {
@@ -115,7 +108,6 @@ export const DRILLS: Record<number, Drill> = {
 		from: around(3),
 	},
 	29: { goal: 'reach', moves: [3, 4], mover: 'horse', walls: [2, 2], guards: 1, from: around(4) },
-	// Soldier, elephant, advisor and general, each in its own part of the board.
 	31: {
 		goal: 'capture',
 		moves: [1, 1],
@@ -168,7 +160,6 @@ export const DRILLS: Record<number, Drill> = {
 		from: around(1),
 		accept: facingBlocksGeneral,
 	},
-	// Check: attack the black general.
 	37: { goal: 'check', moves: [1, 1], extra: ['chariot', 'cannon'], walls: [1, 2], guards: 1 },
 	38: {
 		goal: 'check',

@@ -14,9 +14,7 @@ import {
 } from './index';
 
 const level = (id: number): Level => levelById(id) as Level;
-/** Black chariot on b1 and soldier on h5; red chariots on a0 and b5. */
 const THREAT = parseFen('3k5/9/9/9/1R5p1/9/9/9/1r7/R3K4 w - - 0 1');
-/** Board square of an ICCS point such as "b1". */
 const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
 
 function runHint(state: RoundState): { move: Move; maxStep: number } {

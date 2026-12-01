@@ -20,7 +20,6 @@ const VIEW_MARGIN = 150;
 
 /** Gap from the safe area's edge to the Home and Settings buttons. */
 const EDGE = 16;
-/** Above the path and the nodes. */
 const DEPTH_BUTTONS = 10;
 /** The kit HUD's button size, so the map's Home and Settings match the board's. */
 const BUTTON_SIZE = 72;
@@ -34,7 +33,6 @@ interface Pinned {
 	readonly side: 'left' | 'right';
 }
 
-/** The level map the game opens on: a vertical path of nodes that scrolls, drawn only near the view. */
 export class MapScene extends Scene {
 	private readonly ctx: MapContext;
 	private blocks: Block[] = [];
@@ -140,7 +138,6 @@ export class MapScene extends Scene {
 		this.scrollTo(this.offset + this.speed);
 	}
 
-	/** A tap on a node starts its level; a locked node shakes; the end of a scroll is no tap. */
 	private tap(id: number, node: GameObjects.Image): void {
 		if (this.dragged) return;
 		const { next } = this.ctx.progress;

@@ -32,7 +32,6 @@ export default defineGame({
 		backgroundColor: '#1b2433',
 		scene: [new MapScene(ctx), new BoardScene(ctx)],
 	}),
-	// The game's own data; the kit keeps the best score and the seen ids beside it.
 	save: profile,
 	boosters,
 });

@@ -19,7 +19,6 @@ import { drawArrow, drawDanger, drawScan, pulseRing } from './assist-draw';
 import { type AssistContext, armIdleHint, RoundRecord, streakOf } from './round-assists';
 import { Teach } from './teach';
 
-/** Nodes the hint search visits per frame, as the bot does. */
 const HINT_NODES_PER_FRAME = 30;
 const BOOSTER_ICONS = {
 	hint: 'ui/booster-hint',
@@ -28,19 +27,15 @@ const BOOSTER_ICONS = {
 } as const;
 const HAND_DEPTH = 10;
 
-/** What the assists need of the board scene. */
 export interface AssistHost {
 	state(): RoundState;
 	/** The player may not act now (a move animates, the bot thinks, the round is over). */
 	locked(): boolean;
-	/** Puts a new round state on the board and redraws its pieces. */
 	restore(state: RoundState): void;
 }
 
-/** How the hint shows once found: the Hint's arrow, the idle hint's ring, or the guiding hand. */
 type Show = 'arrow' | 'ring' | 'hand';
 
-/** Boosters, danger squares, the idle hint, fail-streak guidance and the first-level Tutorial of one round. */
 export class Assists {
 	private readonly guide: Guidance;
 	readonly record: RoundRecord;
@@ -48,7 +43,6 @@ export class Assists {
 	private readonly teach: Teach;
 	private readonly hand: TutorialHand | null;
 	private pending: { run: BotRun; show: Show } | null = null;
-	/** The hint on the board and how it shows. */
 	private found: { move: Move; show: Show } | null = null;
 	private marks: Phaser.GameObjects.GameObject[] = [];
 
@@ -123,7 +117,6 @@ export class Assists {
 		this.clear();
 	}
 
-	/** Red to move: guidance shows the move, every move after 3 fails, the first after 2. */
 	onRedTurn(): void {
 		const first = this.host.state().history.length === 0;
 		if (this.guide === 'everyMove') this.find('hand');
@@ -146,7 +139,6 @@ export class Assists {
 		return boosterButton(this.scene, id, {
 			boosters: this.ctx.boosters,
 			icon: BOOSTER_ICONS[id],
-			// A booster tap is input; without this the idle hint never came back after an Undo in `pnpm dev`.
 			use: () => {
 				this.input();
 				use();

@@ -44,7 +44,6 @@ function goalOf(
 	}
 }
 
-/** Some red first move would leave black with no legal reply while the goal is unmet. */
 export function canStallBlack(pos: Position, goal: Goal): boolean {
 	if (goal.type === 'mate') return false;
 	return legalMoves(pos).some((move) => {
@@ -59,7 +58,6 @@ export function endsAsTaught(goal: Goal, end: Position): boolean {
 	return goal.type === 'check' ? result === null : goal.type !== 'mate' || result === 'checkmate';
 }
 
-/** The kind of each red piece that moves in `line` from `pos`, and the position at its end. */
 function playLine(
 	pos: Position,
 	line: readonly MoveKey[],
@@ -74,10 +72,6 @@ function playLine(
 	return { redKinds, end };
 }
 
-/**
- * Samples slot attempt `seed` of `recipe` and keeps it only when the solver proves it: the fewest
- * red moves that force the goal lie in `recipe.moves`, and every other rule of the recipe holds.
- */
 export function attempt(recipe: Recipe, seed: string): Candidate | null {
 	const rng = rngOf(seedOf(seed));
 	const layout = recipe.layout(rng);

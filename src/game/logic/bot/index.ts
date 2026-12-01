@@ -13,7 +13,6 @@ export interface BotOptions {
 }
 
 const FIGHT = { budget: 6_000, maxDepth: 8 };
-/** The shallow search `line` plays once the player leaves the stored solution. */
 const OFF_LINE = { budget: 3_000, maxDepth: 3 };
 
 /** The stored black reply, when `history` is the solution so far and black is to move. */

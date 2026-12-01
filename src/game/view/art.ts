@@ -12,7 +12,6 @@ export const PIECES_ATLAS: KitAtlas = {
 	frames: piecesData.frames,
 };
 
-/** Loose images under `res/`, loaded by the kit's Boot scene. */
 export const BOARD_IMAGE = { key: 'img/board', url: 'img/board.png' } as const;
 export const BG_IMAGE = { key: 'img/bg', url: 'img/bg.png' } as const;
 /** The level map's painted background, 480x700, tiled vertically. */

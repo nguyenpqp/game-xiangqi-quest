@@ -18,7 +18,6 @@ const game = defineGame({
 });
 const level = (id: number): Level => levelById(id) as Level;
 
-/** The level won by its solution in the minimum moves (3 stars), or with one move more (2 stars). */
 function won(id: number, stars: 2 | 3): RoundState {
 	const state = level(id).solution.reduce(
 		(round, key) => playMove(round, parseMoveKey(key)),
@@ -29,7 +28,6 @@ function won(id: number, stars: 2 | 3): RoundState {
 
 const fail = (record: RoundRecord): void => record.ended(outOfMoves(5));
 
-/** The level with red out of moves, black to reply. */
 function outOfMoves(id: number): RoundState {
 	const state = startRound(level(id));
 	return { ...state, movesLeft: 0, position: { ...state.position, turn: 'black' } };

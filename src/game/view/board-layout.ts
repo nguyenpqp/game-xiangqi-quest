@@ -5,7 +5,6 @@ import { FILES, fileOf, RANKS, rankOf, type Square, square } from '../logic/xian
 const BOARD_ART_W = 900;
 const BOARD_ART_GRID = 90;
 
-/** The board fills the frame's width: a 72 px grid. */
 export const BOARD_SCALE = DESIGN_WIDTH / BOARD_ART_W;
 export const GRID = BOARD_ART_GRID * BOARD_SCALE;
 export const BOARD_HEIGHT = (RANKS + 1) * GRID;

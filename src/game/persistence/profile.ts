@@ -1,6 +1,5 @@
 import type { SaveDefinition } from '@zp/nibble';
 
-/** The game's own data, one document the kit keeps; the best score, progress and seen ids are the kit's. */
 export interface Profile {
 	readonly gamesPlayed: number;
 	/** Fails in a row per level id, since the level's last win; a level at 0 has no entry. */

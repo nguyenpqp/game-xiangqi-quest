@@ -5,10 +5,8 @@ import { standsAttacked } from './hint';
 
 export { startHint } from './hint';
 
-/** The last level that shows danger squares, and the last with an idle hint. */
 const DANGER_UNTIL = 30;
 const IDLE_HINT_UNTIL = 40;
-/** No input for this long shows the piece to move. */
 export const IDLE_HINT_MS = 8_000;
 /** Fails in a row on a level before the first move shows, and before every move is guided. */
 const SHOW_FIRST_MOVE_AFTER = 2;
@@ -24,7 +22,6 @@ export function guidance(failStreak: number): Guidance {
 	return failStreak >= SHOW_FIRST_MOVE_AFTER ? 'firstMove' : 'none';
 }
 
-/** The targets of `moves` where the moved piece would stand attacked by black. */
 export function dangerTargets(position: Position, moves: readonly Move[]): Square[] {
 	return moves.filter((m) => standsAttacked(position, m)).map((m) => m.to);
 }

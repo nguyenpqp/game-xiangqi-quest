@@ -15,7 +15,6 @@ import {
 
 const level = (id: number): Level => levelById(id) as Level;
 
-/** The first red move that does not win, played by another piece than the solution's first move. */
 function playNonWinning(state: RoundState): RoundState {
 	const key = parseMoveKey(state.level.solution[0] as string);
 	for (const m of legalMoves(state.position).filter((move) => move.from !== key.from)) {
@@ -25,7 +24,6 @@ function playNonWinning(state: RoundState): RoundState {
 	throw new Error('every red move wins');
 }
 
-/** A red move that does not win, then the bot's reply when the round goes on. */
 function wasteTurn(state: RoundState): RoundState {
 	const after = playNonWinning(state);
 	if (verdict(after)) return after;
@@ -55,7 +53,6 @@ describe('a round of level 1', () => {
 		const revived = revive(state);
 		expect(revived.movesLeft).toBe(2);
 		expect(verdict(revived)).toBeNull();
-		// Black is still to move: the bot replies, then red plays on.
 		const reply = chooseMoveSync(revived.level, revived.position, revived.history, { seed: 1 });
 		const redTurn = playMove(revived, reply);
 		expect(redTurn.position.turn).toBe('red');

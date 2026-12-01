@@ -12,7 +12,6 @@ interface Placed {
 	readonly piece: Piece;
 }
 
-/** The piece sprites of the board, one per occupied square, all drawn in one stage's look. */
 export class PieceLayer {
 	private readonly placed = new Map<Square, Placed>();
 	private readonly scene: Phaser.Scene;
@@ -30,7 +29,6 @@ export class PieceLayer {
 		return this.stage;
 	}
 
-	/** Redraws every piece in `stage`'s look. */
 	setStage(stage: PieceStage): void {
 		this.stage = stage;
 		for (const { sprite, piece } of this.placed.values()) {
@@ -38,7 +36,6 @@ export class PieceLayer {
 		}
 	}
 
-	/** Replaces every sprite with the pieces of `position`. */
 	draw(position: Position): void {
 		for (const { sprite } of this.placed.values()) sprite.destroy();
 		this.placed.clear();
@@ -53,7 +50,6 @@ export class PieceLayer {
 		});
 	}
 
-	/** Slides the piece of `move` to its target, taking any piece there, then runs `done`. */
 	move(move: Move, done: () => void): void {
 		const moving = this.placed.get(move.from) as Placed;
 		this.placed.get(move.to)?.sprite.destroy();

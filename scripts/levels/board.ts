@@ -14,7 +14,6 @@ import {
 } from '../../src/game/logic/xiangqi/index.ts';
 import type { Rng } from './rng.ts';
 
-/** Squares in files [f0, f1] and ranks [r0, r1], inclusive. Rank 0 is black's back rank. */
 export function rect(f0: number, f1: number, r0: number, r1: number): Square[] {
 	const out: Square[] = [];
 	for (let r = r0; r <= r1; r++) for (let f = f0; f <= f1; f++) out.push(square(f, r));
@@ -24,7 +23,6 @@ export function rect(f0: number, f1: number, r0: number, r1: number): Square[] {
 export const ALL = rect(0, 8, 0, 9);
 export const BLACK_HALF = rect(0, 8, 0, 4);
 
-/** Mirrors a red-side square to black's side, so one list serves both sides. */
 const flip = (sq: Square): Square => square(fileOf(sq), RANKS - 1 - rankOf(sq));
 const red = (cells: [number, number][]): Square[] => cells.map(([f, r]) => square(f, r));
 
@@ -61,7 +59,6 @@ const RED_HOME: Record<Kind, Square[]> = {
 	cannon: ALL,
 };
 
-/** Squares a piece of this side and kind can stand on in a real game. */
 export function homeOf(side: Side, kind: Kind): Square[] {
 	const squares = RED_HOME[kind];
 	return side === 'red' ? squares : squares.map(flip);

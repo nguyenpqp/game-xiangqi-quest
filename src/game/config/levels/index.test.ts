@@ -18,7 +18,6 @@ const saga = (from: number, to: number): Level[] => sagaLevels.slice(from - 1, t
 const puzzles = (from: number, to: number): Level[] =>
 	saga(from, to).filter((l) => l.kind === 'puzzle');
 
-/** The kinds of the red pieces that make red's moves in the solution, in order. */
 function redMovers(level: Level): Kind[] {
 	const kinds: Kind[] = [];
 	let pos: Position = parseFen(level.fen);

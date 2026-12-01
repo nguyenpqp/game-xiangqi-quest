@@ -20,7 +20,6 @@ vi.mock('../xiangqi', async (importOriginal) => {
 const start = (style: BotStyle): BotRun =>
 	createBot(levelOf(style), parseFen(MIDDLE_GAME), [], { seed: 3, budget: 6_000 });
 
-/** Steps until the move comes, and gives the move, the node count and the most positions in one step. */
 function runInSlices(run: BotRun, slice: number): { move: string; nodes: number; worst: number } {
 	let worst = 0;
 	for (;;) {

@@ -1,6 +1,5 @@
 import { defineStrings } from '@zp/nibble/library/i18n';
 
-/** Every text the game shows, in `en` and `vi`: node_modules/@zp/nibble/docs/reference/strings.md. */
 export const t = defineStrings({
 	en: {
 		'board.goal.capture': 'Capture the marked piece',

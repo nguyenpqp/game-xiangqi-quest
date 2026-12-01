@@ -20,7 +20,6 @@ const NODE_SHADOW = 'ui/map-node-shadow';
 const STAR = 'ui/star';
 const STONE = (variant: number) => `ui/map-path-stone-${variant}`;
 
-/** Draw order: the path under the nodes. */
 const DEPTH = { bg: 0, path: 1, node: 2 } as const;
 const BG_SCALE = 1.5;
 const BG_BLEED = 400;
@@ -30,20 +29,17 @@ const STAR_GAP = 33;
 const STAR_OFF = { tint: 0x5c4a3a, alpha: 0.7 };
 const STARS_PER_LEVEL = 3;
 
-/** What the map shows of the player's progress. */
 export interface MapProgress {
 	readonly next: number;
 	stars(level: number): number;
 }
 
-/** A group of objects shown or hidden together while it is near the view. */
 export interface Block {
 	readonly top: number;
 	readonly bottom: number;
 	readonly object: GameObjects.Container | GameObjects.Image;
 }
 
-/** The painted background, as tiles stacked over the world and a margin, each a block. */
 export function drawBackground(scene: Scene): Block[] {
 	const tile = scene.textures.getFrame(MAP_BG_IMAGE.key).height * BG_SCALE;
 	const count = Math.ceil((WORLD_HEIGHT + BG_BLEED * 2) / tile);
@@ -58,7 +54,6 @@ export function drawBackground(scene: Scene): Block[] {
 	});
 }
 
-/** The stones of the gaps that start in this segment's nodes, as one container. */
 export function drawPath(scene: Scene, segment: number): GameObjects.Container {
 	const box = scene.add.container(0, 0).setDepth(DEPTH.path);
 	for (const id of segmentIds(segment)) {
@@ -71,7 +66,6 @@ export function drawPath(scene: Scene, segment: number): GameObjects.Container {
 	return box;
 }
 
-/** The nodes of a segment with their shadows, numbers and stars, as one container. */
 export function drawNodes(
 	scene: Scene,
 	segment: number,
@@ -113,7 +107,6 @@ function label(scene: Scene, x: number, y: number, text: string, size: number): 
 	});
 }
 
-/** The level number on an open node, and, once cleared, the three star slots with the earned ones lit. */
 function levelMarks(
 	scene: Scene,
 	id: number,

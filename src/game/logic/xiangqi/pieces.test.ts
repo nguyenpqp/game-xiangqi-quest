@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { legalMoves, moveKey, parseFen, parseMoveKey, START_FEN } from './index';
 
-/** Legal moves as sorted ICCS keys; `from` is an ICCS square such as `"e4"`. */
 function keys(fen: string, from?: string): string[] {
 	const pos = parseFen(fen);
 	const sq = from === undefined ? undefined : parseMoveKey(`${from}${from}`).from;

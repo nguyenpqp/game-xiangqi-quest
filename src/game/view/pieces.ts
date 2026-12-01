@@ -9,9 +9,7 @@ const CENTRE = SIZE / 2;
 const FACE_R = 52;
 /** Half the height of a character glyph at scale 1 (the glyphs span about 65 to 89 px). */
 const GLYPH_HALF = 39;
-/** Gap between the glyph and the rim when the character sits at the bottom. */
 const BOTTOM_GAP = 7;
-/** How far the icon lifts to clear a character at the bottom. */
 const ICON_LIFT = 8;
 const SIDES: readonly Side[] = ['red', 'black'];
 const KINDS: readonly Kind[] = [

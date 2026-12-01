@@ -18,7 +18,6 @@ async function boot() {
 	return { run, round };
 }
 
-/** The bot's reply, or a red move by a piece other than the chariot, which leaves the goal unmet. */
 function waste(state: RoundState): RoundState {
 	const { position, history } = state;
 	if (position.turn === 'black') {
