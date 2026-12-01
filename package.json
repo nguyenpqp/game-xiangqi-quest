@@ -12,7 +12,8 @@
 		"test": "vitest run",
 		"lint": "biome check . && oxlint .",
 		"build": "nibi build . && vite build --outDir web-dist --emptyOutDir",
-		"pack-assets": "nibble-build pack-assets"
+		"pack-assets": "nibble-build pack-assets",
+		"levels": "tsc -p scripts/levels && vitest run --config scripts/levels/vitest.config.ts && node --import ./scripts/levels/hooks.ts scripts/levels/main.ts && biome format --write src/game/config/levels"
 	},
 	"dependencies": {
 		"nibi": "0.10.1",
