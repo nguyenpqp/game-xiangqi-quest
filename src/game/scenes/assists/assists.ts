@@ -144,7 +144,11 @@ export class Assists {
 		return boosterButton(this.scene, id, {
 			boosters: this.ctx.boosters,
 			icon: BOOSTER_ICONS[id],
-			use,
+			// A booster tap is input; without this the idle hint never came back after an Undo in `pnpm dev`.
+			use: () => {
+				this.input();
+				use();
+			},
 			canUse,
 		});
 	}
