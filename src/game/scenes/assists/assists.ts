@@ -43,7 +43,8 @@ export class Assists {
 	private readonly hand: TutorialHand | null;
 	private pending: { run: BotRun; show: Show } | null = null;
 	private found: { move: Move; show: Show } | null = null;
-	private marks: Phaser.GameObjects.GameObject[] = [];
+	private hintMarks: Phaser.GameObjects.GameObject[] = [];
+	private scanMarks: Phaser.GameObjects.GameObject[] = [];
 
 	private readonly scene: Phaser.Scene;
 	private readonly ctx: AssistContext;
@@ -91,8 +92,8 @@ export class Assists {
 		this.found = { move, show };
 		if (show === 'arrow') {
 			playSfx(SFX.hint);
-			this.marks.push(...drawArrow(this.scene, move, this.top));
-		} else if (show === 'ring') this.marks.push(pulseRing(this.scene, move.from, this.top));
+			this.hintMarks = drawArrow(this.scene, move, this.top);
+		} else if (show === 'ring') this.hintMarks = [pulseRing(this.scene, move.from, this.top)];
 		else this.hand?.loopTap(pointOf(move.from, this.top));
 	}
 
@@ -129,6 +130,7 @@ export class Assists {
 			hint: this.found?.move ?? null,
 			searching: this.pending !== null,
 			scan: scan(position),
+			marks: { hint: this.hintMarks.length, scan: this.scanMarks.length },
 		};
 	}
 
@@ -159,28 +161,39 @@ export class Assists {
 		this.onRedTurn();
 	}
 
+	/** Scan marks stay until the next move, beside a Hint arrow or the idle ring. */
 	private useScan(): void {
-		this.clear();
-		this.marks = drawScan(this.scene, scan(this.host.state().position), this.top);
+		destroy(this.scanMarks);
+		this.scanMarks = drawScan(this.scene, scan(this.host.state().position), this.top);
 	}
 
 	/** Starts the hint search; false when red cannot move now, for the idle hint to wait. */
 	private find(show: Show): void | false {
 		if (this.host.locked() || (show === 'ring' && (this.found || this.pending))) return false;
-		this.clear();
+		this.clearHint();
 		this.pending = { run: startHint(this.host.state()), show };
 	}
 
 	/** Input clears the idle ring only: a Hint or guidance stays until the move. */
 	private clearRing(): void {
-		if ((this.found ?? this.pending)?.show === 'ring') this.clear();
+		if ((this.found ?? this.pending)?.show === 'ring') this.clearHint();
 	}
 
 	private clear(): void {
-		for (const mark of this.marks) mark.destroy();
-		this.marks = [];
+		this.clearHint();
+		destroy(this.scanMarks);
+		this.scanMarks = [];
+	}
+
+	private clearHint(): void {
+		destroy(this.hintMarks);
+		this.hintMarks = [];
 		this.pending = null;
 		this.found = null;
 		this.hand?.stopLoop();
 	}
 }
+
+const destroy = (marks: readonly Phaser.GameObjects.GameObject[]): void => {
+	for (const mark of marks) mark.destroy();
+};
