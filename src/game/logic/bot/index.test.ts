@@ -43,13 +43,17 @@ describe('fight', () => {
 });
 
 describe('flee', () => {
-	it('moves an attacked piece to a square the other side does not attack', () => {
+	// a5a0 would also be safe, but it takes the red chariot: a fleeing bot only runs.
+	it('moves an attacked piece to a safe square, and takes nothing', () => {
 		const pos = parseFen(CHARIOT_ATTACKED);
 		for (const seed of [1, 2, 3, 4, 5]) {
-			const after = applyMove(pos, chooseMoveSync(levelOf('flee'), pos, [], { seed })).position;
+			const { position: after, captured } = applyMove(
+				pos,
+				chooseMoveSync(levelOf('flee'), pos, [], { seed }),
+			);
 			const attacked = attackedBy(after, 'red');
 			const exposed = after.board.some((p, sq) => p?.side === 'black' && attacked.has(sq));
-			expect(exposed, `seed ${seed}`).toBe(false);
+			expect([exposed, captured], `seed ${seed}`).toEqual([false, null]);
 		}
 	});
 });

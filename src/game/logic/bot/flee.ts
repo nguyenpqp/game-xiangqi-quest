@@ -2,11 +2,14 @@ import { applyMove, attackedBy, legalMoves, type Move, opponent, type Position }
 import { pieceValue } from './eval';
 import type { BotRun } from './search';
 
-/** The value of the mover's pieces that the other side attacks once `move` is played. */
+/**
+ * The value of the mover's pieces that the other side attacks once `move` is played, plus 1 for a
+ * capture: of two equally safe moves, a fleeing bot does not take a piece.
+ */
 function danger(pos: Position, move: Move): number {
-	const after = applyMove(pos, move).position;
+	const { position: after, captured } = applyMove(pos, move);
 	const attacked = attackedBy(after, opponent(pos.turn));
-	let total = 0;
+	let total = captured ? 1 : 0;
 	for (const sq of attacked) {
 		const p = after.board[sq];
 		if (p && p.side === pos.turn) total += pieceValue(p, sq);
