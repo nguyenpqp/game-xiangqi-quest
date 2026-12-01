@@ -1,7 +1,7 @@
 import type { GameContext, LevelRound } from '@zp/nibble';
 import { applyHostCamera } from '@zp/nibble/library/platform';
 import { type GameObjects, Scene } from 'phaser';
-import { type Level, levelById, sagaLevels } from '../config';
+import { type Level, sagaLevels } from '../config';
 import { t } from '../i18n';
 import { type BotRun, createBot } from '../logic/bot';
 import { playMove, type RoundState, revive, startRound } from '../logic/round-state';
@@ -13,8 +13,9 @@ import type { AssistContext } from './assists/round-assists';
 import { drawBackground, drawBoard, drawInfo, drawSelection } from './board-draw';
 import { PieceLayer } from './board-pieces';
 import { installDebugHook } from './debug-hook';
+import { playableLevel } from './level-route';
 import { reportVerdict } from './round-report';
-import { SCENE_BOARD } from './scene-keys';
+import { SCENE_BOARD, SCENE_MAP } from './scene-keys';
 
 /** Nodes the bot searches per frame: jitless V8 runs about 13–25 nodes per ms. */
 const BOT_NODES_PER_FRAME = 30;
@@ -48,7 +49,7 @@ export class BoardScene extends Scene {
 	/** Phaser reuses the scene on Replay and Next, so every field is rebuilt here. */
 	create(data: { readonly level?: number } = {}): void {
 		applyHostCamera(this);
-		this.level = levelById(data.level ?? 1) ?? (sagaLevels[0] as Level);
+		this.level = playableLevel(data.level ?? 1) ?? (sagaLevels[0] as Level);
 		this.state = startRound(this.level);
 		this.bot = null;
 		this.animating = false;
@@ -77,6 +78,7 @@ export class BoardScene extends Scene {
 		this.round = this.ctx.begin({
 			level: this.level.id,
 			play: (level) => this.scene.restart({ level }),
+			home: () => this.scene.start(SCENE_MAP),
 			busy: () => this.busy(),
 		});
 		this.assists = new Assists(this, this.ctx, this.round, this.level, this.top, {
