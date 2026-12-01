@@ -1,1 +1,1 @@
-export const SCENE_GAME = 'game';
+export const SCENE_BOARD = 'board';

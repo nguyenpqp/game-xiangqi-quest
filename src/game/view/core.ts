@@ -1,7 +1,7 @@
 import { type HapticStep, Vibration, type VibrationType } from '@zp/nibble/library/platform';
 import { Sound } from '@zp/nibble/sound';
 import type Phaser from 'phaser';
-import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../config/game-config';
+import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../config';
 
 /**
  * SFX go through the kit's `Sound`, which honours the Sound toggle and Nibi's audio node quota. `Sound` uses the

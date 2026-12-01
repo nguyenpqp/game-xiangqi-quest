@@ -12,7 +12,6 @@ const LAYERS: Record<string, number> = {
 	'src/game/logic/bot': 2,
 	'src/game/logic/round-state': 3,
 	'src/game/logic/assist': 3,
-	'src/game/logic/round.ts': 3, // template round logic; T04 replaces it with logic/round-state
 	'src/game/persistence': 4,
 	'src/game/view': 5,
 	'src/game/scenes': 6,
@@ -24,17 +23,8 @@ const SAME_LAYER_ALLOWED = new Set(['src/game/logic/assist -> src/game/logic/rou
 
 /** Deep imports the template shipped with; T04 moves these callers onto each module's index.ts. */
 const DEEP_ALLOWED = new Set([
-	'src/game.ts -> src/game/config/game-config.ts',
 	'src/game.ts -> src/game/persistence/profile.ts',
-	'src/game.ts -> src/game/scenes/game-scene.ts',
-	'src/game.ts -> src/game/view/art.ts',
-	'src/game.ts -> src/game/view/audio.ts',
 	'src/game/persistence/profile.test.ts -> src/game/config/game-config.ts',
-	'src/game/scenes/game-scene.ts -> src/game/config/game-config.ts',
-	'src/game/scenes/game-scene.ts -> src/game/persistence/profile.ts',
-	'src/game/scenes/game-scene.ts -> src/game/view/art.ts',
-	'src/game/scenes/game-scene.ts -> src/game/view/core.ts',
-	'src/game/view/core.ts -> src/game/config/game-config.ts',
 ]);
 
 interface Edge {
