@@ -1,4 +1,4 @@
-import type { Level } from '../../config';
+import type { Goal, Level } from '../../config';
 import { type Capture, goalMet } from '../goal';
 import {
 	applyMove,
@@ -18,6 +18,8 @@ interface Snapshot {
 	readonly history: readonly MoveKey[];
 	readonly captures: readonly Capture[];
 	readonly lastMove: Move | null;
+	/** The level's goal; a capture goal's square follows the marked piece when black moves it. */
+	readonly goal: Goal;
 }
 
 export interface RoundState extends Snapshot {
@@ -39,6 +41,7 @@ export function startRound(level: Level): RoundState {
 		history: [],
 		captures: [],
 		lastMove: null,
+		goal: level.goal,
 		redMoves: 0,
 		undo: [],
 		hintUsed: false,
@@ -56,6 +59,7 @@ export function playMove(state: RoundState, move: Move): RoundState {
 		position,
 		captures,
 		lastMove: move,
+		goal: followTarget(state.goal, move),
 		history: [...state.history, moveKey(move)],
 		movesLeft: red ? state.movesLeft - 1 : state.movesLeft,
 		redMoves: red ? state.redMoves + 1 : state.redMoves,
@@ -63,8 +67,18 @@ export function playMove(state: RoundState, move: Move): RoundState {
 	};
 }
 
-function snapshot({ position, movesLeft, history, captures, lastMove }: RoundState): Snapshot {
-	return { position, movesLeft, history, captures, lastMove };
+const followTarget = (goal: Goal, { from, to }: Move): Goal =>
+	goal.type === 'capture' && goal.square === from ? { ...goal, square: to } : goal;
+
+function snapshot({
+	position,
+	movesLeft,
+	history,
+	captures,
+	lastMove,
+	goal,
+}: RoundState): Snapshot {
+	return { position, movesLeft, history, captures, lastMove, goal };
 }
 
 /** Takes back the last red move and any black reply to it; the moves it cost come back. */
@@ -75,8 +89,8 @@ export function undo(state: RoundState): RoundState {
 }
 
 export function verdict(state: RoundState): Verdict {
-	const { level, position, lastMove, captures } = state;
-	if (goalMet(level.goal, position, lastMove, captures)) return 'won';
+	const { goal, position, lastMove, captures } = state;
+	if (goalMet(goal, position, lastMove, captures)) return 'won';
 	// A side with no legal move loses in Xiangqi.
 	if (outcome(position)) return position.turn === 'black' ? 'won' : 'mated';
 	return state.movesLeft <= 0 && position.turn === 'black' ? 'outOfMoves' : null;

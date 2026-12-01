@@ -37,6 +37,7 @@ export class BoardScene extends Scene {
 	private marks: GameObjects.GameObject[] = [];
 	private pieces: PieceLayer | null = null;
 	private movesText: GameObjects.Text | null = null;
+	private placeMarker: (goal: RoundState['goal']) => void = () => {};
 	private showIcons: ShowIcons | null = null;
 
 	constructor(ctx: BoardContext) {
@@ -62,7 +63,7 @@ export class BoardScene extends Scene {
 		const infoY = hud.layout().bottom + 30;
 		this.top = infoY + INFO_HEIGHT - 30;
 		this.movesText = drawInfo(this, this.level, infoY);
-		drawBoard(this, this.level, this.top);
+		this.placeMarker = drawBoard(this, this.level, this.top);
 		this.pieces = new PieceLayer(this, this.top, stage);
 		this.pieces.draw(this.state.position);
 		drawCells(this, this.top, (sq) => this.tap(sq));
@@ -134,6 +135,7 @@ export class BoardScene extends Scene {
 		this.state = state;
 		this.select(null);
 		this.pieces?.draw(state.position);
+		this.placeMarker(state.goal);
 		this.showMovesLeft();
 	}
 
@@ -145,6 +147,7 @@ export class BoardScene extends Scene {
 		this.animating = true;
 		this.pieces?.move(move, () => {
 			this.animating = false;
+			this.placeMarker(this.state.goal);
 			playSfx(capture ? SFX.capture : SFX.move);
 			if (inCheck(this.state.position, this.state.position.turn)) playSfx(SFX.check);
 			this.advance();
@@ -180,7 +183,7 @@ export class BoardScene extends Scene {
 			level: this.level.id,
 			fen: toFen(this.state.position),
 			turn: this.state.position.turn,
-			goal: this.level.goal,
+			goal: this.state.goal,
 			movesLeft: this.state.movesLeft,
 			selection: this.selected,
 			pieceStage: this.pieces?.shown.fromLevel,

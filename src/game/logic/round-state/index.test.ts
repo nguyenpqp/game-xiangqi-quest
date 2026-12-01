@@ -93,3 +93,36 @@ describe('the end of the game by Xiangqi rules', () => {
 function positionOf(fen: string): RoundState['position'] {
 	return startRound({ ...level(1), fen: `${fen} - - 0 1` }).position;
 }
+
+const sq = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
+const play = (state: RoundState, keys: string[]): RoundState =>
+	keys.reduce((s, key) => playMove(s, parseMoveKey(key)), state);
+
+const hunt = (fen: string): Level => ({
+	...level(1),
+	fen,
+	goal: { type: 'capture', square: sq('c2') },
+	moveLimit: 5,
+	solution: [],
+});
+
+describe('a capture goal follows the marked piece', () => {
+	// Black may run with the marked piece; the goal must not die on an empty square.
+	it('moves the goal square with the piece, and wins when red takes it there', () => {
+		const fled = play(startRound(hunt('3k5/9/9/9/9/9/9/2n6/9/R3K4 w - - 0 1')), ['a0a1', 'c2b4']);
+		expect(fled.goal).toEqual({ type: 'capture', square: sq('b4') });
+		const won = play(fled, ['a1a4', 'd9d8', 'a4b4']);
+		expect(verdict(won)).toBe('won');
+	});
+
+	it('puts the goal square back on undo', () => {
+		const fled = play(startRound(hunt('3k5/9/9/9/9/9/9/2n6/9/R3K4 w - - 0 1')), ['a0a1', 'c2b4']);
+		expect(undo(fled).goal).toEqual({ type: 'capture', square: sq('c2') });
+	});
+
+	it('is not met when the piece steps onto a square where red took another piece', () => {
+		const state = play(startRound(hunt('3k5/9/9/9/9/9/9/2n6/p8/R3K4 w - - 0 1')), ['a0a1', 'c2a1']);
+		expect(state.goal).toEqual({ type: 'capture', square: sq('a1') });
+		expect(verdict(state)).not.toBe('won');
+	});
+});

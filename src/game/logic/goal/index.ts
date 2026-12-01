@@ -14,8 +14,15 @@ export function goalMet(
 	capturedSoFar: readonly Capture[],
 ): boolean {
 	switch (goal.type) {
-		case 'capture':
-			return capturedSoFar.some((c) => c.square === goal.square && c.piece.side === 'black');
+		case 'capture': {
+			const last = capturedSoFar.at(-1);
+			return (
+				position.turn === 'black' &&
+				lastMove?.to === goal.square &&
+				last?.square === goal.square &&
+				last.piece.side === 'black'
+			);
+		}
 		case 'reach':
 			return lastMove?.to === goal.square && position.board[goal.square]?.side === 'red';
 		case 'check':

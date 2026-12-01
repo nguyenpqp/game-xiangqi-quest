@@ -1,7 +1,7 @@
 import { designView } from '@zp/nibble/library/platform';
 import { makeText } from '@zp/nibble/library/ui';
 import type Phaser from 'phaser';
-import { DESIGN_WIDTH, type Level } from '../config';
+import { DESIGN_WIDTH, type Goal, type Level } from '../config';
 import { t } from '../i18n';
 import type { Move, Square } from '../logic/xiangqi';
 import {
@@ -33,17 +33,23 @@ export function drawBackground(scene: Phaser.Scene): void {
 	bg.setScale(Math.max(view.width / bg.width, view.height / bg.height));
 }
 
-export function drawBoard(scene: Phaser.Scene, level: Level, top: number): void {
+/** Draws the board; returns what moves the goal marker onto a goal's square. */
+export function drawBoard(scene: Phaser.Scene, level: Level, top: number): (goal: Goal) => void {
 	scene.add
 		.image(DESIGN_WIDTH / 2, top, BOARD_IMAGE.key)
 		.setOrigin(0.5, 0)
 		.setScale(BOARD_SCALE)
 		.setDepth(DEPTH.board);
 	if (level.focus) drawFocus(scene, level.focus, top);
-	if (level.goal.type === 'capture' || level.goal.type === 'reach') {
-		const { x, y } = pointOf(level.goal.square, top);
-		scene.add.image(x, y, MARKER_TARGET).setDepth(DEPTH.marker).setName('board.goal');
-	}
+	if (level.goal.type !== 'capture' && level.goal.type !== 'reach') return () => {};
+	const marker = scene.add.image(0, 0, MARKER_TARGET).setDepth(DEPTH.marker).setName('board.goal');
+	const place = (goal: Goal) => {
+		if (goal.type !== 'capture' && goal.type !== 'reach') return;
+		const { x, y } = pointOf(goal.square, top);
+		marker.setPosition(x, y);
+	};
+	place(level.goal);
+	return place;
 }
 
 /** One tap zone per grid point, named `cell.<file>.<rank>`. */
