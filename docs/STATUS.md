@@ -3,7 +3,7 @@
 What is built, what is in progress, and what is open. The decisions behind each part live in
 [SPEC.md](SPEC.md). Update this file in the commit that merges a branch, and when an agent starts or stops.
 
-Last update: 2026-12-02, `feat/curriculum-v3` ready to merge. The merger writes the `main` SHA here.
+Last update: 2026-12-03, `fix/beginner-polish` merged.
 
 ## On main
 
@@ -25,6 +25,7 @@ Last update: 2026-12-02, `feat/curriculum-v3` ready to merge. The merger writes 
 | Rulebook ("Sổ tay luật"): map button, 24 rules with diagrams, replay a learn level; registry `src/game/config/rules.ts` | §9 | check.pin (L73), check.escape (L75) and mate.noMoves (L83) learned and replayed from the Rulebook in the browser |
 | Endless "Tàn cuộc": every even endless level an endgame vs the bot, difficulty 1–5 (bank of 40, `pnpm endgames`), stalemate and mate notes | §8 | Hermes speed unknown (node counts only); in-game Hint on an endgame covered by tests only; existing saves past L101 get new content |
 | "Play the bot": full game vs the bot, 5 difficulties, opens after the Mate-in-1 boss; mode `bot`; level 0 in mode `welcome` (fixes the map locking after a welcome replay) | §8 | Loss and draw not played in the browser; levels 3–5 not played to a result |
+| Beginner polish: pennant inside its target's point, review goal card names its rules, retrace gate (`returnOf`, L33 redone), every vi text translated | §4.3, §5 | |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
