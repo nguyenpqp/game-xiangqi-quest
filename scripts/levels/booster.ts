@@ -1,4 +1,5 @@
 import type { Level } from '../../src/game/config/index.ts';
+import { scan } from '../../src/game/logic/assist/index.ts';
 import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
 import {
 	playMove,
@@ -8,6 +9,7 @@ import {
 } from '../../src/game/logic/round-state/index.ts';
 import {
 	fileOf,
+	type Kind,
 	legalMoves,
 	type Move,
 	moveKey,
@@ -25,6 +27,9 @@ export type BoosterRule = (level: Level) => Pick<Level, 'bait'> | null;
 
 interface Turn {
 	move: Move;
+	reply: Move;
+	/** The bot's reply takes a red piece. */
+	takes: boolean;
 	/** The bot's reply takes the red piece that just moved. */
 	takesMover: boolean;
 	/** Red can still force the goal in the moves left. */
@@ -61,7 +66,8 @@ function firstTurn(level: Level, move: Move): Turn | null {
 		seed: level.id + red.history.length,
 	});
 	const after = playMove(red, reply);
-	return { move, takesMover: reply.to === move.to, canWin: stillWins(after) };
+	const takes = red.position.board[reply.to]?.side === 'red';
+	return { move, reply, takes, takesMover: reply.to === move.to, canWin: stillWins(after) };
 }
 
 const failedTurns = (level: Level, moves: readonly Move[]): Turn[] =>
@@ -87,11 +93,31 @@ export const undoRule: BoosterRule = (level) => {
 	return bait ? { bait: moveKey(bait.move) } : null;
 };
 
-const { hint, undo } = boosters.items;
+/** Attackers a beginner misses: a Horse's jump and a Cannon's shot over a screen. */
+const HIDDEN: readonly Kind[] = ['horse', 'cannon'];
+
+/**
+ * Scan: at the start a black Horse or Cannon attacks a red piece, which Scan marks, and some red first move lets
+ * that attacker take a red piece, after which red cannot win in the moves left.
+ */
+export const scanRule: BoosterRule = (level) => {
+	const start = parseFen(level.fen);
+	const hidden = scan(start).attackers.filter((sq) =>
+		HIDDEN.includes(start.board[sq]?.kind as Kind),
+	);
+	if (hidden.length === 0) return null;
+	const lost = failedTurns(level, legalMoves(start)).some(
+		(t) => t.takes && hidden.includes(t.reply.from),
+	);
+	return lost ? {} : null;
+};
+
+const { hint, undo, scan: scanItem } = boosters.items;
 
 /** The rule a saga level must keep because a booster unlocks on it. */
 export function boosterRuleOf(id: number): BoosterRule | undefined {
 	if (id === hint.unlockAt) return hintRule;
 	if (id === undo.unlockAt) return undoRule;
+	if (id === scanItem.unlockAt) return scanRule;
 	return undefined;
 }

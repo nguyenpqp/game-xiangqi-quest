@@ -1,21 +1,18 @@
 import type { ViewRect } from '@zp/nibble/library/platform';
 import { makeText } from '@zp/nibble/library/ui';
 import { type GameObjects, type Input, type Scene, type Tweens } from 'phaser';
-import { type PieceStage, pieceStage } from '../config';
+import { type Chapter, chapterOf, pieceStage } from '../config';
 import { t } from '../i18n';
+import type { Kind } from '../logic/xiangqi';
 import { bakePieces, pieceFrame } from '../view';
 import { label } from './map-draw';
-import { type Lesson, lessonAfter } from './map-journey';
 import { focusOffset } from './map-layout';
 import { inkRipple, pressSpring, wirePress } from './press-fx';
 
 const DEPTH_CUTSCENE = 20;
-/** The stage ahead: the pan ends on the node `AHEAD` levels after the boss. */
-const AHEAD = 10;
 const MS = { title: 500, pan: 1500, card: 1800, back: 600 } as const;
 const CARD = { width: 580, height: 420, y: 40, fill: 0xf6ecd6, rim: 0x781e14 } as const;
-const PIECE_SIZE = { one: 120, many: 96 } as const;
-const PIECE_GAP = 14;
+const PIECE_SIZE = 120;
 const TEXT_WIDTH = 500;
 const INK = '#3b2416';
 const RED = '#781e14';
@@ -59,11 +56,12 @@ export class BossCutscene {
 			inkRipple(scene, at.x, at.y, RIPPLE_RADIUS, DEPTH_CUTSCENE + 1);
 		});
 		const title = label(scene, 0, -CARD.height / 2 - 70, t('cutscene.cleared'), 52);
-		this.card = drawCard(scene, boss).setAlpha(0).setScale(0.9);
+		const next = chapterOf(boss + 1) as Chapter;
+		this.card = drawCard(scene, next).setAlpha(0).setScale(0.9);
 		const hint = label(scene, 0, CARD.y + CARD.height / 2 + 50, t('cutscene.skip'), 26);
 		wirePress(scene, skip, pressSpring(scene, hint));
 		this.root = scene.add.container(0, 0, [skip, title, this.card, hint]).setDepth(DEPTH_CUTSCENE);
-		this.play(boss);
+		this.play(boss, next.last);
 	}
 
 	/** Keeps the overlay on the view's centre; the map calls it on every scroll. */
@@ -71,7 +69,8 @@ export class BossCutscene {
 		this.root.setPosition(view.x + view.width / 2, view.y + view.height / 2);
 	}
 
-	private play(boss: number): void {
+	/** Pans from `boss` up to `ahead`, the next chapter's boss. */
+	private play(boss: number, ahead: number): void {
 		const from = focusOffset(boss);
 		const camera = { offset: from };
 		const pan = (to: number, duration: number, delay = 0) => ({
@@ -85,7 +84,7 @@ export class BossCutscene {
 		this.scrollTo(from);
 		this.tween = this.scene.tweens.chain({
 			tweens: [
-				pan(focusOffset(boss + AHEAD), MS.pan, MS.title),
+				pan(focusOffset(ahead), MS.pan, MS.title),
 				{
 					targets: this.card,
 					alpha: 1,
@@ -111,10 +110,17 @@ export class BossCutscene {
 	}
 }
 
-/** The paper card: "Next to learn", the pieces of the next stage (or the mate stage's line), their names and rule. */
-function drawCard(scene: Scene, boss: number): GameObjects.Container {
-	const lesson = lessonAfter(boss);
-	const stage = pieceStage(boss + 1);
+/** A check or mate chapter teaches no new piece: the card shows the black General with its title and line. */
+const GOAL_TEXT = {
+	check: { title: 'cutscene.check.title', line: 'cutscene.check' },
+	mate1: { title: 'cutscene.mate.title', line: 'cutscene.mate1' },
+	mate23: { title: 'cutscene.mate.title', line: 'cutscene.mate23' },
+} as const;
+
+/** The paper card: "Next to learn", the chapter's piece (or the black General), its name and rule. */
+function drawCard(scene: Scene, chapter: Chapter): GameObjects.Container {
+	const { topic } = chapter;
+	const stage = pieceStage(chapter.first);
 	bakePieces(scene, stage);
 	const paper = scene.add
 		.rectangle(0, 0, CARD.width, CARD.height, CARD.fill)
@@ -126,40 +132,29 @@ function drawCard(scene: Scene, boss: number): GameObjects.Container {
 		size: 30,
 		color: RED,
 	});
-	const art = pieces(scene, lesson, stage).map((image) => image.setY(-50));
+	const goal = topic in GOAL_TEXT ? GOAL_TEXT[topic as keyof typeof GOAL_TEXT] : null;
+	const piece = goal
+		? ({ side: 'black', kind: 'general' } as const)
+		: ({ side: 'red', kind: topic as Kind } as const);
+	const art = scene.add
+		.image(0, -50, pieceFrame(piece, stage))
+		.setDisplaySize(PIECE_SIZE, PIECE_SIZE);
 	const name = makeText(scene, {
 		x: 0,
 		y: 60,
-		text: lessonTitle(lesson),
+		text: goal ? t(goal.title) : t(`intro.${piece.kind}.title`),
 		size: 40,
 		color: RED,
 		maxWidth: TEXT_WIDTH,
 	});
-	const rule = makeText(scene, { x: 0, y: 110, text: lessonText(lesson), size: 26, color: INK })
+	const rule = makeText(scene, {
+		x: 0,
+		y: 110,
+		text: goal ? t(goal.line) : t(`intro.${piece.kind}.text`),
+		size: 26,
+		color: INK,
+	})
 		.setWordWrapWidth(TEXT_WIDTH)
 		.setOrigin(0.5, 0);
-	return scene.add.container(0, CARD.y, [paper, heading, ...art, name, rule]);
-}
-
-function pieces(scene: Scene, lesson: Lesson, stage: PieceStage): GameObjects.Image[] {
-	const shown = lesson.kinds.length > 0 ? lesson.kinds : (['general'] as const);
-	const side = lesson.kinds.length > 0 ? 'red' : 'black';
-	const size = shown.length > 1 ? PIECE_SIZE.many : PIECE_SIZE.one;
-	const span = shown.length * size + (shown.length - 1) * PIECE_GAP;
-	return shown.map((kind, i) =>
-		scene.add
-			.image(-span / 2 + size / 2 + i * (size + PIECE_GAP), 0, pieceFrame({ side, kind }, stage))
-			.setDisplaySize(size, size),
-	);
-}
-
-function lessonTitle(lesson: Lesson): string {
-	if (lesson.kinds.length === 0) return t('cutscene.mate.title');
-	return lesson.kinds.map((kind) => t(`intro.${kind}.title`)).join(' · ');
-}
-
-function lessonText(lesson: Lesson): string {
-	if (lesson.line) return t(lesson.line);
-	const [only, ...rest] = lesson.kinds;
-	return only && rest.length === 0 ? t(`intro.${only}.text`) : t('cutscene.army');
+	return scene.add.container(0, CARD.y, [paper, heading, art, name, rule]);
 }

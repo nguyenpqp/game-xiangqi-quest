@@ -1,8 +1,8 @@
 import { writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import type { Level } from '../../src/game/config/index.ts';
+import { type Level, SAGA_SIZE } from '../../src/game/config/index.ts';
 import type { Candidate } from './build.ts';
-import { ENDLESS_POOLS, FIRST_ENDLESS_ID, type Job, jobs, SAGA_SIZE } from './plan.ts';
+import { ENDLESS_POOLS, FIRST_ENDLESS_ID, type Job, jobs } from './plan.ts';
 import { collect, createPool, type Pool } from './pool.ts';
 
 const OUT = new URL('../../src/game/config/levels/', import.meta.url);
@@ -63,7 +63,9 @@ ${levels.map((l) => `\t${JSON.stringify(l)},`).join('\n')}
 }
 
 const started = performance.now();
-const pool = createPool();
+// An optional first argument sets the worker count, for a machine that must stay usable.
+const threads = Number(process.argv[2]);
+const pool = createPool(threads > 0 ? threads : undefined);
 try {
 	const { saga, endless } = await generate(pool, jobs());
 	const all = [...saga, ...endless];

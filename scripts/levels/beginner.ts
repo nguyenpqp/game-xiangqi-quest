@@ -1,3 +1,4 @@
+import type { Chapter } from '../../src/game/config/index.ts';
 import {
 	FILES,
 	fileOf,
@@ -10,7 +11,9 @@ import {
 	square,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { homeOf, type Placement, rect } from './board.ts';
-import { DRILLS, type Drill } from './drills.ts';
+import type { Drill } from './drills.ts';
+import { EARLY_DRILLS } from './drills-early.ts';
+import { LATE_DRILLS } from './drills-late.ts';
 import {
 	type Draft,
 	type Focus,
@@ -86,7 +89,8 @@ function drill(d: Drill): Draft {
 		const nextToTarget = d.stuck ? near(aim.t, 1) : undefined;
 		for (let i = 0; i < blackWalls; i++) pieces.push(piece('black', rng.pick(WALLS), nextToTarget));
 		for (let i = 0; i < redWalls; i++) pieces.push(piece('red', rng.pick(WALLS)));
-		for (let i = 0; i < (d.guards ?? 0); i++) pieces.push(piece('black', rng.pick(GUARDS)));
+		const guards = d.guardKinds ?? GUARDS;
+		for (let i = 0; i < (d.guards ?? 0); i++) pieces.push(piece('black', rng.pick(guards)));
 		if (d.goal === 'capture') return { pieces, target: 0 };
 		return d.goal === 'reach' ? { pieces, star: near(aim.t, 4) } : { pieces };
 	};
@@ -139,8 +143,15 @@ function corner({ focus, target, align, teach }: Corner): Draft {
 	};
 }
 
-export function beginnerRecipe(id: number): Draft {
-	const row = CORNERS[id - 1] ?? DRILLS[id];
-	if (!row) throw new Error(`no beginner recipe for level ${id}`);
-	return 'align' in row ? corner(row) : drill(row);
+const DRILLS = { ...EARLY_DRILLS, ...LATE_DRILLS };
+
+/** The lit corners open the saga; then each chapter's drills fill it up to its boss, the last level. */
+export function beginnerRecipe(id: number, chapter: Chapter): Draft {
+	const lit = CORNERS[id - 1];
+	if (lit) return corner(lit);
+	const drills = DRILLS[chapter.topic] ?? [];
+	const offset = chapter.first === 1 ? CORNERS.length : 0;
+	if (drills.length !== chapter.last - chapter.first - offset)
+		throw new Error(`the ${chapter.topic} chapter has ${drills.length} drills for its puzzles`);
+	return drill(drills[id - chapter.first - offset] as Drill);
 }

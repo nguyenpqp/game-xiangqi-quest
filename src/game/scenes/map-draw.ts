@@ -1,12 +1,12 @@
 import { designView } from '@zp/nibble/library/platform';
 import { makeText } from '@zp/nibble/library/ui';
 import { type GameObjects, type Scene } from 'phaser';
+import { isBoss } from '../config';
 import { t } from '../i18n';
 import { MAP_BG_IMAGE } from '../view';
 import {
 	depthOf,
 	ENDLESS_NODE,
-	isBoss,
 	nodePoint,
 	nodeSize,
 	type Point,

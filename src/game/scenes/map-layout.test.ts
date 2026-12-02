@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
+import { isBoss } from '../config';
 import {
 	clampOffset,
 	depthOf,
 	ENDLESS_NODE,
 	focusOffset,
-	isBoss,
 	nodePoint,
 	nodeSize,
 	SAGA_COUNT,
@@ -29,9 +29,9 @@ it('puts the welcome at the bottom and every later node higher, inside the 720 p
 	}
 });
 
-it('marks the bosses 10 to 60 as larger nodes, and the Endless node too', () => {
+it("marks each chapter's boss as a larger node, and the Endless node too", () => {
 	const bosses = Array.from({ length: SAGA_COUNT }, (_, i) => i + 1).filter(isBoss);
-	expect(bosses).toEqual([10, 20, 30, 40, 50, 60]);
+	expect(bosses).toEqual([10, 22, 34, 42, 50, 58, 66, 76, 88, 100]);
 	expect(nodeSize(10)).toBeGreaterThan(nodeSize(9));
 	expect(nodeSize(ENDLESS_NODE)).toBe(nodeSize(10));
 });

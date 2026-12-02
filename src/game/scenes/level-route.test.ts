@@ -24,24 +24,24 @@ it('opens the welcome and level 1 on a fresh save and locks the rest, then opens
 	expect(ctx.progress.stars(1)).toBe(2);
 });
 
-it('opens the Endless node only once level 60 is cleared', async () => {
+it('opens the Endless node only once level 100 is cleared', async () => {
 	const { ctx } = await boot();
 	expect(isOpen(ENDLESS_NODE, ctx.progress.next)).toBe(false);
 	ctx.begin({ level: SAGA_COUNT, play: () => undefined }).win({ stars: 1 });
 	expect(isOpen(ENDLESS_NODE, ctx.progress.next)).toBe(true);
-	expect(levelOfNode(ENDLESS_NODE, ctx.progress.next)).toBe(61);
+	expect(levelOfNode(ENDLESS_NODE, ctx.progress.next)).toBe(101);
 });
 
 it('plays a saga node as its own level and the Endless node as the next walked id', () => {
 	expect(levelOfNode(7, 20)).toBe(7);
-	expect(levelOfNode(ENDLESS_NODE, 62)).toBe(62);
+	expect(levelOfNode(ENDLESS_NODE, 102)).toBe(102);
 });
 
-it('walks the endless bank in order after 60 and starts it again past its end', () => {
+it('walks the endless bank in order after 100 and starts it again past its end', () => {
 	const first = endlessLevels[0];
-	expect(playableLevel(61)).toEqual({ ...first, id: 61 });
-	expect(playableLevel(62)?.fen).toBe(endlessLevels[1]?.fen);
-	const wrap = 61 + endlessLevels.length;
+	expect(playableLevel(101)).toEqual({ ...first, id: 101 });
+	expect(playableLevel(102)?.fen).toBe(endlessLevels[1]?.fen);
+	const wrap = 101 + endlessLevels.length;
 	expect(playableLevel(wrap - 1)?.fen).toBe(endlessLevels.at(-1)?.fen);
 	expect(playableLevel(wrap)?.fen).toBe(first?.fen);
 	expect(playableLevel(wrap)?.id).toBe(wrap);
@@ -49,7 +49,7 @@ it('walks the endless bank in order after 60 and starts it again past its end', 
 
 it('serves the welcome at 0 and the saga as it is, and refuses other ids below 1', () => {
 	expect(playableLevel(1)).toBe(sagaLevels[0]);
-	expect(playableLevel(60)).toBe(sagaLevels[59]);
+	expect(playableLevel(100)).toBe(sagaLevels[99]);
 	expect(playableLevel(0)).toBe(WELCOME_LEVEL);
 	expect(playableLevel(-1)).toBeUndefined();
 	expect(playableLevel(1.5)).toBeUndefined();

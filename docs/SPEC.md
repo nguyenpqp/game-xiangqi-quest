@@ -25,7 +25,7 @@ User:
 - Lose: a level fails when its move limit runs out. One free revive adds 2 moves.
 - Level types: puzzles, plus a Boss level every 10 levels (an endgame played to a finish against the bot).
 - Pieces: illustrated pieces with a small Hán character.
-- Content: 60 levels at first submit, then endless.
+- Content: 100 levels in 10 chapters, each closed by a boss, then endless.
 - Boosters: Hint (arrow to the right move), Undo (one move back, no move cost), Scan (marks pieces under attack and checking pieces).
 - Extras: none.
 - Sound: music and SFX from ZPS AI.
@@ -37,8 +37,8 @@ User:
 - Priority: the friendliest possible game for people who do not know Xiangqi. Players who know it may find the early levels dull; they get the late levels and the endless tail.
 
 Mine (amended after the priority above):
-- Teaching order: L1–3 one Chariot on a small lit corner of the board, one move to capture; L4–9 Chariot on a larger board with blockers; L11–19 Cannon; L21–29 Horse; L31–36 Soldier, Elephant, Advisor, General (flying-general rule); L37–39 give check, no mate; L41–49 mate in 1; L51–59 mate in 2–3. Endless tail: mate in 2–4.
-- Boss at L10, 20, 30: capture every black piece in N moves against a bot that only flees. Boss at L40, 50, 60: a real endgame against a bot that fights back.
+- Teaching order, one chapter per row (`src/game/config/chapters.ts`): Chariot 1–10 (L1–3 on a small lit corner, one move to capture), Cannon 11–22, Horse 23–34, Soldier 35–42, Elephant 43–50, Advisor 51–58, General 59–66 (flying-general rule), Check 67–76, Mate in 1 77–88, Mate in 2–3 89–100. Endless tail from 101: mate in 2–4.
+- The last level of each chapter is its boss: 10, 22, 34, 42, 50, 58, 66 capture every black piece in N moves against a bot that only flees; 76, 88, 100 are a real endgame against a bot that fights back.
 - Goal types: capture the marked piece, reach the marked square, give check, checkmate in N.
 - Tapping a piece shows its legal targets. Only legal moves are possible.
 - First level of each new piece: a kit tutorial with a hand (tap this piece, then this square). The Intro card holds one short line.
@@ -47,7 +47,7 @@ Mine (amended after the priority above):
 - Defender replies in puzzles come from a solution tree stored with the level; off-tree moves get a shallow bounded search.
 - Boss bot: iterative deepening alpha-beta, resumable across frames, with a time budget.
 - Stars: 3 = solved in the minimum moves with no Hint, 2 = solved with no Hint, 1 = solved.
-- Boosters unlock at L2 (Hint), L4 (Undo), L31 (Scan), each granted 3 on unlock, +1 Hint for each new 3-star level.
+- Boosters unlock at L5 (Hint), L8 (Undo), L31 (Scan), each granted 3 on unlock, +1 Hint for each new 3-star level.
 - Endless tail: a pregenerated, verified bank shipped in the build, played in order and then cycled.
 - Execution playbook: Spec build.
 

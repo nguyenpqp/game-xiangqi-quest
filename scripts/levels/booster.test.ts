@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { type Level, levelById } from '../../src/game/config/index.ts';
+import { scan } from '../../src/game/logic/assist/index.ts';
 import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
 import { playMove, startRound, undo } from '../../src/game/logic/round-state/index.ts';
-import { parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
+import { parseFen, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
 import { boosters } from '../../src/game/persistence/boosters.ts';
-import { hintRule, undoRule } from './booster.ts';
+import { hintRule, scanRule, undoRule } from './booster.ts';
 import { jobs } from './plan.ts';
 import { Solver } from './solver.ts';
 import { problemsOf } from './verify.ts';
@@ -65,10 +66,20 @@ describe('the level each booster unlocks on', () => {
 		expect(new Solver(back.goal).wins(back.position, back.movesLeft)).toBe(true);
 	});
 
+	it('unlocks Scan on level 31, the first without free danger squares, where Scan shows a Horse or Cannon lying in wait', () => {
+		expect(boosters.items.scan.unlockAt).toBe(31);
+		const level31 = level(31);
+		const start = parseFen(level31.fen);
+		const kinds = scan(start).attackers.map((sq) => start.board[sq]?.kind);
+		expect(kinds.some((k) => k === 'horse' || k === 'cannon')).toBe(true);
+		expect(scanRule(level31)).toEqual({});
+		expect(problemsOf(level31)).toEqual([]);
+	});
+
 	it('keeps the rule on exactly the unlock slots, so a full rerun keeps it', () => {
 		const ruled = jobs()
 			.filter((j) => j.recipe.booster)
 			.map((j) => j.name);
-		expect(ruled).toEqual(['saga-5', 'saga-8']);
+		expect(ruled).toEqual(['saga-5', 'saga-8', 'saga-31']);
 	});
 });

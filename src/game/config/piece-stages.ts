@@ -1,5 +1,5 @@
 import type { Kind, Side } from '../logic/xiangqi';
-import { sagaLevels } from './levels';
+import { chapterOf } from './chapters';
 import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
 
 /** One look of every piece in a level. */
@@ -26,20 +26,13 @@ export function chapterStage(age: number, length: number): PieceStage {
 	return PIECE_STAGES[Math.min(PIECE_STAGES.length - 1, Math.floor(age / step))] as PieceStage;
 }
 
-/** A chapter opens on each saga level that teaches a piece and runs to the next one, or to the saga's end. */
-const CHAPTER_STARTS = sagaLevels.flatMap((level) => (level.teach ? [level.id] : []));
-
-/** The look of a level id by its place in its chapter; a saga level outside every chapter, and every endless one, is character only. */
+/** The look of a level id by its place in its chapter; endless levels are character only. */
 export function pieceStage(levelId: number): PieceStage {
 	// The welcome, level 0, shows the pictures that the Chariot's chapter opens on.
 	if (levelId < 1) return PICTURE_STAGE;
-	if (levelId > sagaLevels.length) return CHARACTER_ONLY;
-	let chapter = -1;
-	while ((CHAPTER_STARTS[chapter + 1] ?? Infinity) <= levelId) chapter++;
-	const start = CHAPTER_STARTS[chapter];
-	if (start === undefined) return CHARACTER_ONLY;
-	const end = CHAPTER_STARTS[chapter + 1] ?? sagaLevels.length + 1;
-	return chapterStage(levelId - start, end - start);
+	const chapter = chapterOf(levelId);
+	if (!chapter) return CHARACTER_ONLY;
+	return chapterStage(levelId - chapter.first, chapter.last - chapter.first + 1);
 }
 
 /** Layer-image px between the illustration's ink and the character's ink. */

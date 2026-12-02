@@ -10,6 +10,7 @@ import {
 	parseMoveKey,
 	rankOf,
 } from '../../logic/xiangqi';
+import { CHAPTERS, chapterOn, SAGA_SIZE } from '../chapters';
 import type { Level } from '../level-types';
 import { endlessLevels, levelById, sagaLevels } from './index';
 
@@ -31,13 +32,14 @@ function redMovers(level: Level): Kind[] {
 }
 
 describe('level bank', () => {
-	it('numbers the saga 1..60 and continues the endless bank from 61, so level ids map to slots', () => {
-		expect(sagaLevels.map((l) => l.id)).toEqual(Array.from({ length: 60 }, (_, i) => i + 1));
+	it('numbers the saga 1..100 and continues the endless bank from 101, so level ids map to slots', () => {
+		expect(SAGA_SIZE).toBe(100);
+		expect(sagaLevels.map((l) => l.id)).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
 		expect(endlessLevels.length).toBeGreaterThanOrEqual(200);
-		expect(endlessLevels.map((l) => l.id)).toEqual(endlessLevels.map((_, i) => 61 + i));
+		expect(endlessLevels.map((l) => l.id)).toEqual(endlessLevels.map((_, i) => 101 + i));
 		for (const level of all) expect(levelById(level.id)).toBe(level);
 		expect(levelById(0)).toBeUndefined();
-		expect(levelById(61 + endlessLevels.length)).toBeUndefined();
+		expect(levelById(101 + endlessLevels.length)).toBeUndefined();
 	});
 
 	it('never repeats a position', () => {
@@ -56,25 +58,34 @@ describe('level bank', () => {
 		}
 	});
 
-	it('gives beginners two spare moves to 30, then one; fight bosses three', () => {
+	it('gives two spare moves through the Horse chapter (34), then one; later bosses three', () => {
 		for (const level of all) {
-			const slack = level.id <= 30 ? 2 : level.kind === 'boss' ? 3 : 1;
+			const slack = level.id <= 34 ? 2 : level.kind === 'boss' ? 3 : 1;
 			expect(level.moveLimit, `level ${level.id}`).toBe(level.minMoves + slack);
 		}
 	});
 
-	it('closes each block of ten with a boss: chase down every piece to 30, then a real mate', () => {
+	it('closes each chapter with a boss: chase down every piece before check is taught, then a real mate', () => {
+		expect(CHAPTERS.map((c) => [c.topic, c.first, c.last])).toEqual([
+			['chariot', 1, 10],
+			['cannon', 11, 22],
+			['horse', 23, 34],
+			['soldier', 35, 42],
+			['elephant', 43, 50],
+			['advisor', 51, 58],
+			['general', 59, 66],
+			['check', 67, 76],
+			['mate1', 77, 88],
+			['mate23', 89, 100],
+		]);
 		const bosses = sagaLevels
 			.filter((l) => l.kind === 'boss')
 			.map((l) => [l.id, l.goal.type, l.bot]);
-		expect(bosses).toEqual([
-			[10, 'captureAll', 'flee'],
-			[20, 'captureAll', 'flee'],
-			[30, 'captureAll', 'flee'],
-			[40, 'mate', 'fight'],
-			[50, 'mate', 'fight'],
-			[60, 'mate', 'fight'],
-		]);
+		expect(bosses).toEqual(
+			CHAPTERS.map((c) =>
+				c.last < 67 ? [c.last, 'captureAll', 'flee'] : [c.last, 'mate', 'fight'],
+			),
+		);
 		for (const level of all.filter((l) => l.kind === 'puzzle')) expect(level.bot).toBe('line');
 	});
 
@@ -94,27 +105,28 @@ describe('level bank', () => {
 		}
 	});
 
-	it('teaches one piece per block: only that piece moves for red', () => {
-		const blocks: [number, number, Kind][] = [
-			[1, 9, 'chariot'],
-			[11, 19, 'cannon'],
-			[21, 29, 'horse'],
-			[31, 32, 'soldier'],
-			[33, 33, 'elephant'],
-			[34, 34, 'advisor'],
-			[35, 35, 'general'],
-		];
-		for (const [from, to, kind] of blocks) {
-			for (const level of puzzles(from, to)) {
-				expect(new Set(redMovers(level)), `level ${level.id}`).toEqual(new Set([kind]));
+	it('teaches one piece per chapter: only that piece moves for red, flying-general levels aside', () => {
+		const flying = [61, 63, 65];
+		for (const topic of [
+			'chariot',
+			'cannon',
+			'horse',
+			'soldier',
+			'elephant',
+			'advisor',
+			'general',
+		] as const) {
+			const { first, last } = chapterOn(topic);
+			for (const level of puzzles(first, last).filter((l) => !flying.includes(l.id))) {
+				expect(new Set(redMovers(level)), `level ${level.id}`).toEqual(new Set([topic]));
 				expect(['capture', 'reach'], `level ${level.id}`).toContain(level.goal.type);
 			}
 		}
 	});
 
 	// The general's own rule: a piece alone between the generals cannot leave their file.
-	it('level 36 pins its target with the flying-general rule', () => {
-		const level = levelById(36) as Level;
+	it.each([61, 63, 65])('level %i pins its target with the flying-general rule', (id) => {
+		const level = levelById(id) as Level;
 		const pos = parseFen(level.fen);
 		const target = level.goal.type === 'capture' ? level.goal.square : -1;
 		const onFile = pos.board.flatMap((p, sq) => (p && fileOf(sq) === fileOf(target) ? [sq] : []));
@@ -130,25 +142,25 @@ describe('level bank', () => {
 		expect(flees).toBe(false);
 	});
 
-	it('sets teach on the first level of each new piece and nowhere else', () => {
+	it('sets teach on the first level of each piece chapter and nowhere else', () => {
 		const taught = sagaLevels.filter((l) => l.teach).map((l) => [l.id, l.teach]);
 		expect(taught).toEqual([
 			[1, 'chariot'],
 			[11, 'cannon'],
-			[21, 'horse'],
-			[31, 'soldier'],
-			[33, 'elephant'],
-			[34, 'advisor'],
-			[35, 'general'],
+			[23, 'horse'],
+			[35, 'soldier'],
+			[43, 'elephant'],
+			[51, 'advisor'],
+			[59, 'general'],
 		]);
 		expect(endlessLevels.some((l) => l.teach || l.focus)).toBe(false);
 	});
 
-	it('asks for a check on 37–39, mate in 1 on 41–49 and mate in 2–3 on 51–59', () => {
-		for (const level of puzzles(37, 39)) expect(level.goal.type).toBe('check');
-		for (const level of puzzles(41, 49))
+	it('asks for a check on 67–75, mate in 1 on 77–87 and mate in 2–3 on 89–99', () => {
+		for (const level of puzzles(67, 75)) expect(level.goal.type).toBe('check');
+		for (const level of puzzles(77, 87))
 			expect([level.goal.type, level.minMoves]).toEqual(['mate', 1]);
-		for (const level of puzzles(51, 59)) {
+		for (const level of puzzles(89, 99)) {
 			expect(level.goal.type).toBe('mate');
 			expect(level.minMoves).toBeGreaterThanOrEqual(2);
 			expect(level.minMoves).toBeLessThanOrEqual(3);

@@ -7,7 +7,7 @@ listing:
     description: "Xiangqi Quest teaches Chinese chess (Xiangqi) to players who have never played it. Each level gives you a goal and a few moves: capture a piece, reach a point, give check or checkmate the black General. Tap a piece to see where it can go. New pieces arrive one at a time with a short guide, and every tenth level is a boss level against the computer. The pieces start as pictures and slowly turn into real Hán characters, so by the end you can read a real board."
     features:
       - "Learn from zero: one new piece at a time, each with a short guide"
-      - "60 levels where every puzzle is checked for a solution, then an endless run of checkmate puzzles"
+      - "100 levels where every puzzle is checked for a solution, then an endless run of checkmate puzzles"
       - "Hint, Undo and Scan help you when you are stuck"
       - "Pieces change from pictures to real Hán characters as you play"
     loadingTips:

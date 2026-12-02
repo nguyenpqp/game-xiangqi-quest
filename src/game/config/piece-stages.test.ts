@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Kind, Side } from '../logic/xiangqi';
+import { CHAPTERS } from './chapters';
 import { sagaLevels } from './levels';
 import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
 import {
@@ -56,10 +57,11 @@ describe('pieceStage', () => {
 		expect(PICTURE_STAGE.iconShare).toBe(Math.max(...PIECE_STAGES.map((s) => s.iconShare)));
 	});
 
-	it('opens every new piece on the largest picture, so the player meets it by its picture', () => {
+	it('opens every new piece, and every check and mate chapter, on the largest picture', () => {
 		for (const level of sagaLevels.filter((l) => l.teach)) {
 			expect(pieceStage(level.id), `L${level.id}`).toBe(PICTURE_STAGE);
 		}
+		for (const { first } of CHAPTERS) expect(pieceStage(first), `L${first}`).toBe(PICTURE_STAGE);
 	});
 
 	it('splits a chapter into four equal steps of a quarter of its length, the last look taking the rest', () => {
@@ -69,18 +71,16 @@ describe('pieceStage', () => {
 	});
 
 	it('only shrinks the picture inside a chapter, and ends a chapter of 4 or more levels on the character alone', () => {
-		const starts = sagaLevels.filter((l) => l.teach).map((l) => l.id);
-		starts.forEach((start, i) => {
-			const end = (starts[i + 1] ?? sagaLevels.length + 1) - 1;
-			for (let id = start + 1; id <= end; id++) {
+		for (const { first, last } of CHAPTERS) {
+			for (let id = first + 1; id <= last; id++) {
 				expect(shareOf(id), `L${id}`).toBeLessThanOrEqual(shareOf(id - 1));
 			}
-			expect(end - start + 1 < 4 || shareOf(end) === 0, `L${end}`).toBe(true);
-		});
+			expect(shareOf(last), `L${last}`).toBe(0);
+		}
 	});
 
 	it('ends the saga and the endless tail on the character alone', () => {
-		expect([60, 61, 500].map(shareOf)).toEqual([0, 0, 0]);
+		expect([100, 101, 500].map(shareOf)).toEqual([0, 0, 0]);
 	});
 });
 

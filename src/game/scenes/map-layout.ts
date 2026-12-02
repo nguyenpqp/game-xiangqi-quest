@@ -1,8 +1,8 @@
-import { DESIGN_HEIGHT, WELCOME_LEVEL } from '../config';
+import { DESIGN_HEIGHT, isBoss, SAGA_SIZE, WELCOME_LEVEL } from '../config';
 
-/** The welcome's node 0 below level 1, saga levels 1..60, then one Endless node above level 60 on the same path. */
+/** The welcome's node 0 below level 1, saga levels 1..SAGA_COUNT, then one Endless node above the last one on the same path. */
 export const WELCOME_NODE = WELCOME_LEVEL.id;
-export const SAGA_COUNT = 60;
+export const SAGA_COUNT = SAGA_SIZE;
 export const ENDLESS_NODE = SAGA_COUNT + 1;
 /** Levels per culling segment: a segment is built as one unit and shown only near the view. */
 const SEGMENT = 5;
@@ -42,10 +42,6 @@ function curve(u: number): Point {
 
 export function nodePoint(id: number): Point {
 	return curve(id);
-}
-
-export function isBoss(id: number): boolean {
-	return id >= 1 && id <= SAGA_COUNT && id % 10 === 0;
 }
 
 /** The node's width at depth 1; draw it at `nodeSize(id) * depthOf(id)`. */

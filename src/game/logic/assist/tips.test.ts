@@ -59,7 +59,7 @@ function shown(rules: RoundTipRules): string[] {
 
 // A beginner must hear what went wrong as it happens, and what to do about it.
 describe('the round tips', () => {
-	const mateIn2 = levelById(61) as Level;
+	const mateIn2 = levelById(101) as Level;
 	const black = { ...IN_CHECK, turn: 'black' as const };
 	const takesChariot = { from: at('e2'), to: at('a2') };
 
@@ -94,7 +94,7 @@ describe('the round tips', () => {
 
 // "Can't win" must be proven: a false alarm sends a player who could still win back to Undo.
 describe('the off-track check', () => {
-	const mateIn2 = levelById(61) as Level;
+	const mateIn2 = levelById(101) as Level;
 
 	it('finds the win that takes every move left, past the hint search depth', () => {
 		expect(track(offLine(mateIn2, 2))).toBe('win');

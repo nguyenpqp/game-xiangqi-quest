@@ -1,4 +1,5 @@
-import type { Kind } from '../../src/game/logic/xiangqi/index.ts';
+import type { Topic } from '../../src/game/config/index.ts';
+import type { Kind, Square } from '../../src/game/logic/xiangqi/index.ts';
 import { BLACK_HALF, rect } from './board.ts';
 import { type Draft, generals, type Layout, piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
@@ -29,26 +30,67 @@ interface BossSpec {
 	goal: 'captureAll' | 'mate';
 	red: Kind[];
 	black: Kind[];
+	/** Where the black pieces stand; anywhere their kind may by default. */
+	blackArea?: readonly Square[];
+	/** Red kinds the solution must move; `red` by default. */
+	uses?: Kind[];
 	moves: readonly [number, number];
 }
 
-const BOSSES: Record<number, BossSpec> = {
-	10: { goal: 'captureAll', red: ['chariot'], black: ['soldier', 'soldier'], moves: [4, 6] },
-	20: {
+/** Red's half: black invaders the home pieces can reach. */
+const RED_HALF = rect(0, 8, 5, 9);
+
+/**
+ * Each chapter's boss. Before check is taught a boss chases black pieces down (a mate is a check), with the chapter's
+ * piece in the solution; from the Check chapter on, a real endgame.
+ */
+const BOSSES: Record<Topic, BossSpec> = {
+	chariot: { goal: 'captureAll', red: ['chariot'], black: ['soldier', 'soldier'], moves: [4, 6] },
+	cannon: {
 		goal: 'captureAll',
 		red: ['cannon', 'chariot'],
 		black: ['soldier', 'elephant'],
 		moves: [4, 6],
 	},
-	30: {
+	horse: {
 		goal: 'captureAll',
 		red: ['horse', 'chariot'],
 		black: ['soldier', 'advisor'],
 		moves: [4, 6],
 	},
-	40: { goal: 'mate', red: ['chariot'], black: ['advisor', 'elephant'], moves: [4, 7] },
-	50: { goal: 'mate', red: ['chariot', 'horse'], black: ['advisor', 'advisor'], moves: [5, 7] },
-	60: {
+	soldier: {
+		goal: 'captureAll',
+		red: ['soldier', 'soldier', 'chariot'],
+		black: ['soldier', 'horse'],
+		blackArea: BLACK_HALF,
+		uses: ['soldier'],
+		moves: [4, 6],
+	},
+	elephant: {
+		goal: 'captureAll',
+		red: ['elephant', 'chariot'],
+		black: ['soldier', 'horse'],
+		blackArea: RED_HALF,
+		moves: [4, 6],
+	},
+	advisor: {
+		goal: 'captureAll',
+		red: ['advisor', 'chariot'],
+		black: ['soldier', 'cannon'],
+		blackArea: RED_HALF,
+		moves: [4, 6],
+	},
+	general: {
+		goal: 'captureAll',
+		red: ['horse', 'chariot'],
+		black: ['soldier', 'soldier'],
+		blackArea: rect(2, 6, 6, 9),
+		uses: ['general', 'chariot'],
+		moves: [4, 6],
+	},
+	check: { goal: 'mate', red: ['chariot'], black: ['advisor', 'elephant'], moves: [4, 7] },
+	mate1: { goal: 'mate', red: ['chariot', 'horse'], black: ['advisor', 'advisor'], moves: [5, 7] },
+	mate23: {
 		goal: 'mate',
 		red: ['chariot', 'cannon'],
 		black: ['advisor', 'advisor', 'elephant'],
@@ -56,9 +98,8 @@ const BOSSES: Record<number, BossSpec> = {
 	},
 };
 
-export function bossRecipe(id: number): Draft {
-	const spec = BOSSES[id];
-	if (!spec) throw new Error(`no boss at level ${id}`);
+export function bossRecipe(topic: Topic): Draft {
+	const spec = BOSSES[topic];
 	return {
 		kind: 'boss',
 		goal: spec.goal,
@@ -66,11 +107,11 @@ export function bossRecipe(id: number): Draft {
 			pieces: [
 				...generals(),
 				...spec.red.map((k) => piece('red', k, rng.int(2) ? BLACK_HALF : undefined)),
-				...spec.black.map((k) => piece('black', k)),
+				...spec.black.map((k) => piece('black', k, spec.blackArea)),
 			],
 		}),
 		moves: spec.moves,
-		uses: spec.red,
+		uses: spec.uses ?? spec.red,
 		budget: 600_000,
 	};
 }

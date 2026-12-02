@@ -17,7 +17,7 @@ import { slackOf } from './plan.ts';
 import { BudgetExceeded, type RedFilter, Solver } from './solver.ts';
 
 /**
- * Check is taught at level 37. For saga levels below it whose stored solution has a red move that
+ * Check is taught at TAUGHT_AT, the Check chapter. For saga levels below it whose stored solution has a red move that
  * gives check, finds the shortest win with no red check against every black defence. A puzzle's
  * line moves only the piece kinds its old solution moved, since each block teaches one piece.
  * `--write` stores it in saga.ts (solution, minMoves, moveLimit). Also counts the levels where

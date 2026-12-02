@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { cutsceneSeenId, lessonAfter, markerNode, planJourney, WELCOME_SEEN } from './map-journey';
+import { cutsceneSeenId, markerNode, planJourney, WELCOME_SEEN } from './map-journey';
 import { ENDLESS_NODE, WELCOME_NODE } from './map-layout';
 
 const none = () => false;
@@ -13,8 +13,8 @@ it('walks only when a level opened since the map last showed, never on the first
 	expect(planJourney(5, 8, none).walkFrom).toBe(7);
 });
 
-it('walks onto the Endless node once level 60 is cleared, and no further along the endless tail', () => {
-	expect(planJourney(60, ENDLESS_NODE, none).walkFrom).toBe(60);
+it('walks onto the Endless node once level 100 is cleared, and no further along the endless tail', () => {
+	expect(planJourney(100, ENDLESS_NODE, none).walkFrom).toBe(100);
 	expect(planJourney(ENDLESS_NODE, ENDLESS_NODE + 1, none).walkFrom).toBeNull();
 });
 
@@ -28,16 +28,11 @@ it('plays the boss scene once per boss, only while that boss is the level just c
 	expect(planJourney(9, 10, none).cutscene).toBeNull();
 	// A new player has cleared nothing, though 0 is a multiple of 10.
 	expect(planJourney(null, 1, none).cutscene).toBeNull();
-	// After level 60 the endless tail teaches nothing new.
-	expect(planJourney(60, ENDLESS_NODE, none).cutscene).toBeNull();
-});
-
-it('shows the piece the next stage teaches, and the mate stage lines after levels 40 and 50', () => {
-	expect(lessonAfter(10)).toEqual({ kinds: ['cannon'], line: null });
-	expect(lessonAfter(20)).toEqual({ kinds: ['horse'], line: null });
-	expect(lessonAfter(30).kinds).toEqual(['soldier', 'elephant', 'advisor', 'general']);
-	expect(lessonAfter(40)).toEqual({ kinds: [], line: 'cutscene.mate1' });
-	expect(lessonAfter(50)).toEqual({ kinds: [], line: 'cutscene.mate23' });
+	// Bosses close chapters of 8 to 12 levels, not every tenth level.
+	expect(planJourney(22, 23, none).cutscene).toBe(22);
+	expect(planJourney(20, 21, none).cutscene).toBeNull();
+	// After level 100 the endless tail teaches nothing new.
+	expect(planJourney(100, ENDLESS_NODE, none).cutscene).toBeNull();
 });
 
 it('starts a new player on the welcome node, and leaves it once the welcome or any level is cleared', () => {
