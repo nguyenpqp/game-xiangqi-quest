@@ -6,9 +6,9 @@ import type { ResultHost } from '@zp/nibble';
  * time, so one offer is enough.
  */
 let offer: { readonly level: number; readonly to: number } | null = null;
-let taken = false;
+let pending: number | null = null;
 
-/** The highest open level, when at least one level lies between it and the next one; else null. */
+/** The highest open level, when Next (`won + 1`) does not already open it; else null. */
 export function jumpTarget(won: number, next: number): number | null {
 	return won + 1 < next ? next : null;
 }
@@ -17,7 +17,7 @@ export function jumpTarget(won: number, next: number): number | null {
 export function offerJump(level: number, next: number): void {
 	const to = jumpTarget(level, next);
 	offer = to === null ? null : { level, to };
-	taken = false;
+	pending = null;
 }
 
 /** The level this result's jump button opens, or null when the result has none. */
@@ -29,13 +29,15 @@ export function jumpOf<R>(host: ResultHost<R>): number | null {
 
 /** The button's tap: the kit's Next closes the result and ends the round, then `routeNext` sends it to the jump. */
 export function takeJump<R>(host: ResultHost<R>): void {
-	taken = true;
-	host.actions.find((a) => a.id === 'next')?.run();
+	const next = host.actions.find((a) => a.id === 'next');
+	if (next === undefined) return;
+	pending = jumpOf(host);
+	next.run();
 }
 
 /** The level the result's Next opens: the kit's next one, or the jump's when the player took it. */
 export function routeNext(next: number): number {
-	const to = taken && offer !== null ? offer.to : next;
-	taken = false;
+	const to = pending ?? next;
+	pending = null;
 	return to;
 }

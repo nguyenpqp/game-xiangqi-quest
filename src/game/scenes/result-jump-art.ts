@@ -1,4 +1,5 @@
 import type { ResultHost } from '@zp/nibble';
+import { warmResultPopup } from '@zp/nibble/library/ui';
 import { kitResult, makePressable, makeText } from '@zp/nibble/phaser';
 import type { Scene } from 'phaser';
 import { playSfx, SFX } from '../view';
@@ -11,24 +12,19 @@ const LABEL = { size: 36, color: '#4a2a12' } as const;
 
 function jumpButton<R>(host: ResultHost<R>, scene: Scene, to: number) {
 	const root = scene.add.container(0, 0);
+	const rect = [
+		-BUTTON.width / 2,
+		-BUTTON.height / 2,
+		BUTTON.width,
+		BUTTON.height,
+		BUTTON.radius,
+	] as const;
 	const plate = scene.add
 		.graphics()
 		.fillStyle(PLATE.fill)
-		.fillRoundedRect(
-			-BUTTON.width / 2,
-			-BUTTON.height / 2,
-			BUTTON.width,
-			BUTTON.height,
-			BUTTON.radius,
-		)
+		.fillRoundedRect(...rect)
 		.lineStyle(PLATE.rimWidth, PLATE.rim)
-		.strokeRoundedRect(
-			-BUTTON.width / 2,
-			-BUTTON.height / 2,
-			BUTTON.width,
-			BUTTON.height,
-			BUTTON.radius,
-		);
+		.strokeRoundedRect(...rect);
 	const label = makeText(scene, {
 		text: host.write({ key: 'result.highest', params: { level: to } }),
 		size: LABEL.size,
@@ -56,3 +52,12 @@ export const result = kitResult((host, scene) => {
 	const to = jumpOf(host);
 	return to === null ? {} : { custom: jumpButton(host, scene, to) };
 });
+
+let warmed = false;
+
+/** A `result` part of the game's turns off the kit's own warm-up of the popup, so the map warms it once. */
+export function warmResult(scene: Scene): void {
+	if (warmed) return;
+	warmed = true;
+	warmResultPopup(scene);
+}

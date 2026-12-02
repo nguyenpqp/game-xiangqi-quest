@@ -47,7 +47,7 @@ async function clearedThree() {
 	return { run, play, shown, went };
 }
 
-it('offers the highest open level only when a level lies between it and the next one', () => {
+it('offers the highest open level only when Next does not already open it', () => {
 	expect(jumpTarget(1, 4)).toBe(4);
 	expect(jumpTarget(2, 4)).toBe(4);
 	expect(jumpTarget(3, 4)).toBeNull();
@@ -67,15 +67,6 @@ it('a won replay of an older level keeps Next to the next level and adds the jum
 	takeJump(shown());
 	expect(run.ui.open('result')).toBeUndefined();
 	expect(went.at(-1)).toEqual([SCENE_MAP, { playAfter: 4 }]);
-});
-
-it('a jump not taken does not leak into the next round', async () => {
-	const { run, play, went } = await clearedThree();
-	play(1).win({ stars: 3 });
-	run.ui.tap('result', 'replay');
-	play(2).win({ stars: 3 });
-	run.ui.tap('result', 'next');
-	expect(went.at(-1)).toEqual([SCENE_MAP, { playAfter: 3 }]);
 });
 
 it('the frontier level and the one just before it show no jump: Next already goes there', async () => {

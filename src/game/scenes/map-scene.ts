@@ -12,6 +12,7 @@ import { cutsceneSeenId, type Journey, markerNode, planJourney } from './map-jou
 import { clampOffset, focusOffset, SEGMENT_COUNT, segmentSpan, WELCOME_NODE } from './map-layout';
 import type { StoneTap } from './map-stone';
 import { MapMarker } from './map-walk';
+import { warmResult } from './result-jump-art';
 import { SCENE_BOARD, SCENE_MAP, SCENE_OPENING } from './scene-keys';
 
 const THEN_DELAY_MS = 400;
@@ -88,6 +89,7 @@ export class MapScene extends Scene {
 			if (this.phase === 'idle') this.scrollTo(this.offset + dy);
 		});
 		installDebugHook(this, () => this.describe());
+		warmResult(this);
 	}
 
 	override update(): void {
