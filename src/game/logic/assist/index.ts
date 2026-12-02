@@ -6,7 +6,7 @@ import { standsAttacked } from './hint';
 export { checkAnswers } from './check-answers';
 export { startHint } from './hint';
 export { DANGER_TIP_HOLD_MS, isDangerTip } from './tip-hold';
-export { attackedSquares, RoundTipRules, type Tip, tapTip } from './tips';
+export { attackedSquares, lockedTip, RoundTipRules, type Tip, tapTip } from './tips';
 
 const DANGER_UNTIL = 30;
 const IDLE_HINT_UNTIL = 40;

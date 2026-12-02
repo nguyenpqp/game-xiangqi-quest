@@ -7,8 +7,10 @@ import {
 	type Kind,
 	type Move,
 	type Position,
-	reaches,
+	type Refusal,
+	refusalOf,
 	type Square,
+	safetyRefusals,
 } from '../xiangqi';
 import { startTrackCheck } from './hint';
 import { TipQueue } from './tip-queue';
@@ -23,6 +25,9 @@ const CANT_GO = {
 	soldier: 'assist.cantGo.soldier',
 } as const satisfies Record<Kind, string>;
 
+/** Refusals by a rule the board does not show: each has its own line, `assist.why.<refusal>`. */
+type Why = Exclude<Refusal, 'ownPiece' | 'shape' | 'blocked' | 'palace'>;
+
 /** A tip line with no params; `assist.pieceLost` names the lost piece's kind. */
 export type Tip =
 	| {
@@ -34,23 +39,42 @@ export type Tip =
 				| 'assist.notYours'
 				| 'assist.lastMove'
 				| 'assist.firstMove'
-				| (typeof CANT_GO)[Kind];
+				| (typeof CANT_GO)[Kind]
+				| `assist.why.${Why}`;
 	  }
 	| { readonly key: 'assist.pieceLost'; readonly piece: Kind };
 
 /**
- * The tip for a tap on `sq`, red to move, that neither moves the selected piece nor selects a red piece: a black
- * piece is the opponent's; a square the selected piece's rule cannot reach gets that rule. A square the rule reaches
- * but check forbids points at the check; one a pin forbids gets nothing.
+ * The tip for a tap on `sq`, red to move, that neither moves the selected piece nor selects a red piece: the rule
+ * that refuses the move. In check, a move that leaves the General attacked points at the check; a black piece the
+ * selected kind cannot reach in any way is the opponent's.
  */
 export function tapTip(position: Position, selected: Square | null, sq: Square): Tip | null {
-	const target = position.board[sq];
 	const piece = selected === null ? null : position.board[selected];
-	if (selected !== null && piece && reaches(position, selected, sq)) {
-		return inCheck(position, 'red') ? { key: 'assist.checkTip' } : null;
+	const black = position.board[sq]?.side === 'black';
+	if (selected === null || !piece) return black ? { key: 'assist.notYours' } : null;
+	const why = refusalOf(position, { from: selected, to: sq });
+	switch (why) {
+		case null:
+		case 'ownPiece':
+			return null;
+		case 'selfCheck':
+			return { key: inCheck(position, 'red') ? 'assist.checkTip' : 'assist.why.selfCheck' };
+		case 'shape':
+			return { key: black ? 'assist.notYours' : CANT_GO[piece.kind] };
+		case 'blocked':
+		case 'palace':
+			return { key: CANT_GO[piece.kind] };
+		default:
+			return { key: `assist.why.${why}` };
 	}
-	if (target?.side === 'black') return { key: 'assist.notYours' };
-	return piece ? { key: CANT_GO[piece.kind] } : null;
+}
+
+/** The tip for a tap on a red piece with no legal move, out of check: the General rule that pins it, if one does. */
+export function lockedTip(position: Position, sq: Square): Tip | null {
+	if (inCheck(position, 'red')) return null;
+	const why = safetyRefusals(position, sq)[0]?.why;
+	return why ? { key: `assist.why.${why}` } : null;
 }
 
 /** Squares black attacks that black does not stand on, for the piece-lost flash. */

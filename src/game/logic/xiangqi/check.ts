@@ -26,8 +26,11 @@ const enemyAt = (cells: Cells, sq: Square, enemy: Side, kind: Kind): boolean => 
 	return !!p && p.side === enemy && p.kind === kind;
 };
 
-/** True when `side`'s general on `g` is attacked, or faces the other general on an open file. */
-export function generalAttackedAt(cells: Cells, side: Side, g: Square): boolean {
+/**
+ * True when `side`'s general on `g` is attacked, or faces the other general on an open file. With
+ * `facing` false, the two generals may face each other.
+ */
+export function generalAttackedAt(cells: Cells, side: Side, g: Square, facing = true): boolean {
 	const enemy = opponent(side);
 	const gf = g % FILES;
 	const gr = (g - gf) / FILES;
@@ -44,7 +47,10 @@ export function generalAttackedAt(cells: Cells, side: Side, g: Square): boolean 
 				if (p.side === enemy && p.kind === 'cannon') return true;
 				break;
 			}
-			if (p.side === enemy && (p.kind === 'chariot' || (p.kind === 'general' && df === 0))) {
+			if (
+				p.side === enemy &&
+				(p.kind === 'chariot' || (facing && p.kind === 'general' && df === 0))
+			) {
 				return true;
 			}
 			screened = true;

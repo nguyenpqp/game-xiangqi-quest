@@ -11,7 +11,7 @@ import {
 	sceneOf,
 } from '../config';
 import { t } from '../i18n';
-import { tapTip } from '../logic/assist';
+import { lockedTip, tapTip } from '../logic/assist';
 import { type BotRun, createBot, stepFor } from '../logic/bot';
 import {
 	playMove,
@@ -167,6 +167,8 @@ export class BoardScene extends Scene {
 			if (this.selected !== null && this.targets.length === 0) {
 				this.checkCue?.locked();
 				this.pieces?.refuse(sq, this.input.activePointer);
+				const tip = lockedTip(this.state.position, sq);
+				if (tip) this.tips?.say(tip, true);
 			}
 		} else {
 			this.pieces?.refuse(sq, this.input.activePointer);

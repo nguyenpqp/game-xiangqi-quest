@@ -31,7 +31,7 @@ export const onBoard = (f: number, r: number): boolean =>
 	f >= 0 && f < FILES && r >= 0 && r < RANKS;
 export const inPalace = (side: Side, f: number, r: number): boolean =>
 	f >= 3 && f <= 5 && (side === 'red' ? r >= 7 && r < RANKS : r >= 0 && r <= 2);
-const ownHalf = (side: Side, r: number): boolean => (side === 'red' ? r >= 5 : r <= 4);
+export const ownHalf = (side: Side, r: number): boolean => (side === 'red' ? r >= 5 : r <= 4);
 export const forward = (side: Side): number => (side === 'red' ? -1 : 1);
 /** The square a horse on `from` must find empty to jump by (df, dr): one straight step along the long side. */
 export const horseLeg = (from: Square, df: number, dr: number): Square =>

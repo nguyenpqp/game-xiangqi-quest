@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { type Level, levelById } from '../../config';
 import { type RoundState, startRound } from '../round-state';
-import { parseFen, parseMoveKey } from '../xiangqi';
+import { applyMove, parseFen, parseMoveKey } from '../xiangqi';
 import { startTrackCheck, type Track } from './hint';
 import { DANGER_TIP_HOLD_MS } from './tip-hold';
-import { RoundTipRules, tapTip } from './tips';
+import { lockedTip, RoundTipRules, tapTip } from './tips';
 
 const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
 const QUIET = parseFen('3k5/9/9/9/9/9/9/2N6/9/R3K4 w - - 0 1');
@@ -43,6 +43,23 @@ describe('a tap that neither moves nor selects', () => {
 
 	it('says nothing for an empty square with nothing selected', () => {
 		expect(tapTip(QUIET, null, at('e5'))).toBeNull();
+	});
+
+	it('names a rule the board does not show: the facing Generals, a pin, a blocked leg', () => {
+		let pinned = parseFen('9/9/4k3b/2P6/6N2/3C2p2/9/9/3K5/9 w - - 0 1');
+		for (const key of ['g5e4', 'e7d7']) pinned = applyMove(pinned, parseMoveKey(key)).position;
+		expect(tapTip(pinned, at('d4'), at('c4'))).toEqual({ key: 'assist.why.facing' });
+		const byChariot = parseFen('4k4/9/9/9/4r4/9/9/9/4N4/4K4 w - - 0 1');
+		expect(tapTip(byChariot, at('e1'), at('d3'))).toEqual({ key: 'assist.why.selfCheck' });
+		const hobbled = parseFen('3k5/9/9/9/9/9/2P6/2N6/9/4K4 w - - 0 1');
+		expect(tapTip(hobbled, at('c2'), at('d4'))).toEqual({ key: 'assist.why.horseLeg' });
+	});
+
+	it('says why a piece with no legal move is stuck, unless the check cue already does', () => {
+		const between = parseFen('4k4/9/9/9/9/9/9/9/4N4/4K4 w - - 0 1');
+		expect(lockedTip(between, at('e1'))).toEqual({ key: 'assist.why.facing' });
+		expect(lockedTip(QUIET, at('a0'))).toBeNull();
+		expect(lockedTip(IN_CHECK, at('a2'))).toBeNull();
 	});
 });
 
