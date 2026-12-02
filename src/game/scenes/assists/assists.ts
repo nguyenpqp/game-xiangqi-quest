@@ -125,6 +125,7 @@ export class Assists {
 		this.goalCard = 'open';
 		await showGoalCard(this.scene, this.level, this.host.state().position, this.top);
 		this.goalCard = 'closed';
+		this.host.goalClosed();
 		this.onRedTurn();
 	}
 

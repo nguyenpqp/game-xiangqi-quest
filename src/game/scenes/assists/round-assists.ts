@@ -26,6 +26,8 @@ export interface AssistHost {
 	locked(): boolean;
 	restore(state: RoundState): void;
 	say(tip: Tip): void;
+	/** The goal card closed: red may make its first move. */
+	goalClosed(): void;
 	/** The last round of this level ran out of moves: this retry shows the first move. */
 	readonly lostOnMoves: boolean;
 	/** The goal line and the moves counter above the board. */

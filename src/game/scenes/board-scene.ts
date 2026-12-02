@@ -128,6 +128,8 @@ export class BoardScene extends Scene {
 			locked: () => this.locked(),
 			restore: (state) => this.restore(state),
 			say: (tip) => this.tips?.say(tip),
+			// A level can open with red in check (the check.escape lesson): the cue waits for the goal card.
+			goalClosed: () => this.checkCue?.show(this.state.position),
 			lostOnMoves,
 			info: [info.goal, info.moves],
 		});
