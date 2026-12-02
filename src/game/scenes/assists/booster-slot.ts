@@ -71,9 +71,10 @@ export function boosterSlot(
 	const hit = scene.add
 		.zone(INFO.x, BUTTON.y, INFO.hitWidth, BUTTON.size)
 		.setName(`booster.${id}.info`)
-		.setInteractive({ useHandCursor: true })
-		.on('pointerup', showInfo);
+		.setInteractive({ useHandCursor: true });
+	// Before showInfo: the card pauses the scene, and a bounce started after the pause would play when it closes.
 	wirePress(scene, hit, pressSpring(scene, key));
+	hit.on('pointerup', showInfo);
 	return scene.add.container(0, 0, [button, name, key, hit]);
 }
 

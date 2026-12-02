@@ -53,11 +53,10 @@ export class BossCutscene {
 			.setName('map.cutscene.skip')
 			.setInteractive();
 		skip.on('pointerup', (p: Input.Pointer) => {
-			// The skip scrolls the camera back, so the ripple keeps its place on the screen, not in the world.
-			const camera = scene.cameras.main;
-			const onScreen = p.worldY - camera.scrollY;
+			// After the skip scrolls the camera back, so the ripple sits under the finger.
 			this.finish();
-			inkRipple(scene, p.worldX, camera.scrollY + onScreen, RIPPLE_RADIUS, DEPTH_CUTSCENE + 1);
+			const at = scene.cameras.main.getWorldPoint(p.x, p.y);
+			inkRipple(scene, at.x, at.y, RIPPLE_RADIUS, DEPTH_CUTSCENE + 1);
 		});
 		const title = label(scene, 0, -CARD.height / 2 - 70, t('cutscene.cleared'), 52);
 		this.card = drawCard(scene, boss).setAlpha(0).setScale(0.9);

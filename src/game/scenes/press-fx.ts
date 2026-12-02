@@ -66,26 +66,25 @@ export function pressSpring(
  */
 export function wirePress(scene: Scene, hit: GameObjects.GameObject, spring: Spring): void {
 	let from: { x: number; y: number } | null = null;
-	const cancel = (): void => {
+	// Listens only while held: the map wires dozens of stones, and a drag must not wake them all.
+	const move = (p: Input.Pointer): void => {
+		if (from === null) return;
+		const zoom = scene.cameras.main.zoom;
+		if (Math.hypot(p.x - from.x, p.y - from.y) / zoom > TOUCH_FX.dragSlop) end(spring.cancel);
+	};
+	const end = (then: () => void): void => {
 		if (from === null) return;
 		from = null;
-		spring.cancel();
+		scene.input.off('pointermove', move);
+		then();
 	};
 	hit.on('pointerdown', (p: Input.Pointer) => {
+		if (from === null) scene.input.on('pointermove', move);
 		from = { x: p.x, y: p.y };
 		spring.down();
 	});
-	hit.on('pointerup', () => {
-		if (from === null) return;
-		from = null;
-		spring.up();
-	});
-	hit.on('pointerout', cancel);
-	scene.input.on('pointermove', (p: Input.Pointer) => {
-		if (from === null) return;
-		const zoom = scene.cameras.main.zoom;
-		if (Math.hypot(p.x - from.x, p.y - from.y) / zoom > TOUCH_FX.dragSlop) cancel();
-	});
+	hit.on('pointerup', () => end(spring.up));
+	hit.on('pointerout', () => end(spring.cancel));
 }
 
 /** A ring of ink that spreads from (x, y) and fades: a tap that lands on nothing to do. */
@@ -98,7 +97,7 @@ export function inkRipple(scene: Scene, x: number, y: number, radius: number, de
 		.setScale(still ? 1 : 0.35);
 	scene.tweens.add({
 		targets: ring,
-		...(still ? {} : { scale: 1 }),
+		scale: 1,
 		alpha: 0,
 		duration: TOUCH_FX.ripple.ms,
 		ease: 'Quad.Out',

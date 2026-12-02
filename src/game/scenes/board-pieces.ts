@@ -8,7 +8,7 @@ import { DEPTH } from './board-draw';
 import { inkRipple } from './press-fx';
 
 const { piece: FEEL, shake: SHAKE } = TOUCH_FX;
-const SHADOW = { alpha: 0.28, drop: 0.08 } as const;
+const SHADOW = { alpha: 0.28, drop: 0.14 } as const;
 const RIPPLE_RADIUS = GRID * 0.45;
 /** The disc art fills 125 of its 128 px, so neighbouring discs keep about 3% of a grid step between them. */
 const PIECE_SIZE = GRID * 0.99;
@@ -94,7 +94,13 @@ export class PieceLayer {
 		const sprite = sq === null ? undefined : this.placed.get(sq)?.sprite;
 		if (!sprite) return;
 		const shadow = this.scene.add
-			.circle(sprite.x, sprite.y + PIECE_SIZE * SHADOW.drop, PIECE_SIZE / 2, 0x000000, SHADOW.alpha)
+			.circle(
+				sprite.x,
+				sprite.y + PIECE_SIZE * SHADOW.drop,
+				(PIECE_SIZE / 2) * FEEL.lift,
+				0x000000,
+				SHADOW.alpha,
+			)
 			.setDepth(DEPTH.piece - 0.05);
 		sprite.setDepth(DEPTH.piece + 0.1);
 		this.scaleTo(sprite, FEEL.lift, FEEL.liftMs, 'Back.Out');

@@ -68,6 +68,9 @@ export class ShowIcons {
 		this.spring = pressSpring(scene, scene.add.container(at.x, at.y, [plate, token, label]));
 		const release = () => this.release();
 		const lift = (pointer: Input.Pointer) => {
+			if (pointer.id === this.holder) this.release(true);
+		};
+		const slideOff = (pointer: Input.Pointer) => {
 			if (pointer.id === this.holder) this.release();
 		};
 		scene.add
@@ -75,7 +78,7 @@ export class ShowIcons {
 			.setName('board.show-icons')
 			.setInteractive()
 			.on('pointerdown', (pointer: Input.Pointer) => this.hold(pointer.id))
-			.on('pointerout', lift);
+			.on('pointerout', slideOff);
 		const game = scene.game.events;
 		scene.input.on('pointerup', lift);
 		scene.input.on('pointerupoutside', lift);
@@ -99,10 +102,12 @@ export class ShowIcons {
 		this.pieces.setStage(PICTURE_STAGE);
 	}
 
-	private release(): void {
+	/** Only a finger that lifts bounces the button; a pause or a lost focus puts it back quietly. */
+	private release(lifted = false): void {
 		if (this.holder === null) return;
 		this.holder = null;
-		this.spring.up();
+		if (lifted) this.spring.up();
+		else this.spring.cancel();
 		this.pieces.setStage(this.levelStage);
 	}
 }

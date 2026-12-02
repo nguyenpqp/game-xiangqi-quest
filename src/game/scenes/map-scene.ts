@@ -16,8 +16,6 @@ import { SCENE_BOARD, SCENE_MAP } from './scene-keys';
 
 const THEN_DELAY_MS = 400;
 
-/** Design px a finger must travel before a touch is a scroll and not a tap on a node. */
-const DRAG_SLOP = 10;
 /** Share of the scroll speed kept each frame after the finger lifts, and the speed below which it stops. */
 const FRICTION = 0.92;
 const MIN_SPEED = 0.1;
@@ -73,7 +71,7 @@ export class MapScene extends Scene {
 			for (const [id, node] of drawn.nodes) nodes.set(id, node);
 			this.blocks.push({ top, bottom, object: path }, { top, bottom, object: drawn.box });
 		}
-		this.pinned = drawButtons(this, this.ctx, () => this.dragged);
+		this.pinned = drawButtons(this, this.ctx, () => this.dragged || this.phase === 'leaving');
 		this.journey(nodes);
 		this.input.on('pointerdown', (p: Input.Pointer) => this.press(p));
 		this.input.on('pointermove', (p: Input.Pointer) => this.drag(p));
@@ -141,7 +139,7 @@ export class MapScene extends Scene {
 	private drag(p: Input.Pointer): void {
 		if (this.downAt === null || !p.isDown) return;
 		const zoom = this.cameras.main.zoom;
-		if (Math.abs(p.y - this.downAt) / zoom > DRAG_SLOP) this.dragged = true;
+		if (Math.abs(p.y - this.downAt) / zoom > TOUCH_FX.dragSlop) this.dragged = true;
 		if (!this.dragged) return;
 		this.speed = (p.prevPosition.y - p.y) / zoom;
 		this.scrollTo(this.offset + this.speed);
