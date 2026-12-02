@@ -42,15 +42,11 @@ export const restartKey: HudSlot = (scene, box, host) => {
 	const size = Math.min(box.width, box.height);
 	const root = scene.add.container(box.x + box.width / 2, box.y + box.height / 2);
 	if (!host.inRound) return root;
-	const texture = `hud/restart-${Math.round(size)}`;
-	if (!scene.textures.exists(texture)) {
-		const g = scene.make.graphics({}, false);
-		const r = size * 0.27;
-		drawArrow(g, size / 2, r, size * 0.2, OUTLINE);
-		drawArrow(g, size / 2, r, size * 0.11, CREAM);
-		g.generateTexture(texture, size, size).destroy();
-	}
-	root.add(scene.add.image(0, 0, texture));
+	const icon = scene.add.graphics();
+	const r = size * 0.27;
+	drawArrow(icon, 0, r, size * 0.2, OUTLINE);
+	drawArrow(icon, 0, r, size * 0.11, CREAM);
+	root.add(icon);
 	const { hit } = makePressable(scene, root, {
 		width: size,
 		height: size,

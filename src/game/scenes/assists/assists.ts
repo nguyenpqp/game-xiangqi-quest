@@ -158,7 +158,9 @@ export class Assists {
 		const canUse = () =>
 			!this.host.locked() &&
 			(id !== 'undo' || this.host.state().undo.length > 0) &&
-			(id !== 'hint' || (this.found ?? this.pending)?.show !== 'arrow');
+			(id !== 'hint' ||
+				this.lessons.isTrial('hint') ||
+				(this.found ?? this.pending)?.show !== 'arrow');
 		const run = () => {
 			this.input();
 			use();

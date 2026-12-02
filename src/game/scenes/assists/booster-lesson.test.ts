@@ -112,6 +112,9 @@ describe('a booster lesson', () => {
 			if (!lessons.isTrial('hint')) state = markHintUsed(state);
 		};
 		await tapBooster(run, lessons, 'hint', useHint);
+		await run.settle();
+		// Until the arrow is found, the step keeps the board closed.
+		expect(run.ui.open('tutorial')?.host.step?.holes()).toEqual([BOARD.button('hint')]);
 		for (const key of level.solution) state = playMove(state, parseMoveKey(key));
 		expect(stars(state)).toBe(3);
 
@@ -146,5 +149,15 @@ describe('a booster lesson', () => {
 		run.ui.tap('intro', 'ok');
 		await run.settle();
 		expect(run.ctx.boosters.state('undo')).toEqual({ kind: 'owned', count: GRANT });
+	});
+
+	it('drops the bait once red already has a move to take back, so no step waits on a moved piece', async () => {
+		const { run, begin } = await boot();
+		run.ctx.seen.mark('tutorial.booster.hint');
+		const lessons = new BoosterLessons(run.ctx, begin(UNLOCK.undo), BOARD, 'a1a2');
+		lessons.onRedTurn(true);
+		lessons.start();
+		await run.settle();
+		expect(run.ui.open('tutorial')?.host.step?.holes()).toEqual([BOARD.button('undo')]);
 	});
 });

@@ -79,6 +79,7 @@ async function show(
 			.zone(r.x, r.y, r.width, r.height)
 			.setOrigin(0)
 			.setDepth(CATCH_DEPTH)
+			.setName('lesson.hole')
 			.setInteractive()
 			.on('pointerdown', () => tutorial.next()),
 	);

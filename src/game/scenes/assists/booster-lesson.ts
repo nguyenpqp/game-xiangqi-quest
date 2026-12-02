@@ -29,7 +29,11 @@ export class BoosterLessons {
 	private tutorial: Tutorial | null = null;
 	private trial: BoosterId | null = null;
 	private waitFor: Square | null = null;
-	private hinted: ((move: Move) => void) | null = null;
+	/** The trial Hint ran and its arrow is not found yet. */
+	private awaitArrow = false;
+	private arrow: Move | null = null;
+	/** Red has a move to take back: Undo's lesson then needs no bait. */
+	private canUndo = false;
 	/** Resolves at the next red turn with a move to take back. */
 	private undoable: (() => void) | null = null;
 	/** The round's Tutorials in order, one open at a time. */
@@ -57,6 +61,7 @@ export class BoosterLessons {
 
 	/** Red is to move. */
 	onRedTurn(canUndo: boolean): void {
+		this.canUndo = canUndo;
 		if (!canUndo) return;
 		this.undoable?.();
 		this.undoable = null;
@@ -77,13 +82,17 @@ export class BoosterLessons {
 	used(id: BoosterId): void {
 		if (this.trial !== id) return;
 		this.trial = null;
-		this.tutorial?.next();
+		// The Hint's step stays drawn until its arrow is found, so the board stays closed meanwhile.
+		if (id === 'hint') this.awaitArrow = true;
+		else this.tutorial?.next();
 	}
 
 	/** The Hint's search found its arrow. */
 	hintFound(move: Move): void {
-		this.hinted?.(move);
-		this.hinted = null;
+		if (!this.awaitArrow) return;
+		this.awaitArrow = false;
+		this.arrow = move;
+		this.tutorial?.next();
 	}
 
 	/** A tap on a board square, or a move's target. */
@@ -95,7 +104,8 @@ export class BoosterLessons {
 
 	async teach(id: BoosterId): Promise<void> {
 		if (this.ctx.boosters.state(id).kind === 'locked') return;
-		const bait = id === 'undo' ? this.bait : undefined;
+		// Another lesson's move may have moved the bait's piece: with a move to take back, Undo needs no bait.
+		const bait = id === 'undo' && !this.canUndo ? this.bait : undefined;
 		this.tutorial = this.round.tutorial(`tutorial.booster.${id}`, {
 			steps: id === 'hint' || bait ? 3 : 1,
 			seenAt: 'start',
@@ -108,7 +118,6 @@ export class BoosterLessons {
 			if (!(await this.play(bait))) return;
 			await answered;
 		}
-		const hinted = id === 'hint' ? new Promise<Move>((found) => (this.hinted = found)) : undefined;
 		this.trial = id;
 		const button = this.board.button(id);
 		const tapped = await this.tutorial.step({
@@ -118,7 +127,7 @@ export class BoosterLessons {
 		});
 		this.trial = null;
 		if (tapped !== 'next') return;
-		if (hinted && !(await this.play(await hinted))) return;
+		if (this.arrow && !(await this.play(this.arrow))) return;
 		await this.ctx.introduce(boosterCard(id, this.ctx.boosters.state(id)));
 	}
 
