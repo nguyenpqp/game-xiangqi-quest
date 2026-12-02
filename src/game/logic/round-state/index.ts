@@ -67,7 +67,7 @@ export function playMove(state: RoundState, move: Move): RoundState {
 	};
 }
 
-const followTarget = (goal: Goal, { from, to }: Move): Goal =>
+export const followTarget = (goal: Goal, { from, to }: Move): Goal =>
 	goal.type === 'capture' && goal.square === from ? { ...goal, square: to } : goal;
 
 function snapshot({

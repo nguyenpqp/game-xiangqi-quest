@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Goal } from '../../src/game/config/index.ts';
 import { goalMet } from '../../src/game/logic/goal/index.ts';
+import { followTarget } from '../../src/game/logic/round-state/index.ts';
 import {
 	applyMove,
 	type Kind,
@@ -16,7 +17,7 @@ import { BudgetExceeded, Solver } from './solver.ts';
 
 const sq = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
 
-/** The rule the solver must match, searched with no memo and no move order. */
+/** The rule the solver must match, searched with no memo and no move order; the goal follows the marked piece. */
 function bruteWins(goal: Goal, pos: Position, n: number): boolean {
 	if (n <= 0) return false;
 	return legalMoves(pos).some((m) => {
@@ -27,7 +28,7 @@ function bruteWins(goal: Goal, pos: Position, n: number): boolean {
 		return (
 			n > 1 &&
 			replies.length > 0 &&
-			replies.every((r) => bruteWins(goal, applyMove(position, r).position, n - 1))
+			replies.every((r) => bruteWins(followTarget(goal, r), applyMove(position, r).position, n - 1))
 		);
 	});
 }
@@ -36,6 +37,14 @@ describe('Solver', () => {
 	it('finds no forced capture when the marked piece can step off its square', () => {
 		const hunt = parseFen('3k5/9/9/9/9/9/9/2n6/9/R3K4 w - - 0 1');
 		expect(new Solver({ type: 'capture', square: sq('c2') }).distance(hunt, 3)).toBeNull();
+	});
+
+	// The round moves a capture goal with the marked piece, so a fleeing piece is still the target.
+	it('wins when the marked piece flees onto a square red attacks', () => {
+		// Black's general is boxed in, so the horse on a9 must step to b7 or c8, both attacked.
+		const fled = parseFen('n1R6/5k3/7R1/9/9/9/9/9/9/4K4 b - - 0 1');
+		expect(legalMoves(fled).every((m) => m.from === sq('a9'))).toBe(true);
+		expect(new Solver({ type: 'capture', square: sq('a9') }).holds(fled, 1)).toBe(true);
 	});
 
 	it('proves a two-move capture of a boxed piece, lists every key and plays the main line', () => {

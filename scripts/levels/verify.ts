@@ -1,5 +1,6 @@
 import type { Level } from '../../src/game/config/index.ts';
 import { type Capture, goalMet } from '../../src/game/logic/goal/index.ts';
+import { followTarget } from '../../src/game/logic/round-state/index.ts';
 import {
 	applyMove,
 	legalMoves,
@@ -17,6 +18,7 @@ function replayProblems(level: Level, start: Position): string[] {
 	const out: string[] = [];
 	let pos = start;
 	const captures: Capture[] = [];
+	let goal = level.goal;
 	for (const [i, key] of level.solution.entries()) {
 		if (!legalMoves(pos).some((m) => moveKey(m) === key))
 			return [`move ${i + 1} ${key} is not legal`];
@@ -24,7 +26,8 @@ function replayProblems(level: Level, start: Position): string[] {
 		const { position, captured } = applyMove(pos, move);
 		if (captured && pos.turn === 'red') captures.push({ piece: captured, square: move.to });
 		pos = position;
-		const met = pos.turn === 'black' && goalMet(level.goal, pos, move, captures);
+		goal = followTarget(goal, move);
+		const met = pos.turn === 'black' && goalMet(goal, pos, move, captures);
 		const last = i === level.solution.length - 1;
 		if (met !== last) out.push(`the goal ${met ? 'holds early' : 'is unmet'} after move ${i + 1}`);
 	}
