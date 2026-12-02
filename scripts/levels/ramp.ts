@@ -21,7 +21,7 @@ export const RAMPS: Readonly<Record<Topic, readonly Moves[]>> = {
 	horse: [1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4],
 	soldier: [1, 2, 2, 3, 3, 3, [3, 4]],
 	elephant: [1, 2, 2, 3, 3, 3, [3, 4]],
-	// A lone Advisor walks between five points: two moves reach any of them.
+	// The last Advisor puzzle finds no 3-move position in the pool's attempts, so the chapter holds at 2.
 	advisor: [1, 2, 2, 2, 2, 2, 2],
 	general: [1, 2, 2, 3, 3, 3, 4],
 	check: [1, 2, 2, 3, 3, 3, 3, 3, 3],
