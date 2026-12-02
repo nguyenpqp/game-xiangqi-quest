@@ -156,16 +156,16 @@ export function screensAround(rng: Rng): Motif | null {
 }
 
 /**
- * A Horse three jumps from the target, clear of the black palace. On the way, the jump that looks nearest lands
- * where a black piece holds the leg of the last jump.
+ * A Horse three jumps from a slow target short of the river, clear of the black palace. On the way, the jump that
+ * looks nearest lands where a black piece holds the leg of the last jump.
  */
 export function horseTrap(rng: Rng): Motif | null {
-	const t = rng.pick(rect(0, 8, 3, 9));
+	const t = rng.pick(rect(0, 8, 3, 4));
 	const trap = rng.pick(horseFrom(t));
 	const leg = legOf(trap, t) as Square;
 	const mid = rng.pick(horseFrom(trap).filter((s) => s !== t));
 	const starts = horseFrom(mid).filter((s) => s !== trap && !horseFrom(t).includes(s));
-	const tk = kindOn(rng, 'black', ['soldier', 'horse', 'elephant'], t);
+	const tk = kindOn(rng, 'black', ['soldier', 'elephant'], t);
 	const lk = kindOn(rng, 'black', ANY, leg);
 	if (!starts.length || !tk || !lk) return null;
 	return {
