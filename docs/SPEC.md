@@ -29,15 +29,15 @@ commit. What is built, in progress or open lives in [STATUS.md](STATUS.md).
 ## 3. Level pipeline
 
 - Levels are not written by hand and are not loaded at run time. Three tiers:
-  1. Curriculum config, edited by hand: `src/game/config/chapters.ts`, `lessons.ts`, `scripts/levels/ramp.ts`.
-  2. Recipes and proofs in `scripts/levels/` (`course-*.ts`, `motifs*.ts`, `proofs*.ts`). Each lesson has a
-     recipe; the solver proves the position teaches that idea in the stated number of moves.
+  1. The curriculum table, edited by hand: `src/game/config/curriculum.ts`. It has one row per saga level:
+     chapter, role (`learn`, `familiar`, `combine`, `review`, `boss`), rules, moves, and a theme on combine and
+     review rows. `chapters.ts` derives the chapter bounds from it. The generator, the goal card and the
+     Rulebook all read it. The user approved this ("ok").
+  2. Recipes and proofs in `scripts/levels/` (`course/<topic>.ts`, `motifs*.ts`, `proofs*.ts`). Each row has
+     a recipe. `verify.ts` proves that the level shows the row's rules in the row's move range.
   3. Generated data: `pnpm levels` writes `src/game/config/levels/saga.ts` and `endless.ts`. Never edit these.
 - `verify.ts` (`problemsOf`) rejects any level that breaks a rule below. A full run takes about 18 min on one
   worker. `pnpm check` does not cover `scripts/`: run `tsc -p scripts/levels` and the scripts vitest config.
-- Curriculum v3: one curriculum table replaces `lessons.ts` and `ramp.ts`. One row per saga
-  level: chapter, role (`learn`, `familiar`, `combine`, `review`, `boss`), rules, moves. The generator and the
-  Rulebook both read it. The user approved this ("ok").
 
 ## 4. Curriculum
 
@@ -97,7 +97,9 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
 - Each level opens with a goal card: the goal in one line, the lesson line, the move count, tap to start.
 - The target carries a small waving red pennant with a pole (not a ring: a ring read as "tap this").
 - Tapping a red piece shows its legal targets. Only legal moves are possible.
-- Fail: the move limit runs out. Move limit = shortest solution + 2. One free revive adds 2 moves.
+- Fail: the move limit runs out. Move limit = shortest solution + the spare moves of the level's role:
+  2 on learn, familiar and boss levels, 1 on combine and review levels and in endless. An easy level must
+  not fail on one slip. One free revive adds 2 moves.
 - Stars: 3 = minimum moves and no Hint, 2 = no Hint, 1 = solved.
 - Tips: check cue (in check, red pieces with a legal move get a green ring); off-track warning; piece
   lost; wrong tap; "1 move left!"; loss reason plus the first right move. Danger tips hold about 6 s with a
@@ -128,7 +130,7 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
 ## 7. Boosters
 
 - Hint (arrow to the right move), Undo (one move back, no move cost), Scan (pieces under attack and checking).
-- Unlocks with a forced lesson and one free trial use: Hint L5, Undo L8 (a bait capture loses the Chariot),
+- Unlocks with a forced lesson and one free trial use: Hint L7, Undo L8 (a bait capture loses the Chariot),
   Scan L31 (a hidden Horse or Cannon attack). A locked booster is not drawn. No booster row on L1–3.
 - Each booster shows its name and has an info view.
 

@@ -47,8 +47,7 @@ Last update: 2026-12-02, `main` at b4f27b0.
 - Not run: the headless sim (`nibble nibi-login` needed), speed and memory on a real phone. The 10 map region
   images take about 16 MB of GPU memory at boot.
 - Vietnamese fit on the map scrolls not checked ("Pháo đài ven sông" is the longest name).
-- `IDLE_HINT_UNTIL = 40` may need to become 66. The loading tip "From level 21, hold Show icons" in
-  `nibble.yml` is stale.
+- `IDLE_HINT_UNTIL = 40` may need to become 66.
 - Confirm the `packageId` before the first deploy.
 - The bot seed formula `level.id + history.length` is copied in four places (board-scene, early.ts, booster.ts, hidden-rules.ts).
 - "A side with no legal move loses": the endgame result explains it; no lesson until v3.

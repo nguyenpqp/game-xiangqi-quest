@@ -13,7 +13,7 @@ listing:
     loadingTips:
       - "Tap a piece to see every point it can move to."
       - "Stuck? Hint shows the next move, and Undo takes back your last move."
-      - "From level 21, hold Show icons to see the pictures on the pieces again."
+      - "From level 3, hold Show icons to see the pictures on the pieces again."
   vi:
     displayName: "Hành Trình Cờ Tướng"
     shortDescription: "Học cờ tướng từ con số không, từng quân một, qua các câu đố ngắn chỉ cần giải trong vài nước đi."
@@ -26,7 +26,7 @@ listing:
     loadingTips:
       - "Chạm vào một quân cờ để xem mọi điểm nó có thể đi tới."
       - "Bị kẹt? Gợi ý chỉ nước đi kế tiếp, còn Đi lại lấy lại nước vừa đi."
-      - "Từ màn 21, giữ nút Hiện hình để xem lại hình trên quân cờ."
+      - "Từ màn 3, giữ nút Hiện hình để xem lại hình trên quân cờ."
 tags: [puzzle, board, strategy, educational, casual]
 artwork:
   icon: res/icon.png
