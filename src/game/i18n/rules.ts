@@ -72,7 +72,7 @@ export const RULE_VI = {
 	'rule.cannon.move.text': 'Khi không ăn quân, Pháo đi thẳng theo đường kẻ.',
 	'rule.cannon.screen.name': 'Pháo nhảy để ăn',
 	'rule.cannon.screen.text': 'Để ăn quân, Pháo nhảy qua đúng một ngòi.',
-	'rule.horse.move.name': 'Mã đi hình chữ L',
+	'rule.horse.move.name': 'Mã đi chữ Nhật',
 	'rule.horse.move.text': 'Mã đi một ô thẳng, rồi một ô chéo ra ngoài.',
 	'rule.horse.leg.name': 'Mã bị cản chân',
 	'rule.horse.leg.text': 'Quân kề bên Mã chặn các nước nhảy về phía đó.',
