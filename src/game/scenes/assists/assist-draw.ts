@@ -68,3 +68,7 @@ export function drawScan(
 		...threatened.map((sq) => pulseRing(scene, sq, top, DANGER_COLOR)),
 	];
 }
+
+export const destroy = (marks: readonly Phaser.GameObjects.GameObject[]): void => {
+	for (const mark of marks) mark.destroy();
+};

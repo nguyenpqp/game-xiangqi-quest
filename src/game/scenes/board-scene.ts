@@ -3,6 +3,7 @@ import { applyHostCamera } from '@zp/nibble/library/platform';
 import { type GameObjects, Scene } from 'phaser';
 import { type Level, pieceStage, sagaLevels } from '../config';
 import { t } from '../i18n';
+import { tapTip } from '../logic/assist';
 import { type BotRun, createBot, stepFor } from '../logic/bot';
 import { playMove, type RoundState, revive, startRound, verdict } from '../logic/round-state';
 import { inCheck, legalMoves, type Move, type Square, toFen } from '../logic/xiangqi';
@@ -16,12 +17,13 @@ import { CheckCue } from './check-cue';
 import { installDebugHook } from './debug-hook';
 import { playableLevel } from './level-route';
 import { reportVerdict } from './round-report';
+import { RoundTips } from './round-tips';
 import { SCENE_BOARD, SCENE_MAP } from './scene-keys';
 import { ShowIcons } from './show-icons';
 
 const INFO_HEIGHT = 110;
 
-type BoardContext = AssistContext & Pick<GameContext<undefined, Profile>, 'begin' | 'toast'>;
+type BoardContext = AssistContext & Pick<GameContext<undefined, Profile>, 'begin'>;
 
 export class BoardScene extends Scene {
 	private readonly ctx: BoardContext;
@@ -41,6 +43,9 @@ export class BoardScene extends Scene {
 	private placeMarker: (goal: RoundState['goal']) => void = () => {};
 	private showIcons: ShowIcons | null = null;
 	private checkCue: CheckCue | null = null;
+	private tips: RoundTips | null = null;
+	/** The level whose last round ran out of moves; kept across the restart a Replay makes. */
+	private lostOnMoves: number | null = null;
 
 	constructor(ctx: BoardContext) {
 		super(SCENE_BOARD);
@@ -70,7 +75,8 @@ export class BoardScene extends Scene {
 		this.pieces.draw(this.state.position);
 		drawCells(this, this.top, (sq) => this.tap(sq));
 		this.showIcons = ShowIcons.forLevel(this, this.level.id, this.pieces, this.top, this.ctx);
-		this.checkCue = new CheckCue(this, this.top, (text, options) => this.ctx.toast(text, options));
+		this.tips = new RoundTips(this, this.top);
+		this.checkCue = new CheckCue(this, this.top, (tip, urgent) => this.tips?.say(tip, urgent));
 		this.showMovesLeft();
 		this.round = this.ctx.begin({
 			level: this.level.id,
@@ -79,17 +85,22 @@ export class BoardScene extends Scene {
 			home: () => this.scene.start(SCENE_MAP, {}),
 			busy: () => this.busy(),
 		});
+		const lostOnMoves = this.lostOnMoves === this.level.id;
+		this.lostOnMoves = null;
 		this.assists = new Assists(this, this.ctx, this.round, this.level, this.top, {
 			state: () => this.state,
 			locked: () => this.locked(),
 			restore: (state) => this.restore(state),
+			say: (tip) => this.tips?.say(tip),
+			lostOnMoves,
 		});
 		installDebugHook(this, () => this.describe());
 	}
 
-	override update(): void {
-		this.assists?.update();
+	override update(_time: number, delta: number): void {
+		const hinting = this.assists?.update() ?? false;
 		this.showIcons?.update();
+		this.tips?.update(delta, this.ctx.paused, !hinting && !this.bot);
 		if (!this.bot || this.ctx.paused) return;
 		const move = stepFor(this.bot);
 		if (!move) return;
@@ -116,6 +127,9 @@ export class BoardScene extends Scene {
 			playSfx(SFX.tap);
 			this.select(sq === this.selected ? null : sq);
 			if (this.selected !== null && this.targets.length === 0) this.checkCue?.locked();
+		} else {
+			const tip = tapTip(this.state.position, this.selected, sq);
+			if (tip) this.tips?.say(tip, true);
 		}
 	}
 
@@ -141,11 +155,13 @@ export class BoardScene extends Scene {
 		this.pieces?.draw(state.position);
 		this.placeMarker(state.goal);
 		this.showMovesLeft();
+		this.tips?.restored(state.position);
 		this.checkCue?.show(state.position);
 	}
 
 	private play(move: Move): void {
 		const capture = this.state.position.board[move.to] !== null;
+		this.tips?.onMove(this.state.position, move);
 		this.state = playMove(this.state, move);
 		this.checkCue?.clear();
 		this.assists?.onMove(move);
@@ -164,6 +180,7 @@ export class BoardScene extends Scene {
 		const ended = reportVerdict(this.round as LevelRound, this.state, () => {
 			this.state = revive(this.state);
 			this.assists?.record.revived();
+			this.lostOnMoves = null;
 			this.over = false;
 			this.showMovesLeft();
 			this.advance();
@@ -171,6 +188,8 @@ export class BoardScene extends Scene {
 		if (ended) {
 			playSfx(verdict(this.state) === 'won' ? SFX.win : SFX.lose);
 			this.assists?.record.ended(this.state);
+			this.tips?.clear();
+			if (verdict(this.state) === 'outOfMoves') this.lostOnMoves = this.level.id;
 			this.over = true;
 			return;
 		}
@@ -180,6 +199,7 @@ export class BoardScene extends Scene {
 		} else {
 			this.assists?.onRedTurn();
 			this.checkCue?.show(position);
+			this.tips?.onRedTurn(this.state);
 		}
 	}
 
@@ -201,6 +221,7 @@ export class BoardScene extends Scene {
 			busy: this.busy(),
 			over: this.over,
 			assists: this.assists?.describe(),
+			tip: this.tips?.key ?? null,
 		};
 	}
 }

@@ -12,11 +12,17 @@ import {
 	takeBack,
 } from '../../logic/assist';
 import { type BotRun, stepFor } from '../../logic/bot';
-import { markHintUsed, type RoundState } from '../../logic/round-state';
+import { markHintUsed } from '../../logic/round-state';
 import type { Move, Square } from '../../logic/xiangqi';
 import { hud, playSfx, pointOf, SFX } from '../../view';
-import { drawArrow, drawDanger, drawScan, pulseRing } from './assist-draw';
-import { type AssistContext, armIdleHint, RoundRecord, streakOf } from './round-assists';
+import { destroy, drawArrow, drawDanger, drawScan, pulseRing } from './assist-draw';
+import {
+	type AssistContext,
+	type AssistHost,
+	armIdleHint,
+	RoundRecord,
+	streakOf,
+} from './round-assists';
 import { Teach } from './teach';
 
 const BOOSTER_ICONS = {
@@ -25,13 +31,6 @@ const BOOSTER_ICONS = {
 	scan: 'ui/booster-scan',
 } as const;
 const HAND_DEPTH = 10;
-
-export interface AssistHost {
-	state(): RoundState;
-	/** The player may not act now (a move animates, the bot thinks, the round is over). */
-	locked(): boolean;
-	restore(state: RoundState): void;
-}
 
 type Show = 'arrow' | 'ring' | 'hand';
 
@@ -65,7 +64,7 @@ export class Assists {
 		this.level = level;
 		this.top = top;
 		this.host = host;
-		this.guide = guidance(streakOf(ctx, level));
+		this.guide = guidance(streakOf(ctx, level), host.lostOnMoves);
 		this.record = new RoundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
@@ -84,17 +83,22 @@ export class Assists {
 		this.onRedTurn();
 	}
 
-	update(): void {
-		const move = this.pending && stepFor(this.pending.run);
-		if (!move || !this.pending) return;
+	/** Steps the hint search; true when it took this frame's search time. */
+	update(): boolean {
+		if (!this.pending) return false;
+		const move = stepFor(this.pending.run);
+		if (!move) return true;
 		const { show } = this.pending;
 		this.pending = null;
 		this.found = { move, show };
 		if (show === 'arrow') {
 			playSfx(SFX.hint);
 			this.hintMarks = drawArrow(this.scene, move, this.top);
+			const first = this.host.state().history.length === 0;
+			if (this.guide === 'firstMove' && first) this.host.say({ key: 'assist.firstMove' });
 		} else if (show === 'ring') this.hintMarks = [pulseRing(this.scene, move.from, this.top)];
 		else this.hand?.loopTap(pointOf(move.from, this.top));
+		return true;
 	}
 
 	input(): void {
@@ -193,7 +197,3 @@ export class Assists {
 		this.hand?.stopLoop();
 	}
 }
-
-const destroy = (marks: readonly Phaser.GameObjects.GameObject[]): void => {
-	for (const mark of marks) mark.destroy();
-};

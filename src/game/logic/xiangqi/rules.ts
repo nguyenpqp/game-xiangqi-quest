@@ -75,6 +75,13 @@ export function applyMove(pos: Position, move: Move): MoveResult {
 	return { position: { board, turn: opponent(pos.turn) }, captured };
 }
 
+/** `to` is a square the piece on `from` may go to by its kind's rule, check and pins ignored. */
+export function reaches(pos: Position, from: Square, to: Square): boolean {
+	const out: Square[] = [];
+	pushTargets(pos.board, from, out, false);
+	return out.includes(to);
+}
+
 export function inCheck(pos: Position, side: Side): boolean {
 	return generalAttacked(pos.board, side);
 }

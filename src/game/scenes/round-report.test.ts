@@ -61,6 +61,7 @@ it('fails out of moves, offers one revive of 2 moves, then fails for good', asyn
 	reportVerdict(round, state, () => undefined);
 	expect(run.ui.open('reward')).toBeUndefined();
 	expect(run.ui.open('result')?.host.outcome).toBe('failed');
+	expect(run.ui.open('result')?.host.notes).toEqual(['Out of moves!']);
 });
 
 it('goes on with no report while the goal is unmet and moves remain', async () => {

@@ -5,6 +5,7 @@ import { standsAttacked } from './hint';
 
 export { checkAnswers } from './check-answers';
 export { startHint } from './hint';
+export { attackedSquares, RoundTipRules, type Tip, tapTip } from './tips';
 
 const DANGER_UNTIL = 30;
 const IDLE_HINT_UNTIL = 40;
@@ -18,9 +19,10 @@ export const hasIdleHint = (level: Level): boolean => level.id <= IDLE_HINT_UNTI
 
 export type Guidance = 'none' | 'firstMove' | 'everyMove';
 
-export function guidance(failStreak: number): Guidance {
+/** `lostOnMoves`: the last round of this level ran out of moves, so its retry shows the first move. */
+export function guidance(failStreak: number, lostOnMoves = false): Guidance {
 	if (failStreak >= GUIDE_AFTER) return 'everyMove';
-	return failStreak >= SHOW_FIRST_MOVE_AFTER ? 'firstMove' : 'none';
+	return failStreak >= SHOW_FIRST_MOVE_AFTER || lostOnMoves ? 'firstMove' : 'none';
 }
 
 export function dangerTargets(position: Position, moves: readonly Move[]): Square[] {

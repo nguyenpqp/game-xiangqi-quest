@@ -49,6 +49,38 @@ export function startHint(state: RoundState): BotRun {
 	return run;
 }
 
+/** Nodes the off-track check may visit before it gives up and says nothing. */
+const TRACK_BUDGET = 30_000;
+/** Moves left above which a proof of no win never fits the budget, so the check does not start. */
+const TRACK_MAX_MOVES = 3;
+
+/** `win`: red can still force the goal in the moves left; `noWin`: proven it cannot; `unknown`: too deep to tell. */
+export type Track = 'win' | 'noWin' | 'unknown';
+
+/**
+ * Whether red, to move, can still force the goal within the moves left against every reply, found a few nodes per
+ * `step`. A round still on the solution line is `win` at once.
+ */
+export function startTrackCheck(state: RoundState): { step(maxNodes: number): Track | null } {
+	if (solutionMove(state)) return { step: () => 'win' };
+	if (state.movesLeft > TRACK_MAX_MOVES) return { step: () => 'unknown' };
+	const search = firstWin(state, state.movesLeft);
+	let nodes = 0;
+	let result: Track | null = null;
+	return {
+		step(maxNodes: number): Track | null {
+			const stop = nodes + maxNodes;
+			while (!result && nodes < stop) {
+				const next = search.next();
+				nodes++;
+				if (next.done) result = next.value ? 'win' : 'noWin';
+				else if (nodes >= TRACK_BUDGET) result = 'unknown';
+			}
+			return result;
+		},
+	};
+}
+
 /** Yields once per node; returns the winning red move at the shallowest depth, or null when none is proven. */
 function* winning(state: RoundState): Generator<void, Move | null> {
 	for (let depth = 1; depth <= Math.min(HINT_DEPTH, state.movesLeft); depth++) {

@@ -1,6 +1,6 @@
 import type { GameContext, IdleHintHandle, LevelRound } from '@zp/nibble';
 import type { Level } from '../../config';
-import { hasIdleHint, IDLE_HINT_MS } from '../../logic/assist';
+import { hasIdleHint, IDLE_HINT_MS, type Tip } from '../../logic/assist';
 import { type RoundState, stars, verdict } from '../../logic/round-state';
 import { failStreak, type Profile, withFailStreak } from '../../persistence';
 
@@ -9,6 +9,17 @@ export type AssistContext = Pick<
 	GameContext<undefined, Profile>,
 	'boosters' | 'save' | 'progress' | 'introduce' | 'paused'
 >;
+
+/** What the assists use of the board scene. */
+export interface AssistHost {
+	state(): RoundState;
+	/** The player may not act now (a move animates, the bot thinks, the round is over). */
+	locked(): boolean;
+	restore(state: RoundState): void;
+	say(tip: Tip): void;
+	/** The last round of this level ran out of moves: this retry shows the first move. */
+	readonly lostOnMoves: boolean;
+}
 
 export const streakOf = (ctx: AssistContext, level: Level): number =>
 	failStreak(ctx.save.get(), level.id);

@@ -18,6 +18,8 @@ import {
 export const DEPTH = { board: 0, marker: 1, piece: 2, dim: 3, mark: 4 } as const;
 const DIM = { color: 0x000000, alpha: 0.55 };
 export const MARK_COLOR = 0x3ddc84;
+/** Not green: a green ring means a piece that answers a check. */
+const SELECT_COLOR = 0xffffff;
 
 const GOAL_TEXT = {
 	capture: 'board.goal.capture',
@@ -95,7 +97,7 @@ export function drawSelection(
 	const marks: Phaser.GameObjects.GameObject[] = [
 		scene.add
 			.circle(at.x, at.y, GRID * 0.48)
-			.setStrokeStyle(5, MARK_COLOR)
+			.setStrokeStyle(5, SELECT_COLOR)
 			.setDepth(DEPTH.mark),
 	];
 	for (const { to } of targets) {

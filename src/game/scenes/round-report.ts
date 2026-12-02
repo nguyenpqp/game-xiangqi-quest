@@ -11,7 +11,11 @@ export function reportVerdict(round: LevelRound, state: RoundState, revive: () =
 			round.win({ stars: stars(state) });
 			return true;
 		case 'outOfMoves':
-			round.fail('out_of_resource', { label: 'round.revive', revive });
+			round.fail('out_of_resource', {
+				label: 'round.revive',
+				revive,
+				notes: ['assist.lostOutOfMoves'],
+			});
 			return true;
 		case 'mated':
 			round.fail('objective_unmet');

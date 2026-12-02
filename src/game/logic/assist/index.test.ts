@@ -37,13 +37,18 @@ describe('which levels get which free assist', () => {
 	});
 
 	it('shows the first move after 2 fails in a row and guides every move after 3', () => {
-		expect([0, 1, 2, 3, 7].map(guidance)).toEqual([
+		expect([0, 1, 2, 3, 7].map((streak) => guidance(streak))).toEqual([
 			'none',
 			'none',
 			'firstMove',
 			'everyMove',
 			'everyMove',
 		]);
+	});
+
+	it('shows the first move on the retry of a round lost on moves, and never guides less', () => {
+		expect(guidance(0, true)).toBe('firstMove');
+		expect(guidance(3, true)).toBe('everyMove');
 	});
 });
 

@@ -7,5 +7,6 @@ export {
 	type MoveResult,
 	type Outcome,
 	outcome,
+	reaches,
 } from './rules';
 export * from './types';
