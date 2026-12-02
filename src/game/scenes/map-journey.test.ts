@@ -26,6 +26,8 @@ it('plays the boss scene once per boss, only while that boss is the level just c
 	// Past the level after the boss, the next piece is no news any more.
 	expect(planJourney(11, 12, none).cutscene).toBeNull();
 	expect(planJourney(9, 10, none).cutscene).toBeNull();
+	// A new player has cleared nothing, though 0 is a multiple of 10.
+	expect(planJourney(null, 1, none).cutscene).toBeNull();
 	// After level 60 the endless tail teaches nothing new.
 	expect(planJourney(60, ENDLESS_NODE, none).cutscene).toBeNull();
 });

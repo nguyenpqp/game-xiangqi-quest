@@ -44,7 +44,7 @@ export function nodePoint(id: number): Point {
 }
 
 export function isBoss(id: number): boolean {
-	return id <= SAGA_COUNT && id % 10 === 0;
+	return id >= 1 && id <= SAGA_COUNT && id % 10 === 0;
 }
 
 /** The node's width at depth 1; draw it at `nodeSize(id) * depthOf(id)`. */
