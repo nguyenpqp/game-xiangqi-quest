@@ -1,8 +1,14 @@
-import { makeText } from '@zp/nibble/library/ui';
+import { makeText, reduceMotion } from '@zp/nibble/library/ui';
 import type Phaser from 'phaser';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../config';
 import { t } from '../i18n';
-import { attackedSquares, RoundTipRules, type Tip } from '../logic/assist';
+import {
+	attackedSquares,
+	DANGER_TIP_HOLD_MS,
+	isDangerTip,
+	RoundTipRules,
+	type Tip,
+} from '../logic/assist';
 import type { RoundState } from '../logic/round-state';
 import type { Move, Position } from '../logic/xiangqi';
 import { hud } from '../view';
@@ -12,7 +18,18 @@ import { DEPTH } from './board-draw';
 const BANNER = { width: 660, padX: 28, padY: 16, gap: 14, radius: 22, size: 30 } as const;
 const PAPER = 0xfff4dc;
 const WOOD = 0x7a4a24;
-const FLASH = { alpha: 0.1, duration: 380, repeat: 3 } as const;
+const FLASH = { alpha: 0.1, duration: 380 } as const;
+/** One yoyo is a fade out and back, so the repeats fill the danger hold. */
+const FLASH_REPEAT = Math.round(DANGER_TIP_HOLD_MS / (2 * FLASH.duration)) - 1;
+const DANGER_RED = 0xff2a2a;
+/** The red glow around a danger tip: strokes from the outside in, each brighter, so the edge fades into the board. */
+const GLOW = [
+	{ pad: 12, width: 24, alpha: 0.16 },
+	{ pad: 6, width: 12, alpha: 0.32 },
+	{ pad: 2, width: 4, alpha: 0.95 },
+] as const;
+const PULSE = { low: 0.35, duration: 450 } as const;
+const POP = { from: 0.88, duration: 170 } as const;
 
 /**
  * Draws the round's tips (`RoundTipRules`) on a line above the booster row, one at a time and wrapped to fit, and
@@ -93,12 +110,14 @@ export class RoundTips {
 		this.scene.tweens.add({
 			targets: marks,
 			...FLASH,
+			repeat: FLASH_REPEAT,
 			yoyo: true,
 			onComplete: () => destroy(marks),
 		});
 	}
 
 	private draw(): void {
+		this.scene.tweens.killTweensOf(this.banner);
 		destroy(this.banner);
 		this.banner = [];
 		const tip = this.rules.queue.current;
@@ -119,7 +138,48 @@ export class RoundTips {
 			.strokeRoundedRect(-BANNER.width / 2, -height / 2, BANNER.width, height, BANNER.radius)
 			.setPosition(DESIGN_WIDTH / 2, y)
 			.setDepth(DEPTH.mark + 1);
-		this.banner = [plate, text];
+		const still = reduceMotion();
+		const frame = isDangerTip(tip) ? this.drawGlow(y, height, still) : null;
+		const parts = frame ? [frame, plate, text] : [plate, text];
+		this.banner = parts;
+		if (still) return;
+		for (const part of parts) part.setScale(POP.from);
+		this.scene.tweens.add({
+			targets: parts,
+			scale: 1,
+			duration: POP.duration,
+			ease: 'Back.easeOut',
+		});
+	}
+
+	/** The red frame behind the plate; it pulses until the tip goes, or stays still under reduced motion. */
+	private drawGlow(y: number, height: number, still: boolean): Phaser.GameObjects.Graphics {
+		const frame = this.scene.add
+			.graphics()
+			.setPosition(DESIGN_WIDTH / 2, y)
+			.setDepth(DEPTH.mark + 0.5);
+		for (const { pad, width, alpha } of GLOW) {
+			frame
+				.lineStyle(width, DANGER_RED, alpha)
+				.strokeRoundedRect(
+					-BANNER.width / 2 - pad,
+					-height / 2 - pad,
+					BANNER.width + 2 * pad,
+					height + 2 * pad,
+					BANNER.radius + pad,
+				);
+		}
+		if (!still) {
+			this.scene.tweens.add({
+				targets: frame,
+				alpha: PULSE.low,
+				duration: PULSE.duration,
+				yoyo: true,
+				repeat: -1,
+				ease: 'Sine.easeInOut',
+			});
+		}
+		return frame;
 	}
 }
 

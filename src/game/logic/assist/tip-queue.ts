@@ -1,11 +1,10 @@
-/** How long one tip stays up, in ms of play (paused time does not count). */
-export const TIP_HOLD_MS = 3_000;
+import { holdMs } from './tip-hold';
 
 /**
- * The tips waiting to show, one at a time for `TIP_HOLD_MS` each. A tip already up or waiting is not added again; an
+ * The tips waiting to show, one at a time for `holdMs` each. A tip already up or waiting is not added again; an
  * `urgent` one (the answer to a tap) replaces the one up now and keeps the rest waiting.
  */
-export class TipQueue<Tip> {
+export class TipQueue<Tip extends { readonly key: string }> {
 	private shown: { tip: Tip; left: number } | null = null;
 	private waiting: Tip[] = [];
 
@@ -15,12 +14,12 @@ export class TipQueue<Tip> {
 
 	say(tip: Tip, urgent = false): void {
 		if (this.shown && same(this.shown.tip, tip)) {
-			this.shown.left = TIP_HOLD_MS;
+			this.shown.left = holdMs(tip);
 			return;
 		}
 		if (urgent || !this.shown) {
 			this.waiting = this.waiting.filter((t) => !same(t, tip));
-			this.shown = { tip, left: TIP_HOLD_MS };
+			this.shown = { tip, left: holdMs(tip) };
 		} else if (!this.waiting.some((t) => same(t, tip))) this.waiting.push(tip);
 	}
 
@@ -30,7 +29,7 @@ export class TipQueue<Tip> {
 		this.shown.left -= ms;
 		if (this.shown.left > 0) return false;
 		const next = this.waiting.shift();
-		this.shown = next ? { tip: next, left: TIP_HOLD_MS } : null;
+		this.shown = next ? { tip: next, left: holdMs(next) } : null;
 		return true;
 	}
 

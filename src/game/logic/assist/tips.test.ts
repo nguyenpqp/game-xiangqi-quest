@@ -3,7 +3,7 @@ import { type Level, levelById } from '../../config';
 import { type RoundState, startRound } from '../round-state';
 import { parseFen, parseMoveKey } from '../xiangqi';
 import { startTrackCheck, type Track } from './hint';
-import { TIP_HOLD_MS } from './tip-queue';
+import { DANGER_TIP_HOLD_MS } from './tip-hold';
 import { RoundTipRules, tapTip } from './tips';
 
 const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
@@ -52,7 +52,7 @@ function shown(rules: RoundTipRules): string[] {
 	const keys: string[] = [];
 	for (let tip = rules.queue.current; tip; tip = rules.queue.current) {
 		keys.push('piece' in tip ? `${tip.key}:${tip.piece}` : tip.key);
-		rules.queue.tick(TIP_HOLD_MS);
+		rules.queue.tick(DANGER_TIP_HOLD_MS);
 	}
 	return keys;
 }
