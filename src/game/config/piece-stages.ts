@@ -4,33 +4,40 @@ import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
 
 /** One look of every piece in a level. */
 export interface PieceStage {
-	/** Levels after the chapter's teach level from which the look shows. */
-	readonly fromAge: number;
 	/** The illustration's share of the stack's ink height; 0 draws the character alone. */
 	readonly iconShare: number;
 }
 
 /** Each new piece's first level opens on the largest illustration, and the chapter ends on the character alone. */
 export const PIECE_STAGES: readonly PieceStage[] = [
-	{ fromAge: 0, iconShare: 0.7 },
-	{ fromAge: 3, iconShare: 0.5 },
-	{ fromAge: 6, iconShare: 0.3 },
-	{ fromAge: 9, iconShare: 0 },
+	{ iconShare: 0.7 },
+	{ iconShare: 0.5 },
+	{ iconShare: 0.3 },
+	{ iconShare: 0 },
 ];
 
 /** The look Show icons holds: the largest illustration. */
 export const PICTURE_STAGE = PIECE_STAGES[0] as PieceStage;
 const CHARACTER_ONLY = PIECE_STAGES.at(-1) as PieceStage;
 
-const TEACH_LEVELS = sagaLevels.flatMap((level) => (level.teach ? [level.id] : []));
+/** The look `age` levels into a chapter `length` levels long: each look but the last holds a quarter of it, rounded down. */
+export function chapterStage(age: number, length: number): PieceStage {
+	const step = Math.max(1, Math.floor(length / PIECE_STAGES.length));
+	return PIECE_STAGES[Math.min(PIECE_STAGES.length - 1, Math.floor(age / step))] as PieceStage;
+}
 
-/** The look of a level id, by its age since the last saga level that teaches a piece; the endless tail is character only. */
+/** A chapter opens on each saga level that teaches a piece and runs to the next one, or to the saga's end. */
+const CHAPTER_STARTS = sagaLevels.flatMap((level) => (level.teach ? [level.id] : []));
+
+/** The look of a level id by its place in its chapter; a level outside every chapter, endless ones too, is character only. */
 export function pieceStage(levelId: number): PieceStage {
 	if (levelId > sagaLevels.length) return CHARACTER_ONLY;
-	const age = levelId - Math.max(1, ...TEACH_LEVELS.filter((id) => id <= levelId));
-	let stage = PICTURE_STAGE;
-	for (const s of PIECE_STAGES) if (s.fromAge <= age) stage = s;
-	return stage;
+	let chapter = -1;
+	while ((CHAPTER_STARTS[chapter + 1] ?? Infinity) <= levelId) chapter++;
+	const start = CHAPTER_STARTS[chapter];
+	if (start === undefined) return CHARACTER_ONLY;
+	const end = CHAPTER_STARTS[chapter + 1] ?? sagaLevels.length + 1;
+	return chapterStage(levelId - start, end - start);
 }
 
 /** Layer-image px between the illustration's ink and the character's ink. */

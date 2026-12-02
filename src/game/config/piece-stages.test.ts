@@ -3,6 +3,7 @@ import type { Kind, Side } from '../logic/xiangqi';
 import { sagaLevels } from './levels';
 import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
 import {
+	chapterStage,
 	type LayerPlace,
 	PICTURE_STAGE,
 	PIECE_GAP,
@@ -23,6 +24,8 @@ const KINDS: readonly Kind[] = [
 ];
 const CENTRE = LAYER_SIZE / 2;
 const shareOf = (levelId: number) => pieceStage(levelId).iconShare;
+const chapterShares = (length: number) =>
+	Array.from({ length }, (_, age) => chapterStage(age, length).iconShare);
 
 /** Where a layer's ink box lands on the piece texture, top to bottom. */
 function inkOnFace({ key, y, scale }: LayerPlace) {
@@ -59,9 +62,21 @@ describe('pieceStage', () => {
 		}
 	});
 
-	it('shrinks the picture every three levels after a teach level, down to the character alone', () => {
-		expect([1, 2, 3, 4, 6, 7, 9, 10].map(shareOf)).toEqual([0.7, 0.7, 0.7, 0.5, 0.5, 0.3, 0.3, 0]);
-		expect([11, 13, 14, 17, 20].map(shareOf)).toEqual([0.7, 0.7, 0.5, 0.3, 0]);
+	it('splits a chapter into four equal steps of a quarter of its length, the last look taking the rest', () => {
+		expect(chapterShares(10)).toEqual([0.7, 0.7, 0.5, 0.5, 0.3, 0.3, 0, 0, 0, 0]);
+		expect(chapterShares(8)).toEqual([0.7, 0.7, 0.5, 0.5, 0.3, 0.3, 0, 0]);
+		expect(chapterShares(12)).toEqual([0.7, 0.7, 0.7, 0.5, 0.5, 0.5, 0.3, 0.3, 0.3, 0, 0, 0]);
+	});
+
+	it('only shrinks the picture inside a chapter, and ends a chapter of 4 or more levels on the character alone', () => {
+		const starts = sagaLevels.filter((l) => l.teach).map((l) => l.id);
+		starts.forEach((start, i) => {
+			const end = (starts[i + 1] ?? sagaLevels.length + 1) - 1;
+			for (let id = start + 1; id <= end; id++) {
+				expect(shareOf(id), `L${id}`).toBeLessThanOrEqual(shareOf(id - 1));
+			}
+			expect(end - start + 1 < 4 || shareOf(end) === 0, `L${end}`).toBe(true);
+		});
 	});
 
 	it('ends the saga and the endless tail on the character alone', () => {
