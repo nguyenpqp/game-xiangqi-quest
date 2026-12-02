@@ -1,17 +1,17 @@
 import { defineGame } from '@zp/nibble';
 import { phaserUi } from '@zp/nibble/phaser';
-import { GAME_MODE, GAME_SLUG } from './game/config';
+import { GAME_MODE, GAME_SLUG, sceneOf } from './game/config';
 import { t } from './game/i18n';
 import { boosters, profile } from './game/persistence';
 import { BoardScene, devLevel, MapScene, OpeningScene, result } from './game/scenes';
 import {
 	AUDIO,
-	BG_IMAGE,
 	BOARD_IMAGE,
 	FX_ATLAS,
 	hud,
 	MAP_BG_IMAGE,
 	PIECES_ATLAS,
+	sceneImage,
 	UI_ATLAS,
 } from './game/view';
 
@@ -23,7 +23,7 @@ export default defineGame({
 		// The kit's Boot scene shows the loading screen, loads these and starts the first scene of `start`.
 		boot: {
 			atlases: [UI_ATLAS, PIECES_ATLAS, FX_ATLAS],
-			images: [BOARD_IMAGE, BG_IMAGE, MAP_BG_IMAGE],
+			images: [BOARD_IMAGE, sceneImage(sceneOf(1).image), MAP_BG_IMAGE],
 			audio: AUDIO,
 			opening: () => ({ level: devLevel() }),
 		},

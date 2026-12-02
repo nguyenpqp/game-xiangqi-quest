@@ -1,3 +1,4 @@
+export * from './chapter-scenes';
 export * from './chapters';
 export * from './fx';
 export * from './game-config';

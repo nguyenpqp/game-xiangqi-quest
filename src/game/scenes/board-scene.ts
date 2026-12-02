@@ -8,6 +8,7 @@ import {
 	type Level,
 	pieceStage,
 	sagaLevels,
+	sceneOf,
 } from '../config';
 import { t } from '../i18n';
 import { tapTip } from '../logic/assist';
@@ -22,7 +23,7 @@ import {
 } from '../logic/round-state';
 import { inCheck, legalMoves, type Move, type Square, toFen } from '../logic/xiangqi';
 import type { Profile } from '../persistence';
-import { bakePieces, hud, playSfx, RESTART_EVENT, SFX } from '../view';
+import { bakePieces, hud, playSfx, RESTART_EVENT, SFX, sceneImage } from '../view';
 import { Assists } from './assists/assists';
 import type { AssistContext, BoardRound } from './assists/round-assists';
 import { drawBackground, drawBoard, drawCells, drawInfo, drawSelection } from './board-draw';
@@ -69,6 +70,13 @@ export class BoardScene extends Scene {
 		this.ctx = ctx;
 	}
 
+	/** Chapter 1's painting loads at boot; another chapter's loads the first time one of its levels starts. */
+	preload(): void {
+		const { level } = (this.sys.settings.data ?? {}) as { readonly level?: number };
+		const { key, url } = sceneImage(sceneOf(level ?? 1).image);
+		if (!this.textures.exists(key)) this.load.image(key, url);
+	}
+
 	/** Phaser reuses the scene on Replay and Next, so every field is rebuilt here. */
 	create(data: { readonly level?: number } = {}): void {
 		applyHostCamera(this);
@@ -83,7 +91,7 @@ export class BoardScene extends Scene {
 
 		const stage = pieceStage(this.level.id);
 		bakePieces(this, stage);
-		drawBackground(this);
+		drawBackground(this, sceneOf(this.level.id));
 		const infoY = hud.layout().bottom + 30;
 		this.top = infoY + INFO_HEIGHT - 30;
 		const info = drawInfo(this, this.level, infoY);
@@ -273,6 +281,7 @@ export class BoardScene extends Scene {
 	private describe(): unknown {
 		return {
 			level: this.level.id,
+			scene: sceneOf(this.level.id).topic,
 			fen: toFen(this.state.position),
 			turn: this.state.position.turn,
 			inCheck: inCheck(this.state.position, 'red'),

@@ -1,11 +1,10 @@
 import { designView } from '@zp/nibble/library/platform';
 import { makeText, reduceMotion } from '@zp/nibble/library/ui';
 import type Phaser from 'phaser';
-import { DESIGN_WIDTH, type Goal, type Level, TOUCH_FX } from '../config';
+import { type ChapterScene, DESIGN_WIDTH, type Goal, type Level, TOUCH_FX } from '../config';
 import { t } from '../i18n';
 import type { Move, Square } from '../logic/xiangqi';
 import {
-	BG_IMAGE,
 	BOARD_HEIGHT,
 	BOARD_IMAGE,
 	BOARD_SCALE,
@@ -13,7 +12,9 @@ import {
 	GRID,
 	MARKER_TARGET,
 	pointOf,
+	sceneImage,
 } from '../view';
+import { AMBIENCE_DEPTH, playAmbience } from './board-ambience';
 
 export const DEPTH = { board: 0, marker: 1, piece: 2, dim: 3, mark: 4 } as const;
 const DIM = { color: 0x000000, alpha: 0.55 };
@@ -29,10 +30,15 @@ const GOAL_TEXT = {
 	captureAll: 'board.goal.captureAll',
 } as const;
 
-export function drawBackground(scene: Phaser.Scene): void {
+/** The chapter's painting, covering the view, with its motion over it and under the board. */
+export function drawBackground(scene: Phaser.Scene, chapter: ChapterScene): void {
 	const view = designView(scene);
-	const bg = scene.add.image(view.x + view.width / 2, view.y + view.height / 2, BG_IMAGE.key);
-	bg.setScale(Math.max(view.width / bg.width, view.height / bg.height));
+	const { key } = sceneImage(chapter.image);
+	const bg = scene.add.image(view.x + view.width / 2, view.y + view.height / 2, key);
+	bg.setScale(Math.max(view.width / bg.width, view.height / bg.height)).setDepth(
+		AMBIENCE_DEPTH.painting,
+	);
+	playAmbience(scene, chapter.motions, bg.getBounds());
 }
 
 /** Draws the board; returns what moves the goal marker onto a goal's square. */
