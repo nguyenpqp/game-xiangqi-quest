@@ -20,8 +20,8 @@ export class CheckCue {
 	private shownFor: Position | null = null;
 	private answers: Square[] = [];
 	private rings: Phaser.GameObjects.GameObject[] = [];
-	/** A tip is on screen or queued: toasts queue, so taps must not pile them up. */
-	private toasting = false;
+	/** Tips on screen or queued: toasts queue, so taps must not pile up the same one. */
+	private readonly toasting = new Set<string>();
 
 	constructor(scene: Phaser.Scene, top: number, toast: Toast) {
 		this.scene = scene;
@@ -65,10 +65,10 @@ export class CheckCue {
 	}
 
 	private tip(key: string): void {
-		if (this.toasting) return;
-		this.toasting = true;
+		if (this.toasting.has(key)) return;
+		this.toasting.add(key);
 		void this.toast(key, { hold: TIP_HOLD_MS }).finally(() => {
-			this.toasting = false;
+			this.toasting.delete(key);
 		});
 	}
 }
