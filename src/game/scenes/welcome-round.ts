@@ -4,6 +4,7 @@ import { isWelcome, WELCOME_LEVEL } from '../config';
 import type { BoardRound } from './assists/round-assists';
 import { markerNode, WELCOME_SEEN } from './map-journey';
 import { WELCOME_NODE } from './map-layout';
+import { offerJump, routeNext } from './result-jump';
 import { SCENE_MAP } from './scene-keys';
 
 type RoundContext = Pick<GameContext, 'begin' | 'seen' | 'progress'>;
@@ -23,12 +24,13 @@ export function beginRound(
 	const home = () => scene.scene.start(SCENE_MAP, {});
 	if (isWelcome(level))
 		return ctx.begin({ play: () => scene.scene.restart({ level }), home, busy });
+	offerJump(level, ctx.progress.next);
 	return ctx.begin({
 		level,
 		play: (next) =>
 			next === level
 				? scene.scene.restart({ level: next })
-				: scene.scene.start(SCENE_MAP, { playAfter: next }),
+				: scene.scene.start(SCENE_MAP, { playAfter: routeNext(next) }),
 		home,
 		busy,
 	});
