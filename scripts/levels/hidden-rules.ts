@@ -109,10 +109,13 @@ function ruleOf(refusal: Refusal, kind: Kind, moved: ReadonlySet<Kind>): Rule | 
  * The rules `level`'s fastest play (`redTurns`) meets, each with whether a refused move would
  * capture or reach the goal square: a move a beginner is likely to try.
  */
-export function metRules(level: Level): Map<Rule, boolean> {
+export function metRules(
+	level: Level,
+	turns: readonly RoundState[] = redTurns(level),
+): Map<Rule, boolean> {
 	const moved = redKinds(level);
 	const met = new Map<Rule, boolean>();
-	for (const { position, goal } of redTurns(level)) {
+	for (const { position, goal } of turns) {
 		const star = goal.type === 'reach' ? goal.square : -1;
 		for (const from of squaresOf(position.board, 'red')) {
 			const kind = (position.board[from] as Piece).kind;

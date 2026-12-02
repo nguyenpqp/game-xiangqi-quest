@@ -3,6 +3,7 @@ import { type Level, learnLevelOf } from '../../src/game/config/index.ts';
 import { applyMove, parseFen, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
 import { isFairStart } from './board.ts';
 import { endsAsTaught } from './build.ts';
+import { botChecksAfterFirstMove } from './early.ts';
 import { mateEndOf, rowProblems, startsInCheck } from './row-checks.ts';
 
 const problemsAt = (level: Level, id: number): string[] => [...rowProblems({ ...level, id })];
@@ -43,6 +44,18 @@ const BOT_CHECKS: Level = {
 	solution: ['c3c7', 'd7d8', 'c7f7'],
 };
 
+/** v2 level 66, the General boss: late on the stored line a black Soldier steps beside the red General. */
+const LATE_BOT_CHECK: Level = {
+	id: 66,
+	kind: 'boss',
+	fen: '6R2/5k3/9/9/9/9/6p2/6p2/4K3N/9 w - - 0 1',
+	goal: { type: 'captureAll' },
+	moveLimit: 7,
+	minMoves: 5,
+	bot: 'flee',
+	solution: ['i1g2', 'g3f3', 'g9g4', 'f3f2', 'g2f4', 'f8f7', 'g4g2', 'f2e2', 'e1e2'],
+};
+
 // SPEC §4: a beginner never meets a piece, a goal or a check before the level that teaches it.
 describe('rowProblems: the gates of taught before met', () => {
 	it('refuses a red piece before the level that teaches its move', () => {
@@ -61,6 +74,12 @@ describe('rowProblems: the gates of taught before met', () => {
 		const early = 'the bot checks red before check.escape is taught';
 		expect(problemsAt(BOT_CHECKS, learnLevelOf('check.give'))).toContain(early);
 		expect(problemsAt(BOT_CHECKS, learnLevelOf('check.escape'))).not.toContain(early);
+	});
+
+	it('refuses a bot check anywhere on the fastest play, not only after the first red move', () => {
+		const early = 'the bot checks red before check.escape is taught';
+		expect(botChecksAfterFirstMove(LATE_BOT_CHECK)).toBe(false);
+		expect(problemsAt(LATE_BOT_CHECK, 66)).toContain(early);
 	});
 
 	it('finds nothing to say about an endless level, which has no row', () => {

@@ -6,11 +6,12 @@ import {
 	rowOf,
 	taughtBy,
 } from '../../src/game/config/index.ts';
-import type { Kind } from '../../src/game/logic/xiangqi/index.ts';
+import type { RoundState } from '../../src/game/logic/round-state/index.ts';
+import { inCheck, type Kind } from '../../src/game/logic/xiangqi/index.ts';
 import type { MateEnd } from './build.ts';
 import { BOT_QUIET_UNTIL, botChecksAfterFirstMove } from './early.ts';
 import { redPlies } from './geometry.ts';
-import { earlyRules, metRules, REFUSAL_RULE, type Rule } from './hidden-rules.ts';
+import { earlyRules, metRules, REFUSAL_RULE, type Rule, redTurns } from './hidden-rules.ts';
 import { proofOf } from './proofs.ts';
 import { SHOWN, type Showing } from './rules-shown.ts';
 
@@ -58,19 +59,30 @@ export function* rowProblems(level: Level): Generator<string> {
 		yield `the ${level.goal.type} goal comes before ${goalRule} is taught`;
 	const proof = proofOf(row);
 	if (proof && !proof(level)) yield `the position does not show ${'theme' in row ? row.theme : ''}`;
-	if (level.id < BOT_QUIET_UNTIL && botChecksAfterFirstMove(level))
-		yield 'the bot checks red before check.escape is taught';
+	const quiet = level.id < BOT_QUIET_UNTIL;
+	const botCheck = 'the bot checks red before check.escape is taught';
+	// The stored line and the replies to every red first move: cheap, so before the rules.
+	const checkedEarly =
+		quiet && (plies.some((p) => inCheck(p.before, 'red')) || botChecksAfterFirstMove(level));
+	if (checkedEarly) yield botCheck;
+	let turns: RoundState[] | undefined;
+	const turnsOf = () => {
+		turns ??= redTurns(level);
+		return turns;
+	};
 	let met: ReadonlyMap<Rule, boolean> | undefined;
 	const showing: Showing = {
 		level,
 		plies,
 		met: () => {
-			met ??= metRules(level);
+			met ??= metRules(level, turnsOf());
 			return met;
 		},
 		tempting: row.role === 'learn' || row.role === 'familiar',
 	};
 	for (const rule of row.rules) if (!SHOWN[rule](showing)) yield `it does not show ${rule}`;
+	// Every bot reply on red's fastest play, from the walk that earlyRules needs too.
+	if (quiet && !checkedEarly && turnsOf().some((s) => inCheck(s.position, 'red'))) yield botCheck;
 	for (const rule of earlyRules(level, showing.met)) {
 		const gate = REFUSAL_RULE[rule] as RuleId;
 		yield `its fastest play meets the ${rule} rule before ${gate} is taught at L${learnLevelOf(gate)}`;
