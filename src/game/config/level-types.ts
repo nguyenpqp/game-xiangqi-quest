@@ -21,8 +21,6 @@ export interface Level {
 	bot: BotStyle;
 	/** Red and black moves in turn, red first; a boss level may leave it empty. */
 	solution: MoveKey[];
-	/** A red capture the bot punishes, so red can no longer win: the Undo tutorial plays it, then takes it back. */
-	bait?: MoveKey;
 	focus?: { files: [number, number]; ranks: [number, number] };
 	teach?: Kind;
 	/** A tempting red move the Undo tutorial makes the player play and take back. */
