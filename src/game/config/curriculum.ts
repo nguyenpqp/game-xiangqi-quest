@@ -227,7 +227,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		learn('check.escape'),
 		familiar('check.escape', [1, 2]),
 		combine('check.counter', 2, ['check.escape', 'check.give']),
-		combine('check.safe', 3, ['check.give', 'chariot.move', 'horse.move', 'check.pin']),
+		combine('check.safe', 3, ['check.give', 'chariot.move', 'horse.move']),
 		review('check.review', [2, 3], ['check.give', 'check.escape', 'check.pin']),
 		BOSS,
 	],

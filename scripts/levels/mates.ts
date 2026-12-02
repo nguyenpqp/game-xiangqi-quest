@@ -93,6 +93,22 @@ export const shapedMate = (shape: MateShape, crowd: number): Lessoned => ({
 	budget: 400_000,
 });
 
+/**
+ * A win by leaving black no move: the black General with `stuck` more black pieces, and one or two red Soldiers.
+ * Soldiers seldom force a checkmate within the move limit, so the move that takes black's last move is often the one key.
+ */
+export const noMoves = (stuck: number): Lessoned => ({
+	kind: 'puzzle',
+	goal: 'mate',
+	layout: (rng) => {
+		const pieces = generals();
+		for (let k = 1 + rng.int(2); k > 0; k--) pieces.push(piece('red', 'soldier', rect(2, 6, 0, 3)));
+		for (let k = stuck; k > 0; k--) pieces.push(piece('black', rng.pick(DEFENDERS)));
+		return { pieces };
+	},
+	budget: 400_000,
+});
+
 interface BossSpec {
 	goal: 'captureAll' | 'mate';
 	red: Kind[];
@@ -104,8 +120,8 @@ interface BossSpec {
 }
 
 /**
- * Each chapter's boss. Before check is taught a boss chases black pieces down (a mate is a check), with the chapter's
- * piece in the solution; from the Check chapter on, a real endgame.
+ * Each chapter's boss. Until mate is taught a boss chases black pieces down, with the chapter's piece in the
+ * solution; from the Mate chapters on, a real endgame.
  */
 const BOSSES: Record<Topic, BossSpec> = {
 	chariot: { goal: 'captureAll', red: ['chariot'], black: ['soldier', 'soldier'] },
@@ -145,7 +161,7 @@ const BOSSES: Record<Topic, BossSpec> = {
 		blackArea: rect(2, 6, 6, 9),
 		uses: ['general', 'chariot'],
 	},
-	check: { goal: 'mate', red: ['chariot'], black: ['advisor', 'elephant'] },
+	check: { goal: 'captureAll', red: ['chariot', 'horse'], black: ['soldier', 'advisor'] },
 	mate1: { goal: 'mate', red: ['chariot', 'horse'], black: ['advisor', 'advisor'] },
 	mate23: {
 		goal: 'mate',

@@ -97,8 +97,9 @@ export const SHOWN: Readonly<Record<RuleId, Shown>> = {
 	'elephant.river': refused('river'),
 	'advisor.move': moves('advisor'),
 	'general.move': moves('general'),
+	// Black's General kept off a file is too faint for a learn or familiar row: there red's own move must be refused.
 	'general.face': (s) =>
-		s.met().has('facing') || s.met().has('facing:general') || blackFacing(s.level),
+		refused('facing')(s) || refused('facing:general')(s) || (!s.tempting && blackFacing(s.level)),
 	'check.give': ({ level }) => solutionChecks(level),
 	'check.pin': ({ met }) => met().get('selfCheck') === true,
 	'check.escape': ({ plies }) => plies.some((p) => inCheck(p.before, 'red')),

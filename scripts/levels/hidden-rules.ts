@@ -7,6 +7,7 @@ import {
 	verdict,
 } from '../../src/game/logic/round-state/index.ts';
 import {
+	inCheck,
 	type Kind,
 	type Piece,
 	parseMoveKey,
@@ -117,13 +118,15 @@ export function metRules(
 	const met = new Map<Rule, boolean>();
 	for (const { position, goal } of turns) {
 		const star = goal.type === 'reach' ? goal.square : -1;
+		// In check, every move that does not answer it is refused as selfCheck: no pin is met there.
+		const checked = inCheck(position, 'red');
 		for (const from of squaresOf(position.board, 'red')) {
 			const kind = (position.board[from] as Piece).kind;
 			for (let to = 0; to < SQUARES; to++) {
 				if (to === from) continue;
 				const why = refusalOf(position, { from, to });
 				const rule = why && ruleOf(why, kind, moved);
-				if (!rule) continue;
+				if (!rule || (rule === 'selfCheck' && checked)) continue;
 				const tempting = position.board[to]?.side === 'black' || to === star;
 				// Every square past a piece is refused: only a blocked capture or goal is the rule met.
 				if (rule === 'blocked' && !tempting) continue;

@@ -62,17 +62,22 @@ const ELEPHANT_RIVER = puzzle(45, '9/5k3/5a2P/p8/9/2B6/9/9/9/5K3 w - - 0 1', rea
 	'a6a5',
 	'a2c0',
 ]);
+/** Taking the Cannon beside it would put the red General on the black General's open file. */
+const GENERAL_FACES = puzzle(65, '3k5/9/9/9/9/9/9/9/3cK4/9 w - - 0 1', reach(67), ['e1e2']);
 const ADVISOR_TAKES = puzzle(51, '4k4/9/9/9/9/9/9/9/3KA4/2B2p3 w - - 0 1', take(86), ['e1f0']);
 const CHARIOT_CHECKS = puzzle(67, '9/3ka4/5R3/P8/6b2/9/9/5K1c1/9/9 w - - 0 1', { type: 'check' }, [
 	'f7d7',
 ]);
-const PINNED_HORSE = puzzle(73, '3ak3C/9/5a3/9/5P2R/5n3/9/9/5N3/5K3 w - - 0 1', { type: 'check' }, [
+/** The black Horse checks red after its first move: red's captures are refused then, but nothing is pinned. */
+const HORSE_CHECKS = puzzle(73, '3ak3C/9/5a3/9/5P2R/5n3/9/9/5N3/5K3 w - - 0 1', { type: 'check' }, [
 	'i5g5',
 	'f4e2',
 	'f0e0',
 	'd9e8',
 	'g5g9',
 ]);
+/** The black Chariot pins the red Horse to its General: the Horse may not take the Cannon, so the Chariot does. */
+const PINNED_HORSE = puzzle(73, '5k3/9/9/p2r5/9/4c4/9/3NR4/3KA4/9 w - - 0 1', take(49), ['e2e4']);
 const HORSE_CANNON_MATE = puzzle(
 	78,
 	'2P1k1N2/7C1/9/9/7n1/9/9/9/3K5/9 w - - 0 1',
@@ -111,11 +116,11 @@ const CASES: Readonly<Record<RuleId, readonly [shows: Level, not: Level]>> = {
 	'elephant.river': [ELEPHANT_RIVER, ELEPHANT_EYE],
 	'advisor.move': [ADVISOR_TAKES, CHARIOT_TAKES],
 	'general.move': [CANNON_ONLY_TAKES, CHARIOT_TAKES],
-	'general.face': [CHARIOT_TAKES, BLOCKED_CHARIOT],
+	'general.face': [GENERAL_FACES, BLOCKED_CHARIOT],
 	'check.give': [CHARIOT_CHECKS, CHARIOT_TAKES],
 	// Level 16 meets self-check only on a move that takes nothing.
 	'check.pin': [PINNED_HORSE, CANNON_ONLY_TAKES],
-	'check.escape': [PINNED_HORSE, CHARIOT_CHECKS],
+	'check.escape': [HORSE_CHECKS, CHARIOT_CHECKS],
 	'mate.one': [DOUBLE_CHARIOT_MATE, STALEMATE],
 	'mate.noMoves': [STALEMATE, DOUBLE_CHARIOT_MATE],
 	'mate.doubleChariot': [DOUBLE_CHARIOT_MATE, DOUBLE_CANNON_MATE],
@@ -136,6 +141,16 @@ describe('SHOWN: a curriculum row passes only on a level that plays its rules', 
 	it('takes a refusal met with nothing to gain on a combine row, not on a learn row', () => {
 		expect(shows('horse.leg', BLOCKED_CHARIOT, true)).toBe(false);
 		expect(shows('horse.leg', BLOCKED_CHARIOT, false)).toBe(true);
+	});
+
+	it("takes black's General kept off a file as the facing rule on a combine row, not on a learn row", () => {
+		expect(shows('general.face', CHARIOT_TAKES, true)).toBe(false);
+		expect(shows('general.face', CHARIOT_TAKES, false)).toBe(true);
+	});
+
+	it('takes no pin from a capture refused only because red is in check', () => {
+		expect(metRules(HORSE_CHECKS).has('selfCheck')).toBe(false);
+		expect(shows('check.pin', HORSE_CHECKS)).toBe(false);
 	});
 
 	it("counts a Chariot's blocked square only when a capture lies past it, since every board blocks one", () => {
