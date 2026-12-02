@@ -1,0 +1,97 @@
+import type { Level } from '../../src/game/config/index.ts';
+import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
+import {
+	playMove,
+	type RoundState,
+	startRound,
+	verdict,
+} from '../../src/game/logic/round-state/index.ts';
+import {
+	fileOf,
+	legalMoves,
+	type Move,
+	moveKey,
+	parseFen,
+	rankOf,
+} from '../../src/game/logic/xiangqi/index.ts';
+import { boosters } from '../../src/game/persistence/boosters.ts';
+import { Solver } from './solver.ts';
+
+/** Solver nodes one check of the moves left may spend; BudgetExceeded drops the sample. */
+const BUDGET = 200_000;
+
+/** Fields the rule adds to the level, or null when the level does not make its booster matter. */
+export type BoosterRule = (level: Level) => Pick<Level, 'bait'> | null;
+
+interface Turn {
+	move: Move;
+	/** The bot's reply takes the red piece that just moved. */
+	takesMover: boolean;
+	/** Red can still force the goal in the moves left. */
+	canWin: boolean;
+}
+
+const distance = (a: number, b: number) =>
+	Math.abs(fileOf(a) - fileOf(b)) + Math.abs(rankOf(a) - rankOf(b));
+
+/** A beginner's first try: a capture, or a step that lines up with the goal square and gets closer. */
+function naturalMoves({ fen, goal }: Level): Move[] {
+	const start = parseFen(fen);
+	const g = 'square' in goal ? goal.square : undefined;
+	return legalMoves(start).filter((m) => {
+		if (start.board[m.from]?.kind === 'general') return false;
+		if (start.board[m.to]) return true;
+		if (g === undefined) return false;
+		const lined = fileOf(m.to) === fileOf(g) || rankOf(m.to) === rankOf(g);
+		return lined && distance(m.to, g) < distance(m.from, g);
+	});
+}
+
+const stillWins = (s: RoundState): boolean => {
+	const end = verdict(s);
+	if (end) return end === 'won';
+	return new Solver(s.goal, BUDGET).wins(s.position, s.movesLeft);
+};
+
+/** Red plays `move` from the start and the game's bot replies, seeded as the board scene seeds it. */
+function firstTurn(level: Level, move: Move): Turn | null {
+	const red = playMove(startRound(level), move);
+	if (verdict(red)) return null;
+	const reply = chooseMoveSync(level, red.position, red.history, {
+		seed: level.id + red.history.length,
+	});
+	const after = playMove(red, reply);
+	return { move, takesMover: reply.to === move.to, canWin: stillWins(after) };
+}
+
+const failedTurns = (level: Level, moves: readonly Move[]): Turn[] =>
+	moves.flatMap((m) => {
+		const turn = firstTurn(level, m);
+		return turn && !turn.canWin ? [turn] : [];
+	});
+
+/** Hint: the win takes two moves or more, and a natural first move cannot win against the bot. */
+export const hintRule: BoosterRule = (level) =>
+	level.minMoves >= 2 && failedTurns(level, naturalMoves(level)).length > 0 ? {} : null;
+
+/**
+ * Undo: the bait is a red Chariot capture that the bot answers by taking that Chariot, after which red
+ * cannot win in the moves left. The first such capture in key order.
+ */
+export const undoRule: BoosterRule = (level) => {
+	const start = parseFen(level.fen);
+	const captures = legalMoves(start)
+		.filter((m) => start.board[m.from]?.kind === 'chariot' && start.board[m.to])
+		.sort((a, b) => (moveKey(a) < moveKey(b) ? -1 : 1));
+	const bait = failedTurns(level, captures).find((t) => t.takesMover);
+	return bait ? { bait: moveKey(bait.move) } : null;
+};
+
+const { hint, undo } = boosters.items;
+
+/** The rule a saga level must keep because a booster unlocks on it. */
+export function boosterRuleOf(id: number): BoosterRule | undefined {
+	if (id === hint.unlockAt) return hintRule;
+	if (id === undo.unlockAt) return undoRule;
+	return undefined;
+}

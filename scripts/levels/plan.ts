@@ -1,5 +1,6 @@
 import type { Level } from '../../src/game/config/index.ts';
 import { beginnerRecipe } from './beginner.ts';
+import { boosterRuleOf } from './booster.ts';
 import { TAUGHT_AT } from './early.ts';
 import { bossRecipe, mateRecipe } from './mates.ts';
 import type { Draft, Recipe } from './recipe.ts';
@@ -20,12 +21,16 @@ export const slackOf = ({ id, kind }: Pick<Level, 'id' | 'kind'>): number =>
 export const needsUniqueKey = ({ id, kind }: Pick<Level, 'id' | 'kind'>): boolean =>
 	kind === 'puzzle' && id > 40;
 
-const finish = (id: number, draft: Draft): Recipe => ({
-	...draft,
-	slack: slackOf({ id, kind: draft.kind }),
-	unique: needsUniqueKey({ id, kind: draft.kind }),
-	...(id < TAUGHT_AT ? { checkFreeId: id } : {}),
-});
+function finish(id: number, draft: Draft): Recipe {
+	const rule = boosterRuleOf(id);
+	return {
+		...draft,
+		slack: slackOf({ id, kind: draft.kind }),
+		unique: needsUniqueKey({ id, kind: draft.kind }),
+		...(id < TAUGHT_AT ? { checkFreeId: id } : {}),
+		...(rule ? { booster: (level: Omit<Level, 'id'>) => rule({ id, ...level }) } : {}),
+	};
+}
 
 function sagaDraft(id: number): Draft {
 	if (id % 10 === 0) return bossRecipe(id);

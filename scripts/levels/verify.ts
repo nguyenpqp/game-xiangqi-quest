@@ -10,6 +10,7 @@ import {
 	parseMoveKey,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { isFairStart } from './board.ts';
+import { boosterRuleOf } from './booster.ts';
 import { canStallBlack, endsAsTaught } from './build.ts';
 import { checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
 import { needsUniqueKey, slackOf } from './plan.ts';
@@ -59,5 +60,10 @@ export function problemsOf(level: Level): string[] {
 		if (keys.length !== 1 || keys[0] !== level.solution[0])
 			out.push(`key moves within the limit: ${keys.join(' ')}`);
 	}
+	const rule = boosterRuleOf(level.id);
+	const extra = rule?.(level);
+	if (rule && !extra) out.push('the booster that unlocks here does not matter');
+	if (extra?.bait !== level.bait)
+		out.push(`the bait is ${level.bait}, the rule finds ${extra?.bait}`);
 	return out.map((p) => `level ${level.id}: ${p}`);
 }

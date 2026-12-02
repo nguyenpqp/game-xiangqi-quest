@@ -118,7 +118,9 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 		};
 		if (checkFreeId !== undefined && botChecksAfterFirstMove({ id: checkFreeId, ...level }))
 			return null;
-		return { level, effort };
+		const extra = recipe.booster ? recipe.booster(level) : {};
+		if (!extra) return null;
+		return { level: { ...level, ...extra }, effort };
 	} catch (err) {
 		if (err instanceof BudgetExceeded) return null;
 		throw err;

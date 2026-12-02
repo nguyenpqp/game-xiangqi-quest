@@ -49,12 +49,12 @@ export const SAGA: Level[] = [
 	{
 		id: 5,
 		kind: 'puzzle',
-		fen: '9/9/5k3/9/9/4P4/2p6/9/4K4/5A1R1 w - - 0 1',
-		goal: { type: 'reach', square: 4 },
+		fen: '9/3Ra4/4k4/9/9/9/9/5K3/4A4/2B6 w - - 0 1',
+		goal: { type: 'reach', square: 28 },
 		moveLimit: 4,
 		minMoves: 2,
 		bot: 'line',
-		solution: ['h0h9', 'c3b3', 'h9e9'],
+		solution: ['d8b8', 'e7d7', 'b8b6'],
 	},
 	{
 		id: 6,
@@ -79,12 +79,13 @@ export const SAGA: Level[] = [
 	{
 		id: 8,
 		kind: 'puzzle',
-		fen: '5k3/9/9/9/9/2Bp5/9/3A4p/4A4/4K3R w - - 0 1',
-		goal: { type: 'reach', square: 37 },
+		fen: '4k4/4a3P/5aR2/9/5P3/9/9/3K5/9/3A5 w - - 0 1',
+		goal: { type: 'reach', square: 20 },
 		moveLimit: 5,
 		minMoves: 3,
 		bot: 'line',
-		solution: ['i0g0', 'd4c4', 'g0g5', 'c4b4', 'g5b5'],
+		solution: ['g7g1', 'e8d7', 'g1c1', 'd7e8', 'c1c7'],
+		bait: 'g7f7',
 	},
 	{
 		id: 9,

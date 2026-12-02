@@ -1,4 +1,4 @@
-import type { Goal } from '../../src/game/config/index.ts';
+import type { Goal, Level } from '../../src/game/config/index.ts';
 import {
 	fileOf,
 	type Kind,
@@ -50,12 +50,14 @@ export interface Recipe {
 	 * check, the solution gives none, and the bot gives none after any red first move.
 	 */
 	checkFreeId?: number;
+	/** Set on the level a booster unlocks on: what the level must hold, and the fields it adds. */
+	booster?: (level: Omit<Level, 'id'>) => Pick<Level, 'bait'> | null;
 	/** Solver nodes one sample may spend. */
 	budget: number;
 	accept?(start: Start): boolean;
 }
 
-export type Draft = Omit<Recipe, 'slack' | 'unique' | 'checkFreeId'>;
+export type Draft = Omit<Recipe, 'slack' | 'unique' | 'checkFreeId' | 'booster'>;
 
 export const piece = (side: Side, kind: Kind, area?: readonly Square[]): Placement =>
 	area ? { side, kind, area } : { side, kind };
