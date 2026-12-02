@@ -1,7 +1,14 @@
 import type { GameContext, LevelRound } from '@zp/nibble';
 import { applyHostCamera } from '@zp/nibble/library/platform';
 import { type GameObjects, Scene } from 'phaser';
-import { CAPTURE_SHAKE, FINAL_SHAKE, isWelcome, type Level, pieceStage, sagaLevels } from '../config';
+import {
+	CAPTURE_SHAKE,
+	FINAL_SHAKE,
+	isWelcome,
+	type Level,
+	pieceStage,
+	sagaLevels,
+} from '../config';
 import { t } from '../i18n';
 import { tapTip } from '../logic/assist';
 import { type BotRun, createBot, stepFor } from '../logic/bot';
