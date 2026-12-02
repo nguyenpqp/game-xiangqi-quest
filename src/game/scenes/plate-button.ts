@@ -1,6 +1,7 @@
 import { makeButton } from '@zp/nibble/library/ui';
 import type { GameObjects, Scene } from 'phaser';
 import { playSfx, SFX } from '../view';
+import { plateHitArea } from './plate-hit';
 import { pressSpring } from './press-fx';
 
 /** A wood disc behind white icons, which pale paper would wash out. */
@@ -30,6 +31,11 @@ export function plateButton(
 	const wrapper = scene.add.container(0, 0, [button.root]);
 	const bounce = pressSpring(scene, wrapper);
 	button.hit.setName(o.name);
+	// The kit sizes the hit to the icon, which is smaller than the plate drawn behind it.
+	Object.assign(
+		(button.hit.input as NonNullable<typeof button.hit.input>).hitArea,
+		plateHitArea(frame, button.root.scale, PLATE_RADIUS),
+	);
 	const plate = scene.add
 		.circle(0, 0, PLATE_RADIUS / button.root.scale, PLATE.color, PLATE.alpha)
 		.setStrokeStyle(3 / button.root.scale, PLATE.rim);
