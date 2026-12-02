@@ -3,7 +3,7 @@
 What is built, what is in progress, and what is open. The decisions behind each part live in
 [SPEC.md](SPEC.md). Update this file in the commit that merges a branch, and when an agent starts or stops.
 
-Last update: 2026-12-03, `fix/flow-fixes` merged.
+Last update: 2026-12-03, `docs/status-notes` merged.
 
 ## On main
 
@@ -41,7 +41,9 @@ Last update: 2026-12-03, `fix/flow-fixes` merged.
 
 ## Open items
 
-- CJK glyphs inside i18n text (帥, 將, piece names) may have no font on Nibi. Not checked.
+- CJK glyphs in text (仕俥傌兵勝卒士將帥棋炮相砲象車馬): the kit fonts lack them, and Nibi falls back per character to a phone
+  system font (nibi docs `authoring.md` "Fonts fall back per character"), so they draw, in a face that differs by phone.
+  Not seen on a real phone. Sound goes quiet in the background by the runtime (`web-compatibility.md` audio).
 - The kit HUD shows "SCORE 0" on level 0.
 - L5, a learn level, opens with two cards before its goal card (Meet the Cannon, Smaller pictures) for a player
   who has not met the Cannon.
