@@ -36,7 +36,7 @@ commit. What is built, in progress or open lives in [STATUS.md](STATUS.md).
   2. Recipes and proofs in `scripts/levels/` (`course/<topic>.ts`, `motifs*.ts`, `proofs*.ts`). Each row has
      a recipe. `verify.ts` proves that the level shows the row's rules in the row's move range.
   3. Generated data: `pnpm levels` writes `src/game/config/levels/saga.ts` and `endless.ts`. Never edit these.
-- `verify.ts` (`problemsOf`) rejects any level that breaks a rule below. A full run takes about 18 min on one
+- `verify.ts` (`problemsOf`) rejects any level that breaks a rule below. A full run takes about 16 min on one
   worker. `pnpm check` does not cover `scripts/`: run `tsc -p scripts/levels` and the scripts vitest config.
 
 ## 4. Curriculum

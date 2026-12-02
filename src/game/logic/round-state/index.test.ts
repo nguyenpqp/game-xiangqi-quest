@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { type Level, levelById } from '../../config';
+import { type Level, levelById, sagaLevels } from '../../config';
 import { chooseMoveSync } from '../bot';
-import { legalMoves, parseMoveKey } from '../xiangqi';
+import { legalMoves, parseFen, parseMoveKey } from '../xiangqi';
 import {
 	markHintUsed,
 	playMove,
@@ -61,8 +61,11 @@ describe('a round of level 1', () => {
 
 describe('the round log', () => {
 	it('records a red capture with the square it took', () => {
-		const key = level(1).solution[0] as string;
-		const start = startRound(level(1));
+		const opensOnCapture = sagaLevels.find(
+			(l) => parseFen(l.fen).board[parseMoveKey(l.solution[0] ?? '').to] !== null,
+		) as Level;
+		const key = opensOnCapture.solution[0] as string;
+		const start = startRound(opensOnCapture);
 		const won = playMove(start, parseMoveKey(key));
 		const square = parseMoveKey(key).to;
 		expect(won.captures).toEqual([{ piece: start.position.board[square], square }]);
