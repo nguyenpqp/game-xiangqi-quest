@@ -191,4 +191,34 @@ describe('a booster lesson', () => {
 		await run.settle();
 		expect(run.ui.open('tutorial')?.host.step?.holes()).toEqual([BOARD.button('undo')]);
 	});
+
+	it('runs every lesson queued in one round to its card, and leaves no square to wait on', async () => {
+		const { run, begin } = await boot();
+		const lessons = new BoosterLessons(run.ctx, begin(UNLOCK.scan), BOARD);
+		const move = parseMoveKey(levelById(UNLOCK.scan)?.solution[0] as string);
+		const card = async (id: BoosterId) => {
+			await run.settle();
+			expect(run.ui.open('intro')?.host.title).toBe(t(`booster.${id}.name`));
+			expect(lessons.describe()).toEqual({ trial: null, waitFor: null });
+			run.ui.tap('intro', 'ok');
+			await run.settle();
+		};
+		lessons.start();
+		await run.settle();
+		await tapBooster(run, lessons, 'hint');
+		lessons.hintFound(move);
+		await run.settle();
+		lessons.tapped(move.from);
+		await run.settle();
+		lessons.tapped(move.to);
+		await card('hint');
+		lessons.onRedTurn(true);
+		// The Hint's arrow is Hint's alone: Scan and Undo go straight from the tap to their cards.
+		for (const id of ['scan', 'undo'] as const) {
+			await run.settle();
+			expect(run.ui.open('tutorial')?.host.step?.holes()).toEqual([BOARD.button(id)]);
+			await tapBooster(run, lessons, id);
+			await card(id);
+		}
+	});
 });

@@ -128,8 +128,11 @@ export class BoosterLessons {
 			tip: `lesson.booster.${id}`,
 		});
 		this.trial = null;
+		this.awaitArrow = false;
+		const arrow = this.arrow;
+		this.arrow = null;
 		if (tapped !== 'next') return;
-		if (this.arrow && !(await this.play(this.arrow))) return;
+		if (arrow && !(await this.play(arrow))) return;
 		await this.ctx.introduce(boosterCard(id, this.ctx.boosters.state(id)));
 	}
 
@@ -148,7 +151,10 @@ export class BoosterLessons {
 			this.waitFor = sq;
 			const cell = this.board.cell(sq);
 			const end = await this.tutorial?.step({ holes: [cell], hand: { tap: centre(cell) }, tip });
-			if (end !== 'next') return false;
+			if (end !== 'next') {
+				this.waitFor = null;
+				return false;
+			}
 		}
 		return true;
 	}
