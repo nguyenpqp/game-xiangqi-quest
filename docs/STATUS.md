@@ -20,24 +20,24 @@ Last update: 2026-12-02, `main` at b4f27b0.
 | Map opens on the level Next starts | §9 | |
 | Capture effect, 勝 seal, chapter board scenes, music and SFX | §10 | |
 | Result: Next and "Highest level" buttons | §11 | |
+| "Why can't this move" tips (`refusalOf`), rules audit `scripts/levels/rules-audit.ts`, taught-before-met as code (not wired: 18 v2 levels break it; v3 wires it) | §4.3, §5 | Tip on the first tap sometimes missing in the browser; cause not found |
+| Opening clash: flash, shock rings, ink that fades | §6 | |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
 
 | Branch | Worktree | Part | SPEC |
 |---|---|---|---|
-| `fix/face-free` | `.worktrees/face-free` | `refusalOf`, the "why can't this move" tip, the rules audit, taught-before-met as code (regeneration on hold for v3) | §4.3, §5 |
 | `feat/endgames` | `.worktrees/endgames` | Endless "Tàn cuộc" endgames against the bot, difficulty 1–5 | §8 |
 | `feat/rulebook` | `.worktrees/rulebook` | Rulebook screen and the rule registry `src/game/config/rules.ts` | §9 |
 
 ## Next, in order
 
 1. Curriculum v3: the curriculum table, recipes, regeneration of the 100 levels, the review level before each
-   boss. Starts after `fix/face-free` merges. Show the user the level split per chapter before regenerating.
+   boss. A Fable plan is in `.nstack/plans/curriculum-v3.md`. The held `general.safe` work is in `git stash` ("held: general.safe intro at L62"). Show the user the level split per chapter before regenerating.
 2. Wire each rule's learn level from the v3 table into the Rulebook.
 3. "Play the bot" on the map (full game, 5 levels), after the endgames.
-4. Opening scene: remove the grey circle at the Generals' clash.
-5. Self-review against the Nibble criteria. No submit without the user's go-ahead.
+4. Self-review against the Nibble criteria. No submit without the user's go-ahead.
 
 ## Open items
 
@@ -51,4 +51,6 @@ Last update: 2026-12-02, `main` at b4f27b0.
 - `IDLE_HINT_UNTIL = 40` may need to become 66. The loading tip "From level 21, hold Show icons" in
   `nibble.yml` is stale.
 - Confirm the `packageId` before the first deploy.
+- The bot seed formula `level.id + history.length` is copied in four places (board-scene, early.ts, booster.ts, hidden-rules.ts).
+- "A side with no legal move loses" has no tip and no lesson yet.
 - A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
