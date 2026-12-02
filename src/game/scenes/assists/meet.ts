@@ -21,12 +21,12 @@ const bothSides =
 		]);
 	};
 
-/** The short card for a kind the player sees before its chapter teaches it; the General's is the welcome's own. */
+/** The short card for a kind the player sees before its chapter teaches it: its name only, how it moves waits for its chapter. */
 export function meetCard(kind: Kind, stage: PieceStage): IntroCard {
 	return {
 		id: `meet.${kind}`,
 		title: `meet.${kind}.title`,
-		text: kind === 'general' ? 'meet.general.text' : `intro.${kind}.text`,
+		text: `meet.${kind}.text`,
 		art: bothSides(kind, stage),
 	};
 }
