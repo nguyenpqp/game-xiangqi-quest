@@ -1,7 +1,7 @@
 import { designView } from '@zp/nibble/library/platform';
 import { makeText } from '@zp/nibble/library/ui';
 import { type GameObjects, type Scene } from 'phaser';
-import { isBoss } from '../config';
+import { isBoss, SAGA_SIZE } from '../config';
 import { t } from '../i18n';
 import { MAP_BG_IMAGE } from '../view';
 import {
@@ -10,7 +10,6 @@ import {
 	nodePoint,
 	nodeSize,
 	type Point,
-	SAGA_COUNT,
 	segmentIds,
 	stonesAfter,
 	WORLD_HEIGHT,
@@ -72,7 +71,7 @@ export function drawBackground(scene: Scene): Block[] {
 export function drawPath(scene: Scene, segment: number): GameObjects.Container {
 	const box = scene.add.container(0, 0).setDepth(DEPTH.path);
 	for (const id of segmentIds(segment)) {
-		if (id > SAGA_COUNT) continue;
+		if (id > SAGA_SIZE) continue;
 		for (const s of stonesAfter(id)) {
 			const stone = scene.add.image(s.x, s.y, STONE(s.variant)).setOrigin(0.5, 0.6);
 			box.add(stone.setScale(s.scale * STONE_SCALE).setAlpha(haze(s.scale)));
@@ -118,7 +117,7 @@ export function drawNodes(
 		if (id === here) root.add(glow(scene, width));
 		const faceY = -height * (big ? FACE_TOP.boss : FACE_TOP.stone);
 		const marks =
-			id <= SAGA_COUNT
+			id <= SAGA_SIZE
 				? levelMarks(scene, id, faceY, height, width, open ? progress.stars(id) : -1)
 				: [];
 		const name = id === ENDLESS_NODE ? 'map.endless' : `map.level.${id}`;

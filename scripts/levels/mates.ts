@@ -1,6 +1,6 @@
 import type { Topic } from '../../src/game/config/index.ts';
 import type { Kind, Square } from '../../src/game/logic/xiangqi/index.ts';
-import { BLACK_HALF, rect } from './board.ts';
+import { BLACK_HALF, RED_HALF, rect } from './board.ts';
 import { type Draft, generals, type Layout, piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
@@ -36,9 +36,6 @@ interface BossSpec {
 	uses?: Kind[];
 	moves: readonly [number, number];
 }
-
-/** Red's half: black invaders the home pieces can reach. */
-const RED_HALF = rect(0, 8, 5, 9);
 
 /**
  * Each chapter's boss. Before check is taught a boss chases black pieces down (a mate is a check), with the chapter's

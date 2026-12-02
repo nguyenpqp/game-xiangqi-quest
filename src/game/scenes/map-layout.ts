@@ -1,9 +1,8 @@
 import { DESIGN_HEIGHT, isBoss, SAGA_SIZE, WELCOME_LEVEL } from '../config';
 
-/** The welcome's node 0 below level 1, saga levels 1..SAGA_COUNT, then one Endless node above the last one on the same path. */
+/** The welcome's node 0 below level 1, saga levels 1..SAGA_SIZE, then one Endless node above the last one on the same path. */
 export const WELCOME_NODE = WELCOME_LEVEL.id;
-export const SAGA_COUNT = SAGA_SIZE;
-export const ENDLESS_NODE = SAGA_COUNT + 1;
+export const ENDLESS_NODE = SAGA_SIZE + 1;
 /** Levels per culling segment: a segment is built as one unit and shown only near the view. */
 const SEGMENT = 5;
 

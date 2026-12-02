@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isBoss } from '../config';
+import { isBoss, SAGA_SIZE } from '../config';
 import {
 	clampOffset,
 	depthOf,
@@ -7,7 +7,6 @@ import {
 	focusOffset,
 	nodePoint,
 	nodeSize,
-	SAGA_COUNT,
 	SEGMENT_COUNT,
 	segmentIds,
 	segmentSpan,
@@ -30,7 +29,7 @@ it('puts the welcome at the bottom and every later node higher, inside the 720 p
 });
 
 it("marks each chapter's boss as a larger node, and the Endless node too", () => {
-	const bosses = Array.from({ length: SAGA_COUNT }, (_, i) => i + 1).filter(isBoss);
+	const bosses = Array.from({ length: SAGA_SIZE }, (_, i) => i + 1).filter(isBoss);
 	expect(bosses).toEqual([10, 22, 34, 42, 50, 58, 66, 76, 88, 100]);
 	expect(nodeSize(10)).toBeGreaterThan(nodeSize(9));
 	expect(nodeSize(ENDLESS_NODE)).toBe(nodeSize(10));
@@ -39,7 +38,7 @@ it("marks each chapter's boss as a larger node, and the Endless node too", () =>
 it('lays 4 to 6 stones on every gap, smaller toward the top, with all three variants in use', () => {
 	const variants = new Set<number>();
 	const counts = new Set<number>();
-	for (let id = 1; id <= SAGA_COUNT; id++) {
+	for (let id = 1; id <= SAGA_SIZE; id++) {
 		const stones = stonesAfter(id);
 		counts.add(stones.length);
 		for (const s of stones) {

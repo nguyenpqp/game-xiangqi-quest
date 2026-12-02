@@ -1,12 +1,12 @@
 import { defineGame } from '@zp/nibble';
 import { fakeUi, runGame } from '@zp/nibble/testing';
 import { expect, it } from 'vitest';
-import { endlessLevels, GAME_SLUG, sagaLevels, WELCOME_LEVEL } from '../config';
+import { endlessLevels, GAME_SLUG, SAGA_SIZE, sagaLevels, WELCOME_LEVEL } from '../config';
 import { t } from '../i18n';
 import { playMove, startRound, verdict } from '../logic/round-state';
 import { legalMoves, parseMoveKey } from '../logic/xiangqi';
 import { isOpen, levelOfNode, playableLevel } from './level-route';
-import { ENDLESS_NODE, SAGA_COUNT } from './map-layout';
+import { ENDLESS_NODE } from './map-layout';
 
 async function boot() {
 	return runGame(defineGame({ gameSlug: GAME_SLUG, strings: t, ui: fakeUi(), start: () => null }));
@@ -27,7 +27,7 @@ it('opens the welcome and level 1 on a fresh save and locks the rest, then opens
 it('opens the Endless node only once level 100 is cleared', async () => {
 	const { ctx } = await boot();
 	expect(isOpen(ENDLESS_NODE, ctx.progress.next)).toBe(false);
-	ctx.begin({ level: SAGA_COUNT, play: () => undefined }).win({ stars: 1 });
+	ctx.begin({ level: SAGA_SIZE, play: () => undefined }).win({ stars: 1 });
 	expect(isOpen(ENDLESS_NODE, ctx.progress.next)).toBe(true);
 	expect(levelOfNode(ENDLESS_NODE, ctx.progress.next)).toBe(101);
 });

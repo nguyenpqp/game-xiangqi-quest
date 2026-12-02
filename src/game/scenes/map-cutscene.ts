@@ -1,9 +1,9 @@
 import type { ViewRect } from '@zp/nibble/library/platform';
 import { makeText } from '@zp/nibble/library/ui';
 import { type GameObjects, type Input, type Scene, type Tweens } from 'phaser';
-import { type Chapter, chapterOf, pieceStage } from '../config';
+import { type Chapter, chapterOf, pieceStage, type Topic } from '../config';
 import { t } from '../i18n';
-import type { Kind } from '../logic/xiangqi';
+import type { Piece } from '../logic/xiangqi';
 import { bakePieces, pieceFrame } from '../view';
 import { label } from './map-draw';
 import { focusOffset } from './map-layout';
@@ -117,11 +117,23 @@ const GOAL_TEXT = {
 	mate23: { title: 'cutscene.mate.title', line: 'cutscene.mate23' },
 } as const;
 
+function cardOf(topic: Topic): { piece: Piece; title: string; line: string } {
+	if (topic === 'check' || topic === 'mate1' || topic === 'mate23') {
+		const text = GOAL_TEXT[topic];
+		return { piece: { side: 'black', kind: 'general' }, title: t(text.title), line: t(text.line) };
+	}
+	return {
+		piece: { side: 'red', kind: topic },
+		title: t(`intro.${topic}.title`),
+		line: t(`intro.${topic}.text`),
+	};
+}
+
 /** The paper card: "Next to learn", the chapter's piece (or the black General), its name and rule. */
 function drawCard(scene: Scene, chapter: Chapter): GameObjects.Container {
-	const { topic } = chapter;
 	const stage = pieceStage(chapter.first);
 	bakePieces(scene, stage);
+	const card = cardOf(chapter.topic);
 	const paper = scene.add
 		.rectangle(0, 0, CARD.width, CARD.height, CARD.fill)
 		.setStrokeStyle(5, CARD.rim);
@@ -132,28 +144,18 @@ function drawCard(scene: Scene, chapter: Chapter): GameObjects.Container {
 		size: 30,
 		color: RED,
 	});
-	const goal = topic in GOAL_TEXT ? GOAL_TEXT[topic as keyof typeof GOAL_TEXT] : null;
-	const piece = goal
-		? ({ side: 'black', kind: 'general' } as const)
-		: ({ side: 'red', kind: topic as Kind } as const);
 	const art = scene.add
-		.image(0, -50, pieceFrame(piece, stage))
+		.image(0, -50, pieceFrame(card.piece, stage))
 		.setDisplaySize(PIECE_SIZE, PIECE_SIZE);
 	const name = makeText(scene, {
 		x: 0,
 		y: 60,
-		text: goal ? t(goal.title) : t(`intro.${piece.kind}.title`),
+		text: card.title,
 		size: 40,
 		color: RED,
 		maxWidth: TEXT_WIDTH,
 	});
-	const rule = makeText(scene, {
-		x: 0,
-		y: 110,
-		text: goal ? t(goal.line) : t(`intro.${piece.kind}.text`),
-		size: 26,
-		color: INK,
-	})
+	const rule = makeText(scene, { x: 0, y: 110, text: card.line, size: 26, color: INK })
 		.setWordWrapWidth(TEXT_WIDTH)
 		.setOrigin(0.5, 0);
 	return scene.add.container(0, CARD.y, [paper, heading, art, name, rule]);

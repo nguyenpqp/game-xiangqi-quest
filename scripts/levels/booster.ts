@@ -27,9 +27,6 @@ export type BoosterRule = (level: Level) => Pick<Level, 'bait'> | null;
 
 interface Turn {
 	move: Move;
-	reply: Move;
-	/** The bot's reply takes a red piece. */
-	takes: boolean;
 	/** The bot's reply takes the red piece that just moved. */
 	takesMover: boolean;
 	/** Red can still force the goal in the moves left. */
@@ -58,16 +55,16 @@ const stillWins = (s: RoundState): boolean => {
 	return new Solver(s.goal, BUDGET).wins(s.position, s.movesLeft);
 };
 
-/** Red plays `move` from the start and the game's bot replies, seeded as the board scene seeds it. */
+/** The game's bot answers red, seeded as the board scene seeds it. */
+const botReply = (level: Level, red: RoundState): Move =>
+	chooseMoveSync(level, red.position, red.history, { seed: level.id + red.history.length });
+
+/** Red plays `move` from the start and the game's bot replies. */
 function firstTurn(level: Level, move: Move): Turn | null {
 	const red = playMove(startRound(level), move);
 	if (verdict(red)) return null;
-	const reply = chooseMoveSync(level, red.position, red.history, {
-		seed: level.id + red.history.length,
-	});
-	const after = playMove(red, reply);
-	const takes = red.position.board[reply.to]?.side === 'red';
-	return { move, reply, takes, takesMover: reply.to === move.to, canWin: stillWins(after) };
+	const reply = botReply(level, red);
+	return { move, takesMover: reply.to === move.to, canWin: stillWins(playMove(red, reply)) };
 }
 
 const failedTurns = (level: Level, moves: readonly Move[]): Turn[] =>
@@ -106,10 +103,14 @@ export const scanRule: BoosterRule = (level) => {
 		HIDDEN.includes(start.board[sq]?.kind as Kind),
 	);
 	if (hidden.length === 0) return null;
-	const lost = failedTurns(level, legalMoves(start)).some(
-		(t) => t.takes && hidden.includes(t.reply.from),
-	);
-	return lost ? {} : null;
+	const punished = legalMoves(start).some((move) => {
+		const red = playMove(startRound(level), move);
+		if (verdict(red)) return false;
+		const reply = botReply(level, red);
+		const takes = red.position.board[reply.to]?.side === 'red';
+		return takes && hidden.includes(reply.from) && !stillWins(playMove(red, reply));
+	});
+	return punished ? {} : null;
 };
 
 const { hint, undo, scan: scanItem } = boosters.items;

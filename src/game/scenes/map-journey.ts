@@ -1,5 +1,5 @@
-import { isBoss } from '../config';
-import { ENDLESS_NODE, SAGA_COUNT, WELCOME_NODE } from './map-layout';
+import { isBoss, SAGA_SIZE } from '../config';
+import { ENDLESS_NODE, WELCOME_NODE } from './map-layout';
 
 /** What the map plays as it opens: the scene after a boss, then the marker's walk to the node just unlocked. */
 export interface Journey {
@@ -29,7 +29,7 @@ export function planJourney(
 	seen: (id: string) => boolean,
 ): Journey {
 	const cleared = next - 1;
-	const boss = isBoss(cleared) && cleared < SAGA_COUNT && !seen(cutsceneSeenId(cleared));
+	const boss = isBoss(cleared) && cleared < SAGA_SIZE && !seen(cutsceneSeenId(cleared));
 	const opened = shownNext !== null && next > shownNext && next <= ENDLESS_NODE;
 	return { cutscene: boss ? cleared : null, walkFrom: opened ? cleared : null };
 }

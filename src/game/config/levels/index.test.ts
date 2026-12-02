@@ -60,7 +60,7 @@ describe('level bank', () => {
 
 	it('gives two spare moves through the Horse chapter (34), then one; later bosses three', () => {
 		for (const level of all) {
-			const slack = level.id <= 34 ? 2 : level.kind === 'boss' ? 3 : 1;
+			const slack = level.id <= chapterOn('horse').last ? 2 : level.kind === 'boss' ? 3 : 1;
 			expect(level.moveLimit, `level ${level.id}`).toBe(level.minMoves + slack);
 		}
 	});
@@ -83,7 +83,9 @@ describe('level bank', () => {
 			.map((l) => [l.id, l.goal.type, l.bot]);
 		expect(bosses).toEqual(
 			CHAPTERS.map((c) =>
-				c.last < 67 ? [c.last, 'captureAll', 'flee'] : [c.last, 'mate', 'fight'],
+				c.last < chapterOn('check').first
+					? [c.last, 'captureAll', 'flee']
+					: [c.last, 'mate', 'fight'],
 			),
 		);
 		for (const level of all.filter((l) => l.kind === 'puzzle')) expect(level.bot).toBe('line');
