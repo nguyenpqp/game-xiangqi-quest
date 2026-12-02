@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
 	clampOffset,
+	depthOf,
 	ENDLESS_NODE,
 	focusOffset,
 	isBoss,
@@ -50,6 +51,18 @@ it('lays 4 to 6 stones on every gap, smaller toward the top, with all three vari
 	}
 	expect([...counts].sort()).toEqual([4, 5, 6]);
 	expect([...variants].sort()).toEqual([1, 2, 3]);
+});
+
+/** The stone art is 168x102: a node is about 0.6 as tall as it is wide. */
+const height = (id: number) => nodeSize(id) * depthOf(id) * (102 / 168);
+
+it('draws later nodes farther away, but every node stays a tap target of at least 32 px', () => {
+	for (let id = 1; id < ENDLESS_NODE; id++) {
+		expect(depthOf(id + 1)).toBeLessThan(depthOf(id));
+		expect(height(id)).toBeGreaterThanOrEqual(32);
+	}
+	expect(depthOf(1)).toBe(1);
+	expect(stonesAfter(59)[0]?.scale).toBeLessThan(stonesAfter(1)[0]?.scale ?? 0);
 });
 
 it('splits the nodes into segments that cover every node once, and span the node rows', () => {

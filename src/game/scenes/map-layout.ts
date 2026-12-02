@@ -12,8 +12,11 @@ const BOTTOM_PAD = 200;
 const MID_X = 360;
 const SWAY = 190;
 const SWAY_RATE = 0.9;
-export const NODE_SIZE = 92;
-const BIG_NODE_SIZE = 120;
+/** Node art widths at depth 1; the art is a stone seen from a low angle, wider than tall. */
+const NODE_WIDTH = 112;
+const BIG_NODE_WIDTH = 148;
+/** The depth scale of the Endless node, the farthest point: the saga shrinks to it from 1 at level 1. */
+const FAR_DEPTH = 0.72;
 const SEGMENT_MARGIN = 140;
 /** Where the focused node sits in the frame, from its top: low, so the levels ahead show above it. */
 const FOCUS_Y = 820;
@@ -44,12 +47,19 @@ export function isBoss(id: number): boolean {
 	return id <= SAGA_COUNT && id % 10 === 0;
 }
 
+/** The node's width at depth 1; draw it at `nodeSize(id) * depthOf(id)`. */
 export function nodeSize(id: number): number {
-	return isBoss(id) || id === ENDLESS_NODE ? BIG_NODE_SIZE : NODE_SIZE;
+	return isBoss(id) || id === ENDLESS_NODE ? BIG_NODE_WIDTH : NODE_WIDTH;
+}
+
+/** How near a point of the path is: 1 at level 1, `FAR_DEPTH` at the Endless node, so the climb reads as distance. */
+export function depthOf(u: number): number {
+	const share = (Math.min(Math.max(u, 1), ENDLESS_NODE) - 1) / (ENDLESS_NODE - 1);
+	return 1 - (1 - FAR_DEPTH) * share;
 }
 
 /**
- * The 4 to 6 stones on the gap from node `id` to the next, along the curve, a little smaller toward the top.
+ * The 4 to 6 stones on the gap from node `id` to the next, along the curve, at the depth of their place on it.
  * The sideways wobble keeps them off a ruler line; both it and the variants are fixed by the id, not random.
  */
 export function stonesAfter(id: number): Stone[] {
@@ -60,7 +70,7 @@ export function stonesAfter(id: number): Stone[] {
 		return {
 			x: p.x + 7 * Math.sin((id * 7 + j) * 1.7),
 			y: p.y,
-			scale: 1 - 0.28 * t,
+			scale: depthOf(id + t),
 			variant: ((id * 2 + j) % 3) + 1,
 		};
 	});

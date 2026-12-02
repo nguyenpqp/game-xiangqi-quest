@@ -63,6 +63,13 @@ export const t = defineStrings({
 		'intro.stage.31.text':
 			'The character now fills the middle of each piece. Only a faint picture stays behind it.',
 		'intro.stage.41.text': 'These are real Xiangqi pieces. Read each piece by its character.',
+		'cutscene.cleared': 'Boss defeated!',
+		'cutscene.next': 'Next on the path',
+		'cutscene.army': 'Four new pieces join the fight. You meet them one by one.',
+		'cutscene.mate.title': 'Checkmate',
+		'cutscene.mate1': 'Trap the black General in one move, so it has no way out.',
+		'cutscene.mate23': 'Trap the black General in 2 or 3 moves. Plan ahead!',
+		'cutscene.skip': 'Tap to skip',
 	},
 	vi: {
 		'board.goal.capture': 'Ăn quân được đánh dấu',
@@ -123,5 +130,12 @@ export const t = defineStrings({
 			'Hình ảnh mờ dần khi chữ lớn lên. Giữ nút Hiện hình dưới bàn cờ để xem lại hình.',
 		'intro.stage.31.text': 'Chữ giờ đã chiếm giữa mỗi quân cờ. Chỉ còn một hình mờ phía sau.',
 		'intro.stage.41.text': 'Đây là những quân cờ tướng thật. Hãy đọc từng quân theo chữ của nó.',
+		'cutscene.cleared': 'Đã hạ Boss!',
+		'cutscene.next': 'Chặng tiếp theo',
+		'cutscene.army': 'Bốn quân mới sẽ vào trận. Bạn sẽ gặp từng quân một.',
+		'cutscene.mate.title': 'Chiếu bí',
+		'cutscene.mate1': 'Chiếu bí tướng đen trong 1 nước, khiến nó hết đường thoát.',
+		'cutscene.mate23': 'Chiếu bí tướng đen trong 2 hoặc 3 nước. Hãy tính trước!',
+		'cutscene.skip': 'Chạm để bỏ qua',
 	},
 });

@@ -62,48 +62,108 @@
 		},
 		"ui/map-node": {
 			"frame": {
-				"x": 133,
-				"y": 133,
-				"w": 128,
-				"h": 128
+				"x": 265,
+				"y": 1,
+				"w": 168,
+				"h": 102
 			},
 			"rotated": false,
 			"trimmed": false,
 			"spriteSourceSize": {
 				"x": 0,
 				"y": 0,
-				"w": 128,
-				"h": 128
+				"w": 168,
+				"h": 102
 			},
 			"sourceSize": {
-				"w": 128,
-				"h": 128
+				"w": 168,
+				"h": 102
+			}
+		},
+		"ui/map-node-boss": {
+			"frame": {
+				"x": 1,
+				"y": 265,
+				"w": 224,
+				"h": 175
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 224,
+				"h": 175
+			},
+			"sourceSize": {
+				"w": 224,
+				"h": 175
+			}
+		},
+		"ui/map-node-boss-locked": {
+			"frame": {
+				"x": 437,
+				"y": 1,
+				"w": 224,
+				"h": 175
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 224,
+				"h": 175
+			},
+			"sourceSize": {
+				"w": 224,
+				"h": 175
+			}
+		},
+		"ui/map-node-glow": {
+			"frame": {
+				"x": 229,
+				"y": 133,
+				"w": 200,
+				"h": 120
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 200,
+				"h": 120
+			},
+			"sourceSize": {
+				"w": 200,
+				"h": 120
 			}
 		},
 		"ui/map-node-locked": {
 			"frame": {
-				"x": 265,
-				"y": 1,
-				"w": 128,
-				"h": 128
+				"x": 433,
+				"y": 180,
+				"w": 168,
+				"h": 102
 			},
 			"rotated": false,
 			"trimmed": false,
 			"spriteSourceSize": {
 				"x": 0,
 				"y": 0,
-				"w": 128,
-				"h": 128
+				"w": 168,
+				"h": 102
 			},
 			"sourceSize": {
-				"w": 128,
-				"h": 128
+				"w": 168,
+				"h": 102
 			}
 		},
 		"ui/map-node-shadow": {
 			"frame": {
-				"x": 265,
-				"y": 133,
+				"x": 229,
+				"y": 257,
 				"w": 110,
 				"h": 40
 			},
@@ -122,8 +182,8 @@
 		},
 		"ui/map-path-stone-1": {
 			"frame": {
-				"x": 265,
-				"y": 177,
+				"x": 343,
+				"y": 257,
 				"w": 64,
 				"h": 40
 			},
@@ -142,8 +202,8 @@
 		},
 		"ui/map-path-stone-2": {
 			"frame": {
-				"x": 265,
-				"y": 221,
+				"x": 133,
+				"y": 133,
 				"w": 64,
 				"h": 40
 			},
@@ -162,8 +222,8 @@
 		},
 		"ui/map-path-stone-3": {
 			"frame": {
-				"x": 1,
-				"y": 265,
+				"x": 133,
+				"y": 177,
 				"w": 64,
 				"h": 40
 			},
@@ -182,8 +242,8 @@
 		},
 		"ui/marker-target": {
 			"frame": {
-				"x": 1,
-				"y": 309,
+				"x": 229,
+				"y": 301,
 				"w": 128,
 				"h": 128
 			},
@@ -202,8 +262,8 @@
 		},
 		"ui/star": {
 			"frame": {
-				"x": 133,
-				"y": 265,
+				"x": 361,
+				"y": 301,
 				"w": 96,
 				"h": 96
 			},
@@ -227,8 +287,8 @@
 		"scale": "1",
 		"image": "ui.png",
 		"size": {
-			"w": 394,
-			"h": 438
+			"w": 662,
+			"h": 441
 		}
 	}
 }

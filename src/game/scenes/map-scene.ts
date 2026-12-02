@@ -1,13 +1,15 @@
 import type { GameContext } from '@zp/nibble';
 import { applyHostCamera, designView, safeView } from '@zp/nibble/library/platform';
-import { makeButton, uiKey } from '@zp/nibble/library/ui';
 import { nudge } from '@zp/nibble/phaser';
 import { type GameObjects, type Input, Scene } from 'phaser';
-import { playSfx, SFX } from '../view';
 import { installDebugHook } from './debug-hook';
 import { isOpen, levelOfNode } from './level-route';
-import { type Block, drawBackground, drawNodes, drawPath } from './map-draw';
+import { drawButtons, type Pinned, placeButtons } from './map-buttons';
+import { BossCutscene } from './map-cutscene';
+import { type Block, drawBackground, drawNodes, drawPath, type MapNode } from './map-draw';
+import { cutsceneSeenId, planJourney } from './map-journey';
 import { clampOffset, focusOffset, SEGMENT_COUNT, segmentSpan } from './map-layout';
+import { MapMarker } from './map-walk';
 import { SCENE_BOARD, SCENE_MAP } from './scene-keys';
 
 /** Design px a finger must travel before a touch is a scroll and not a tap on a node. */
@@ -18,20 +20,7 @@ const MIN_SPEED = 0.1;
 /** Rows beyond the view that stay drawn, so a block never pops in at the edge. */
 const VIEW_MARGIN = 150;
 
-/** Gap from the safe area's edge to the Home and Settings buttons. */
-const EDGE = 16;
-const DEPTH_BUTTONS = 10;
-/** The kit HUD's button size, so the map's Home and Settings match the board's. */
-const BUTTON_SIZE = 72;
-/** A wood disc behind the kit's white icons, which the pale map would wash out. */
-const PLATE = { color: 0x6b3f1f, alpha: 0.85, rim: 0xf6e3bd, radius: 44 } as const;
-
-type MapContext = Pick<GameContext, 'menu' | 'progress' | 'buttons' | 'home' | 'settings'>;
-
-interface Pinned {
-	readonly object: GameObjects.Container;
-	readonly side: 'left' | 'right';
-}
+type MapContext = Pick<GameContext, 'menu' | 'progress' | 'buttons' | 'home' | 'settings' | 'seen'>;
 
 export class MapScene extends Scene {
 	private readonly ctx: MapContext;
@@ -42,6 +31,11 @@ export class MapScene extends Scene {
 	private speed = 0;
 	private downAt: number | null = null;
 	private dragged = false;
+	private phase: 'idle' | 'cutscene' | 'walking' = 'idle';
+	private marker: MapMarker | null = null;
+	private cutscene: BossCutscene | null = null;
+	/** The next level the map showed last; kept across scene restarts, so a return after a win can walk. */
+	private shownNext: number | null = null;
 
 	constructor(ctx: MapContext) {
 		super(SCENE_MAP);
@@ -51,6 +45,7 @@ export class MapScene extends Scene {
 	/** Phaser reuses the scene on every return to the map, so every field is rebuilt here. */
 	create(data: { readonly level?: number } = {}): void {
 		if (data.level !== undefined) {
+			this.shownNext = this.ctx.progress.next;
 			this.scene.start(SCENE_BOARD, { level: data.level });
 			return;
 		}
@@ -63,58 +58,25 @@ export class MapScene extends Scene {
 
 		const progress = this.ctx.progress;
 		this.blocks = drawBackground(this);
+		const nodes = new Map<number, MapNode>();
 		for (let segment = 0; segment < SEGMENT_COUNT; segment++) {
 			const { top, bottom } = segmentSpan(segment);
 			const path = drawPath(this, segment);
-			const nodes = drawNodes(this, segment, progress, (id, node) => this.tap(id, node));
-			this.blocks.push({ top, bottom, object: path }, { top, bottom, object: nodes });
+			const drawn = drawNodes(this, segment, progress, (id, face) => this.tap(id, face));
+			for (const [id, node] of drawn.nodes) nodes.set(id, node);
+			this.blocks.push({ top, bottom, object: path }, { top, bottom, object: drawn.box });
 		}
-		this.pinned = this.drawButtons();
-		this.scrollTo(focusOffset(progress.next));
+		this.pinned = drawButtons(this, this.ctx, () => this.dragged);
+		this.journey(nodes);
 		this.input.on('pointerdown', (p: Input.Pointer) => this.press(p));
 		this.input.on('pointermove', (p: Input.Pointer) => this.drag(p));
 		this.input.on('pointerup', () => {
 			this.downAt = null;
 		});
-		this.input.on('wheel', (_p: Input.Pointer, _o: unknown, _x: number, dy: number) =>
-			this.scrollTo(this.offset + dy),
-		);
+		this.input.on('wheel', (_p: Input.Pointer, _o: unknown, _x: number, dy: number) => {
+			if (this.phase === 'idle') this.scrollTo(this.offset + dy);
+		});
 		installDebugHook(this, () => this.describe());
-	}
-
-	/** The kit draws no HUD here, so the map draws the Home and Settings the Console allows, in the kit's HUD art. */
-	private drawButtons(): Pinned[] {
-		const { buttons } = this.ctx;
-		const make = (
-			key: 'map.home' | 'map.settings',
-			file: 'btnHome' | 'btnSetting',
-			side: Pinned['side'],
-			run: () => void,
-		): Pinned => {
-			const texture = uiKey('hud', file);
-			const source = this.textures.get(texture).getSourceImage();
-			const button = makeButton(this, {
-				texture,
-				scale: BUTTON_SIZE / Math.max(source.width, source.height),
-				onClick: () => {
-					if (this.dragged) return;
-					playSfx(SFX.tap);
-					run();
-				},
-			});
-			button.hit.setName(key);
-			const plate = this.add
-				.circle(0, 0, PLATE.radius / button.root.scale, PLATE.color, PLATE.alpha)
-				.setStrokeStyle(3 / button.root.scale, PLATE.rim);
-			button.root.addAt(plate, 0);
-			return { object: button.root.setDepth(DEPTH_BUTTONS), side };
-		};
-		return [
-			...(buttons.home ? [make('map.home', 'btnHome', 'left', () => this.ctx.home())] : []),
-			...(buttons.settings
-				? [make('map.settings', 'btnSetting', 'right', () => this.ctx.settings())]
-				: []),
-		];
 	}
 
 	override update(): void {
@@ -123,7 +85,41 @@ export class MapScene extends Scene {
 		this.speed *= FRICTION;
 	}
 
+	/** After a boss, its scene; after a win, the marker's walk to the node just opened; else the marker waits. */
+	private journey(nodes: ReadonlyMap<number, MapNode>): void {
+		const { next } = this.ctx.progress;
+		const plan = planJourney(this.shownNext, next, (id) => this.ctx.seen.has(id));
+		this.shownNext = next;
+		const start = plan.walkFrom ?? next;
+		const marker = new MapMarker(this, start, nodes);
+		this.marker = marker;
+		this.scrollTo(focusOffset(start));
+		const walk = () => {
+			this.cutscene = null;
+			if (plan.walkFrom === null) {
+				this.phase = 'idle';
+				return;
+			}
+			this.phase = 'walking';
+			void marker
+				.walk(this, plan.walkFrom, (u) => this.scrollTo(focusOffset(u)))
+				.then(() => {
+					this.phase = 'idle';
+				});
+		};
+		if (plan.cutscene === null) {
+			walk();
+			return;
+		}
+		this.ctx.seen.mark(cutsceneSeenId(plan.cutscene));
+		this.phase = 'cutscene';
+		const back = focusOffset(start);
+		this.cutscene = new BossCutscene(this, plan.cutscene, back, (o) => this.scrollTo(o), walk);
+		this.scrollTo(this.offset);
+	}
+
 	private press(p: Input.Pointer): void {
+		if (this.phase !== 'idle') return;
 		this.downAt = p.y;
 		this.dragged = false;
 		this.speed = 0;
@@ -139,7 +135,7 @@ export class MapScene extends Scene {
 	}
 
 	private tap(id: number, node: GameObjects.Image): void {
-		if (this.dragged) return;
+		if (this.dragged || this.phase !== 'idle') return;
 		const { next } = this.ctx.progress;
 		if (!isOpen(id, next)) nudge(this, node);
 		else this.scene.start(SCENE_BOARD, { level: levelOfNode(id, next) });
@@ -149,16 +145,10 @@ export class MapScene extends Scene {
 		this.offset = clampOffset(offset);
 		this.cameras.main.scrollY = this.baseScroll + this.offset;
 		const view = designView(this);
+		this.cutscene?.follow(view);
 		const top = view.y - VIEW_MARGIN;
 		const bottom = view.y + view.height + VIEW_MARGIN;
-		const safe = safeView(this);
-		for (const { object, side } of this.pinned) {
-			const inset = EDGE + BUTTON_SIZE / 2;
-			object.setPosition(
-				side === 'left' ? safe.x + inset : safe.x + safe.width - inset,
-				safe.y + inset,
-			);
-		}
+		placeButtons(this.pinned, safeView(this));
 		for (const block of this.blocks) {
 			block.object.setVisible(block.bottom >= top && block.top <= bottom);
 		}
@@ -169,6 +159,8 @@ export class MapScene extends Scene {
 		return {
 			scene: SCENE_MAP,
 			next,
+			phase: this.phase,
+			marker: this.marker?.node ?? null,
 			offset: this.offset,
 			shown: this.blocks.filter((b) => b.object.visible).length,
 			blocks: this.blocks.length,
