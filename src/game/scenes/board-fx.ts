@@ -8,14 +8,14 @@ import { FX_INK, FX_LANTERN, GRID, pointOf } from '../view';
 import { DEPTH as BOARD_DEPTH } from './board-draw';
 import { inkRipple } from './press-fx';
 
-/** Ink and the loss dim sit between the goal marker and the pieces; the win's paper goes over everything. */
+/** The ink stain and the loss dim sit between the goal marker and the pieces; the win's paper goes over everything. */
 const DEPTH = {
 	ink: BOARD_DEPTH.marker + 0.5,
 	lossDim: BOARD_DEPTH.marker + 0.6,
 	flying: BOARD_DEPTH.piece + 0.5,
 	celebrate: 10,
 } as const;
-const INK_SIZE = GRID * 1.5;
+const INK_SIZE = GRID * 2;
 const ARC_HEIGHT = GRID * 0.6;
 const DROPS = 14;
 const PAPER_COLORS = [0xc8102e, 0xe03a2f, 0xa50d1f, 0xf2c14e, 0xd4a017, 0xfbe3a1];
@@ -42,7 +42,7 @@ export class BoardFx {
 				alpha: { start: 0.9, end: 0 },
 				rotate: { min: 0, max: 360 },
 			})
-			.setDepth(DEPTH.ink);
+			.setDepth(DEPTH.flying);
 		this.layer = scene.add.container(0, 0).setDepth(DEPTH.celebrate);
 	}
 
@@ -63,8 +63,7 @@ export class BoardFx {
 			duration: splashMs,
 			onComplete: () => ink.destroy(),
 		});
-		captured.setDepth(DEPTH.flying);
-		inkRipple(this.scene, at.x, at.y, GRID * 0.8, DEPTH.ink);
+		inkRipple(this.scene, at.x, at.y, GRID * 0.8, DEPTH.flying);
 		const from = pointOf(move.from, this.top);
 		const length = Math.hypot(at.x - from.x, at.y - from.y);
 		const dx = ((at.x - from.x) / length) * GRID * 1.1;
@@ -77,6 +76,7 @@ export class BoardFx {
 			to: 1,
 			delay: hitStopMs,
 			duration: flyMs,
+			onStart: () => captured.setDepth(DEPTH.flying),
 			onUpdate: (tween) => {
 				const t = tween.getValue() ?? 0;
 				captured
