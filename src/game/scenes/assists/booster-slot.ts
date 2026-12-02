@@ -1,0 +1,70 @@
+import type { BoosterTap } from '@zp/nibble';
+import { makeText } from '@zp/nibble/library/ui';
+import { boosterButton } from '@zp/nibble/phaser';
+import type Phaser from 'phaser';
+import { t } from '../../i18n';
+import { type BoosterId, boosterCard } from './booster-info';
+import type { AssistContext } from './round-assists';
+
+/**
+ * In the kit's 128 px bottom row: an 88 px button lifted 18 px leaves room under its "Level N" pill for the name,
+ * and the free space beside the button holds the info key.
+ */
+const BUTTON = { size: 88, y: -18 } as const;
+const NAME = { y: 52, size: 22, maxWidth: 200 } as const;
+const INFO = { x: 84, radius: 17, hitWidth: 72 } as const;
+const INK = '#ffffff';
+const OUTLINE = '#3b2614';
+const PAPER = 0xfff4dc;
+const WOOD = 0x7a4a24;
+
+/**
+ * A booster's slot for `hud.layBottomRow`: the kit's button, its name under it, and an "i" key that opens the
+ * booster's card. A tap on a locked button opens the card too, since it does nothing else.
+ */
+export function boosterSlot(
+	scene: Phaser.Scene,
+	ctx: AssistContext,
+	id: BoosterId,
+	use: () => void,
+	canUse: () => boolean,
+): Phaser.GameObjects.Container {
+	const showInfo = () => {
+		if (!ctx.paused) void ctx.introduce(boosterCard(id, ctx.boosters.state(id)));
+	};
+	const button = boosterButton(scene, id, {
+		boosters: ctx.boosters,
+		icon: `ui/booster-${id}`,
+		size: BUTTON.size,
+		use,
+		canUse,
+		refused: (why: Exclude<BoosterTap, 'used'>) => {
+			if (why === 'locked') showInfo();
+		},
+	}).setY(BUTTON.y);
+	const name = makeText(scene, {
+		y: NAME.y,
+		text: t(`booster.${id}.name`),
+		size: NAME.size,
+		color: INK,
+		outline: { color: OUTLINE, px: 3 },
+		maxWidth: NAME.maxWidth,
+	});
+	// The "i" is drawn, not written: it is a mark, the same in every Lang.
+	const key = scene.add
+		.graphics()
+		.fillStyle(PAPER)
+		.fillCircle(0, 0, INFO.radius)
+		.lineStyle(3, WOOD)
+		.strokeCircle(0, 0, INFO.radius)
+		.fillStyle(WOOD)
+		.fillCircle(0, -8, 2.5)
+		.fillRect(-2, -3, 4, 12)
+		.setPosition(INFO.x, BUTTON.y);
+	const hit = scene.add
+		.zone(INFO.x, BUTTON.y, INFO.hitWidth, BUTTON.size)
+		.setName(`booster.${id}.info`)
+		.setInteractive({ useHandCursor: true })
+		.on('pointerup', showInfo);
+	return scene.add.container(0, 0, [button, name, key, hit]);
+}

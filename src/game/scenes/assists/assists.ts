@@ -1,5 +1,5 @@
 import type { IdleHintHandle, LevelRound } from '@zp/nibble';
-import { boosterButton, TutorialHand } from '@zp/nibble/phaser';
+import { TutorialHand } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
 import type { Level } from '../../config';
 import {
@@ -16,6 +16,8 @@ import { markHintUsed } from '../../logic/round-state';
 import type { Move, Square } from '../../logic/xiangqi';
 import { hud, playSfx, pointOf, SFX } from '../../view';
 import { destroy, drawArrow, drawDanger, drawScan, pulseRing } from './assist-draw';
+import type { BoosterId } from './booster-info';
+import { boosterSlot } from './booster-slot';
 import {
 	type AssistContext,
 	type AssistHost,
@@ -25,11 +27,6 @@ import {
 } from './round-assists';
 import { Teach } from './teach';
 
-const BOOSTER_ICONS = {
-	hint: 'ui/booster-hint',
-	undo: 'ui/booster-undo',
-	scan: 'ui/booster-scan',
-} as const;
 const HAND_DEPTH = 10;
 
 type Show = 'arrow' | 'ring' | 'hand';
@@ -138,20 +135,16 @@ export class Assists {
 		};
 	}
 
-	private button(id: keyof typeof BOOSTER_ICONS, use: () => void): Phaser.GameObjects.Container {
+	private button(id: BoosterId, use: () => void): Phaser.GameObjects.Container {
 		const canUse = () =>
 			!this.host.locked() &&
 			(id !== 'undo' || this.host.state().undo.length > 0) &&
 			(id !== 'hint' || (this.found ?? this.pending)?.show !== 'arrow');
-		return boosterButton(this.scene, id, {
-			boosters: this.ctx.boosters,
-			icon: BOOSTER_ICONS[id],
-			use: () => {
-				this.input();
-				use();
-			},
-			canUse,
-		});
+		const run = () => {
+			this.input();
+			use();
+		};
+		return boosterSlot(this.scene, this.ctx, id, run, canUse);
 	}
 
 	private useHint(): void {

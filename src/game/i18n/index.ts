@@ -31,6 +31,15 @@ export const t = defineStrings({
 		'assist.lostOutOfMoves': 'Out of moves!',
 		'assist.firstMove': 'Start with this move.',
 		'booster.hint.gain': '+1 Hint',
+		'booster.hint.name': 'Hint',
+		'booster.hint.info': 'Shows the best next move with an arrow.\nTap Hint when you are stuck.',
+		'booster.undo.name': 'Undo',
+		'booster.undo.info':
+			'Takes back your last move and gives that move back.\nTap Undo after a move that went wrong.',
+		'booster.scan.name': 'Scan',
+		'booster.scan.info':
+			'Marks your pieces under attack and the pieces giving check.\nTap Scan before you move. The marks stay until your move.',
+		'booster.lockedInfo': '{info}\nUnlocks at level {level}.',
 		'intro.general.title': 'General',
 		'intro.general.text': '帥 / 將 = General: one step along a line, inside the palace',
 		'intro.advisor.title': 'Advisor',
@@ -85,6 +94,15 @@ export const t = defineStrings({
 		'assist.lostOutOfMoves': 'Hết nước đi!',
 		'assist.firstMove': 'Bắt đầu bằng nước đi này.',
 		'booster.hint.gain': '+1 Gợi ý',
+		'booster.hint.name': 'Gợi ý',
+		'booster.hint.info': 'Chỉ nước đi tốt nhất tiếp theo bằng mũi tên.\nChạm Gợi ý khi bạn bị kẹt.',
+		'booster.undo.name': 'Đi lại',
+		'booster.undo.info':
+			'Lấy lại nước bạn vừa đi và trả lại nước đó cho bạn.\nChạm Đi lại sau một nước đi sai.',
+		'booster.scan.name': 'Quét',
+		'booster.scan.info':
+			'Đánh dấu quân của bạn đang bị tấn công và quân đang chiếu.\nChạm Quét trước khi đi. Dấu giữ đến khi bạn đi.',
+		'booster.lockedInfo': '{info}\nMở khóa ở màn {level}.',
 		'intro.general.title': 'Tướng',
 		'intro.general.text': '帥 / 將 = Tướng: đi một ô theo đường thẳng, chỉ trong cung',
 		'intro.advisor.title': 'Sĩ',
