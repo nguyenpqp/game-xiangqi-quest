@@ -33,22 +33,45 @@ export function pulseRing(
 	return ring;
 }
 
+/** The hint arrow's sizes in GRID units: half-widths of the tail, the neck and the head, the head's length. */
+const ARROW = { tail: 0.04, neck: 0.09, head: 0.22, headLength: 0.36 } as const;
+/** The tip stops this far before the target's centre, at its rim, so the head never covers its character. */
+const TIP_BACK = 0.47;
+const ARROW_EDGE = 0x8a5a00;
+
+/** The hint arrow as one polygon: a rounded tail on the piece, a tapered shaft and the head in a single outline. */
 export function drawArrow(scene: Phaser.Scene, { from, to }: Move, top: number): Marks {
 	const a = pointOf(from, top);
 	const b = pointOf(to, top);
-	const angle = Math.atan2(b.y - a.y, b.x - a.x);
-	const head = GRID * 0.32;
-	const tip = { x: b.x - Math.cos(angle) * GRID * 0.3, y: b.y - Math.sin(angle) * GRID * 0.3 };
-	const line = scene.add
-		.line(0, 0, a.x, a.y, tip.x, tip.y, HINT_COLOR, 0.9)
+	const dist = Math.hypot(b.x - a.x, b.y - a.y);
+	const ux = (b.x - a.x) / dist;
+	const uy = (b.y - a.y) / dist;
+	const tip = dist - TIP_BACK * GRID;
+	const neck = tip - ARROW.headLength * GRID;
+	const tail = ARROW.tail * GRID;
+	// One side, tail to tip, as [along the move, across it]; the other side mirrors it.
+	const halfOutline: readonly (readonly [number, number])[] = [
+		[-tail, 0],
+		[-tail * Math.SQRT1_2, tail * Math.SQRT1_2],
+		[0, tail],
+		[neck, ARROW.neck * GRID],
+		[neck, ARROW.head * GRID],
+		[tip, 0],
+	];
+	const outline = [
+		...halfOutline,
+		...halfOutline
+			.slice(1, -1)
+			.map(([t, s]) => [t, -s] as const)
+			.reverse(),
+	];
+	const points = outline.map(([t, s]) => ({ x: a.x + ux * t - uy * s, y: a.y + uy * t + ux * s }));
+	const arrow = scene.add
+		.polygon(0, 0, points, HINT_COLOR, 0.95)
 		.setOrigin(0, 0)
-		.setLineWidth(10)
+		.setStrokeStyle(2, ARROW_EDGE, 0.9)
 		.setDepth(DEPTH.mark);
-	const arrowHead = scene.add
-		.triangle(tip.x, tip.y, 0, -head / 2, head, 0, 0, head / 2, HINT_COLOR, 0.95)
-		.setRotation(angle)
-		.setDepth(DEPTH.mark);
-	return [pulseRing(scene, from, top), line, arrowHead];
+	return [pulseRing(scene, from, top), arrow];
 }
 
 export function drawDanger(scene: Phaser.Scene, squares: readonly Square[], top: number): Marks {
