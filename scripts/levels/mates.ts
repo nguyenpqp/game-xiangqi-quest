@@ -1,7 +1,7 @@
 import type { Lesson, Topic } from '../../src/game/config/index.ts';
 import { type Kind, type Square, square } from '../../src/game/logic/xiangqi/index.ts';
 import { BLACK_HALF, type Placement, RED_HALF, rect } from './board.ts';
-import { type Draft, generals, type Layout, near, piece } from './recipe.ts';
+import { type Draft, generals, type Layout, type Lessoned, near, piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
 const ATTACKERS: readonly Kind[] = ['chariot', 'horse', 'cannon', 'soldier'];
@@ -82,14 +82,14 @@ const SHAPES: Record<Extract<Lesson, `mate.${string}`>, Shape> = {
 };
 
 /** The shape first, then the Generals it leaves out, a few black defenders and attackers, and one red helper. */
-function shapeLayout(shape: Shape): (rng: Rng) => Layout {
+function shapeLayout(shape: Shape, crowd: number): (rng: Rng) => Layout {
 	return (rng) => {
 		const pieces = shape(rng);
 		const has = (side: 'red' | 'black') =>
 			pieces.some((p) => p.side === side && p.kind === 'general');
 		if (!has('black')) pieces.push(piece('black', 'general'));
 		if (!has('red')) pieces.push(piece('red', 'general'));
-		for (let k = rng.int(3); k > 0; k--) pieces.push(piece('black', rng.pick(DEFENDERS)));
+		for (let k = rng.int(3) + crowd; k > 0; k--) pieces.push(piece('black', rng.pick(DEFENDERS)));
 		pieces.push(piece('black', rng.pick(ATTACKERS), rect(0, 8, 4, 9)));
 		for (let k = rng.int(2); k > 0; k--)
 			pieces.push(piece('red', rng.pick(ATTACKERS), rect(1, 7, 0, 3)));
@@ -97,10 +97,12 @@ function shapeLayout(shape: Shape): (rng: Rng) => Layout {
 	};
 }
 
-/** A mate puzzle whose mate has the lesson's shape. */
-export const shapedMate = (lesson: Extract<Lesson, `mate.${string}`>, moves: number): Draft => ({
-	...mateRecipe(moves, moves),
-	layout: shapeLayout(SHAPES[lesson]),
+/** A mate puzzle whose mate has the lesson's shape, among `crowd` more black defenders. */
+export const shapedMate = (lesson: Extract<Lesson, `mate.${string}`>, crowd: number): Lessoned => ({
+	kind: 'puzzle',
+	goal: 'mate',
+	layout: shapeLayout(SHAPES[lesson], crowd),
+	budget: 400_000,
 	lesson,
 });
 
@@ -112,7 +114,6 @@ interface BossSpec {
 	blackArea?: readonly Square[];
 	/** Red kinds the solution must move; `red` by default. */
 	uses?: Kind[];
-	moves: readonly [number, number];
 }
 
 /**
@@ -120,18 +121,16 @@ interface BossSpec {
  * piece in the solution; from the Check chapter on, a real endgame.
  */
 const BOSSES: Record<Topic, BossSpec> = {
-	chariot: { goal: 'captureAll', red: ['chariot'], black: ['soldier', 'soldier'], moves: [4, 6] },
+	chariot: { goal: 'captureAll', red: ['chariot'], black: ['soldier', 'soldier'] },
 	cannon: {
 		goal: 'captureAll',
 		red: ['cannon', 'chariot'],
 		black: ['soldier', 'elephant'],
-		moves: [4, 6],
 	},
 	horse: {
 		goal: 'captureAll',
 		red: ['horse', 'chariot'],
 		black: ['soldier', 'advisor'],
-		moves: [4, 6],
 	},
 	soldier: {
 		goal: 'captureAll',
@@ -139,21 +138,18 @@ const BOSSES: Record<Topic, BossSpec> = {
 		black: ['soldier', 'horse'],
 		blackArea: BLACK_HALF,
 		uses: ['soldier'],
-		moves: [4, 6],
 	},
 	elephant: {
 		goal: 'captureAll',
 		red: ['elephant', 'chariot'],
 		black: ['soldier', 'horse'],
 		blackArea: RED_HALF,
-		moves: [4, 6],
 	},
 	advisor: {
 		goal: 'captureAll',
 		red: ['advisor', 'chariot'],
 		black: ['soldier', 'cannon'],
 		blackArea: RED_HALF,
-		moves: [4, 6],
 	},
 	general: {
 		goal: 'captureAll',
@@ -161,19 +157,17 @@ const BOSSES: Record<Topic, BossSpec> = {
 		black: ['soldier', 'soldier'],
 		blackArea: rect(2, 6, 6, 9),
 		uses: ['general', 'chariot'],
-		moves: [4, 6],
 	},
-	check: { goal: 'mate', red: ['chariot'], black: ['advisor', 'elephant'], moves: [4, 7] },
-	mate1: { goal: 'mate', red: ['chariot', 'horse'], black: ['advisor', 'advisor'], moves: [5, 7] },
+	check: { goal: 'mate', red: ['chariot'], black: ['advisor', 'elephant'] },
+	mate1: { goal: 'mate', red: ['chariot', 'horse'], black: ['advisor', 'advisor'] },
 	mate23: {
 		goal: 'mate',
 		red: ['chariot', 'cannon'],
 		black: ['advisor', 'advisor', 'elephant'],
-		moves: [5, 8],
 	},
 };
 
-export function bossRecipe(topic: Topic): Draft {
+export function bossRecipe(topic: Topic): Lessoned {
 	const spec = BOSSES[topic];
 	return {
 		kind: 'boss',
@@ -185,7 +179,6 @@ export function bossRecipe(topic: Topic): Draft {
 				...spec.black.map((k) => piece('black', k, spec.blackArea)),
 			],
 		}),
-		moves: spec.moves,
 		uses: spec.uses ?? spec.red,
 		budget: 600_000,
 		lesson: 'boss',

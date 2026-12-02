@@ -5,17 +5,17 @@ import {
 	cannonFork,
 	forkPair,
 	forkReady,
+	hiddenHorse,
 	horseLeg,
 	openLine,
 	twoScreens,
 } from './motifs.ts';
-import type { Draft } from './recipe.ts';
+import type { Lessoned } from './recipe.ts';
 
-export const CANNON: readonly Draft[] = [
+export const CANNON: readonly Lessoned[] = [
 	drill({
 		lesson: 'cannon.slide',
 		goal: 'reach',
-		moves: [1, 1],
 		mover: 'cannon',
 		walls: [1, 1],
 		teach: 'cannon',
@@ -23,14 +23,12 @@ export const CANNON: readonly Draft[] = [
 	drill({
 		lesson: 'cannon.screen',
 		goal: 'capture',
-		moves: [1, 1],
 		mover: 'cannon',
 		screen: 'any',
 	}),
 	drill({
 		lesson: 'cannon.ownScreen',
 		goal: 'capture',
-		moves: [1, 1],
 		mover: 'cannon',
 		walls: [1, 1],
 		screen: 'red',
@@ -38,7 +36,6 @@ export const CANNON: readonly Draft[] = [
 	drill({
 		lesson: 'cannon.blackScreen',
 		goal: 'capture',
-		moves: [1, 2],
 		mover: 'cannon',
 		walls: [1, 1],
 		screen: 'black',
@@ -46,7 +43,6 @@ export const CANNON: readonly Draft[] = [
 	drill({
 		lesson: 'cannon.twoScreens',
 		goal: 'capture',
-		moves: [2, 3],
 		mover: 'cannon',
 		walls: [1, 2],
 		motif: (r) => twoScreens(r, false),
@@ -54,7 +50,6 @@ export const CANNON: readonly Draft[] = [
 	drill({
 		lesson: 'cannon.moveScreen',
 		goal: 'capture',
-		moves: [2, 2],
 		uses: ['cannon'],
 		walls: [1, 1],
 		motif: (r) => twoScreens(r, true),
@@ -62,7 +57,6 @@ export const CANNON: readonly Draft[] = [
 	drill({
 		lesson: 'cannon.makeScreen',
 		goal: 'capture',
-		moves: [2, 2],
 		uses: ['cannon'],
 		walls: [1, 1],
 		motif: openLine,
@@ -70,7 +64,6 @@ export const CANNON: readonly Draft[] = [
 	drill({
 		lesson: 'cannon.jumpOnly',
 		goal: 'reach',
-		moves: [2, 2],
 		mover: 'cannon',
 		walls: [2, 1],
 		guards: 1,
@@ -79,7 +72,6 @@ export const CANNON: readonly Draft[] = [
 	drill({
 		lesson: 'cannon.withChariot',
 		goal: 'capture',
-		moves: [2, 3],
 		uses: ['cannon', 'chariot'],
 		extra: ['cannon', 'chariot'],
 		extraNear: 3,
@@ -88,18 +80,16 @@ export const CANNON: readonly Draft[] = [
 	drill({
 		lesson: 'cannon.avoid',
 		goal: 'capture',
-		moves: [2, 3],
 		mover: 'cannon',
-		walls: [2, 2],
+		walls: [1, 1],
 		guards: 1,
 		guardKinds: ['cannon'],
-		from: around(3),
+		screen: 'any',
 	}),
 	drill({
 		lesson: 'cannon.fork',
 		goal: 'captureAll',
-		moves: [3, 4],
-		uses: ['cannon'],
+		mover: 'cannon',
 		extra: ['chariot'],
 		extraNear: 4,
 		motif: cannonFork,
@@ -107,11 +97,10 @@ export const CANNON: readonly Draft[] = [
 	}),
 ];
 
-export const HORSE: readonly Draft[] = [
+export const HORSE: readonly Lessoned[] = [
 	drill({
 		lesson: 'horse.jump',
 		goal: 'capture',
-		moves: [1, 1],
 		mover: 'horse',
 		from: horseFrom,
 		teach: 'horse',
@@ -119,7 +108,6 @@ export const HORSE: readonly Draft[] = [
 	drill({
 		lesson: 'horse.hobbled',
 		goal: 'capture',
-		moves: [2, 3],
 		mover: 'horse',
 		walls: [1, 1],
 		motif: (r) => horseLeg(r, r.pick(['red', 'black'] as const)),
@@ -127,7 +115,6 @@ export const HORSE: readonly Draft[] = [
 	drill({
 		lesson: 'horse.legFree',
 		goal: 'capture',
-		moves: [1, 1],
 		mover: 'horse',
 		walls: [1, 1],
 		motif: (r) => horseLeg(r, 'other'),
@@ -135,7 +122,6 @@ export const HORSE: readonly Draft[] = [
 	drill({
 		lesson: 'horse.route',
 		goal: 'reach',
-		moves: [2, 3],
 		mover: 'horse',
 		walls: [2, 1],
 		from: around(3),
@@ -143,7 +129,6 @@ export const HORSE: readonly Draft[] = [
 	drill({
 		lesson: 'horse.fork',
 		goal: 'captureAll',
-		moves: [3, 4],
 		uses: ['horse'],
 		extra: ['chariot'],
 		extraNear: 4,
@@ -153,16 +138,14 @@ export const HORSE: readonly Draft[] = [
 	drill({
 		lesson: 'horse.avoidHobble',
 		goal: 'capture',
-		moves: [2, 2],
 		mover: 'horse',
 		walls: [2, 2],
 		stuck: true,
-		from: around(3),
+		from: around(4),
 	}),
 	drill({
 		lesson: 'horse.unblock',
 		goal: 'capture',
-		moves: [2, 2],
 		uses: ['horse'],
 		walls: [1, 1],
 		motif: (r) => horseLeg(r, 'red'),
@@ -170,7 +153,6 @@ export const HORSE: readonly Draft[] = [
 	drill({
 		lesson: 'horse.withChariot',
 		goal: 'capture',
-		moves: [2, 3],
 		uses: ['horse', 'chariot'],
 		extra: ['horse', 'chariot'],
 		extraNear: 3,
@@ -180,17 +162,14 @@ export const HORSE: readonly Draft[] = [
 	drill({
 		lesson: 'horse.hidden',
 		goal: 'capture',
-		moves: [2, 2],
 		mover: 'horse',
-		walls: [2, 1],
-		guards: 1,
-		guardKinds: ['horse', 'cannon'],
-		from: around(3),
+		walls: [2, 2],
+		stuck: true,
+		motif: hiddenHorse,
 	}),
 	drill({
 		lesson: 'horse.lock',
 		goal: 'capture',
-		moves: [2, 2],
 		mover: 'horse',
 		walls: [1, 1],
 		from: around(3),
@@ -198,7 +177,6 @@ export const HORSE: readonly Draft[] = [
 	drill({
 		lesson: 'horse.journey',
 		goal: 'capture',
-		moves: [3, 4],
 		mover: 'horse',
 		walls: [2, 2],
 		guards: 1,

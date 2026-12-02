@@ -63,6 +63,9 @@ export interface Recipe {
 
 export type Draft = Omit<Recipe, 'slack' | 'unique' | 'checkFreeId' | 'booster' | 'prove'>;
 
+/** A saga puzzle or boss before the ramp gives it its move count. */
+export type Lessoned = Omit<Draft, 'moves'>;
+
 export const piece = (side: Side, kind: Kind, area?: readonly Square[]): Placement =>
 	area ? { side, kind, area } : { side, kind };
 

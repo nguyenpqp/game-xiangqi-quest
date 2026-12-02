@@ -1,6 +1,5 @@
 import {
 	CHAPTERS,
-	chapterOn,
 	type Lesson,
 	type Level,
 	SAGA_SIZE,
@@ -14,7 +13,8 @@ import { ADVISOR, ELEPHANT, GENERAL, SOLDIER } from './course-late.ts';
 import { TAUGHT_AT } from './early.ts';
 import { bossRecipe, mateRecipe, shapedMate } from './mates.ts';
 import { PROOFS } from './proofs.ts';
-import type { Draft, Recipe } from './recipe.ts';
+import { movesOf, needsUniqueKey, slackOf } from './ramp.ts';
+import type { Draft, Lessoned, Recipe } from './recipe.ts';
 
 /** One job of the generator: `count` levels from one recipe, attempt `i` seeded by `${name}-${i}`. */
 export interface Job {
@@ -25,17 +25,6 @@ export interface Job {
 
 export const FIRST_ENDLESS_ID = SAGA_SIZE + 1;
 
-/** The Chariot, Cannon and Horse chapters give two spare moves, bosses included. */
-const TWO_SPARE_UNTIL = chapterOn('horse').last;
-const UNIQUE_FROM = chapterOn('mate1').first;
-
-export const slackOf = ({ id, kind }: Pick<Level, 'id' | 'kind'>): number =>
-	id <= TWO_SPARE_UNTIL ? 2 : kind === 'boss' ? 3 : 1;
-
-/** Mate puzzles, the endless tail too, have one key move. */
-export const needsUniqueKey = ({ id, kind }: Pick<Level, 'id' | 'kind'>): boolean =>
-	kind === 'puzzle' && id >= UNIQUE_FROM;
-
 function finish(id: number, draft: Draft): Recipe {
 	const rule = boosterRuleOf(id);
 	const { lesson } = draft;
@@ -43,17 +32,20 @@ function finish(id: number, draft: Draft): Recipe {
 		...draft,
 		...(lesson ? { prove: (level: Omit<Level, 'id'>) => PROOFS[lesson]({ id, ...level }) } : {}),
 		slack: slackOf({ id, kind: draft.kind }),
-		unique: needsUniqueKey({ id, kind: draft.kind }),
+		unique: needsUniqueKey({ id, kind: draft.kind, ...(lesson ? { lesson } : {}) }),
 		...(id < TAUGHT_AT ? { checkFreeId: id } : {}),
 		...(rule ? { booster: (level: Omit<Level, 'id'>) => rule({ id, ...level }) } : {}),
 	};
 }
 
+/** Mate puzzles later in a chapter stand among more pieces: one more black piece every four. */
+const crowdAt = (i: number): number => Math.floor(i / 4);
+
 /**
  * Each chapter's puzzles in lesson order; its boss follows. Mate in 1 shows each classic mate once; mate in 2–3
  * builds the common ones again over more moves, mate in 2 on the first half, mate in 3 on the rest.
  */
-const PUZZLES: Record<Topic, readonly Draft[]> = {
+const PUZZLES: Record<Topic, readonly Lessoned[]> = {
 	chariot: CHARIOT,
 	cannon: CANNON,
 	horse: HORSE,
@@ -76,23 +68,25 @@ const PUZZLES: Record<Topic, readonly Draft[]> = {
 			'mate.cornerHorse',
 			'mate.bottomChariot',
 		] as const
-	).map((l) => shapedMate(l, 1)),
-	mate23: [
-		shapedMate('mate.doubleChariot', 2),
-		shapedMate('mate.bottomChariot', 2),
-		shapedMate('mate.trough', 2),
-		shapedMate('mate.horseCannon', 2),
-		shapedMate('mate.soldier', 2),
-		shapedMate('mate.faceGeneral', 2),
-		shapedMate('mate.doubleChariot', 3),
-		shapedMate('mate.bottomChariot', 3),
-		shapedMate('mate.horseCannon', 3),
-		shapedMate('mate.trough', 3),
-		shapedMate('mate.soldier', 3),
-	],
+	).map((l, i) => shapedMate(l, crowdAt(i))),
+	mate23: (
+		[
+			'mate.doubleChariot',
+			'mate.bottomChariot',
+			'mate.trough',
+			'mate.horseCannon',
+			'mate.soldier',
+			'mate.faceGeneral',
+			'mate.doubleChariot',
+			'mate.bottomChariot',
+			'mate.horseCannon',
+			'mate.trough',
+			'mate.soldier',
+		] as const
+	).map((l, i) => shapedMate(l, crowdAt(i))),
 };
 
-const SAGA_DRAFTS: readonly Draft[] = CHAPTERS.flatMap((c) => {
+const SAGA_DRAFTS: readonly Lessoned[] = CHAPTERS.flatMap((c) => {
 	const puzzles = PUZZLES[c.topic];
 	if (puzzles.length !== c.last - c.first)
 		throw new Error(
@@ -101,7 +95,11 @@ const SAGA_DRAFTS: readonly Draft[] = CHAPTERS.flatMap((c) => {
 	return [...puzzles, bossRecipe(c.topic)];
 });
 
-const sagaDraft = (id: number): Draft => SAGA_DRAFTS[id - 1] as Draft;
+/** A saga level's draft, its move count taken from the ramp. */
+const sagaDraft = (id: number): Draft => ({
+	...(SAGA_DRAFTS[id - 1] as Lessoned),
+	moves: movesOf(id),
+});
 
 /** What saga level `id` teaches. */
 export const lessonOf = (id: number): Lesson | undefined => SAGA_DRAFTS[id - 1]?.lesson;

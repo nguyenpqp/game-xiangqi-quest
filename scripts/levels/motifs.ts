@@ -36,12 +36,13 @@ const alongLine = (rng: Rng, sq: Square, byFile: boolean): Square => {
 	}
 };
 
-/** A red mover with a dear target on one line and a cheap black piece on the other. */
+/** A red mover with a cheap black piece on its line, to take at once, and the target off its lines, further. */
 export function twoPrey(rng: Rng, mover: Kind, dear = DEAR, cheap = CHEAP): Motif | null {
 	const c = rng.pick(ALL);
-	const byFile = rng.int(2) === 0;
-	const t = alongLine(rng, c, byFile);
-	const x = alongLine(rng, c, !byFile);
+	const x = alongLine(rng, c, rng.int(2) === 0);
+	const t = rng.pick(
+		near(c, 4).filter((sq) => fileOf(sq) !== fileOf(c) && rankOf(sq) !== rankOf(c)),
+	);
 	const tk = kindOn(rng, 'black', dear, t);
 	const xk = kindOn(rng, 'black', cheap, x);
 	if (!tk || !xk) return null;
@@ -87,14 +88,13 @@ export function cannonFork(rng: Rng): Motif | null {
 	};
 }
 
+const prey = (cells: Cells, sq: Square) =>
+	attacksOf(cells, sq).filter((s) => cells[s]?.side === 'black' && cells[s]?.kind !== 'general');
+
 /** No red piece attacks a black piece yet, and one non-capturing move of `kind` would attack two at once. */
 export const forkReady =
 	(kind: Kind) =>
 	({ position }: Start): boolean => {
-		const prey = (cells: Cells, sq: Square) =>
-			attacksOf(cells, sq).filter(
-				(s) => cells[s]?.side === 'black' && cells[s]?.kind !== 'general',
-			);
 		const red = attackedBy(position, 'red');
 		if (position.board.some((p, sq) => p?.side === 'black' && p.kind !== 'general' && red.has(sq)))
 			return false;
@@ -151,7 +151,10 @@ export function blockedStar(rng: Rng): Motif | null {
 	return { pieces: [piece(side, wk, [w]), piece('red', 'cannon', [c])], t: g, star: [g] };
 }
 
-/** A Horse one jump from the target; its leg holds a piece of `legSide`, or the leg is free and another is not. */
+/**
+ * A Horse one jump from the target with its leg holding a piece of `legSide`; or, for 'other', a jump short of
+ * that point, where the capture's leg is free and another leg is not.
+ */
 export function horseLeg(rng: Rng, legSide: Side | 'other'): Motif | null {
 	const t = rng.pick(ALL);
 	const h = rng.pick(horseFrom(t));
@@ -170,8 +173,23 @@ export function horseLeg(rng: Rng, legSide: Side | 'other'): Motif | null {
 		block,
 	);
 	if (!bk) return null;
+	const from =
+		legSide === 'other' ? horseFrom(h).filter((s) => s !== t && s !== block && s !== leg) : [h];
 	return {
-		pieces: [piece('black', tk, [t]), piece('red', 'horse', [h]), piece(side, bk, [block])],
+		pieces: [piece('black', tk, [t]), piece('red', 'horse', from), piece(side, bk, [block])],
+		t,
+	};
+}
+
+/** A Horse up to four points from the target, and a black Horse one jump from that Horse: the attack a beginner misses. */
+export function hiddenHorse(rng: Rng): Motif | null {
+	const t = rng.pick(ALL);
+	const tk = kindOn(rng, 'black', ['soldier', 'elephant', 'advisor', 'horse'], t);
+	const h = rng.pick(near(t, 4).filter((s) => s !== t));
+	const spots = horseFrom(h).filter((s) => s !== t);
+	if (!tk || !spots.length) return null;
+	return {
+		pieces: [piece('black', tk, [t]), piece('red', 'horse', [h]), piece('black', 'horse', spots)],
 		t,
 	};
 }

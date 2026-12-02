@@ -2,8 +2,8 @@ export * from './chapter-scenes';
 export * from './chapters';
 export * from './fx';
 export * from './game-config';
-export type { BotStyle, Goal, Level } from './level-types';
 export { LESSONS, type Lesson } from './lessons';
+export type { BotStyle, Goal, Level } from './level-types';
 export { endlessLevels, levelById, sagaLevels } from './levels';
 export { kindsOn, meetsAt } from './piece-meetings';
 export {

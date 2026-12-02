@@ -45,32 +45,33 @@ export function elephantEye(rng: Rng): Motif | null {
 	};
 }
 
-/** An Elephant on the river bank facing a black piece across it; the target is on red's side. */
+/** The red Elephant points one jump from `sq`. */
+const jumps = (sq: number) =>
+	homeOf('red', 'elephant').filter(
+		(to) => Math.abs(fileOf(to) - fileOf(sq)) === 2 && Math.abs(rankOf(to) - rankOf(sq)) === 2,
+	);
+
+/** An Elephant on the river bank facing a black piece across it; the goal point is two jumps off on red's side. */
 export function elephantRiver(rng: Rng): Motif {
 	const e = rng.pick([square(2, 5), square(6, 5)]);
 	const across = square(fileOf(e) + rng.pick([-2, 2]), 3);
-	const area = near(e, 2).filter((sq) => RED_HALF.includes(sq));
+	const one = jumps(e);
+	const t = rng.pick(one.flatMap(jumps).filter((sq) => sq !== e && !one.includes(sq)));
 	return {
-		pieces: [
-			piece('black', rng.pick(INVADERS), area),
-			piece('red', 'elephant', [e]),
-			piece('black', rng.pick(INVADERS), [across]),
-		],
-		t: e,
+		pieces: [piece('red', 'elephant', [e]), piece('black', rng.pick(INVADERS), [across])],
+		t,
+		star: [t],
 	};
 }
 
-/** An Advisor on a palace corner with a black piece just outside the palace, diagonally. */
+/** An Advisor on a palace corner with a black piece just outside the palace, diagonally; the target two steps off. */
 export function advisorEdge(rng: Rng): Motif {
 	const a = rng.pick([square(3, 7), square(5, 7)]);
 	const out = square(fileOf(a) + rng.pick([-1, 1]), 6);
+	const far = homeOf('red', 'advisor').filter((sq) => sq !== a && sq !== square(4, 8));
 	return {
 		pieces: [
-			piece(
-				'black',
-				rng.pick(INVADERS),
-				near(a, 1).filter((sq) => rankOf(sq) >= 7),
-			),
+			piece('black', rng.pick(INVADERS), far),
 			piece('red', 'advisor', [a]),
 			piece('black', rng.pick(INVADERS), [out]),
 		],
@@ -93,22 +94,23 @@ export function advisorShield(rng: Rng): Motif {
 	};
 }
 
-/** A black piece beside the red General on the black General's file: taking it would face the Generals. */
+/**
+ * A black piece beside the red General on the black General's file: taking it would face the Generals.
+ * The goal point is two steps off.
+ */
 export function generalsFace(rng: Rng): Motif {
 	const bf = rng.pick([3, 5]);
-	const gf = 4;
 	const r = 7 + rng.int(3);
-	const g = square(gf, r);
+	const g = square(4, r);
+	const t = rng.pick(
+		homeOf('red', 'general').filter(
+			(sq) => Math.abs(fileOf(sq) - 4) + Math.abs(rankOf(sq) - r) === 2,
+		),
+	);
 	return {
-		pieces: [
-			piece(
-				'black',
-				rng.pick(INVADERS),
-				near(g, 1).filter((sq) => sq !== square(bf, r)),
-			),
-			piece('black', rng.pick(INVADERS), [square(bf, r)]),
-		],
-		t: g,
+		pieces: [piece('black', rng.pick(INVADERS), [square(bf, r)])],
+		t,
+		star: [t],
 		redGeneral: [g],
 		blackGeneral: [square(bf, rng.int(3))],
 	};

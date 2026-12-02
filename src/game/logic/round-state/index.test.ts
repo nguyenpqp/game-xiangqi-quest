@@ -16,8 +16,7 @@ import {
 const level = (id: number): Level => levelById(id) as Level;
 
 function playNonWinning(state: RoundState): RoundState {
-	const key = parseMoveKey(state.level.solution[0] as string);
-	for (const m of legalMoves(state.position).filter((move) => move.from !== key.from)) {
+	for (const m of legalMoves(state.position)) {
 		const after = playMove(state, m);
 		if (verdict(after) !== 'won') return after;
 	}

@@ -24,7 +24,6 @@ export interface Motif {
 export interface Drill {
 	lesson: Lesson;
 	goal: 'capture' | 'reach' | 'check' | 'captureAll';
-	moves: readonly [number, number];
 	/** The piece the drill teaches: it makes every red move of the fastest wins. */
 	mover?: Kind;
 	/** Red pieces besides the general and the mover. */

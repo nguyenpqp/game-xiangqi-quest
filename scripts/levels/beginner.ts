@@ -1,15 +1,17 @@
 import {
 	FILES,
+	fileOf,
 	type Kind,
 	legalMoves,
 	RANKS,
+	rankOf,
 	type Side,
 	type Square,
 	square,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { homeOf, type Placement } from './board.ts';
 import type { Drill, Motif } from './drills.ts';
-import { type Draft, type Layout, near, piece, type Start } from './recipe.ts';
+import { type Layout, type Lessoned, near, piece, type Start } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
 const TARGETS: readonly Kind[] = ['soldier', 'elephant', 'advisor', 'horse', 'cannon'];
@@ -48,19 +50,20 @@ function freeMotif(rng: Rng, d: Drill): Motif {
 	return { pieces, t };
 }
 
-/** The target, a screen of `side` and the mover on one line, in that order. */
+/** The target and a screen of `side` on one line, the mover first off it: no screen capture in one move. */
 function screenMotif(rng: Rng, d: Drill, side: Side): Motif | null {
 	const [a = 0, b = 0, c = 0] = lineOf(rng, 3, 2);
+	const offLine = (sq: Square) => fileOf(sq) !== fileOf(c) && rankOf(sq) !== rankOf(c);
 	const fits = targetKinds(d).filter((k) => homeOf('black', k).includes(a));
 	const screens = SCREENS.filter((k) => homeOf(side, k).includes(b));
 	if (!fits.length || !screens.length) return null;
 	const pieces = [piece('black', rng.pick(fits), [a]), piece(side, rng.pick(screens), [b])];
-	if (d.mover) pieces.push(piece('red', d.mover, [c]));
+	if (d.mover) pieces.push(piece('red', d.mover, near(c, 3).filter(offLine)));
 	return { pieces, t: a };
 }
 
 /** The level a drill makes: its motif, then the extra red pieces, the generals, the walls and the guards. */
-export function drill(d: Drill): Draft {
+export function drill(d: Drill): Lessoned {
 	const layout = (rng: Rng): Layout | null => {
 		const side = d.screen === 'any' ? rng.pick(['red', 'black'] as const) : d.screen;
 		const motif = d.motif ? d.motif(rng) : side ? screenMotif(rng, d, side) : freeMotif(rng, d);
@@ -85,7 +88,6 @@ export function drill(d: Drill): Draft {
 		kind: 'puzzle',
 		goal: d.goal,
 		layout,
-		moves: d.moves,
 		budget: 300_000,
 		lesson: d.lesson,
 		accept: (s) => (!d.stuck || targetStuck(s)) && (!d.accept || d.accept(s)),

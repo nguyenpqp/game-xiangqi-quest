@@ -1,9 +1,5 @@
-import type { Lesson } from '../config/lessons';
-
-type LessonText = Record<`learn.${Lesson}`, string>;
-
 /** The goal card's lesson names; the vi names of the classic mates are the ones Vietnamese players use. */
-export const LESSON_EN: LessonText = {
+export const LESSON_EN = {
 	'learn.basics': 'Red and black take turns',
 	'learn.chariot.rank': 'Chariot slides along a rank',
 	'learn.chariot.file': 'Chariot slides along a file',
@@ -67,7 +63,7 @@ export const LESSON_EN: LessonText = {
 	'learn.check.soldier': 'Check with the Soldier',
 	'learn.check.safe': 'Pick a safe check',
 	'learn.check.double': 'Double check',
-	'learn.check.in2': 'Check in two moves',
+	'learn.check.ahead': 'Plan your check ahead',
 	'learn.mate.ironBolt': 'Iron Bolt mate',
 	'learn.mate.horseCannon': 'Horse-behind-Cannon mate',
 	'learn.mate.doubleChariot': 'Double Chariot mate',
@@ -82,7 +78,7 @@ export const LESSON_EN: LessonText = {
 	'learn.boss': 'Boss: use all you learned',
 };
 
-export const LESSON_VI: LessonText = {
+export const LESSON_VI: Record<keyof typeof LESSON_EN, string> = {
 	'learn.basics': 'Đỏ và đen đi lần lượt',
 	'learn.chariot.rank': 'Xe chạy theo hàng ngang',
 	'learn.chariot.file': 'Xe chạy theo hàng dọc',
@@ -146,7 +142,7 @@ export const LESSON_VI: LessonText = {
 	'learn.check.soldier': 'Chiếu bằng Tốt',
 	'learn.check.safe': 'Chọn nước chiếu an toàn',
 	'learn.check.double': 'Chiếu kép',
-	'learn.check.in2': 'Chiếu trong hai nước',
+	'learn.check.ahead': 'Tính trước nước chiếu',
 	'learn.mate.ironBolt': 'Chiếu hết Thiết môn xuyên',
 	'learn.mate.horseCannon': 'Chiếu hết Mã hậu pháo',
 	'learn.mate.doubleChariot': 'Chiếu hết Song xa',

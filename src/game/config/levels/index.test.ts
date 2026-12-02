@@ -10,7 +10,7 @@ import {
 	parseMoveKey,
 	rankOf,
 } from '../../logic/xiangqi';
-import { CHAPTERS, chapterOn, SAGA_SIZE } from '../chapters';
+import { CHAPTERS, type Chapter, chapterOf, chapterOn, SAGA_SIZE } from '../chapters';
 import type { Level } from '../level-types';
 import { endlessLevels, levelById, sagaLevels } from './index';
 
@@ -18,6 +18,7 @@ const all = [...sagaLevels, ...endlessLevels];
 const saga = (from: number, to: number): Level[] => sagaLevels.slice(from - 1, to);
 const puzzles = (from: number, to: number): Level[] =>
 	saga(from, to).filter((l) => l.kind === 'puzzle');
+const movesIn = (c: Chapter): number[] => puzzles(c.first, c.last).map((l) => l.minMoves);
 
 function redMovers(level: Level): Kind[] {
 	const kinds: Kind[] = [];
@@ -58,11 +59,26 @@ describe('level bank', () => {
 		}
 	});
 
-	it('gives two spare moves through the Horse chapter (34), then one; later bosses three', () => {
+	it('gives one spare move, none on the two puzzles before a boss, one on mate in 1, two on a boss', () => {
 		for (const level of all) {
-			const slack = level.id <= chapterOn('horse').last ? 2 : level.kind === 'boss' ? 3 : 1;
+			const chapter = chapterOf(level.id);
+			const late = !!chapter && chapter.topic !== 'mate1' && level.id >= chapter.last - 2;
+			const slack = level.kind === 'boss' ? 2 : late ? 0 : 1;
 			expect(level.moveLimit, `level ${level.id}`).toBe(level.minMoves + slack);
 		}
+	});
+
+	it('makes each chapter need at least as many moves level by level, from one, with a 4–5 move boss', () => {
+		for (const c of CHAPTERS) {
+			const moves = movesIn(c);
+			expect(moves, `${c.topic}`).toEqual([...moves].sort((a, b) => a - b));
+			expect([4, 5], `boss ${c.last}`).toContain((levelById(c.last) as Level).minMoves);
+		}
+		for (const c of CHAPTERS.filter((ch) => ch.topic !== 'mate23'))
+			expect(movesIn(c)[0], `${c.topic}`).toBe(1);
+		for (const c of CHAPTERS.filter((ch) => !ch.topic.startsWith('mate') && ch.topic !== 'chariot'))
+			expect(movesIn(c)[1], `${c.topic}`).toBe(2);
+		expect(sagaLevels.filter((l) => l.kind === 'puzzle').every((l) => l.minMoves <= 4)).toBe(true);
 	});
 
 	it('closes each chapter with a boss: chase down every piece before check is taught, then a real mate', () => {
@@ -91,7 +107,7 @@ describe('level bank', () => {
 		for (const level of all.filter((l) => l.kind === 'puzzle')) expect(level.bot).toBe('line');
 	});
 
-	it('lights a small corner only on the first three levels, each a one-move chariot capture', () => {
+	it('lights a small corner only on the first three levels, the first two a one-move chariot capture', () => {
 		for (const level of sagaLevels) expect(!!level.focus, `level ${level.id}`).toBe(level.id <= 3);
 		for (const level of saga(1, 3)) {
 			const { files, ranks } = level.focus ?? { files: [0, 0], ranks: [0, 0] };
@@ -101,9 +117,9 @@ describe('level bank', () => {
 				rankOf(sq) >= ranks[0] &&
 				rankOf(sq) <= ranks[1];
 			const move = parseMoveKey(level.solution[0] ?? '');
-			expect(level.minMoves).toBe(1);
+			expect(level.minMoves).toBe(level.id <= 2 ? 1 : 2);
 			expect(level.goal.type).toBe('capture');
-			expect(lit(move.from) && lit(move.to), `level ${level.id}`).toBe(true);
+			expect(lit(move.from), `level ${level.id}`).toBe(true);
 		}
 	});
 
@@ -117,8 +133,10 @@ describe('level bank', () => {
 		expect(endlessLevels.some((l) => l.lesson)).toBe(false);
 	});
 
+	// A Horse fork attacks two pieces; a Chariot takes the one the Horse cannot reach in time.
 	it('moves only the chapter piece for red unless the lesson brings in a partner', () => {
-		const partnered = /withChariot|combine|ownBlock|moveScreen|makeScreen|unblock|shield|pin$/;
+		const partnered =
+			/withChariot|combine|ownBlock|moveScreen|makeScreen|unblock|shield|pin$|horse\.fork/;
 		for (const topic of [
 			'chariot',
 			'cannon',
@@ -171,7 +189,7 @@ describe('level bank', () => {
 		expect(endlessLevels.some((l) => l.teach || l.focus)).toBe(false);
 	});
 
-	it('asks for a check on 67–75, mate in 1 on 77–87 and mate in 2–3 on 89–99', () => {
+	it('asks for a check on 67–75, mate in 1 on 77–87 and mate in 2 then 3 on 89–99', () => {
 		for (const level of puzzles(67, 75)) expect(level.goal.type).toBe('check');
 		for (const level of puzzles(77, 87))
 			expect([level.goal.type, level.minMoves]).toEqual(['mate', 1]);

@@ -13,7 +13,7 @@ import {
 	parseMoveKey,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { botChecksAfterFirstMove, checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
-import { slackOf } from './plan.ts';
+import { slackOf } from './ramp.ts';
 import { BudgetExceeded, type RedFilter, Solver } from './solver.ts';
 
 /**

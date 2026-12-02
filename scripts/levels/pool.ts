@@ -55,7 +55,7 @@ export function createPool(size = Math.max(1, Math.floor(availableParallelism() 
 	};
 }
 
-const MAX_ATTEMPTS = 200_000;
+export const MAX_ATTEMPTS = 200_000;
 
 /**
  * Runs attempts of every job in parallel and returns, per job, its first `need(job)` accepted

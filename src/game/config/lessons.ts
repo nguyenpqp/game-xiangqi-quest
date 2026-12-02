@@ -63,7 +63,7 @@ export const LESSONS = [
 	'check.soldier',
 	'check.safe',
 	'check.double',
-	'check.in2',
+	'check.ahead',
 	'mate.ironBolt',
 	'mate.horseCannon',
 	'mate.doubleChariot',

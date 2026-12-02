@@ -13,8 +13,9 @@ import { isFairStart } from './board.ts';
 import { boosterRuleOf } from './booster.ts';
 import { canStallBlack, endsAsTaught } from './build.ts';
 import { checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
-import { lessonOf, needsUniqueKey, slackOf } from './plan.ts';
+import { lessonOf } from './plan.ts';
 import { PROOFS } from './proofs.ts';
+import { needsUniqueKey, slackOf } from './ramp.ts';
 import { Solver } from './solver.ts';
 
 function replayProblems(level: Level, start: Position): string[] {

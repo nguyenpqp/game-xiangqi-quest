@@ -41,13 +41,16 @@ export const HOME_PROOFS: Partial<Record<Lesson, Proof>> = {
 		return behind && only(l, 'soldier');
 	},
 	'soldier.reach': (l) => l.goal.type === 'reach' && only(l, 'soldier'),
-	// Two red Soldiers: the one that takes stands guarded by the other.
-	'soldier.pair': (l) => {
-		const last = lastPly(l);
-		if (!last || !capturesWith(l, 'soldier')) return false;
-		const guards = squaresOf(last.after.board, 'red', 'soldier').filter((s) => s !== last.move.to);
-		return guards.some((s) => attacksOf(last.after.board, s).includes(last.move.to));
-	},
+	// A Soldier takes, and on the way one Soldier steps where another guards it.
+	'soldier.pair': (l) =>
+		capturesWith(l, 'soldier') &&
+		redPlies(l).some(
+			(p) =>
+				p.piece.kind === 'soldier' &&
+				squaresOf(p.after.board, 'red', 'soldier').some(
+					(s) => s !== p.move.to && attacksOf(p.after.board, s).includes(p.move.to),
+				),
+		),
 	'soldier.press': (l) => {
 		const g = targetOf(l);
 		const inPalace = fileOf(g) >= 3 && fileOf(g) <= 5 && rankOf(g) <= 2;

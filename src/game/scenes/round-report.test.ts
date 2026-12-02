@@ -23,8 +23,7 @@ function waste(state: RoundState): RoundState {
 	if (position.turn === 'black') {
 		return playMove(state, chooseMoveSync(LEVEL_1, position, history, { seed: 1 }));
 	}
-	const chariot = parseMoveKey(LEVEL_1.solution[0] as string).from;
-	const move = legalMoves(position).find((m) => m.from !== chariot);
+	const move = legalMoves(position).find((m) => verdict(playMove(state, m)) !== 'won');
 	return playMove(state, move as NonNullable<typeof move>);
 }
 

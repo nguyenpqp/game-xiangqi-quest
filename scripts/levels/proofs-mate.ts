@@ -8,7 +8,6 @@ import {
 	legalMoves,
 	moveKey,
 	type Position,
-	parseFen,
 	rankOf,
 	type Square,
 	square,
@@ -173,14 +172,13 @@ export const CHECK_PROOFS: Record<Extract<Lesson, `check.${string}`>, Proof> = {
 	'check.horse': checksWith('horse'),
 	'check.cannon': checksWith('cannon'),
 	'check.soldier': checksWith('soldier'),
-	// The checking piece stands where black cannot take it, while another check at the start would lose its piece.
+	// The checking piece stands where black cannot take it, while another check in its place would lose its piece.
 	'check.safe': (level) => {
 		const last = redPlies(level).at(-1);
 		if (!last || attackedBy(last.after, 'black').has(last.move.to)) return false;
-		const start = parseFen(level.fen);
-		return legalMoves(start).some((m) => {
-			if (moveKey(m) === level.solution[0]) return false;
-			const after = applyMove(start, m).position;
+		return legalMoves(last.before).some((m) => {
+			if (moveKey(m) === moveKey(last.move)) return false;
+			const after = applyMove(last.before, m).position;
 			return inCheck(after, 'black') && attackedBy(after, 'black').has(m.to);
 		});
 	},
@@ -188,5 +186,5 @@ export const CHECK_PROOFS: Record<Extract<Lesson, `check.${string}`>, Proof> = {
 		const end = endOf(level);
 		return !!end && checkersOf(end).length >= 2;
 	},
-	'check.in2': (level) => level.minMoves === 2,
+	'check.ahead': (level) => level.minMoves >= 2,
 };
