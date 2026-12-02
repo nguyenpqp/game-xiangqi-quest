@@ -1,7 +1,7 @@
 import { reduceMotion } from '@zp/nibble/library/ui';
 import { nudge } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
-import { type PieceStage, TOUCH_FX } from '../config';
+import { FX_TIMING, type PieceStage, TOUCH_FX } from '../config';
 import type { Move, Piece, Position, Square } from '../logic/xiangqi';
 import { GRID, pieceFrame, pointOf } from '../view';
 import { DEPTH } from './board-draw';
@@ -77,7 +77,7 @@ export class PieceLayer {
 			ease: 'Quad.easeOut',
 			onComplete: () => {
 				done(captured);
-				this.land(moving.sprite);
+				this.land(moving.sprite, captured !== null);
 			},
 		});
 	}
@@ -115,10 +115,19 @@ export class PieceLayer {
 		else inkRipple(this.scene, at.worldX, at.worldY, RIPPLE_RADIUS, DEPTH.mark);
 	}
 
-	private land(sprite: Phaser.GameObjects.Image): void {
+	/** A capture lands flattened and holds through the hit-stop before it springs back. */
+	private land(sprite: Phaser.GameObjects.Image, hit: boolean): void {
 		if (reduceMotion() || !sprite.active) return;
-		sprite.setScale(restScale(sprite) * FEEL.land);
-		this.scaleTo(sprite, 1, FEEL.landMs, 'Quad.Out');
+		const rest = restScale(sprite);
+		if (hit) sprite.setScale(rest * FEEL.hit.x, rest * FEEL.hit.y);
+		else sprite.setScale(rest * FEEL.land);
+		this.scaleTo(
+			sprite,
+			1,
+			FEEL.landMs,
+			hit ? 'Back.Out' : 'Quad.Out',
+			hit ? FX_TIMING.capture.hitStopMs : 0,
+		);
 	}
 
 	/** Tweens to `share` of the piece's resting size; under reduced motion it rests at once. */
@@ -127,6 +136,7 @@ export class PieceLayer {
 		share: number,
 		duration: number,
 		ease: string,
+		delay = 0,
 	): void {
 		this.scaling.get(sprite)?.stop();
 		this.scaling.delete(sprite);
@@ -140,6 +150,7 @@ export class PieceLayer {
 				targets: sprite,
 				scale: restScale(sprite) * share,
 				duration,
+				delay,
 				ease,
 				onComplete: () => this.scaling.delete(sprite),
 			}),

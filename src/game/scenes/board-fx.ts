@@ -2,10 +2,11 @@ import { designView } from '@zp/nibble/library/platform';
 import { createTutorialDim, reduceMotion } from '@zp/nibble/library/ui';
 import { confetti, nudge } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
-import { FX_TIMING } from '../config';
+import { FINAL_SHAKE, FX_TIMING } from '../config';
 import type { Move } from '../logic/xiangqi';
 import { FX_INK, FX_LANTERN, GRID, pointOf } from '../view';
 import { DEPTH as BOARD_DEPTH } from './board-draw';
+import { inkRipple } from './press-fx';
 
 /** Ink and the loss dim sit between the goal marker and the pieces; the win's paper goes over everything. */
 const DEPTH = {
@@ -15,7 +16,8 @@ const DEPTH = {
 	celebrate: 10,
 } as const;
 const INK_SIZE = GRID * 1.5;
-const SHAKE_INTENSITY = 0.005;
+const ARC_HEIGHT = GRID * 0.6;
+const DROPS = 14;
 const PAPER_COLORS = [0xc8102e, 0xe03a2f, 0xa50d1f, 0xf2c14e, 0xd4a017, 0xfbe3a1];
 const LANTERNS = 4;
 const DIM_ALPHA = 0.45;
@@ -35,8 +37,8 @@ export class BoardFx {
 			.particles(0, 0, FX_INK, {
 				emitting: false,
 				lifespan: FX_TIMING.capture.splashMs,
-				speed: { min: 90, max: 230 },
-				scale: { start: 0.1, end: 0.03 },
+				speed: { min: 90, max: 280 },
+				scale: { min: 0.03, max: 0.14 },
 				alpha: { start: 0.9, end: 0 },
 				rotate: { min: 0, max: 360 },
 			})
@@ -44,14 +46,16 @@ export class BoardFx {
 		this.layer = scene.add.container(0, 0).setDepth(DEPTH.celebrate);
 	}
 
-	/** Ink bursts under the capturing piece; the captured one flies away from it, spins, fades and is destroyed. */
-	capture(captured: Phaser.GameObjects.Image, move: Move): void {
-		const { splashMs, flyMs, shakeMs } = FX_TIMING.capture;
+	/**
+	 * Ink bursts and rings out under the capturing piece and the impact holds a beat; then the captured piece is
+	 * knocked up in an arc away from it, spinning and fading, and the board shakes by `shake`.
+	 */
+	capture(captured: Phaser.GameObjects.Image, move: Move, shake: number): void {
+		const { hitStopMs, splashMs, flyMs, shakeMs, finalShakeMs } = FX_TIMING.capture;
 		const at = pointOf(move.to, this.top);
-		const still = reduceMotion();
 		const ink = this.scene.add.image(at.x, at.y, FX_INK).setDepth(DEPTH.ink).setAlpha(0.85);
 		const inkScale = INK_SIZE / Math.max(ink.width, ink.height);
-		ink.setScale(still ? inkScale : inkScale * 0.3).setAngle(Math.random() * 360);
+		ink.setScale(inkScale * 0.3).setAngle(Math.random() * 360);
 		this.scene.tweens.add({
 			targets: ink,
 			scale: { value: inkScale, ease: 'Cubic.easeOut' },
@@ -59,27 +63,35 @@ export class BoardFx {
 			duration: splashMs,
 			onComplete: () => ink.destroy(),
 		});
+		captured.setDepth(DEPTH.flying);
+		inkRipple(this.scene, at.x, at.y, GRID * 0.8, DEPTH.ink);
 		const from = pointOf(move.from, this.top);
-		const dx = at.x - from.x;
-		const dy = at.y - from.y;
-		const length = Math.hypot(dx, dy);
-		const flight = {
-			x: at.x + (dx / length) * GRID * 0.9,
-			y: at.y + (dy / length) * GRID * 0.9 - GRID * 0.4,
-			angle: dx >= 0 ? 50 : -50,
-			scale: captured.scale * 0.8,
-		};
-		this.scene.tweens.add({
-			targets: captured.setDepth(DEPTH.flying),
-			...(still ? {} : flight),
-			alpha: 0,
+		const length = Math.hypot(at.x - from.x, at.y - from.y);
+		const dx = ((at.x - from.x) / length) * GRID * 1.1;
+		const dy = ((at.y - from.y) / length) * GRID * 1.1;
+		const spin = dx >= 0 ? 280 : -280;
+		const angle = captured.angle;
+		const scale = captured.scale;
+		this.scene.tweens.addCounter({
+			from: 0,
+			to: 1,
+			delay: hitStopMs,
 			duration: flyMs,
-			ease: 'Quad.easeOut',
+			onUpdate: (tween) => {
+				const t = tween.getValue() ?? 0;
+				captured
+					.setPosition(at.x + dx * t, at.y + dy * t - ARC_HEIGHT * 4 * t * (1 - t))
+					.setAngle(angle + spin * t)
+					.setScale(scale * (1 - 0.25 * t))
+					.setAlpha(Math.min(1, 2 - 2 * t));
+			},
 			onComplete: () => captured.destroy(),
 		});
-		if (still) return;
-		this.drops.explode(8, at.x, at.y);
-		this.scene.cameras.main.shake(shakeMs, SHAKE_INTENSITY);
+		this.scene.time.delayedCall(hitStopMs, () => {
+			this.drops.explode(DROPS, at.x, at.y);
+			const final = shake >= FINAL_SHAKE;
+			this.scene.cameras.main.shake(final ? finalShakeMs : shakeMs, shake);
+		});
 	}
 
 	/** Red and gold paper falls and lanterns rise; resolves when the kit may show the result. */

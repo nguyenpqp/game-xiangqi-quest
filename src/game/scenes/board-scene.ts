@@ -1,7 +1,7 @@
 import type { GameContext, LevelRound } from '@zp/nibble';
 import { applyHostCamera } from '@zp/nibble/library/platform';
 import { type GameObjects, Scene } from 'phaser';
-import { isWelcome, type Level, pieceStage, sagaLevels } from '../config';
+import { CAPTURE_SHAKE, FINAL_SHAKE, isWelcome, type Level, pieceStage, sagaLevels } from '../config';
 import { t } from '../i18n';
 import { tapTip } from '../logic/assist';
 import { type BotRun, createBot, stepFor } from '../logic/bot';
@@ -182,7 +182,7 @@ export class BoardScene extends Scene {
 	}
 
 	private play(move: Move): void {
-		const capture = this.state.position.board[move.to] !== null;
+		const taken = this.state.position.board[move.to];
 		this.tips?.onMove(this.state.position, move);
 		this.state = playMove(this.state, move);
 		this.checkCue?.clear();
@@ -191,9 +191,12 @@ export class BoardScene extends Scene {
 		this.animating = true;
 		this.pieces?.move(move, (captured) => {
 			this.animating = false;
-			if (captured) this.fx?.capture(captured, move);
+			if (captured && taken) {
+				const shake = verdict(this.state) === 'won' ? FINAL_SHAKE : CAPTURE_SHAKE[taken.kind];
+				this.fx?.capture(captured, move, shake);
+			}
 			this.placeMarker(this.state.goal);
-			playSfx(capture ? SFX.capture : SFX.move);
+			playSfx(taken ? SFX.capture : SFX.move);
 			if (inCheck(this.state.position, this.state.position.turn)) playSfx(SFX.check);
 			this.advance();
 		});
