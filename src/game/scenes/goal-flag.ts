@@ -21,15 +21,15 @@ const CLOTH = {
 	trim: 0xe8b23a,
 };
 const WAVE = { scaleX: 0.84, scaleY: 1.08, duration: 760 };
-/** On a piece, the pole stands at its top-right rim, so the flag never covers the character. */
-const ON_PIECE = 0.3;
+/** In grid steps: small and low enough that the whole flag stays in its target's cell, never a neighbour's. */
+const ON_BOARD = { size: 0.55, piece: 0.12, drop: 0.1 };
 const SAMPLES = 8;
 /** The cloth's notch sits here along its length; the folds stay left of it. */
 const NOTCH = 0.62;
 
 /**
- * A red swallowtail pennant on a wooden pole with a gold ball, planted at the top-right of the piece on `sq`, or on
- * the point itself when `onPiece` is false. It marks the goal; it is no ring, so it never reads as "tap here".
+ * A red swallowtail pennant on a wooden pole with a gold ball, planted in the piece on `sq`, or on the point itself
+ * when `onPiece` is false. It marks the goal; it is no ring, so it never reads as "tap here".
  */
 export function drawFlag(
 	scene: Scene,
@@ -37,7 +37,7 @@ export function drawFlag(
 	top: number,
 	onPiece: boolean,
 ): GameObjects.Container {
-	const flag = pennant(scene, GRID);
+	const flag = pennant(scene, GRID * ON_BOARD.size);
 	placeFlag(flag, sq, top, onPiece);
 	return flag;
 }
@@ -123,6 +123,6 @@ export function placeFlag(
 	onPiece: boolean,
 ): void {
 	const { x, y } = pointOf(sq, top);
-	const lean = onPiece ? ON_PIECE * GRID : 0;
-	flag.setPosition(x + lean, y - lean);
+	const lean = onPiece ? ON_BOARD.piece : 0;
+	flag.setPosition(x + lean * GRID, y + ON_BOARD.drop * GRID);
 }

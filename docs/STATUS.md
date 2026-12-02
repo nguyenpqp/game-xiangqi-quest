@@ -42,8 +42,6 @@ Last update: 2026-12-02, `feat/curriculum-v3` ready to merge. The merger writes 
 - The kit HUD shows "SCORE 0" on level 0.
 - Not played in the browser on the v3 bank: the boss cutscenes (L44, L88), the Mate region on the map, the
   booster lessons on replay. Played to a win: L1, L5, L7, L8, L16, L22, L25, L31, L33, L73, L75, L80, L83, L100.
-- The goal pennant floats about half a point above its target. When a piece stands on the point above, the
-  pennant seems to mark that piece (L5: the Soldier, not the Cannon; L25: the Cannon, not the Horse; L31, L100).
 - L5, a learn level, opens with two cards before its goal card (Meet the Cannon, Smaller pictures) for a player
   who has not met the Cannon.
 - The review goal card names the chapter ("Review: Grassland Hills"), not the rules it reviews.

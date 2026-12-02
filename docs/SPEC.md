@@ -143,7 +143,8 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
 - Goal types: capture the marked piece, capture every black piece but the General, reach the marked square,
   give check, checkmate in N.
 - Each level opens with a goal card: the goal in one line, the lesson line, the move count, tap to start.
-- The target carries a small waving red pennant with a pole (not a ring: a ring read as "tap this").
+- The target carries a small waving red pennant with a pole (not a ring: a ring read as "tap this"). The whole
+  pennant stands inside the target's own point, planted in the piece, so it never seems to mark a neighbour.
 - Tapping a red piece shows its legal targets. Only legal moves are possible.
 - Fail: the move limit runs out. Move limit = shortest solution + the spare moves of the level's role:
   2 on learn, familiar and boss levels, 1 on combine and review levels and in endless. An easy level must
