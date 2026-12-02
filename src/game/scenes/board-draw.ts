@@ -2,7 +2,7 @@ import { designView } from '@zp/nibble/library/platform';
 import { makeText, reduceMotion } from '@zp/nibble/library/ui';
 import type Phaser from 'phaser';
 import { type ChapterScene, DESIGN_WIDTH, type Goal, type Level, TOUCH_FX } from '../config';
-import { t } from '../i18n';
+import { goalLabel } from '../logic/goal';
 import type { Move, Square } from '../logic/xiangqi';
 import {
 	BOARD_HEIGHT,
@@ -21,14 +21,6 @@ const DIM = { color: 0x000000, alpha: 0.55 };
 export const MARK_COLOR = 0x3ddc84;
 /** Not green: a green ring means a piece that answers a check. */
 const SELECT_COLOR = 0xffffff;
-
-const GOAL_TEXT = {
-	capture: 'board.goal.capture',
-	reach: 'board.goal.reach',
-	check: 'board.goal.check',
-	mate: 'board.goal.mate',
-	captureAll: 'board.goal.captureAll',
-} as const;
 
 /** The chapter's painting, covering the view, with its motion over it and under the board. */
 export function drawBackground(scene: Phaser.Scene, chapter: ChapterScene): void {
@@ -92,7 +84,7 @@ export function drawInfo(
 	level: Level,
 	y: number,
 ): { readonly goal: Phaser.GameObjects.Text; readonly moves: Phaser.GameObjects.Text } {
-	const text = t(GOAL_TEXT[level.goal.type]);
+	const text = goalLabel(level.goal);
 	return {
 		goal: makeText(scene, { x: DESIGN_WIDTH / 2, y, text, size: 34, color: '#3b2614' }),
 		moves: makeText(scene, {

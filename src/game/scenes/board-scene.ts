@@ -145,7 +145,13 @@ export class BoardScene extends Scene {
 	}
 
 	private locked(): boolean {
-		return this.over || this.busy() || this.ctx.paused || this.state.position.turn !== 'red';
+		return (
+			this.over ||
+			this.busy() ||
+			this.ctx.paused ||
+			this.state.position.turn !== 'red' ||
+			this.assists?.goalCard !== 'closed'
+		);
 	}
 
 	private tap(sq: Square): void {
@@ -291,6 +297,7 @@ export class BoardScene extends Scene {
 			pieceStage: this.pieces?.shown.iconShare,
 			targets: this.targets.map((m) => m.to),
 			busy: this.busy(),
+			goalCard: this.assists?.goalCard === 'open',
 			over: this.over,
 			assists: this.assists?.describe(),
 			tip: this.tips?.key ?? null,

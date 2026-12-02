@@ -33,3 +33,5 @@ export function goalMet(
 			return !position.board.some((p) => p?.side === 'black' && p.kind !== 'general');
 	}
 }
+
+export { goalBrief, goalLabel, goalSquares } from './brief';

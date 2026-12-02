@@ -21,6 +21,7 @@ import { teachBasics } from './basics';
 import type { BoosterId } from './booster-info';
 import { BoosterLessons } from './booster-lesson';
 import { boosterSlot, buttonRect } from './booster-slot';
+import { showGoalCard } from './goal-card';
 import { showOwnedGuidance } from './owned-guidance';
 import {
 	type AssistContext,
@@ -47,6 +48,8 @@ export class Assists {
 	private found: { move: Move; show: Show } | null = null;
 	private hintMarks: Phaser.GameObjects.GameObject[] = [];
 	private scanMarks: Phaser.GameObjects.GameObject[] = [];
+	/** Play waits for the goal card, which comes after the welcome's basics: red may move once it is closed. */
+	goalCard: 'waiting' | 'open' | 'closed' = 'waiting';
 
 	private readonly scene: Phaser.Scene;
 	private readonly ctx: AssistContext;
@@ -102,8 +105,15 @@ export class Assists {
 		showOwnedGuidance(ctx, level);
 		if (isWelcome(level.id))
 			this.lessons.queue(() => teachBasics(scene, round, host.state().position, top, host.info));
+		this.lessons.queue(() => this.showGoal());
 		this.lessons.queue(() => this.teach.run(ctx, round, level, top));
 		if (this.boosterRow) this.lessons.start();
+	}
+
+	private async showGoal(): Promise<void> {
+		this.goalCard = 'open';
+		await showGoalCard(this.scene, this.level, this.host.state().position, this.top);
+		this.goalCard = 'closed';
 		this.onRedTurn();
 	}
 
