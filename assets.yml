@@ -6,7 +6,7 @@ art/pieces/:
   source: ZPS AI (image, /send and /send-reference; Hán characters drawn by the model)
   license: Generated with ZPS AI; the portal states no separate license
 art/fx/ink-splash.png: { source: "ZPS AI (image /send, job ffe6123f4f544538b2abdaed1f8b7eac; alpha from ink darkness, cropped and resized by script)", license: Generated with ZPS AI; the portal states no separate license }
-art/fx/seal-win.png: { source: "Drawn by scripts/seal-art.ps1 (the character 勝 cut out of a red seal, from the Microsoft JhengHei Bold font that ships with Windows)", license: "Original to this game; the glyph is a static image rendered from a Windows system font" }
+art/fx/seal-win.png: { source: "Drawn by scripts/seal-art.py (the character 勝 cut out of a red seal, glyph from Noto Serif TC Black)", license: "Original to this game; glyph from Noto Serif TC, SIL Open Font License 1.1" }
 art/ui/booster-hint.png: { source: ZPS AI (image /send-reference), license: Generated with ZPS AI; the portal states no separate license }
 art/ui/booster-undo.png: { source: ZPS AI (image /send-reference), license: Generated with ZPS AI; the portal states no separate license }
 art/ui/booster-scan.png: { source: ZPS AI (image /send-reference), license: Generated with ZPS AI; the portal states no separate license }
