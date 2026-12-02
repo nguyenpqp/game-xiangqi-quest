@@ -3,7 +3,7 @@
 What is built, what is in progress, and what is open. The decisions behind each part live in
 [SPEC.md](SPEC.md). Update this file in the commit that merges a branch, and when an agent starts or stops.
 
-Last update: 2026-12-03, `docs/status-notes` merged.
+Last update: 2026-12-03, `docs/status-bot` merged.
 
 ## On main
 
@@ -57,4 +57,6 @@ Last update: 2026-12-03, `docs/status-notes` merged.
 - A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
 - Before a submit, the Console must accept the modes `bot` (full game vs the bot) and `welcome` (level 0):
   no file in the repo declares a mode. Telemetry is off in dev, so both work on the device now.
-- "Play the bot": bot speed on Hermes not measured (level 5: about 41 ms a move in Node on this PC).
+- Bot speed on Hermes, measured 2026-12-03 in the headless sim (desktop Hermes): level 5 thinks about 0.9–1.1 s a move
+  (350–400 ms of search in 6 ms slices, about 9x Node); the hardest endgame 0.5–0.8 s early, 0.1 s near the end. No frame
+  gap over 41 ms while the bot thinks. A phone will wait longer by its Hermes speed; frames stay smooth.
