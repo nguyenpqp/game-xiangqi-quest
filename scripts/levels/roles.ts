@@ -15,21 +15,24 @@ const SLACK: Readonly<Record<LevelRow['role'], number>> = {
 	boss: 2,
 };
 
-/** Themes where a fork's captures, or two pieces sharing the work, come in either order. */
+/**
+ * Themes that keep several key moves. A fork's captures, or two pieces that share the work, come in either order.
+ * And where the target cannot run on a level of 3 moves or more, a late first move also wins in the move limit.
+ */
 const MANY_KEYS: ReadonlySet<Theme> = new Set<Theme>([
 	'chariot.fork',
 	'cannon.fork',
 	'horse.fork',
 	'cannon.withChariot',
-	// A Chariot and a Cannon both move, and either may go first.
-	'cannon.makeScreen',
 	'cannon.overWall',
 	'cannon.moveScreen',
+	'cannon.twoScreens',
 	'soldier.withChariot',
 	'horse.withCannon',
 	'advisor.withHorse',
 	'advisor.withCannon',
 	'advisor.guards',
+	'general.combine',
 ]);
 
 /** moveLimit = minMoves + slack, by the level's row; the endless bank keeps one. */

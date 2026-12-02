@@ -125,7 +125,7 @@ export function twoScreens(rng: Rng, redScreen: boolean): Motif | null {
 	};
 }
 
-/** Target and Cannon on one open line, a red Chariot across it that steps into the gap. */
+/** Target and Cannon on one open line, a second red Cannon across it that steps into the gap as the screen. */
 export function openLine(rng: Rng): Motif | null {
 	const [t = 0, c = 0] = lineOf(rng, 2, 3);
 	const tk = kindOn(rng, 'black', ANY, t);
@@ -137,7 +137,7 @@ export function openLine(rng: Rng): Motif | null {
 		(sq) => sq !== mid && (byFile ? rankOf(sq) === rankOf(mid) : fileOf(sq) === fileOf(mid)),
 	);
 	return {
-		pieces: [piece('black', tk, [t]), piece('red', 'cannon', [c]), piece('red', 'chariot', across)],
+		pieces: [piece('black', tk, [t]), piece('red', 'cannon', [c]), piece('red', 'cannon', across)],
 		t,
 	};
 }

@@ -1,6 +1,6 @@
 import { fileOf, rankOf, type Square, square } from '../../src/game/logic/xiangqi/index.ts';
 import { lineOf } from './beginner.ts';
-import { ALL, homeOf, rect } from './board.ts';
+import { ALL, homeOf } from './board.ts';
 import { horseFrom, type Motif } from './drills.ts';
 import { between, legOf } from './geometry.ts';
 import { ANY, INVADERS, kindOn, twoScreens } from './motifs.ts';
@@ -80,12 +80,11 @@ export function cannonShot(rng: Rng): Motif | null {
 }
 
 /**
- * A black target in a corner, shut in along the edge by two black pieces. On its one open line stand a red piece
- * and behind it a red Chariot, which can never take. With `gap`, one point lies between them and a Cannon waits
- * across it, to take over the red piece; without, the Cannon waits further off and can use that piece only once
- * the Chariot steps off the line.
+ * A black target in a corner, shut in along the edge by two black pieces. On its one open line stand a red piece,
+ * one empty point and a red Chariot, which can never take. A Cannon waits across the empty point, to take over
+ * the red piece.
  */
-export function cornerPocket(rng: Rng, gap: boolean): Motif | null {
+export function cornerPocket(rng: Rng): Motif | null {
 	const [f, r] = [rng.pick([0, 8]), rng.pick([0, 9])];
 	const t = square(f, r);
 	const df = f === 0 ? 1 : -1;
@@ -94,16 +93,14 @@ export function cornerPocket(rng: Rng, gap: boolean): Motif | null {
 	const along = (n: number) => (byFile ? square(f, r + n * dr) : square(f + n * df, r));
 	const edge = (n: number) => (byFile ? square(f + n * df, r) : square(f, r + n * dr));
 	const d = 1 + rng.int(3);
-	const [s, chariot] = [along(d), along(d + (gap ? 2 : 1))];
-	const far = gap
-		? [along(d + 1)]
-		: Array.from({ length: 4 }, (_, i) => along(d + 3 + i)).filter((sq) => ALL.includes(sq));
+	const [s, chariot] = [along(d), along(d + 2)];
 	const tk = kindOn(rng, 'black', ['horse', 'cannon'], t);
 	// Not a Soldier: next to the target it would take it.
 	const sk = kindOn(rng, 'red', ['horse', 'advisor', 'elephant'], s);
 	const [ak, bk] = [edge(1), edge(2)].map((sq) => kindOn(rng, 'black', ANY, sq));
-	if (!tk || !sk || !ak || !bk || !far.length) return null;
-	const p = rng.pick(far);
+	if (!tk || !sk || !ak || !bk) return null;
+	// A pick from one point still draws from `rng`, so each seed keeps the level it found.
+	const p = rng.pick([along(d + 1)]);
 	const across = ALL.filter((sq) =>
 		byFile ? rankOf(sq) === rankOf(p) && sq !== p : fileOf(sq) === fileOf(p) && sq !== p,
 	);
@@ -117,6 +114,31 @@ export function cornerPocket(rng: Rng, gap: boolean): Motif | null {
 			piece('red', 'cannon', across),
 		],
 		t,
+	};
+}
+
+/**
+ * Two black Soldiers side by side on red's back rank, where they move only along the rank, and a red Chariot next
+ * to them. Each Soldier guards the other, so the Chariot cannot take: it steps off the rank, and a Cannon one move
+ * away takes over the Soldier that stays.
+ */
+export function backRankPair(rng: Rng): Motif {
+	const d = rng.int(2) === 0 ? 1 : -1;
+	const a = (d === 1 ? 0 : 8) + d * rng.int(2);
+	const at = (k: number) => square(a + k * d, 9);
+	const beyond = [3, 4, 5, 6, 7, 8].filter((k) => a + k * d >= 0 && a + k * d <= 8).map(at);
+	const p = rng.pick(beyond);
+	const across = ALL.filter((sq) => fileOf(sq) === fileOf(p) && sq !== p);
+	return {
+		pieces: [
+			piece('black', 'soldier', [at(0)]),
+			piece('black', 'soldier', [at(1)]),
+			piece('red', 'chariot', [at(2)]),
+			piece('red', 'cannon', across),
+		],
+		t: at(0),
+		// Off rank 9, where a Soldier could check it.
+		redGeneral: homeOf('red', 'general').filter((sq) => rankOf(sq) < 9),
 	};
 }
 
@@ -153,23 +175,4 @@ export function screensAround(rng: Rng): Motif | null {
 	if (!k) return null;
 	motif.pieces.push(piece(side, k, [sq]));
 	return motif;
-}
-
-/**
- * A Horse three jumps from a slow target short of the river, clear of the black palace. On the way, the jump that
- * looks nearest lands where a black piece holds the leg of the last jump.
- */
-export function horseTrap(rng: Rng): Motif | null {
-	const t = rng.pick(rect(0, 8, 3, 4));
-	const trap = rng.pick(horseFrom(t));
-	const leg = legOf(trap, t) as Square;
-	const mid = rng.pick(horseFrom(trap).filter((s) => s !== t));
-	const starts = horseFrom(mid).filter((s) => s !== trap && !horseFrom(t).includes(s));
-	const tk = kindOn(rng, 'black', ['soldier', 'elephant'], t);
-	const lk = kindOn(rng, 'black', ANY, leg);
-	if (!starts.length || !tk || !lk) return null;
-	return {
-		pieces: [piece('black', tk, [t]), piece('red', 'horse', starts), piece('black', lk, [leg])],
-		t,
-	};
 }
