@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { GAME_SLUG } from '../../config';
 import { t } from '../../i18n';
 import { boosters, profile } from '../../persistence';
-import { BOOSTER_IDS, boosterCard } from './booster-info';
+import { BOOSTER_IDS, boosterCard, unlockedBoosters } from './booster-info';
 
 const game = defineGame({
 	gameSlug: GAME_SLUG,
@@ -57,4 +57,12 @@ describe('booster info card', () => {
 		run.ui.tap('intro', 'ok');
 		await shown;
 	});
+});
+
+it('draws a booster only from its unlock level, so a new player never sees a button they cannot use', () => {
+	expect(unlockedBoosters(4)).toEqual([]);
+	expect(unlockedBoosters(5)).toEqual(['hint']);
+	expect(unlockedBoosters(8)).toEqual(['hint', 'undo']);
+	expect(unlockedBoosters(30)).toEqual(['hint', 'undo']);
+	expect(unlockedBoosters(31)).toEqual(['hint', 'undo', 'scan']);
 });

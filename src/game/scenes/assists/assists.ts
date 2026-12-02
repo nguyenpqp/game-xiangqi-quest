@@ -18,7 +18,7 @@ import type { Move, Square } from '../../logic/xiangqi';
 import { hud, playSfx, pointOf, SFX } from '../../view';
 import { cellRect, destroy, drawArrow, drawDanger, drawScan, pulseRing } from './assist-draw';
 import { teachBasics } from './basics';
-import type { BoosterId } from './booster-info';
+import { type BoosterId, unlockedBoosters } from './booster-info';
 import { BoosterLessons } from './booster-lesson';
 import { boosterSlot, buttonRect } from './booster-slot';
 import { showGoalCard } from './goal-card';
@@ -76,12 +76,15 @@ export class Assists {
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
 		this.boosterRow = showsBoosterRow(level);
+		const use = {
+			hint: () => this.useHint(),
+			undo: () => this.useUndo(),
+			scan: () => this.useScan(),
+		};
 		const buttons = this.boosterRow
-			? {
-					hint: this.button('hint', () => this.useHint()),
-					undo: this.button('undo', () => this.useUndo()),
-					scan: this.button('scan', () => this.useScan()),
-				}
+			? Object.fromEntries(
+					unlockedBoosters(level.id).map((id) => [id, this.button(id, use[id])] as const),
+				)
 			: null;
 		if (buttons) hud.layBottomRow(Object.values(buttons));
 		this.idle = armIdleHint(
@@ -95,8 +98,9 @@ export class Assists {
 			round,
 			{
 				button: (id) => {
-					if (!buttons) throw new Error(`No booster row on level ${level.id}`);
-					return buttonRect(buttons[id]);
+					const button = buttons?.[id];
+					if (!button) throw new Error(`No ${id} button on level ${level.id}`);
+					return buttonRect(button);
 				},
 				cell: (sq) => cellRect(sq, top),
 			},
