@@ -1,4 +1,4 @@
-import type { IdleHintHandle } from '@zp/nibble';
+import type { BoosterHandle, IdleHintHandle } from '@zp/nibble';
 import { TutorialHand } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
 import { isWelcome, type Level } from '../../config';
@@ -21,7 +21,7 @@ import { teachBasics } from './basics';
 import type { BoosterId } from './booster-info';
 import { BoosterLessons } from './booster-lesson';
 import { boosterSlot, buttonRect } from './booster-slot';
-import { ownedGuidance } from './owned-guidance';
+import { showOwnedGuidance } from './owned-guidance';
 import {
 	type AssistContext,
 	type AssistHost,
@@ -99,7 +99,7 @@ export class Assists {
 			},
 			level.bait,
 		);
-		for (const id of ownedGuidance(level)) ctx.seen.clear(id);
+		showOwnedGuidance(ctx, level);
 		if (isWelcome(level.id))
 			this.lessons.queue(() => teachBasics(scene, round, host.state().position, top, host.info));
 		this.lessons.queue(() => this.teach.run(ctx, round, level, top));
@@ -176,10 +176,10 @@ export class Assists {
 			(id !== 'hint' ||
 				this.lessons.isTrial('hint') ||
 				(this.found ?? this.pending)?.show !== 'arrow');
-		const run = () => {
+		const run = (handle: BoosterHandle) => {
 			this.input();
 			use();
-			this.lessons.used(id);
+			this.lessons.used(id, handle);
 		};
 		return boosterSlot(this.scene, this.ctx, id, run, canUse);
 	}

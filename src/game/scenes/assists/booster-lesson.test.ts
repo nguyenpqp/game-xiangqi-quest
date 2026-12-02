@@ -14,6 +14,7 @@ import { parseMoveKey } from '../../logic/xiangqi';
 import { boosters, profile } from '../../persistence';
 import type { BoosterId } from './booster-info';
 import { BoosterLessons, type LessonBoard } from './booster-lesson';
+import { showOwnedGuidance } from './owned-guidance';
 
 const game = defineGame({
 	gameSlug: GAME_SLUG,
@@ -44,50 +45,80 @@ async function boot(storage?: Record<string, string>) {
 }
 
 /** What the booster button does in the board scene: the kit's tap, the use, then the lesson hears of it. */
+type Run = Awaited<ReturnType<typeof boot>>['run'];
+
 const tapBooster = (
-	run: Awaited<ReturnType<typeof boot>>['run'],
+	run: Run,
 	lessons: BoosterLessons,
 	id: BoosterId,
 	use: () => void = () => undefined,
 ) =>
-	run.ctx.boosters.tap(id, () => {
+	run.ctx.boosters.tap(id, (handle) => {
 		use();
-		lessons.used(id);
+		lessons.used(id, handle);
 	});
+
+/** One play of the unlock level, as the board scene runs it: the level's guidance shows again, then the lesson. */
+async function playLesson(run: Run, begin: (id: number) => LevelRound, id: BoosterId) {
+	const round = begin(UNLOCK[id]);
+	showOwnedGuidance(run.ctx, levelById(UNLOCK[id]) as Level);
+	const lessons = new BoosterLessons(run.ctx, round, BOARD);
+	return { lessons, taught: lessons.teach(id) };
+}
 
 describe('a booster lesson', () => {
 	for (const id of ['hint', 'undo', 'scan'] as const) {
-		it(`opens once at level ${UNLOCK[id]}, opens only ${id}'s button, and leaves the unlock grant after the trial`, async () => {
+		it(`opens on every play of level ${UNLOCK[id]}, opens only ${id}'s button, and its free trial never stacks`, async () => {
 			const { run, begin } = await boot();
-			const lessons = new BoosterLessons(run.ctx, begin(UNLOCK[id]), BOARD);
-			const taught = lessons.teach(id);
-			await run.settle();
-			const step = run.ui.open('tutorial')?.host.step;
-			expect(step?.holes()).toEqual([BOARD.button(id)]);
-			expect(step?.tip?.text).toBe(t(`lesson.booster.${id}`));
-			expect(run.ctx.boosters.state(id)).toEqual({ kind: 'owned', count: GRANT + 1 });
+			// Each play must look like the first, so the level can be tested again and again.
+			for (const _ of [1, 2]) {
+				const { lessons, taught } = await playLesson(run, begin, id);
+				await run.settle();
+				const step = run.ui.open('tutorial')?.host.step;
+				expect(step?.holes()).toEqual([BOARD.button(id)]);
+				expect(step?.tip?.text).toBe(t(`lesson.booster.${id}`));
+				expect(run.ctx.boosters.state(id)).toEqual({ kind: 'owned', count: GRANT });
 
-			await tapBooster(run, lessons, id);
-			if (id === 'hint') {
-				const move = parseMoveKey(levelById(UNLOCK.hint)?.solution[0] as string);
-				lessons.hintFound(move);
+				await tapBooster(run, lessons, id);
+				if (id === 'hint') {
+					const move = parseMoveKey(levelById(UNLOCK.hint)?.solution[0] as string);
+					lessons.hintFound(move);
+					await run.settle();
+					lessons.tapped(move.from);
+					await run.settle();
+					lessons.tapped(move.to);
+				}
 				await run.settle();
-				lessons.tapped(move.from);
-				await run.settle();
-				lessons.tapped(move.to);
+				expect(run.ui.open('intro')?.host.title).toBe(t(`booster.${id}.name`));
+				run.ui.tap('intro', 'ok');
+				await taught;
+				expect(run.ctx.boosters.state(id)).toEqual({ kind: 'owned', count: GRANT });
 			}
-			await run.settle();
-			expect(run.ui.open('intro')?.host.title).toBe(t(`booster.${id}.name`));
-			run.ui.tap('intro', 'ok');
-			await taught;
-			expect(run.ctx.boosters.state(id)).toEqual({ kind: 'owned', count: GRANT });
 
+			// A play left before the trial tap keeps nothing extra either.
+			void (await playLesson(run, begin, id)).taught;
+			await run.settle();
+			expect(run.ui.open('tutorial')).toBeDefined();
 			const again = await boot(run.ports.stored());
-			await new BoosterLessons(again.run.ctx, again.begin(UNLOCK[id]), BOARD).teach(id);
-			expect(again.run.ui.open('tutorial')).toBeUndefined();
 			expect(again.run.ctx.boosters.state(id)).toEqual({ kind: 'owned', count: GRANT });
+
+			// Past its level, the lesson a player already saw stays shut.
+			await new BoosterLessons(again.run.ctx, again.begin(UNLOCK[id] + 1), BOARD).teach(id);
+			expect(again.run.ui.open('tutorial')).toBeUndefined();
 		});
 	}
+
+	it('tops an empty wallet up to one for the trial, and leaves plays left before the tap at that one', async () => {
+		const { run, begin } = await boot();
+		begin(UNLOCK.undo);
+		for (let i = 0; i < GRANT; i++) await run.ctx.boosters.tap('undo', () => undefined);
+		expect(run.ctx.boosters.state('undo').kind).not.toBe('owned');
+		for (const _ of [1, 2, 3]) {
+			void (await playLesson(run, begin, 'undo')).taught;
+			await run.settle();
+		}
+		expect(run.ctx.boosters.state('undo')).toEqual({ kind: 'owned', count: 1 });
+	});
 
 	it('waits while the booster is locked, and opens at a later level for a player who jumped there', async () => {
 		const { run, begin } = await boot();

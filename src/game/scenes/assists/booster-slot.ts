@@ -1,4 +1,4 @@
-import type { BoosterTap, DesignRect } from '@zp/nibble';
+import type { BoosterHandle, BoosterTap, DesignRect } from '@zp/nibble';
 import { makeText } from '@zp/nibble/library/ui';
 import { boosterButton, nudge } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
@@ -27,7 +27,7 @@ export function boosterSlot(
 	scene: Phaser.Scene,
 	ctx: AssistContext,
 	id: BoosterId,
-	use: () => void,
+	use: (handle: BoosterHandle) => void,
 	canUse: () => boolean,
 ): Phaser.GameObjects.Container {
 	const showInfo = () => {
@@ -37,10 +37,10 @@ export function boosterSlot(
 		boosters: ctx.boosters,
 		icon: `ui/booster-${id}`,
 		size: BUTTON.size,
-		use: () => {
+		use: (handle) => {
 			// The kit dips the art on a press; the slot's bounce is on the button's root, which the kit leaves alone.
 			bounce.up();
-			use();
+			use(handle);
 		},
 		canUse,
 		refused: (why: Exclude<BoosterTap, 'used'>) => {

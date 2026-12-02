@@ -3,16 +3,14 @@ import { isWelcome, type Level, PICTURE_STAGE, pieceStage } from '../../config';
 import { parseMoveKey, type Square } from '../../logic/xiangqi';
 import { pieceFrame, pointOf } from '../../view';
 import { cellRect } from './assist-draw';
+import { WELCOME_MOVE } from './owned-guidance';
 import type { AssistContext, BoardRound } from './round-assists';
-
-/** The welcome's Tutorial of its one move. */
-export const WELCOME_MOVE = 'tutorial.welcome';
 
 /**
  * The first level whose pieces show a smaller picture shows an Intro card that points to Show icons.
  * The first level of a piece kind shows an Intro card that names both characters and the kind, then a Tutorial whose
- * hand taps the piece and then its target (the solution's first move). Each shows once per player. The welcome
- * shows its one move with the same Tutorial, and no card.
+ * hand taps the piece and then its target (the solution's first move). Each shows again on every play of its level
+ * (`ownedGuidance`), and once elsewhere. The welcome shows its one move with the same Tutorial, and no card.
  */
 export class Teach {
 	private tutorial: Tutorial | null = null;

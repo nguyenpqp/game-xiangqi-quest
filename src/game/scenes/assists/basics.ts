@@ -3,14 +3,13 @@ import type Phaser from 'phaser';
 import type { Position, Side, Square } from '../../logic/xiangqi';
 import { cellRect } from './assist-draw';
 import { centre } from './booster-lesson';
+import { BASICS } from './owned-guidance';
 import type { BoardRound } from './round-assists';
 
 /** Above the board's cell zones, so a tap in a hole passes the step and selects nothing. */
 const CATCH_DEPTH = 1000;
 /** Room around the goal line and the moves counter in their hole. */
 const PAD = 12;
-
-export const BASICS = 'tutorial.basics';
 
 interface Step {
 	readonly holes: readonly DesignRect[];

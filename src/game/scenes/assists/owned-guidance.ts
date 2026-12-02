@@ -1,8 +1,31 @@
-import { isWelcome, type Level } from '../../config';
-import { BASICS } from './basics';
-import { WELCOME_MOVE } from './teach';
+import type { GameContext } from '@zp/nibble';
+import { isWelcome, type Level, PICTURE_STAGE, pieceStage, sagaLevels } from '../../config';
+import { boosters } from '../../persistence';
+import { BOOSTER_IDS } from './booster-info';
 
-/** The Seen ids of the guidance a level owns: each play of that level clears them, so it shows as on the first time. */
+/** The welcome's Tutorials: the basics, then its one move. */
+export const BASICS = 'tutorial.basics';
+export const WELCOME_MOVE = 'tutorial.welcome';
+
+/** The first level whose pieces show a smaller picture: it shows the Pictures card. */
+const FIRST_SMALLER_PICTURE = sagaLevels.find((l) => pieceStage(l.id) !== PICTURE_STAGE)?.id;
+
+/**
+ * The Seen ids of the guidance a level owns: each play of that level clears them, so it shows as on the first time,
+ * and every level can be tested again and again. Elsewhere Seen still shows each one once, to a player who never
+ * played its level.
+ */
 export function ownedGuidance(level: Level): string[] {
-	return isWelcome(level.id) ? [BASICS, WELCOME_MOVE] : [];
+	if (isWelcome(level.id)) return [BASICS, WELCOME_MOVE];
+	const ids: string[] = [];
+	if (level.teach) ids.push(`intro.${level.teach}`, `tutorial.${level.teach}`);
+	if (level.id === FIRST_SMALLER_PICTURE) ids.push('intro.pictures');
+	for (const id of BOOSTER_IDS)
+		if (boosters.items[id]?.unlockAt === level.id) ids.push(`tutorial.booster.${id}`);
+	return ids;
+}
+
+/** At the start of each round: the guidance its level owns shows again. */
+export function showOwnedGuidance(ctx: Pick<GameContext, 'seen'>, level: Level): void {
+	for (const id of ownedGuidance(level)) ctx.seen.clear(id);
 }

@@ -1,4 +1,4 @@
-import type { DesignPoint, DesignRect, Tutorial } from '@zp/nibble';
+import type { BoosterHandle, DesignPoint, DesignRect, Tutorial } from '@zp/nibble';
 import { type Move, type MoveKey, parseMoveKey, type Square } from '../../logic/xiangqi';
 import { type BoosterId, boosterCard } from './booster-info';
 import type { AssistContext, BoardRound } from './round-assists';
@@ -15,11 +15,11 @@ export const centre = (r: DesignRect): DesignPoint => ({
 });
 
 /**
- * The forced Tutorial of a booster, once per player, at the first round where it is unlocked: one free use is
- * granted, the fog leaves only the button open, and the player taps it for real. A Hint then makes the player play
+ * The forced Tutorial of a booster, at the first round where it is unlocked and on every play of its unlock level:
+ * the fog leaves only the button open, and the player taps it for real, for free. A Hint then makes the player play
  * the arrow's move. Undo needs a move to take back: on a level with a `bait`, the lesson makes the player play it
  * first and waits for black's answer; on any other, it waits for the player's first move. The booster's card closes
- * the lesson. The free use keeps the count at the unlock grant, and a Hint used in it costs no star.
+ * the lesson. The trial use is refunded, so replays never stack uses, and a Hint used in it costs no star.
  */
 export class BoosterLessons {
 	private readonly ctx: AssistContext;
@@ -79,8 +79,9 @@ export class BoosterLessons {
 	}
 
 	/** The booster's tap ran its use. */
-	used(id: BoosterId): void {
+	used(id: BoosterId, handle: BoosterHandle): void {
 		if (this.trial !== id) return;
+		handle.refund();
 		this.trial = null;
 		// The Hint's step stays drawn until its arrow is found, so the board stays closed meanwhile.
 		if (id === 'hint') this.awaitArrow = true;
@@ -112,7 +113,8 @@ export class BoosterLessons {
 			back: 'ignore',
 		});
 		if (!this.tutorial) return;
-		this.ctx.boosters.grant(id, 1, 'tutorial');
+		// The tap needs one to take; the refund puts it back, so a lesson left before its tap keeps at most this one.
+		if (this.ctx.boosters.state(id).kind !== 'owned') this.ctx.boosters.grant(id, 1, 'tutorial');
 		if (bait) {
 			const answered = new Promise<void>((resolve) => (this.undoable = resolve));
 			if (!(await this.play(bait))) return;
