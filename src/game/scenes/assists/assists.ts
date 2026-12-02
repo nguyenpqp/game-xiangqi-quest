@@ -7,6 +7,7 @@ import {
 	type Guidance,
 	guidance,
 	scan,
+	showsBoosterRow,
 	showsDanger,
 	startHint,
 	takeBack,
@@ -50,6 +51,7 @@ export class Assists {
 	private readonly level: Level;
 	private readonly top: number;
 	private readonly host: AssistHost;
+	private readonly boosterRow: boolean;
 
 	constructor(
 		scene: Phaser.Scene,
@@ -68,12 +70,15 @@ export class Assists {
 		this.record = new RoundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
-		const buttons = {
-			hint: this.button('hint', () => this.useHint()),
-			undo: this.button('undo', () => this.useUndo()),
-			scan: this.button('scan', () => this.useScan()),
-		};
-		hud.layBottomRow(Object.values(buttons));
+		this.boosterRow = showsBoosterRow(level);
+		const buttons = this.boosterRow
+			? {
+					hint: this.button('hint', () => this.useHint()),
+					undo: this.button('undo', () => this.useUndo()),
+					scan: this.button('scan', () => this.useScan()),
+				}
+			: null;
+		if (buttons) hud.layBottomRow(Object.values(buttons));
 		this.idle = armIdleHint(
 			round,
 			level,
@@ -83,13 +88,19 @@ export class Assists {
 		this.lessons = new BoosterLessons(
 			ctx,
 			round,
-			{ button: (id) => buttonRect(buttons[id]), cell: (sq) => cellRect(sq, top) },
+			{
+				button: (id) => {
+					if (!buttons) throw new Error(`No booster row on level ${level.id}`);
+					return buttonRect(buttons[id]);
+				},
+				cell: (sq) => cellRect(sq, top),
+			},
 			level.bait,
 		);
 		if (level.id === 1)
 			this.lessons.queue(() => teachBasics(scene, round, host.state().position, top, host.info));
 		this.lessons.queue(() => this.teach.run(ctx, round, level, top));
-		this.lessons.start();
+		if (this.boosterRow) this.lessons.start();
 		this.onRedTurn();
 	}
 
@@ -137,7 +148,7 @@ export class Assists {
 	onRedTurn(): void {
 		const { history, undo } = this.host.state();
 		const first = history.length === 0;
-		this.lessons.onRedTurn(undo.length > 0);
+		if (this.boosterRow) this.lessons.onRedTurn(undo.length > 0);
 		if (this.guide === 'everyMove') this.find('hand');
 		else if (this.guide === 'firstMove' && first) this.find('arrow');
 	}
@@ -146,6 +157,7 @@ export class Assists {
 		const { position } = this.host.state();
 		return {
 			guidance: this.guide,
+			boosterRow: this.boosterRow,
 			hint: this.found?.move ?? null,
 			searching: this.pending !== null,
 			scan: scan(position),

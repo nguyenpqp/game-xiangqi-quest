@@ -1,7 +1,7 @@
 import { defineGame } from '@zp/nibble';
 import { fakeUi, runGame } from '@zp/nibble/testing';
 import { describe, expect, it } from 'vitest';
-import { GAME_SLUG, type Level, levelById } from '../../config';
+import { BOOSTER_ROW_FROM_LEVEL, GAME_SLUG, type Level, levelById } from '../../config';
 import { t } from '../../i18n';
 import { playMove, type RoundState, startRound } from '../../logic/round-state';
 import { parseMoveKey } from '../../logic/xiangqi';
@@ -40,6 +40,12 @@ async function boot(storage?: Record<string, string>) {
 }
 
 describe('boosters', () => {
+	it('unlock only on levels that show the booster row, so no lesson needs a hidden button', () => {
+		for (const { unlockAt } of Object.values(boosters.items)) {
+			expect(unlockAt).toBeGreaterThanOrEqual(BOOSTER_ROW_FROM_LEVEL);
+		}
+	});
+
 	it('unlock Hint at 5, Undo at 8 and Scan at 31, each with 3 free', async () => {
 		const { run, begin } = await boot();
 		const state = (id: string) => run.ctx.boosters.state(id);

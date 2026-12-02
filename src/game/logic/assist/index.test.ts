@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Level, levelById } from '../../config';
+import { BOOSTER_ROW_FROM_LEVEL, type Level, levelById } from '../../config';
 import { chooseMoveSync } from '../bot';
 import { playMove, type RoundState, revive, startRound, verdict } from '../round-state';
 import { legalMoves, type Move, moveKey, parseFen, parseMoveKey } from '../xiangqi';
@@ -8,6 +8,7 @@ import {
 	guidance,
 	hasIdleHint,
 	scan,
+	showsBoosterRow,
 	showsDanger,
 	startHint,
 	takeBack,
@@ -98,5 +99,20 @@ describe('undo', () => {
 		expect(back.movesLeft).toBe(start.movesLeft);
 		expect(takeBack(revive(replied)).movesLeft).toBe(start.movesLeft + 2);
 		expect(takeBack(back)).toBe(back);
+	});
+});
+
+// A new player watches only the board for the first three levels: the booster row would be noise they cannot use.
+describe('the booster row', () => {
+	it('stays away on levels 1 to 3 and shows from level 4', () => {
+		expect(BOOSTER_ROW_FROM_LEVEL).toBe(4);
+		expect([1, 2, 3, 4, 5, 10].map((id) => showsBoosterRow(level(id)))).toEqual([
+			false,
+			false,
+			false,
+			true,
+			true,
+			true,
+		]);
 	});
 });

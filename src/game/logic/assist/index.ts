@@ -1,4 +1,4 @@
-import type { Level } from '../../config';
+import { BOOSTER_ROW_FROM_LEVEL, type Level } from '../../config';
 import { type RoundState, undo } from '../round-state';
 import { attackedBy, type Move, type Position, type Square } from '../xiangqi';
 import { standsAttacked } from './hint';
@@ -16,6 +16,7 @@ const SHOW_FIRST_MOVE_AFTER = 2;
 const GUIDE_AFTER = 3;
 
 export const showsDanger = (level: Level): boolean => level.id <= DANGER_UNTIL;
+export const showsBoosterRow = (level: Level): boolean => level.id >= BOOSTER_ROW_FROM_LEVEL;
 export const hasIdleHint = (level: Level): boolean => level.id <= IDLE_HINT_UNTIL;
 
 export type Guidance = 'none' | 'firstMove' | 'everyMove';

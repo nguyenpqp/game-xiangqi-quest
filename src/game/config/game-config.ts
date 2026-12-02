@@ -5,6 +5,9 @@
 export const DESIGN_WIDTH = 720;
 export const DESIGN_HEIGHT = 1280;
 
+/** The first level with a booster row: levels before it show the board alone, to learn the first moves. */
+export const BOOSTER_ROW_FROM_LEVEL = 4;
+
 export const GAME_TITLE = 'Xiangqi Quest';
 
 /** Console game key: leaderboard, metrics and the Settings theme family all hang off it. */
