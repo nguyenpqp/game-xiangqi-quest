@@ -8,7 +8,7 @@ import { isOpen, levelOfNode } from './level-route';
 import { drawButtons, type Pinned, placeButtons } from './map-buttons';
 import { BossCutscene } from './map-cutscene';
 import { type Block, drawBackground, drawNodes, drawPath, type MapNode } from './map-draw';
-import { cutsceneSeenId, type Journey, markerNode, planJourney } from './map-journey';
+import { cutsceneSeenId, type Journey, markerNode, openingFocus, planJourney } from './map-journey';
 import { clampOffset, focusOffset, SEGMENT_COUNT, segmentSpan, WELCOME_NODE } from './map-layout';
 import type { StoneTap } from './map-stone';
 import { MapMarker } from './map-walk';
@@ -109,7 +109,8 @@ export class MapScene extends Scene {
 		const start = plan.walkFrom ?? here;
 		const marker = new MapMarker(this, start, nodes);
 		this.marker = marker;
-		this.scrollTo(focusOffset(start));
+		const focus = focusOffset(openingFocus(plan, here, this.playAfter));
+		this.scrollTo(focus);
 		const walk = () => {
 			this.cutscene = null;
 			if (plan.walkFrom === null) {
@@ -127,8 +128,7 @@ export class MapScene extends Scene {
 		}
 		this.ctx.seen.mark(cutsceneSeenId(plan.cutscene));
 		this.phase = 'cutscene';
-		const back = focusOffset(start);
-		this.cutscene = new BossCutscene(this, plan.cutscene, back, (o) => this.scrollTo(o), walk);
+		this.cutscene = new BossCutscene(this, plan.cutscene, focus, (o) => this.scrollTo(o), walk);
 		this.scrollTo(this.offset);
 	}
 

@@ -33,3 +33,9 @@ export function planJourney(
 	const opened = shownNext !== null && next > shownNext && next <= ENDLESS_NODE;
 	return { cutscene: boss ? cleared : null, walkFrom: opened ? cleared : null };
 }
+
+/** The node the map opens on: the walk's start, else the level Next is about to start, else the marker's node. */
+export function openingFocus(plan: Journey, here: number, playAfter: number | null): number {
+	if (plan.walkFrom !== null) return plan.walkFrom;
+	return playAfter === null ? here : Math.min(playAfter, ENDLESS_NODE);
+}

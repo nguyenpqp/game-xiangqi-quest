@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { cutsceneSeenId, markerNode, planJourney, WELCOME_SEEN } from './map-journey';
+import { cutsceneSeenId, markerNode, openingFocus, planJourney, WELCOME_SEEN } from './map-journey';
 import { ENDLESS_NODE, WELCOME_NODE } from './map-layout';
 
 const none = () => false;
@@ -41,4 +41,12 @@ it('starts a new player on the welcome node, and leaves it once the welcome or a
 	// A player from before the welcome existed stays where the saga left them.
 	expect(markerNode(7, none)).toBe(7);
 	expect(markerNode(ENDLESS_NODE + 5, none)).toBe(ENDLESS_NODE);
+});
+
+it('opens on the level Next starts, so a replay of an older level does not flash the highest node first', () => {
+	const still = { cutscene: null, walkFrom: null };
+	expect(openingFocus(still, 20, 6)).toBe(6);
+	expect(openingFocus(still, 20, null)).toBe(20);
+	expect(openingFocus({ cutscene: null, walkFrom: 19 }, 20, 20)).toBe(19);
+	expect(openingFocus(still, ENDLESS_NODE, ENDLESS_NODE + 40)).toBe(ENDLESS_NODE);
 });

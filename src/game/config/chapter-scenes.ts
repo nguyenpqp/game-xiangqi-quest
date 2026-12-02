@@ -139,11 +139,28 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 	},
 ];
 
-/** The scene of a level: the welcome (0) plays in chapter 1, a saga level in its chapter, endless levels cycle the ten. */
+/** A fixed scramble of a level id, so an endless level shows the same scene each time it loads. */
+function mix(n: number): number {
+	let h = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b);
+	h ^= h >>> 13;
+	h = Math.imul(h, 0xc2b2ae35);
+	return (h ^ (h >>> 16)) >>> 0;
+}
+
+/** Endless levels pick a scene at random, never the scene of the level just before. */
+function endlessIndex(levelId: number): number {
+	const count = CHAPTER_SCENES.length;
+	let index = mix(SAGA_SIZE) % count;
+	for (let id = SAGA_SIZE + 1; id <= levelId; id++)
+		index = (index + 1 + (mix(id) % (count - 1))) % count;
+	return index;
+}
+
+/** The scene of a level: the welcome (0) plays in chapter 1, a saga level in its chapter, an endless level at random. */
 export function sceneOf(levelId: number): ChapterScene {
 	const index =
 		levelId > SAGA_SIZE
-			? (levelId - SAGA_SIZE - 1) % CHAPTER_SCENES.length
+			? endlessIndex(levelId)
 			: CHAPTERS.findIndex((c) => c === chapterOf(levelId));
 	return CHAPTER_SCENES[Math.max(0, index)] as ChapterScene;
 }

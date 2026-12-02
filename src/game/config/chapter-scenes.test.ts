@@ -39,10 +39,15 @@ describe('sceneOf', () => {
 		expect(sceneOf(SAGA_SIZE).topic).toBe('mate23');
 	});
 
-	it('cycles the ten scenes through the endless levels', () => {
-		expect(sceneOf(SAGA_SIZE + 1).topic).toBe('chariot');
-		expect(sceneOf(SAGA_SIZE + 10).topic).toBe('mate23');
-		expect(sceneOf(SAGA_SIZE + 11).topic).toBe('chariot');
-		expect(sceneOf(SAGA_SIZE + 23).topic).toBe('horse');
+	it('varies the endless scenes so the player does not tire of one order', () => {
+		const topics = Array.from({ length: 100 }, (_, i) => sceneOf(SAGA_SIZE + 1 + i).topic);
+		for (let i = 1; i < topics.length; i++) expect(topics[i]).not.toBe(topics[i - 1]);
+		expect(new Set(topics).size).toBe(CHAPTER_SCENES.length);
+		const cycle = topics.map((_, i) => CHAPTER_SCENES[i % CHAPTER_SCENES.length]?.topic);
+		expect(topics).not.toEqual(cycle);
+	});
+
+	it('shows an endless level the same scene each time it loads', () => {
+		expect(sceneOf(SAGA_SIZE + 57)).toBe(sceneOf(SAGA_SIZE + 57));
 	});
 });
