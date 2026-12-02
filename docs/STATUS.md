@@ -44,7 +44,6 @@ Last update: 2026-12-02, `feat/curriculum-v3` ready to merge. The merger writes 
   booster lessons on replay. Played to a win: L1, L5, L7, L8, L16, L22, L25, L31, L33, L73, L75, L80, L83, L100.
 - L5, a learn level, opens with two cards before its goal card (Meet the Cannon, Smaller pictures) for a player
   who has not met the Cannon.
-- `board.goalCard.review` ("Review: {rules}") has an English placeholder in `vi`: it needs a translation.
 - `git stash` holds "general.safe intro at L62" from before v3. v3 teaches the pin at L73 (D7): drop it or keep
   it, the user's choice.
 - Not run: the headless sim (`nibble nibi-login` needed), speed and memory on a real phone. The 10 map region

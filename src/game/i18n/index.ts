@@ -150,7 +150,7 @@ export const t = defineStrings({
 		'board.goalCard.lesson': 'Bài học: {lesson}',
 		'board.goalCard.learn': 'New rule: {rule}',
 		'board.goalCard.familiar': 'Practice: {rule}',
-		'board.goalCard.review': 'Review: {rules}',
+		'board.goalCard.review': 'Ôn tập: {rules}',
 		'board.movesLeft': 'Còn {count} nước',
 		'board.showIcons': 'Hiện hình',
 		'round.revive': '+2 nước đi',
