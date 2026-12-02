@@ -1,71 +1,108 @@
 import type { GameContext } from '@zp/nibble';
 import type { ViewRect } from '@zp/nibble/library/platform';
-import { makeButton, uiKey } from '@zp/nibble/library/ui';
+import { makeText, uiKey } from '@zp/nibble/library/ui';
 import type { GameObjects, Scene } from 'phaser';
-import { playSfx, SFX } from '../view';
-import { pressSpring } from './press-fx';
+import { t } from '../i18n';
+import { bakeTexture } from './ambience-textures';
+import { PAPER, PAPER_INK, RED } from './map-paper';
+import { PLATE_RADIUS, plateButton } from './plate-button';
 
 /** Gap from the safe area's edge to the Home and Settings buttons. */
 const EDGE = 16;
 const DEPTH_BUTTONS = 10;
 /** The kit HUD's button size, so the map's Home and Settings match the board's. */
 const BUTTON_SIZE = 72;
-/** A wood disc behind the kit's white icons, which the pale map would wash out. */
-const PLATE = { color: 0x6b3f1f, alpha: 0.85, rim: 0xf6e3bd, radius: 44 } as const;
+/** Room under a first-row button for the Rulebook button's label. */
+const BOOK_GAP = 40;
+const BOOK_INK = 0x6b3f1f;
+const BOOK = { key: 'map/rulebook', width: 64, height: 52 } as const;
 
 type ButtonContext = Pick<GameContext, 'buttons' | 'home' | 'settings'>;
 
 export interface Pinned {
 	readonly object: GameObjects.Container;
 	readonly side: 'left' | 'right';
+	readonly row: 0 | 1;
 }
 
-/** The kit draws no HUD here, so the map draws the Home and Settings the Console allows, in the kit's HUD art. */
-export function drawButtons(scene: Scene, ctx: ButtonContext, dragged: () => boolean): Pinned[] {
+/** An open book in red covers: the Rulebook's icon. */
+function bookTexture(scene: Scene): string {
+	const { width: w, height: h } = BOOK;
+	return bakeTexture(scene, BOOK.key, w, h, (g) => {
+		g.fillStyle(RED).fillRoundedRect(0, 6, w, h - 6, 6);
+		g.fillStyle(PAPER)
+			.fillTriangle(w / 2, 10, 5, 4, 5, h - 6)
+			.fillTriangle(w / 2, 10, w / 2, h - 2, 5, h - 6)
+			.fillTriangle(w / 2, 10, w - 5, 4, w - 5, h - 6)
+			.fillTriangle(w / 2, 10, w / 2, h - 2, w - 5, h - 6);
+		g.lineStyle(2, BOOK_INK, 0.7);
+		for (const y of [18, 26, 34]) {
+			g.lineBetween(10, y - 4, w / 2 - 6, y);
+			g.lineBetween(w / 2 + 6, y, w - 10, y - 4);
+		}
+		g.lineStyle(2, 0x8e1015).lineBetween(w / 2, 10, w / 2, h - 2);
+	});
+}
+
+/**
+ * The kit draws no HUD here, so the map draws the Home and Settings the Console allows, in the kit's HUD art, and the
+ * Rulebook button under Home.
+ */
+export function drawButtons(
+	scene: Scene,
+	ctx: ButtonContext,
+	dragged: () => boolean,
+	openRulebook: () => void,
+): Pinned[] {
 	const { buttons } = ctx;
 	const make = (
-		key: 'map.home' | 'map.settings',
+		name: 'map.home' | 'map.settings',
 		file: 'btnHome' | 'btnSetting',
 		side: Pinned['side'],
 		run: () => void,
-	): Pinned => {
-		const texture = uiKey('hud', file);
-		const source = scene.textures.get(texture).getSourceImage();
-		const button = makeButton(scene, {
-			texture,
-			scale: BUTTON_SIZE / Math.max(source.width, source.height),
-			onClick: () => {
-				if (dragged()) return;
-				bounce.up();
-				playSfx(SFX.tap);
-				run();
-			},
-		});
-		// The kit's press scales the button's root; the bounce scales this wrapper, so the two never fight.
-		const wrapper = scene.add.container(0, 0, [button.root]);
-		const bounce = pressSpring(scene, wrapper);
-		button.hit.setName(key);
-		const plate = scene.add
-			.circle(0, 0, PLATE.radius / button.root.scale, PLATE.color, PLATE.alpha)
-			.setStrokeStyle(3 / button.root.scale, PLATE.rim);
-		button.root.addAt(plate, 0);
-		return { object: wrapper.setDepth(DEPTH_BUTTONS), side };
-	};
+	): Pinned => ({
+		object: plateButton(scene, {
+			name,
+			texture: uiKey('hud', file),
+			size: BUTTON_SIZE,
+			blocked: dragged,
+			run,
+		}).setDepth(DEPTH_BUTTONS),
+		side,
+		row: 0,
+	});
+	const book = plateButton(scene, {
+		name: 'map.rulebook',
+		texture: bookTexture(scene),
+		size: BUTTON_SIZE * 0.8,
+		blocked: dragged,
+		run: openRulebook,
+	});
+	const label = makeText(scene, {
+		y: PLATE_RADIUS + 14,
+		text: t('map.rulebook'),
+		size: 22,
+		color: '#fff4dc',
+		outline: { color: PAPER_INK, px: 3 },
+		maxWidth: BUTTON_SIZE + 40,
+	});
 	return [
 		...(buttons.home ? [make('map.home', 'btnHome', 'left', () => ctx.home())] : []),
 		...(buttons.settings
 			? [make('map.settings', 'btnSetting', 'right', () => ctx.settings())]
 			: []),
+		// Under Home when the Console shows it, else in Home's place.
+		{ object: book.add(label).setDepth(DEPTH_BUTTONS), side: 'left', row: buttons.home ? 1 : 0 },
 	];
 }
 
-/** Pins the buttons to the safe area's top corners; the map calls it on every scroll. */
+/** Pins the buttons to the safe area's top corners, the second row under the first; the map calls it on every scroll. */
 export function placeButtons(pinned: readonly Pinned[], safe: ViewRect): void {
 	const inset = EDGE + BUTTON_SIZE / 2;
-	for (const { object, side } of pinned) {
+	for (const { object, side, row } of pinned) {
 		object.setPosition(
 			side === 'left' ? safe.x + inset : safe.x + safe.width - inset,
-			safe.y + inset,
+			safe.y + inset + row * (BUTTON_SIZE + BOOK_GAP),
 		);
 	}
 }

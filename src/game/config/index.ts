@@ -12,6 +12,15 @@ export {
 	piecePlacement,
 	pieceStage,
 } from './piece-stages';
+export { type Diagram, inWindow, ruleDiagram } from './rule-diagrams';
+export {
+	isLearned,
+	learnChapterOf,
+	learnLevelOf,
+	RULES,
+	type Rule,
+	type RuleId,
+} from './rules';
 export {
 	SAGA_STARS,
 	type SagaStanding,

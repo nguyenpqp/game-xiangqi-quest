@@ -16,7 +16,7 @@ import { drawStanding, placeStanding } from './map-standing';
 import type { StoneTap } from './map-stone';
 import { MapMarker } from './map-walk';
 import { warmResult } from './result-jump-art';
-import { SCENE_BOARD, SCENE_MAP, SCENE_OPENING } from './scene-keys';
+import { SCENE_BOARD, SCENE_MAP, SCENE_OPENING, SCENE_RULEBOOK } from './scene-keys';
 
 const THEN_DELAY_MS = 400;
 
@@ -85,7 +85,12 @@ export class MapScene extends Scene {
 			for (const [id, node] of drawn.nodes) nodes.set(id, node);
 			this.blocks.push({ top, bottom, object: path }, { top, bottom, object: drawn.box });
 		}
-		this.pinned = drawButtons(this, this.ctx, () => this.dragged || this.phase === 'leaving');
+		this.pinned = drawButtons(
+			this,
+			this.ctx,
+			() => this.dragged || this.phase === 'leaving',
+			() => this.openRulebook(),
+		);
 		this.standing = drawStanding(
 			this,
 			sagaStanding(progress.next, (id) => progress.stars(id)),
@@ -183,6 +188,12 @@ export class MapScene extends Scene {
 				? this.scene.start(SCENE_OPENING, { welcome: true })
 				: this.scene.start(SCENE_BOARD, { level }),
 		);
+	}
+
+	private openRulebook(): void {
+		if (this.phase !== 'idle') return;
+		this.phase = 'leaving';
+		this.time.delayedCall(TOUCH_FX.leaveMs, () => this.scene.start(SCENE_RULEBOOK));
 	}
 
 	private scrollTo(offset: number): void {

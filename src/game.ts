@@ -3,7 +3,7 @@ import { phaserUi } from '@zp/nibble/phaser';
 import { CHAPTER_SCENES, GAME_MODE, GAME_SLUG, sceneOf } from './game/config';
 import { t } from './game/i18n';
 import { boosters, profile } from './game/persistence';
-import { BoardScene, devLevel, MapScene, OpeningScene, result } from './game/scenes';
+import { BoardScene, devLevel, MapScene, OpeningScene, RulebookScene, result } from './game/scenes';
 import {
 	AUDIO,
 	BOARD_IMAGE,
@@ -38,7 +38,7 @@ export default defineGame({
 	}),
 	start: (ctx) => ({
 		backgroundColor: '#1b2433',
-		scene: [new OpeningScene(ctx), new MapScene(ctx), new BoardScene(ctx)],
+		scene: [new OpeningScene(ctx), new MapScene(ctx), new BoardScene(ctx), new RulebookScene(ctx)],
 	}),
 	save: profile,
 	boosters,

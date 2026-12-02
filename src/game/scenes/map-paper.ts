@@ -1,9 +1,9 @@
 import type { GameObjects, Scene } from 'phaser';
 import { bakeTexture } from './ambience-textures';
 
-const PAPER = 0xfff4dc;
+export const PAPER = 0xfff4dc;
 const PAPER_EDGE = 0xe6d2a8;
-const RED = 0xb2181e;
+export const RED = 0xb2181e;
 /** Text on the paper: ink, and red for headings. */
 export const PAPER_INK = '#3b2416';
 export const PAPER_RED = '#9b1b14';
