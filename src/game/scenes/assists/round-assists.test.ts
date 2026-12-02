@@ -46,12 +46,12 @@ describe('boosters', () => {
 		}
 	});
 
-	it('unlock Hint at 5, Undo at 8 and Scan at 31, each with 3 free', async () => {
+	it('unlock Hint at 7, Undo at 8 and Scan at 31, each with 3 free', async () => {
 		const { run, begin } = await boot();
 		const state = (id: string) => run.ctx.boosters.state(id);
 		begin(1);
-		expect(state('hint')).toEqual({ kind: 'locked', level: 5 });
-		begin(5);
+		expect(state('hint')).toEqual({ kind: 'locked', level: 7 });
+		begin(7);
 		expect(state('hint')).toEqual({ kind: 'owned', count: 3 });
 		expect(state('undo')).toEqual({ kind: 'locked', level: 8 });
 		begin(8);
@@ -68,17 +68,17 @@ describe('boosters', () => {
 			const record = new RoundRecord(run.ctx, level(id));
 			record.ended(won(id, stars));
 		};
-		win(5, 3);
+		win(7, 3);
 		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 4 });
-		run.ctx.begin({ level: 5, play: () => undefined }).win({ stars: 3 });
-		win(5, 3);
-		win(6, 2);
+		run.ctx.begin({ level: 7, play: () => undefined }).win({ stars: 3 });
+		win(7, 3);
+		win(8, 2);
 		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 4 });
 	});
 
 	it('let a shake give 1 Hint once none is left', async () => {
 		const { run, begin } = await boot();
-		begin(5);
+		begin(7);
 		for (let i = 0; i < 3; i++) await run.ctx.boosters.tap('hint', () => undefined);
 		expect(run.ctx.boosters.state('hint').kind).toBe('shake');
 		const used: number[] = [];

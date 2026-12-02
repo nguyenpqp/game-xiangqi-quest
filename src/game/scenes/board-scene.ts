@@ -15,6 +15,7 @@ import {
 import { t } from '../i18n';
 import { lockedTip, tapTip } from '../logic/assist';
 import { type BotRun, createBot, stepFor } from '../logic/bot';
+import { cardTopic } from '../logic/goal';
 import {
 	playMove,
 	type RoundState,
@@ -322,7 +323,7 @@ export class BoardScene extends Scene {
 			turn: this.state.position.turn,
 			inCheck: inCheck(this.state.position, 'red'),
 			goal: this.state.goal,
-			lesson: this.level.lesson ?? null,
+			lesson: cardTopic(this.level),
 			movesLeft: this.state.movesLeft,
 			selection: this.selected,
 			pieceStage: this.pieces?.shown.iconShare,

@@ -46,7 +46,7 @@ export function showGoalCard(
 	const target = squares.length === 1 ? position.board[squares[0] as number] : null;
 	const art = target ? scene.add.image(0, 0, pieceFrame(target, pieceStage(level.id))) : null;
 	art?.setDisplaySize(ART_SIZE, ART_SIZE);
-	const brief = goalBrief(level.goal, level.moveLimit, position);
+	const brief = goalBrief(level, position);
 	const line = makeText(scene, { text: brief, size: 46, color: '#3b2614' });
 	line.setWordWrapWidth(CARD.width - CARD.pad * 2);
 	const topic = cardTopic(level);

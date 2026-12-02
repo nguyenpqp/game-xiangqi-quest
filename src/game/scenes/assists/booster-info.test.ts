@@ -60,8 +60,8 @@ describe('booster info card', () => {
 });
 
 it('draws a booster only from its unlock level, so a new player never sees a button they cannot use', () => {
-	expect(unlockedBoosters(4)).toEqual([]);
-	expect(unlockedBoosters(5)).toEqual(['hint']);
+	expect(unlockedBoosters(6)).toEqual([]);
+	expect(unlockedBoosters(7)).toEqual(['hint']);
 	expect(unlockedBoosters(8)).toEqual(['hint', 'undo']);
 	expect(unlockedBoosters(30)).toEqual(['hint', 'undo']);
 	expect(unlockedBoosters(31)).toEqual(['hint', 'undo', 'scan']);

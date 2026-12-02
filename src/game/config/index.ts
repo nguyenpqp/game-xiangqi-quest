@@ -1,8 +1,16 @@
 export * from './chapter-scenes';
 export * from './chapters';
+export {
+	CURRICULUM,
+	type LevelRow,
+	movesRange,
+	type Row,
+	rowOf,
+	type Theme,
+	taughtBy,
+} from './curriculum';
 export * from './fx';
 export * from './game-config';
-export { LESSONS, type Lesson } from './lessons';
 export {
 	type BotStyle,
 	endgameStrength,

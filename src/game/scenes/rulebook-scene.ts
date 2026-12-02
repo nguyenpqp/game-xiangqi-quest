@@ -105,7 +105,7 @@ export class RulebookScene extends Scene {
 
 	private ruleRow(rule: Rule): BookRow {
 		const level = learnLevelOf(rule.id);
-		const learned = level !== null && this.learned.has(rule.id);
+		const learned = this.learned.has(rule.id);
 		const row = learned ? learnedCard(this, rule, level) : lockedCard(this, rule);
 		if (!row.card) return row;
 		const { look, hit } = row.card;

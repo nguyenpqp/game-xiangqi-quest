@@ -1,7 +1,6 @@
-import type { Kind } from '../logic/xiangqi';
+import { CURRICULUM, rowOf, type Topic } from './curriculum';
 
-/** What a chapter teaches: a piece kind, giving check, mate in 1, or mate in 2 to 3. */
-export type Topic = Kind | 'check' | 'mate1' | 'mate23';
+export type { Topic } from './curriculum';
 
 /** Saga levels `first..last`; the last one is the chapter's boss. */
 export interface Chapter {
@@ -10,24 +9,12 @@ export interface Chapter {
 	readonly last: number;
 }
 
-const LENGTHS: readonly [Topic, number][] = [
-	['chariot', 10],
-	['cannon', 12],
-	['horse', 12],
-	['soldier', 8],
-	['elephant', 8],
-	['advisor', 8],
-	['general', 8],
-	['check', 10],
-	['mate1', 12],
-	['mate23', 12],
-];
-
-export const CHAPTERS: readonly Chapter[] = LENGTHS.reduce<Chapter[]>((list, [topic, length]) => {
-	const first = (list.at(-1)?.last ?? 0) + 1;
-	list.push({ topic, first, last: first + length - 1 });
-	return list;
-}, []);
+export const CHAPTERS: readonly Chapter[] = [...new Set(CURRICULUM.map((r) => r.topic))].map(
+	(topic) => {
+		const ids = CURRICULUM.filter((r) => r.topic === topic).map((r) => r.id);
+		return { topic, first: Math.min(...ids), last: Math.max(...ids) };
+	},
+);
 
 export const SAGA_SIZE = (CHAPTERS.at(-1) as Chapter).last;
 
@@ -37,4 +24,4 @@ export const chapterOf = (id: number): Chapter | undefined =>
 export const chapterOn = (topic: Topic): Chapter =>
 	CHAPTERS.find((c) => c.topic === topic) as Chapter;
 
-export const isBoss = (id: number): boolean => CHAPTERS.some((c) => c.last === id);
+export const isBoss = (id: number): boolean => rowOf(id)?.role === 'boss';

@@ -1,8 +1,16 @@
 import { setLangOverride } from '@zp/nibble/library/i18n';
 import { afterEach, describe, expect, it } from 'vitest';
-import { endgameLevels, endlessLevels, type Goal, type Level } from '../../config';
+import {
+	CURRICULUM,
+	endgameLevels,
+	endlessLevels,
+	type Goal,
+	type Level,
+	learnLevelOf,
+} from '../../config';
+import { t } from '../../i18n';
 import { parseFen, parseMoveKey } from '../xiangqi';
-import { cardTopic, goalBrief, goalSquares, infoLabel } from './index';
+import { cardTopic, goalBrief, goalLabel, goalSquares, infoLabel } from './index';
 
 afterEach(() => setLangOverride(undefined));
 
@@ -20,12 +28,30 @@ const goals: Record<Goal['type'], Goal> = {
 describe('goalBrief: the card tells the player what to do before play starts', () => {
 	it('names the black piece to capture and counts the moves', () => {
 		setLangOverride('en');
-		expect(goalBrief(goals.capture, 2, position)).toBe('Capture the black Horse in 2 moves');
-		expect(goalBrief(goals.mate, 1, position)).toBe('Checkmate the black General in 1 move');
+		expect(goalBrief({ id: 0, goal: goals.capture, moveLimit: 2 }, position)).toBe(
+			'Capture the black Horse in 2 moves',
+		);
+		expect(goalBrief({ id: 0, goal: goals.mate, moveLimit: 1 }, position)).toBe(
+			'Checkmate the black General in 1 move',
+		);
 		setLangOverride('vi');
-		expect(goalBrief(goals.capture, 2, position)).toBe('Ăn quân Mã đen trong 2 nước');
-		expect(goalBrief(goals.reach, 3, position)).toBe(
+		expect(goalBrief({ id: 0, goal: goals.capture, moveLimit: 2 }, position)).toBe(
+			'Ăn quân Mã đen trong 2 nước',
+		);
+		expect(goalBrief({ id: 0, goal: goals.reach, moveLimit: 3 }, position)).toBe(
 			'Đưa một quân đến điểm được đánh dấu trong 3 nước',
+		);
+	});
+});
+
+// A win by leaving black no legal move is not a checkmate; a beginner told to checkmate would look for a check.
+describe('goalLabel on the level that teaches a win with no moves left', () => {
+	it('asks for no legal move, not a checkmate, there and only there', () => {
+		setLangOverride('en');
+		const noMoves = learnLevelOf('mate.noMoves');
+		expect(goalLabel({ id: noMoves, goal: goals.mate })).toBe('Leave black no legal move');
+		expect(goalLabel({ id: learnLevelOf('mate.one'), goal: goals.mate })).toBe(
+			'Checkmate the black General',
 		);
 	});
 });
@@ -56,5 +82,25 @@ describe('the endgame names the bot level the player faces', () => {
 		expect(cardTopic(endgame)).toBe(`Endgame vs the bot · Difficulty ${endgame.bot} of 5`);
 		expect(infoLabel(puzzle)).toBe('Checkmate the black General');
 		expect(cardTopic(puzzle)).toBeNull();
+	});
+});
+
+const saga = (id: number) => ({ id }) as Level;
+
+describe('the goal card names what a saga level teaches', () => {
+	it('names the rule with the Rulebook name on its learn and practice levels', () => {
+		setLangOverride('en');
+		const at = learnLevelOf('horse.leg');
+		const name = t('rule.horse.leg.name');
+		expect(cardTopic(saga(at))).toBe(`New rule: ${name}`);
+		expect(cardTopic(saga(at + 1))).toBe(`Practice: ${name}`);
+	});
+
+	it('gives every saga level a line in each language', () => {
+		for (const lang of ['en', 'vi'] as const) {
+			setLangOverride(lang);
+			const blank = CURRICULUM.filter((r) => !cardTopic(saga(r.id))?.trim());
+			expect(blank.map((r) => r.id)).toEqual([]);
+		}
 	});
 });

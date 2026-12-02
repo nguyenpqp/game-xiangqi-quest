@@ -36,7 +36,7 @@ it('puts the welcome at the bottom and every later node higher, inside the 720 p
 
 it("marks each chapter's boss as a larger node, and the Endless node too", () => {
 	const bosses = Array.from({ length: SAGA_SIZE }, (_, i) => i + 1).filter(isBoss);
-	expect(bosses).toEqual([10, 22, 34, 42, 50, 58, 66, 76, 88, 100]);
+	expect(bosses).toEqual([10, 22, 34, 44, 54, 62, 70, 80, 88, 100]);
 	expect(nodeSize(10)).toBeGreaterThan(nodeSize(9));
 	expect(nodeSize(ENDLESS_NODE)).toBeGreaterThan(nodeSize(9));
 });

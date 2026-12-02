@@ -1,4 +1,12 @@
-import { endgameStrength, type Goal, type Level, matchStrength, versusBot } from '../../config';
+import {
+	endgameStrength,
+	type Goal,
+	type Level,
+	matchStrength,
+	type RuleId,
+	rowOf,
+	versusBot,
+} from '../../config';
 import { t } from '../../i18n';
 import type { Position, Square } from '../xiangqi';
 
@@ -10,30 +18,52 @@ const GOAL_TEXT = {
 	captureAll: 'board.goal.captureAll',
 } as const;
 
-/** The goal line above the board. */
-export const goalLabel = (goal: Goal): string => t(GOAL_TEXT[goal.type]);
+/** The goal line above the board. A mate won by leaving black no move must not say checkmate. */
+export function goalLabel({ id, goal }: Pick<Level, 'id' | 'goal'>): string {
+	const noMoves = goal.type === 'mate' && rowOf(id)?.rules.includes('mate.noMoves');
+	return t(noMoves ? 'board.goal.noMoves' : GOAL_TEXT[goal.type]);
+}
 
 /** The line above the board: the goal, or vs the bot the goal with the bot's level. */
 export function infoLabel(level: Level): string {
 	const strength = versusBot(level);
-	return strength ? t('board.goal.endgame', { level: strength }) : goalLabel(level.goal);
+	return strength ? t('board.goal.endgame', { level: strength }) : goalLabel(level);
 }
 
-/** The goal card's small line over the goal: the lesson a saga level teaches, the bot's level vs the bot. */
+/**
+ * The goal card's small line over the goal: on a saga level what its row teaches, by the row's role; vs the bot
+ * the bot's level; nothing on the endless bank.
+ */
 export function cardTopic(level: Level): string | null {
 	const strength = endgameStrength(level);
 	if (strength) return t('board.goalCard.endgame', { level: strength });
 	const match = matchStrength(level);
 	if (match) return t('match.card', { level: match });
-	return level.lesson ? t('board.goalCard.lesson', { lesson: t(`learn.${level.lesson}`) }) : null;
+	const row = rowOf(level.id);
+	if (!row) return null;
+	switch (row.role) {
+		case 'learn':
+		case 'familiar':
+			return t(`board.goalCard.${row.role}`, { rule: t(`rule.${row.rules[0] as RuleId}.name`) });
+		case 'combine':
+			return t('board.goalCard.lesson', { lesson: t(`learn.${row.theme}`) });
+		case 'review':
+			return t('board.goalCard.review', { chapter: t(`map.region.${row.topic}`) });
+		case 'boss':
+			return t('board.goalCard.lesson', { lesson: t('learn.boss') });
+	}
 }
 
 /** The goal card's line: the goal, naming the black piece to capture, and the moves it may take. */
-export function goalBrief(goal: Goal, moveLimit: number, position: Position): string {
+export function goalBrief(
+	level: Pick<Level, 'id' | 'goal' | 'moveLimit'>,
+	position: Position,
+): string {
+	const { goal, moveLimit } = level;
 	const target = goal.type === 'capture' ? position.board[goal.square] : null;
 	const what = target
 		? t('board.goal.captureKind', { piece: t(`intro.${target.kind}.title`) })
-		: goalLabel(goal);
+		: goalLabel(level);
 	return t('board.goal.within', { goal: what, count: moveLimit });
 }
 
