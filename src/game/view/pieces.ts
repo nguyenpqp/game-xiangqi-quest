@@ -1,16 +1,12 @@
-import type Phaser from 'phaser';
-import type { PieceStage } from '../config';
+import { GameObjects, type Scene, TintModes } from 'phaser';
+import { type PieceStage, piecePlacement } from '../config';
 import type { Kind, Piece, Side } from '../logic/xiangqi';
 
 /** The layer art is 128x128 on one centre. */
 const SIZE = 128;
 const CENTRE = SIZE / 2;
-/** The paper face's radius inside the rim. */
-const FACE_R = 52;
-/** Half the height of a character glyph at scale 1 (the glyphs span about 65 to 89 px). */
-const GLYPH_HALF = 39;
-const BOTTOM_GAP = 7;
-const ICON_LIFT = 8;
+/** The illustration takes its side's ink: the red characters' vermilion, the black characters' near-black. */
+const ICON_INK: Record<Side, number> = { red: 0xb01810, black: 0x181010 };
 const SIDES: readonly Side[] = ['red', 'black'];
 const KINDS: readonly Kind[] = [
 	'general',
@@ -28,25 +24,30 @@ export function pieceFrame(piece: Piece, stage: PieceStage): string {
 }
 
 /** Composes the disc, icon and character layers of `stage` into one texture per side and kind; a stage bakes once. */
-export function bakePieces(scene: Phaser.Scene, stage: PieceStage): void {
-	const bottom = stage.charAt === 'bottom';
-	const iconY = bottom ? CENTRE - ICON_LIFT : CENTRE;
-	const charY = bottom ? CENTRE + FACE_R - GLYPH_HALF * stage.charScale - BOTTOM_GAP : CENTRE;
+export function bakePieces(scene: Scene, stage: PieceStage): void {
+	// A stamp only multiplies its tint, which leaves black ink black, so the icon draws through a FILL-tinted image.
+	const icon = new GameObjects.Image(scene, 0, 0, 'pieces/icon-general');
+	icon.setTintMode(TintModes.FILL);
 	for (const side of SIDES) {
 		for (const kind of KINDS) {
 			const key = pieceFrame({ side, kind }, stage);
 			if (scene.textures.exists(key)) continue;
 			const texture = scene.textures.addDynamicTexture(key, SIZE, SIZE);
 			if (!texture) continue;
+			const place = piecePlacement(stage, side, kind);
 			texture.stamp(`pieces/disc-${side}`, undefined, CENTRE, CENTRE);
-			texture.stamp(`pieces/icon-${kind}`, undefined, CENTRE, iconY, {
-				scale: stage.iconScale,
-				alpha: stage.iconAlpha,
-			});
-			texture.stamp(`pieces/char-${side}-${kind}`, undefined, CENTRE, charY, {
-				scale: stage.charScale,
+			icon
+				.setTexture(place.icon.key)
+				.setPosition(place.icon.x, place.icon.y)
+				.setScale(place.icon.scale)
+				.setAlpha(stage.iconAlpha)
+				.setTint(ICON_INK[side]);
+			texture.draw(icon);
+			texture.stamp(place.char.key, undefined, place.char.x, place.char.y, {
+				scale: place.char.scale,
 			});
 			texture.render();
 		}
 	}
+	icon.destroy();
 }
