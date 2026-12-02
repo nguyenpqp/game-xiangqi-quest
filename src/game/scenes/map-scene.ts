@@ -1,7 +1,8 @@
 import type { GameContext } from '@zp/nibble';
 import { applyHostCamera, designView, safeView } from '@zp/nibble/library/platform';
 import { nudge } from '@zp/nibble/phaser';
-import { type GameObjects, type Input, Scene } from 'phaser';
+import { type Input, Scene } from 'phaser';
+import { TOUCH_FX } from '../config';
 import { installDebugHook } from './debug-hook';
 import { isOpen, levelOfNode } from './level-route';
 import { drawButtons, type Pinned, placeButtons } from './map-buttons';
@@ -9,6 +10,7 @@ import { BossCutscene } from './map-cutscene';
 import { type Block, drawBackground, drawNodes, drawPath, type MapNode } from './map-draw';
 import { cutsceneSeenId, planJourney } from './map-journey';
 import { clampOffset, focusOffset, SEGMENT_COUNT, segmentSpan } from './map-layout';
+import type { StoneTap } from './map-stone';
 import { MapMarker } from './map-walk';
 import { SCENE_BOARD, SCENE_MAP } from './scene-keys';
 
@@ -33,7 +35,7 @@ export class MapScene extends Scene {
 	private speed = 0;
 	private downAt: number | null = null;
 	private dragged = false;
-	private phase: 'idle' | 'cutscene' | 'walking' = 'idle';
+	private phase: 'idle' | 'cutscene' | 'walking' | 'leaving' = 'idle';
 	/** The level Next asked for: it starts once the walk ends. */
 	private playAfter: number | null = null;
 	private marker: MapMarker | null = null;
@@ -145,11 +147,17 @@ export class MapScene extends Scene {
 		this.scrollTo(this.offset + this.speed);
 	}
 
-	private tap(id: number, node: GameObjects.Image): void {
+	private tap(id: number, stone: StoneTap): void {
 		if (this.dragged || this.phase !== 'idle') return;
+		stone.puff();
 		const { next } = this.ctx.progress;
-		if (!isOpen(id, next)) nudge(this, node);
-		else this.scene.start(SCENE_BOARD, { level: levelOfNode(id, next) });
+		if (!isOpen(id, next)) {
+			nudge(this, stone.body);
+			return;
+		}
+		this.phase = 'leaving';
+		const level = levelOfNode(id, next);
+		this.time.delayedCall(TOUCH_FX.leaveMs, () => this.scene.start(SCENE_BOARD, { level }));
 	}
 
 	private scrollTo(offset: number): void {

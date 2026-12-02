@@ -15,6 +15,7 @@ import {
 	stonesAfter,
 	WORLD_HEIGHT,
 } from './map-layout';
+import { pressableStone, type StoneTap } from './map-stone';
 
 const NODE = 'ui/map-node';
 const NODE_LOCKED = 'ui/map-node-locked';
@@ -37,6 +38,8 @@ const STARS_PER_LEVEL = 3;
 const HAZE = 0.5;
 /** Where the number sits on the stone's top face, as a share of the art's height above its centre. */
 const FACE_TOP = { stone: 0.13, boss: 0.2 } as const;
+/** Where the stone meets the ground, as a share of the art's height below its centre: its shadow and its squash. */
+const GROUND = 0.32;
 const NUMBER_COLOR = { open: '#781e14', locked: '#8c8273' } as const;
 
 export interface MapProgress {
@@ -88,7 +91,7 @@ export function drawNodes(
 	scene: Scene,
 	segment: number,
 	progress: MapProgress,
-	onTap: (id: number, face: GameObjects.Image) => void,
+	onTap: (id: number, tap: StoneTap) => void,
 ): { box: GameObjects.Container; nodes: Map<number, MapNode> } {
 	const box = scene.add.container(0, 0).setDepth(DEPTH.node);
 	const nodes = new Map<number, MapNode>();
@@ -109,16 +112,16 @@ export function drawNodes(
 		face.setScale(width / face.width);
 		const height = face.displayHeight;
 		root.add(
-			scene.add.image(0, height * 0.32, NODE_SHADOW).setDisplaySize(width * 1.05, width * 0.36),
+			scene.add.image(0, height * GROUND, NODE_SHADOW).setDisplaySize(width * 1.05, width * 0.36),
 		);
 		if (id === Math.min(progress.next, ENDLESS_NODE)) root.add(glow(scene, width));
-		face.setName(id === ENDLESS_NODE ? 'map.endless' : `map.level.${id}`).setInteractive();
-		face.on('pointerup', () => onTap(id, face));
-		root.add(face);
-		if (id <= SAGA_COUNT) {
-			const faceY = -height * (big ? FACE_TOP.boss : FACE_TOP.stone);
-			root.add(levelMarks(scene, id, faceY, height, width, open ? progress.stars(id) : -1));
-		}
+		const faceY = -height * (big ? FACE_TOP.boss : FACE_TOP.stone);
+		const marks =
+			id <= SAGA_COUNT
+				? levelMarks(scene, id, faceY, height, width, open ? progress.stars(id) : -1)
+				: [];
+		const name = id === ENDLESS_NODE ? 'map.endless' : `map.level.${id}`;
+		pressableStone(scene, root, [face, ...marks], height * GROUND, name, (tap) => onTap(id, tap));
 		box.add(root);
 		const top = y - (height / 2) * depth;
 		if (id === ENDLESS_NODE) labels.push(label(scene, x, top - 22, t('map.endless'), 34));

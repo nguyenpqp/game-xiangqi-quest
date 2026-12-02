@@ -1,7 +1,7 @@
 import { designView } from '@zp/nibble/library/platform';
-import { makeText } from '@zp/nibble/library/ui';
+import { makeText, reduceMotion } from '@zp/nibble/library/ui';
 import type Phaser from 'phaser';
-import { DESIGN_WIDTH, type Goal, type Level } from '../config';
+import { DESIGN_WIDTH, type Goal, type Level, TOUCH_FX } from '../config';
 import { t } from '../i18n';
 import type { Move, Square } from '../logic/xiangqi';
 import {
@@ -113,12 +113,21 @@ export function drawSelection(
 			.setStrokeStyle(5, SELECT_COLOR)
 			.setDepth(DEPTH.mark),
 	];
-	for (const { to } of targets) {
+	const still = reduceMotion();
+	targets.forEach(({ to }, i) => {
 		const p = pointOf(to, top);
 		const mark = occupied(to)
 			? scene.add.circle(p.x, p.y, GRID * 0.48).setStrokeStyle(5, 0xff5a4e)
 			: scene.add.circle(p.x, p.y, GRID * 0.14, MARK_COLOR, 0.9);
 		marks.push(mark.setDepth(DEPTH.mark));
-	}
+		if (still) return;
+		scene.tweens.add({
+			targets: mark.setScale(0),
+			scale: 1,
+			duration: TOUCH_FX.dots.popMs,
+			delay: Math.min(i * TOUCH_FX.dots.staggerMs, TOUCH_FX.dots.popMs),
+			ease: 'Back.Out',
+		});
+	});
 	return marks;
 }

@@ -3,6 +3,7 @@ import type { ViewRect } from '@zp/nibble/library/platform';
 import { makeButton, uiKey } from '@zp/nibble/library/ui';
 import type { GameObjects, Scene } from 'phaser';
 import { playSfx, SFX } from '../view';
+import { pressSpring } from './press-fx';
 
 /** Gap from the safe area's edge to the Home and Settings buttons. */
 const EDGE = 16;
@@ -35,16 +36,20 @@ export function drawButtons(scene: Scene, ctx: ButtonContext, dragged: () => boo
 			scale: BUTTON_SIZE / Math.max(source.width, source.height),
 			onClick: () => {
 				if (dragged()) return;
+				bounce.up();
 				playSfx(SFX.tap);
 				run();
 			},
 		});
+		// The kit's press scales the button's root; the bounce scales this wrapper, so the two never fight.
+		const wrapper = scene.add.container(0, 0, [button.root]);
+		const bounce = pressSpring(scene, wrapper);
 		button.hit.setName(key);
 		const plate = scene.add
 			.circle(0, 0, PLATE.radius / button.root.scale, PLATE.color, PLATE.alpha)
 			.setStrokeStyle(3 / button.root.scale, PLATE.rim);
 		button.root.addAt(plate, 0);
-		return { object: button.root.setDepth(DEPTH_BUTTONS), side };
+		return { object: wrapper.setDepth(DEPTH_BUTTONS), side };
 	};
 	return [
 		...(buttons.home ? [make('map.home', 'btnHome', 'left', () => ctx.home())] : []),

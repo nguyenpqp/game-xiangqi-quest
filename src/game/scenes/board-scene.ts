@@ -152,8 +152,12 @@ export class BoardScene extends Scene {
 		} else if (this.state.position.board[sq]?.side === 'red') {
 			playSfx(SFX.tap);
 			this.select(sq === this.selected ? null : sq);
-			if (this.selected !== null && this.targets.length === 0) this.checkCue?.locked();
+			if (this.selected !== null && this.targets.length === 0) {
+				this.checkCue?.locked();
+				this.pieces?.refuse(sq, this.input.activePointer);
+			}
 		} else {
+			this.pieces?.refuse(sq, this.input.activePointer);
 			const tip = tapTip(this.state.position, this.selected, sq);
 			if (tip) this.tips?.say(tip, true);
 		}
@@ -162,6 +166,7 @@ export class BoardScene extends Scene {
 	private select(sq: Square | null): void {
 		for (const mark of this.marks) mark.destroy();
 		this.selected = sq;
+		this.pieces?.lift(sq);
 		this.targets = sq === null ? [] : legalMoves(this.state.position, sq);
 		this.marks =
 			sq === null

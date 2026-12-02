@@ -1,12 +1,13 @@
 import type { ViewRect } from '@zp/nibble/library/platform';
 import { makeText } from '@zp/nibble/library/ui';
-import { type GameObjects, type Scene, type Tweens } from 'phaser';
+import { type GameObjects, type Input, type Scene, type Tweens } from 'phaser';
 import { type PieceStage, pieceStage } from '../config';
 import { t } from '../i18n';
 import { bakePieces, pieceFrame } from '../view';
 import { label } from './map-draw';
 import { type Lesson, lessonAfter } from './map-journey';
 import { focusOffset } from './map-layout';
+import { inkRipple, pressSpring, wirePress } from './press-fx';
 
 const DEPTH_CUTSCENE = 20;
 /** The stage ahead: the pan ends on the node `AHEAD` levels after the boss. */
@@ -20,6 +21,7 @@ const INK = '#3b2416';
 const RED = '#781e14';
 /** Larger than any phone's view, so a tap anywhere skips. */
 const SKIP_AREA = 4000;
+const RIPPLE_RADIUS = 60;
 
 /**
  * The scene after a boss: the camera pans up the mountain to the next stage and a card shows what it teaches, then it
@@ -50,10 +52,17 @@ export class BossCutscene {
 			.zone(0, 0, SKIP_AREA, SKIP_AREA)
 			.setName('map.cutscene.skip')
 			.setInteractive();
-		skip.on('pointerup', () => this.finish());
+		skip.on('pointerup', (p: Input.Pointer) => {
+			// The skip scrolls the camera back, so the ripple keeps its place on the screen, not in the world.
+			const camera = scene.cameras.main;
+			const onScreen = p.worldY - camera.scrollY;
+			this.finish();
+			inkRipple(scene, p.worldX, camera.scrollY + onScreen, RIPPLE_RADIUS, DEPTH_CUTSCENE + 1);
+		});
 		const title = label(scene, 0, -CARD.height / 2 - 70, t('cutscene.cleared'), 52);
 		this.card = drawCard(scene, boss).setAlpha(0).setScale(0.9);
 		const hint = label(scene, 0, CARD.y + CARD.height / 2 + 50, t('cutscene.skip'), 26);
+		wirePress(scene, skip, pressSpring(scene, hint));
 		this.root = scene.add.container(0, 0, [skip, title, this.card, hint]).setDepth(DEPTH_CUTSCENE);
 		this.play(boss);
 	}

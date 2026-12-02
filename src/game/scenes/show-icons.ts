@@ -1,9 +1,10 @@
 import { makeText } from '@zp/nibble/library/ui';
-import { Core, type GameObjects, type Input, type Scene, Scenes } from 'phaser';
+import { Core, type Input, type Scene, Scenes } from 'phaser';
 import { DESIGN_WIDTH, PICTURE_STAGE, type PieceStage, pieceStage } from '../config';
 import { t } from '../i18n';
 import { BOARD_HEIGHT, bakePieces, pieceFrame } from '../view';
 import type { PieceLayer } from './board-pieces';
+import { pressSpring, type Spring } from './press-fx';
 
 /** From the board's bottom edge to the button's centre. */
 const GAP = 50;
@@ -21,7 +22,7 @@ export class ShowIcons {
 	private readonly pieces: PieceLayer;
 	private readonly levelStage: PieceStage;
 	private readonly ctx: { readonly paused: boolean };
-	private readonly face: GameObjects.Container;
+	private readonly spring: Spring;
 	private holder: number | null = null;
 
 	static forLevel(
@@ -64,7 +65,7 @@ export class ShowIcons {
 			originX: 0,
 			maxWidth: SIZE.w - SIZE.h - 20,
 		});
-		this.face = scene.add.container(at.x, at.y, [plate, token, label]);
+		this.spring = pressSpring(scene, scene.add.container(at.x, at.y, [plate, token, label]));
 		const release = () => this.release();
 		const lift = (pointer: Input.Pointer) => {
 			if (pointer.id === this.holder) this.release();
@@ -94,14 +95,14 @@ export class ShowIcons {
 	private hold(pointer: number): void {
 		if (this.ctx.paused || this.holder !== null) return;
 		this.holder = pointer;
-		this.face.setScale(0.95);
+		this.spring.down();
 		this.pieces.setStage(PICTURE_STAGE);
 	}
 
 	private release(): void {
 		if (this.holder === null) return;
 		this.holder = null;
-		this.face.setScale(1);
+		this.spring.up();
 		this.pieces.setStage(this.levelStage);
 	}
 }

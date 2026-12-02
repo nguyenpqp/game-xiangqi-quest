@@ -1,8 +1,9 @@
 import type { BoosterTap, DesignRect } from '@zp/nibble';
 import { makeText } from '@zp/nibble/library/ui';
-import { boosterButton } from '@zp/nibble/phaser';
+import { boosterButton, nudge } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
 import { t } from '../../i18n';
+import { pressSpring, wirePress } from '../press-fx';
 import { type BoosterId, boosterCard } from './booster-info';
 import type { AssistContext } from './round-assists';
 
@@ -36,12 +37,18 @@ export function boosterSlot(
 		boosters: ctx.boosters,
 		icon: `ui/booster-${id}`,
 		size: BUTTON.size,
-		use,
+		use: () => {
+			// The kit dips the art on a press; the slot's bounce is on the button's root, which the kit leaves alone.
+			bounce.up();
+			use();
+		},
 		canUse,
 		refused: (why: Exclude<BoosterTap, 'used'>) => {
 			if (why === 'locked') showInfo();
+			else nudge(scene, button);
 		},
 	}).setY(BUTTON.y);
+	const bounce = pressSpring(scene, button);
 	const name = makeText(scene, {
 		y: NAME.y,
 		text: t(`booster.${id}.name`),
@@ -66,6 +73,7 @@ export function boosterSlot(
 		.setName(`booster.${id}.info`)
 		.setInteractive({ useHandCursor: true })
 		.on('pointerup', showInfo);
+	wirePress(scene, hit, pressSpring(scene, key));
 	return scene.add.container(0, 0, [button, name, key, hit]);
 }
 

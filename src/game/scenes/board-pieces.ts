@@ -1,10 +1,15 @@
+import { reduceMotion } from '@zp/nibble/library/ui';
+import { nudge } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
-import type { PieceStage } from '../config';
+import { type PieceStage, TOUCH_FX } from '../config';
 import type { Move, Piece, Position, Square } from '../logic/xiangqi';
 import { GRID, pieceFrame, pointOf } from '../view';
 import { DEPTH } from './board-draw';
+import { inkRipple } from './press-fx';
 
-const MOVE_MS = 220;
+const { piece: FEEL, shake: SHAKE } = TOUCH_FX;
+const SHADOW = { alpha: 0.28, drop: 0.08 } as const;
+const RIPPLE_RADIUS = GRID * 0.45;
 /** The disc art fills 125 of its 128 px, so neighbouring discs keep about 3% of a grid step between them. */
 const PIECE_SIZE = GRID * 0.99;
 
@@ -18,6 +23,10 @@ export class PieceLayer {
 	private readonly scene: Phaser.Scene;
 	private readonly top: number;
 	private stage: PieceStage;
+	/** The one scale tween of each sprite: a lift, a drop and a landing each stop the one before. */
+	private readonly scaling = new Map<Phaser.GameObjects.Image, Phaser.Tweens.Tween>();
+	private lifted: { sprite: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Arc } | null =
+		null;
 
 	constructor(scene: Phaser.Scene, top: number, stage: PieceStage) {
 		this.scene = scene;
@@ -38,6 +47,10 @@ export class PieceLayer {
 	}
 
 	draw(position: Position): void {
+		this.lifted?.shadow.destroy();
+		this.lifted = null;
+		for (const tween of this.scaling.values()) tween.stop();
+		this.scaling.clear();
 		for (const { sprite } of this.placed.values()) sprite.destroy();
 		this.placed.clear();
 		position.board.forEach((piece, sq) => {
@@ -60,13 +73,78 @@ export class PieceLayer {
 		this.scene.tweens.add({
 			targets: moving.sprite,
 			...pointOf(move.to, this.top),
-			duration: MOVE_MS,
+			duration: FEEL.slideMs,
 			ease: 'Quad.easeOut',
-			onComplete: () => done(captured),
+			onComplete: () => {
+				done(captured);
+				this.land(moving.sprite);
+			},
 		});
+	}
+
+	/** Lifts the piece on `sq` over a soft shadow, and puts down the one lifted before; `null` only puts it down. */
+	lift(sq: Square | null): void {
+		if (this.lifted) {
+			const { sprite, shadow } = this.lifted;
+			shadow.destroy();
+			sprite.setDepth(DEPTH.piece);
+			this.scaleTo(sprite, 1, FEEL.dropMs, 'Quad.Out');
+			this.lifted = null;
+		}
+		const sprite = sq === null ? undefined : this.placed.get(sq)?.sprite;
+		if (!sprite) return;
+		const shadow = this.scene.add
+			.circle(sprite.x, sprite.y + PIECE_SIZE * SHADOW.drop, PIECE_SIZE / 2, 0x000000, SHADOW.alpha)
+			.setDepth(DEPTH.piece - 0.05);
+		sprite.setDepth(DEPTH.piece + 0.1);
+		this.scaleTo(sprite, FEEL.lift, FEEL.liftMs, 'Back.Out');
+		this.lifted = { sprite, shadow };
+	}
+
+	/** A tap that does nothing: the piece on `sq` shakes, or ink ripples where the finger landed on an empty point. */
+	refuse(sq: Square, at: { readonly worldX: number; readonly worldY: number }): void {
+		const sprite = this.placed.get(sq)?.sprite;
+		if (sprite)
+			nudge(this.scene, sprite, { amount: SHAKE.px, duration: SHAKE.ms, swings: SHAKE.swings });
+		else inkRipple(this.scene, at.worldX, at.worldY, RIPPLE_RADIUS, DEPTH.mark);
+	}
+
+	private land(sprite: Phaser.GameObjects.Image): void {
+		if (reduceMotion() || !sprite.active) return;
+		sprite.setScale(restScale(sprite) * FEEL.land);
+		this.scaleTo(sprite, 1, FEEL.landMs, 'Quad.Out');
+	}
+
+	/** Tweens to `share` of the piece's resting size; under reduced motion it rests at once. */
+	private scaleTo(
+		sprite: Phaser.GameObjects.Image,
+		share: number,
+		duration: number,
+		ease: string,
+	): void {
+		this.scaling.get(sprite)?.stop();
+		this.scaling.delete(sprite);
+		if (reduceMotion()) {
+			sprite.setScale(restScale(sprite));
+			return;
+		}
+		this.scaling.set(
+			sprite,
+			this.scene.tweens.add({
+				targets: sprite,
+				scale: restScale(sprite) * share,
+				duration,
+				ease,
+				onComplete: () => this.scaling.delete(sprite),
+			}),
+		);
 	}
 
 	sprites(side: Piece['side']): Phaser.GameObjects.Image[] {
 		return [...this.placed.values()].filter((p) => p.piece.side === side).map((p) => p.sprite);
 	}
+}
+
+function restScale(sprite: Phaser.GameObjects.Image): number {
+	return PIECE_SIZE / sprite.width;
 }
