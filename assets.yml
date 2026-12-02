@@ -16,7 +16,6 @@ art/ui/map-node-boss.png: { source: "ZPS AI (image /send-reference with the map 
 art/ui/map-node-boss-locked.png: { source: "ZPS AI (image /send-reference with the map background and the node stone; cut out, resized and faded by script)", license: Generated with ZPS AI; the portal states no separate license }
 art/ui/map-node-glow.png: { source: "Drawn by script (soft blurred ellipse)", license: Original to this game }
 art/ui/star.png: { source: ZPS AI (image /send), license: Generated with ZPS AI; the portal states no separate license }
-art/ui/marker-target.png: { source: ZPS AI (image /send), license: Generated with ZPS AI; the portal states no separate license }
 art/ui/map-path-stone-1.png: { source: "ZPS AI (image /send, one sheet of stones; cut out, resized and contact shadow added by script)", license: Generated with ZPS AI; the portal states no separate license }
 art/ui/map-path-stone-2.png: { source: "ZPS AI (image /send, one sheet of stones; cut out, resized and contact shadow added by script)", license: Generated with ZPS AI; the portal states no separate license }
 art/ui/map-path-stone-3.png: { source: "ZPS AI (image /send, one sheet of stones; cut out, resized and contact shadow added by script)", license: Generated with ZPS AI; the portal states no separate license }

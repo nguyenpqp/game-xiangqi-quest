@@ -240,29 +240,9 @@
 				"h": 40
 			}
 		},
-		"ui/marker-target": {
-			"frame": {
-				"x": 229,
-				"y": 301,
-				"w": 128,
-				"h": 128
-			},
-			"rotated": false,
-			"trimmed": false,
-			"spriteSourceSize": {
-				"x": 0,
-				"y": 0,
-				"w": 128,
-				"h": 128
-			},
-			"sourceSize": {
-				"w": 128,
-				"h": 128
-			}
-		},
 		"ui/star": {
 			"frame": {
-				"x": 361,
+				"x": 229,
 				"y": 301,
 				"w": 96,
 				"h": 96

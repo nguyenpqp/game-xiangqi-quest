@@ -22,6 +22,5 @@ export const sceneImage = (image: string) =>
 /** The level map's painted background, 480x700, tiled vertically. */
 export const MAP_BG_IMAGE = { key: 'img/map-bg', url: 'img/map-bg.png' } as const;
 
-export const MARKER_TARGET = 'ui/marker-target';
 export const FX_INK = 'fx/ink-splash';
 export const FX_SEAL = 'fx/seal-win';

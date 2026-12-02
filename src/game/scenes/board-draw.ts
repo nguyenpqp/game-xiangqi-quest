@@ -10,13 +10,13 @@ import {
 	BOARD_SCALE,
 	cells,
 	GRID,
-	MARKER_TARGET,
 	pointOf,
 	sceneImage,
 } from '../view';
 import { AMBIENCE_DEPTH, playAmbience } from './board-ambience';
+import { drawFlag, placeFlag } from './goal-flag';
 
-export const DEPTH = { board: 0, marker: 1, piece: 2, dim: 3, mark: 4 } as const;
+export const DEPTH = { board: 0, marker: 1, piece: 2, flag: 2.5, dim: 3, mark: 4 } as const;
 const DIM = { color: 0x000000, alpha: 0.55 };
 export const MARK_COLOR = 0x3ddc84;
 /** Not green: a green ring means a piece that answers a check. */
@@ -50,14 +50,14 @@ export function drawBoard(scene: Phaser.Scene, level: Level, top: number): (goal
 		.setDepth(DEPTH.board);
 	if (level.focus) drawFocus(scene, level.focus, top);
 	if (level.goal.type !== 'capture' && level.goal.type !== 'reach') return () => {};
-	const marker = scene.add.image(0, 0, MARKER_TARGET).setDepth(DEPTH.marker).setName('board.goal');
-	const place = (goal: Goal) => {
-		if (goal.type !== 'capture' && goal.type !== 'reach') return;
-		const { x, y } = pointOf(goal.square, top);
-		marker.setPosition(x, y);
+	const onPiece = level.goal.type === 'capture';
+	const flag = drawFlag(scene, level.goal.square, top, onPiece)
+		.setDepth(DEPTH.flag)
+		.setName('board.goal');
+	return (goal: Goal) => {
+		if (goal.type === 'capture' || goal.type === 'reach')
+			placeFlag(flag, goal.square, top, onPiece);
 	};
-	place(level.goal);
-	return place;
 }
 
 /** One tap zone per grid point, named `cell.<file>.<rank>`. */
