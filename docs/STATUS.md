@@ -22,6 +22,7 @@ Last update: 2026-12-02, `main` at b4f27b0.
 | Result: Next and "Highest level" buttons | §11 | |
 | "Why can't this move" tips (`refusalOf`), rules audit `scripts/levels/rules-audit.ts`, taught-before-met as code (not wired: 18 v2 levels break it; v3 wires it) | §4.3, §5 | Tip on the first tap sometimes missing in the browser; cause not found |
 | Opening clash: flash, shock rings, ink that fades | §6 | |
+| Rulebook ("Sổ tay luật"): map button, 24 rules with diagrams, replay a learn level; registry `src/game/config/rules.ts` | §9 | check.pin, check.escape, mate.noMoves have no learn level until v3; `learnLevelOf` is the v3 swap point |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
@@ -29,15 +30,13 @@ Last update: 2026-12-02, `main` at b4f27b0.
 | Branch | Worktree | Part | SPEC |
 |---|---|---|---|
 | `feat/endgames` | `.worktrees/endgames` | Endless "Tàn cuộc" endgames against the bot, difficulty 1–5 | §8 |
-| `feat/rulebook` | `.worktrees/rulebook` | Rulebook screen and the rule registry `src/game/config/rules.ts` | §9 |
 
 ## Next, in order
 
 1. Curriculum v3: the curriculum table, recipes, regeneration of the 100 levels, the review level before each
    boss. A Fable plan is in `.nstack/plans/curriculum-v3.md`. The held `general.safe` work is in `git stash` ("held: general.safe intro at L62"). Show the user the level split per chapter before regenerating.
-2. Wire each rule's learn level from the v3 table into the Rulebook.
-3. "Play the bot" on the map (full game, 5 levels), after the endgames.
-4. Self-review against the Nibble criteria. No submit without the user's go-ahead.
+2. "Play the bot" on the map (full game, 5 levels), after the endgames.
+3. Self-review against the Nibble criteria. No submit without the user's go-ahead.
 
 ## Open items
 
