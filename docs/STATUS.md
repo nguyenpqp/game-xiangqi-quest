@@ -23,13 +23,13 @@ Last update: 2026-12-02, `main` at b4f27b0.
 | "Why can't this move" tips (`refusalOf`), rules audit `scripts/levels/rules-audit.ts`, taught-before-met as code (not wired: 18 v2 levels break it; v3 wires it) | §4.3, §5 | Tip on the first tap sometimes missing in the browser; cause not found |
 | Opening clash: flash, shock rings, ink that fades | §6 | |
 | Rulebook ("Sổ tay luật"): map button, 24 rules with diagrams, replay a learn level; registry `src/game/config/rules.ts` | §9 | check.pin, check.escape, mate.noMoves have no learn level until v3; `learnLevelOf` is the v3 swap point |
+| Endless "Tàn cuộc": every even endless level an endgame vs the bot, difficulty 1–5 (bank of 40, `pnpm endgames`), stalemate and mate notes | §8 | Hermes speed unknown (node counts only); in-game Hint on an endgame covered by tests only; existing saves past L101 get new content |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
 
 | Branch | Worktree | Part | SPEC |
 |---|---|---|---|
-| `feat/endgames` | `.worktrees/endgames` | Endless "Tàn cuộc" endgames against the bot, difficulty 1–5 | §8 |
 
 ## Next, in order
 
@@ -51,5 +51,5 @@ Last update: 2026-12-02, `main` at b4f27b0.
   `nibble.yml` is stale.
 - Confirm the `packageId` before the first deploy.
 - The bot seed formula `level.id + history.length` is copied in four places (board-scene, early.ts, booster.ts, hidden-rules.ts).
-- "A side with no legal move loses" has no tip and no lesson yet.
+- "A side with no legal move loses": the endgame result explains it; no lesson until v3.
 - A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
