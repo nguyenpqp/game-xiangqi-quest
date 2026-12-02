@@ -1,5 +1,5 @@
 import { fileOf, rankOf, square } from '../../src/game/logic/xiangqi/index.ts';
-import { ALL, homeOf, RED_HALF } from './board.ts';
+import { ALL, homeOf } from './board.ts';
 import type { Motif } from './drills.ts';
 import { ANY, INVADERS, kindOn } from './motifs.ts';
 import { near, piece } from './recipe.ts';
@@ -61,57 +61,5 @@ export function elephantRiver(rng: Rng): Motif {
 		pieces: [piece('red', 'elephant', [e]), piece('black', rng.pick(INVADERS), [across])],
 		t,
 		star: [t],
-	};
-}
-
-/** An Advisor on a palace corner with a black piece just outside the palace, diagonally; the target two steps off. */
-export function advisorEdge(rng: Rng): Motif {
-	const a = rng.pick([square(3, 7), square(5, 7)]);
-	const out = square(fileOf(a) + rng.pick([-1, 1]), 6);
-	const far = homeOf('red', 'advisor').filter((sq) => sq !== a && sq !== square(4, 8));
-	return {
-		pieces: [
-			piece('black', rng.pick(INVADERS), far),
-			piece('red', 'advisor', [a]),
-			piece('black', rng.pick(INVADERS), [out]),
-		],
-		t: a,
-	};
-}
-
-/** The red General on the centre file behind an Advisor that a black Chariot faces; a red Chariot hunts. */
-export function advisorShield(rng: Rng): Motif {
-	const t = rng.pick(RED_HALF);
-	return {
-		pieces: [
-			piece('black', rng.pick(INVADERS), near(t, 0)),
-			piece('red', 'advisor', [square(4, 8)]),
-			piece('black', 'chariot', [square(4, 3 + rng.int(4))]),
-			piece('red', 'chariot', near(t, 4)),
-		],
-		t,
-		redGeneral: [square(4, 9)],
-	};
-}
-
-/**
- * A black piece beside the red General on the black General's file: taking it would face the Generals.
- * The goal point is two steps off.
- */
-export function generalsFace(rng: Rng): Motif {
-	const bf = rng.pick([3, 5]);
-	const r = 7 + rng.int(3);
-	const g = square(4, r);
-	const t = rng.pick(
-		homeOf('red', 'general').filter(
-			(sq) => Math.abs(fileOf(sq) - 4) + Math.abs(rankOf(sq) - r) === 2,
-		),
-	);
-	return {
-		pieces: [piece('black', rng.pick(INVADERS), [square(bf, r)])],
-		t,
-		star: [t],
-		redGeneral: [g],
-		blackGeneral: [square(bf, rng.int(3))],
 	};
 }

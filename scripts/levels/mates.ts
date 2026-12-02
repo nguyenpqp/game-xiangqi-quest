@@ -1,4 +1,4 @@
-import type { Lesson, Topic } from '../../src/game/config/index.ts';
+import type { Topic } from '../../src/game/config/index.ts';
 import { type Kind, type Square, square } from '../../src/game/logic/xiangqi/index.ts';
 import { BLACK_HALF, type Placement, RED_HALF, rect } from './board.ts';
 import { type Draft, generals, type Layout, type Lessoned, near, piece } from './recipe.ts';
@@ -31,7 +31,7 @@ const sq = (f: number, r: number) => square(f, r);
 const UPPER = rect(0, 8, 0, 3);
 
 /** The pieces that make each classic mate's shape; the rest of the board is random. */
-const SHAPES: Record<Extract<Lesson, `mate.${string}`>, Shape> = {
+const SHAPES = {
 	'mate.ironBolt': (rng) => [
 		piece('black', 'general', [rng.pick([sq(3, 0), sq(5, 0)])]),
 		piece('red', 'general', rect(4, 4, 7, 9)),
@@ -49,12 +49,6 @@ const SHAPES: Record<Extract<Lesson, `mate.${string}`>, Shape> = {
 		piece('red', 'cannon', rect(3, 5, 0, 7)),
 		piece('red', 'cannon', rect(3, 5, 0, 7)),
 	],
-	'mate.smothered': () => [
-		piece('black', 'general', [sq(4, 0)]),
-		piece('black', 'advisor', [sq(3, 0)]),
-		piece('black', 'advisor', [sq(5, 0)]),
-		piece('red', 'cannon', rect(4, 4, 2, 7)),
-	],
 	'mate.faceGeneral': () => [
 		piece('red', 'general', rect(3, 5, 7, 9)),
 		piece('red', 'chariot', UPPER),
@@ -66,20 +60,14 @@ const SHAPES: Record<Extract<Lesson, `mate.${string}`>, Shape> = {
 		piece('red', 'horse', near(rng.pick([sq(2, 1), sq(6, 1)]), 2)),
 		piece('red', 'cannon', rect(0, 8, 0, 4)),
 	],
-	'mate.fishing': (rng) => [
-		piece('red', 'horse', [rng.pick([sq(2, 2), sq(6, 2)])]),
-		piece('red', 'chariot', UPPER),
-	],
 	'mate.soldier': () => [
 		piece('red', 'soldier', rect(2, 6, 0, 2)),
 		piece('red', 'soldier', rect(2, 6, 0, 3)),
 	],
-	'mate.cornerHorse': (rng) => [
-		piece('red', 'horse', near(rng.pick([sq(3, 2), sq(5, 2)]), 2)),
-		piece('red', 'chariot', UPPER),
-	],
 	'mate.bottomChariot': () => [piece('red', 'chariot', UPPER)],
-};
+} satisfies Record<string, Shape>;
+
+export type MateShape = keyof typeof SHAPES;
 
 /** The shape first, then the Generals it leaves out, a few black defenders and attackers, and one red helper. */
 function shapeLayout(shape: Shape, crowd: number): (rng: Rng) => Layout {
@@ -97,13 +85,12 @@ function shapeLayout(shape: Shape, crowd: number): (rng: Rng) => Layout {
 	};
 }
 
-/** A mate puzzle whose mate has the lesson's shape, among `crowd` more black defenders. */
-export const shapedMate = (lesson: Extract<Lesson, `mate.${string}`>, crowd: number): Lessoned => ({
+/** A mate puzzle whose mate has the classic `shape`, among `crowd` more black defenders. */
+export const shapedMate = (shape: MateShape, crowd: number): Lessoned => ({
 	kind: 'puzzle',
 	goal: 'mate',
-	layout: shapeLayout(SHAPES[lesson], crowd),
+	layout: shapeLayout(SHAPES[shape], crowd),
 	budget: 400_000,
-	lesson,
 });
 
 interface BossSpec {
@@ -181,6 +168,5 @@ export function bossRecipe(topic: Topic): Lessoned {
 		}),
 		uses: spec.uses ?? spec.red,
 		budget: 600_000,
-		lesson: 'boss',
 	};
 }

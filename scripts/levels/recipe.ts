@@ -1,4 +1,4 @@
-import type { Goal, Lesson, Level } from '../../src/game/config/index.ts';
+import type { Goal, Level, RuleId, Theme, Topic } from '../../src/game/config/index.ts';
 import {
 	fileOf,
 	type Kind,
@@ -55,16 +55,20 @@ export interface Recipe {
 	/** Solver nodes one sample may spend. */
 	budget: number;
 	accept?(start: Start): boolean;
-	/** What a saga level teaches; the level stores it. */
-	lesson?: Lesson;
-	/** Set on a saga level: the level, its fields all found, shows its lesson. */
+	/** Set on a saga level: the level, its fields all found, shows what its row teaches. */
 	prove?: (level: Omit<Level, 'id'>) => boolean;
 }
 
 export type Draft = Omit<Recipe, 'slack' | 'unique' | 'checkFreeId' | 'booster' | 'prove'>;
 
-/** A saga puzzle or boss before the ramp gives it its move count. */
+/** A saga puzzle or boss before its curriculum row gives it its move count. */
 export type Lessoned = Omit<Draft, 'moves'>;
+
+/** How a curriculum row names its recipe: by role and rule, by theme, or the chapter's boss. */
+export type RecipeKey = `learn:${RuleId}` | `familiar:${RuleId}` | Theme | `boss:${Topic}`;
+
+/** One chapter's recipes by key. */
+export type Course = Readonly<Partial<Record<RecipeKey, Lessoned>>>;
 
 export const piece = (side: Side, kind: Kind, area?: readonly Square[]): Placement =>
 	area ? { side, kind, area } : { side, kind };

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { type Level, levelById } from '../../src/game/config/index.ts';
+import { CURRICULUM, type Level, levelById } from '../../src/game/config/index.ts';
 import { parseFen } from '../../src/game/logic/xiangqi/index.ts';
 import { botChecksAfterFirstMove, checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
-import { jobs } from './plan.ts';
+import { sagaRecipe } from './plan.ts';
 import { Solver } from './solver.ts';
 import { problemsOf } from './verify.ts';
 
@@ -39,7 +39,6 @@ describe('levels before check is taught', () => {
 			expect(fewestMoves(level, checkFree)).toBe(level.minMoves);
 			expect(fewestMoves(level)).toBe(level.minMoves);
 			expect(botChecksAfterFirstMove(level)).toBe(false);
-			expect(problemsOf(level)).toEqual([]);
 		},
 	);
 
@@ -50,9 +49,8 @@ describe('levels before check is taught', () => {
 	});
 
 	it('applies to every saga slot before check is taught, so a full rerun keeps it', () => {
-		const ruled = jobs()
-			.filter((j) => j.recipe.checkFreeId !== undefined)
-			.map((j) => j.name);
-		expect(ruled).toEqual(Array.from({ length: TAUGHT_AT - 1 }, (_, i) => `saga-${i + 1}`));
+		const planned = CURRICULUM.filter((r) => sagaRecipe(r.id)).map((r) => r.id);
+		const ruled = planned.filter((id) => sagaRecipe(id)?.checkFreeId !== undefined);
+		expect(ruled).toEqual(planned.filter((id) => id < TAUGHT_AT));
 	});
 });

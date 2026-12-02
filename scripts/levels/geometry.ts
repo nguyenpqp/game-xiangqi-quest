@@ -79,14 +79,3 @@ export function redPlies(level: Pick<Level, 'fen' | 'solution'>): Ply[] {
 
 export const redKinds = (level: Pick<Level, 'fen' | 'solution'>): Set<Kind> =>
 	new Set(redPlies(level).map((p) => p.piece.kind));
-
-/** Material value, the usual beginner's scale. */
-export const VALUE: Record<Kind, number> = {
-	general: 100,
-	chariot: 9,
-	cannon: 4.5,
-	horse: 4,
-	advisor: 2,
-	elephant: 2,
-	soldier: 1,
-};

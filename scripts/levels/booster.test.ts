@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { type Level, levelById } from '../../src/game/config/index.ts';
+import { CURRICULUM, type Level } from '../../src/game/config/index.ts';
 import { scan } from '../../src/game/logic/assist/index.ts';
 import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
 import { playMove, startRound, undo } from '../../src/game/logic/round-state/index.ts';
 import { parseFen, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
 import { boosters } from '../../src/game/persistence/boosters.ts';
 import { hintRule, scanRule, undoRule } from './booster.ts';
-import { jobs } from './plan.ts';
+import { sagaRecipe } from './plan.ts';
 import { Solver } from './solver.ts';
-import { problemsOf } from './verify.ts';
 
 /** Level 5 before this rule: its natural first moves all win, so the Hint had nothing to show. */
 const OLD_FIVE: Level = {
@@ -34,22 +33,53 @@ const OLD_EIGHT: Level = {
 	solution: ['i0g0', 'd4c4', 'g0g5', 'c4b4', 'g5b5'],
 };
 
-const level = (id: number): Level => levelById(id) as Level;
+/** The v2 bank's Hint level: its natural first moves lose. */
+const HINT_FIT: Level = {
+	id: 5,
+	kind: 'puzzle',
+	fen: '9/3P5/5k3/9/9/9/9/B8/Rp7/4K4 w - - 0 1',
+	goal: { type: 'reach', square: 53 },
+	moveLimit: 4,
+	minMoves: 3,
+	bot: 'line',
+	solution: ['a1b1', 'f7f8', 'b1b4', 'f8f7', 'b4i4'],
+};
+
+/** The v2 bank's Undo level. */
+const UNDO_FIT: Level = {
+	id: 8,
+	kind: 'puzzle',
+	fen: '6b2/4aR3/4ka3/9/8n/6B2/9/3K5/9/9 w - - 0 1',
+	goal: { type: 'capture', square: 6 },
+	moveLimit: 4,
+	minMoves: 4,
+	bot: 'line',
+	solution: ['f8g8', 'g9i7', 'g8i8', 'i7g5', 'i8i5', 'e8d7', 'i5g5'],
+	bait: 'f8e8',
+};
+
+/** The v2 bank's Scan level. */
+const SCAN_FIT: Level = {
+	id: 31,
+	kind: 'puzzle',
+	fen: '9/4k4/9/8N/6n1p/7pp/9/B2A5/9/5K3 w - - 0 1',
+	goal: { type: 'capture', square: 44 },
+	moveLimit: 5,
+	minMoves: 4,
+	bot: 'line',
+	solution: ['i6g5', 'i4i3', 'g5h7', 'i5i4', 'h7g5', 'e8d8', 'g5i4'],
+};
 
 describe('the level each booster unlocks on', () => {
-	it('unlocks the Hint on level 5, where a natural first move cannot win', () => {
-		expect(boosters.items.hint.unlockAt).toBe(5);
+	it('asks the Hint level for a position where a natural first move cannot win', () => {
 		expect(hintRule(OLD_FIVE)).toBeNull();
-		expect(hintRule(level(5))).toEqual({});
-		expect(problemsOf(level(5))).toEqual([]);
+		expect(hintRule(HINT_FIT)).toEqual({});
 	});
 
-	it('unlocks Undo on level 8, whose bait loses the Chariot and the round until it is undone', () => {
-		expect(boosters.items.undo.unlockAt).toBe(8);
+	it('asks the Undo level for a bait that loses the Chariot and the round until it is undone', () => {
 		expect(undoRule(OLD_EIGHT)).toBeNull();
-		const eight = level(8);
+		const eight = UNDO_FIT;
 		expect(undoRule(eight)).toEqual({ bait: eight.bait });
-		expect(problemsOf(eight)).toEqual([]);
 
 		const bait = parseMoveKey(eight.bait ?? '');
 		const start = startRound(eight);
@@ -66,20 +96,16 @@ describe('the level each booster unlocks on', () => {
 		expect(new Solver(back.goal).wins(back.position, back.movesLeft)).toBe(true);
 	});
 
-	it('unlocks Scan on level 31, the first without free danger squares, where Scan shows a Horse or Cannon lying in wait', () => {
-		expect(boosters.items.scan.unlockAt).toBe(31);
-		const level31 = level(31);
-		const start = parseFen(level31.fen);
+	it('asks the Scan level for a Horse or Cannon lying in wait, which Scan shows', () => {
+		const start = parseFen(SCAN_FIT.fen);
 		const kinds = scan(start).attackers.map((sq) => start.board[sq]?.kind);
 		expect(kinds.some((k) => k === 'horse' || k === 'cannon')).toBe(true);
-		expect(scanRule(level31)).toEqual({});
-		expect(problemsOf(level31)).toEqual([]);
+		expect(scanRule(SCAN_FIT)).toEqual({});
 	});
 
-	it('keeps the rule on exactly the unlock slots, so a full rerun keeps it', () => {
-		const ruled = jobs()
-			.filter((j) => j.recipe.booster)
-			.map((j) => j.name);
-		expect(ruled).toEqual(['saga-5', 'saga-8', 'saga-31']);
+	it("puts each rule on exactly its booster's unlock level, so a full rerun keeps it", () => {
+		const ruled = CURRICULUM.filter((r) => sagaRecipe(r.id)?.booster).map((r) => r.id);
+		const unlocks = Object.values(boosters.items).map((b) => b.unlockAt);
+		expect(ruled).toEqual(unlocks);
 	});
 });

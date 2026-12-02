@@ -89,7 +89,6 @@ export function drill(d: Drill): Lessoned {
 		goal: d.goal,
 		layout,
 		budget: 300_000,
-		lesson: d.lesson,
 		accept: (s) => (!d.stuck || targetStuck(s)) && (!d.accept || d.accept(s)),
 		...(d.mover ? { mover: d.mover } : {}),
 		...(d.uses ? { uses: d.uses } : {}),

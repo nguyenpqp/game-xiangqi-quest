@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { endlessLevels, type Level, sagaLevels } from '../../src/game/config/index.ts';
-import { jobs } from './plan.ts';
+import { sagaJob } from './plan.ts';
 import { collect, createPool } from './pool.ts';
 import { problemsOf } from './verify.ts';
 
@@ -17,10 +17,9 @@ const used = new Set([...sagaLevels, ...endlessLevels].map((l) => l.fen));
 const pool = createPool(1);
 const fresh: Level[] = [];
 try {
-	const all = jobs();
 	for (const id of ids) {
-		const job = all.find((j) => j.name === `saga-${id}`);
-		if (!job) throw new Error(`no saga job for id ${id}`);
+		const job = sagaJob(id);
+		if (!job) throw new Error(`saga row ${id} names no recipe`);
 		// collect restarts from attempt 0, so double the count on a miss to bound the repeated work.
 		for (let need = 1; ; need *= 2) {
 			const found = (await collect(pool, [job], () => need)).get(job.name) ?? [];

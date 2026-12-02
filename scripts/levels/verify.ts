@@ -1,4 +1,4 @@
-import type { Level } from '../../src/game/config/index.ts';
+import { type Level, movesRange, rowOf } from '../../src/game/config/index.ts';
 import { type Capture, goalMet } from '../../src/game/logic/goal/index.ts';
 import { followTarget } from '../../src/game/logic/round-state/index.ts';
 import {
@@ -13,9 +13,8 @@ import { isFairStart } from './board.ts';
 import { boosterRuleOf } from './booster.ts';
 import { canStallBlack, endsAsTaught } from './build.ts';
 import { checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
-import { lessonOf } from './plan.ts';
-import { PROOFS } from './proofs.ts';
-import { needsUniqueKey, slackOf } from './ramp.ts';
+import { proofOf } from './proofs.ts';
+import { needsUniqueKey, slackOf } from './roles.ts';
 import { Solver } from './solver.ts';
 
 function replayProblems(level: Level, start: Position): string[] {
@@ -47,7 +46,11 @@ export function problemsOf(level: Level): string[] {
 	if (canStallBlack(start, level.goal)) out.push('a red first move leaves black no legal reply');
 	if (level.solution.length !== 2 * level.minMoves - 1)
 		out.push('the solution length does not match minMoves');
-	if (level.moveLimit !== level.minMoves + slackOf(level))
+	const row = rowOf(level.id);
+	const [lo, hi] = row ? movesRange(row) : [level.minMoves, level.minMoves];
+	if (level.minMoves < lo || level.minMoves > hi)
+		out.push(`minMoves ${level.minMoves} is outside the row's ${lo}–${hi}`);
+	if (level.moveLimit !== level.minMoves + slackOf(level.id))
 		out.push('moveLimit breaks the slack rule');
 	const early = level.id < TAUGHT_AT;
 	if (early && solutionChecks(level)) out.push('the solution gives check before check is taught');
@@ -57,7 +60,7 @@ export function problemsOf(level: Level): string[] {
 	// Before check is taught, three stars count the fewest moves of a win with no red check.
 	const fastest = early ? new Solver(level.goal, Number.POSITIVE_INFINITY, checkFree) : solver;
 	if (fastest.wins(start, level.minMoves - 1)) out.push('the solver finds a faster win');
-	if (needsUniqueKey(level)) {
+	if (needsUniqueKey(level.id, level.kind, level.goal.type)) {
 		const keys = solver.winningMoves(start, level.moveLimit, 2);
 		if (keys.length !== 1 || keys[0] !== level.solution[0])
 			out.push(`key moves within the limit: ${keys.join(' ')}`);
@@ -67,9 +70,8 @@ export function problemsOf(level: Level): string[] {
 	if (rule && !extra) out.push('the booster that unlocks here does not matter');
 	if (extra?.bait !== level.bait)
 		out.push(`the bait is ${level.bait}, the rule finds ${extra?.bait}`);
-	if (level.lesson !== lessonOf(level.id))
-		out.push(`the lesson is ${level.lesson}, the plan names ${lessonOf(level.id)}`);
-	if (level.lesson && !PROOFS[level.lesson](level))
-		out.push(`the position does not show ${level.lesson}`);
+	const proof = row && proofOf(row);
+	if (proof && !proof(level))
+		out.push(`the position does not show ${'theme' in row ? row.theme : ''}`);
 	return out.map((p) => `level ${level.id}: ${p}`);
 }

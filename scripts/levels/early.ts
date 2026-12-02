@@ -1,4 +1,4 @@
-import { chapterOn, type Level } from '../../src/game/config/index.ts';
+import { type Level, learnLevelOf } from '../../src/game/config/index.ts';
 import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
 import { playMove, startRound, verdict } from '../../src/game/logic/round-state/index.ts';
 import {
@@ -11,7 +11,7 @@ import {
 import type { RedFilter } from './solver.ts';
 
 /** Check is taught at this saga level: before it, three stars never need a red check. */
-export const TAUGHT_AT = chapterOn('check').first;
+export const TAUGHT_AT = learnLevelOf('check.give');
 
 export const checkFree: RedFilter = (_, __, after) => !inCheck(after, 'black');
 

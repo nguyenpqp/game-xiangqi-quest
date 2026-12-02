@@ -1,4 +1,4 @@
-import type { Goal, Lesson, Level } from '../../src/game/config/index.ts';
+import { type Goal, type Level, learnLevelOf, type RuleId } from '../../src/game/config/index.ts';
 import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
 import {
 	playMove,
@@ -20,29 +20,38 @@ import { redKinds, squaresOf } from './geometry.ts';
 import { Solver } from './solver.ts';
 
 /**
- * The rules a red move can be refused by that the board does not show, each with the lesson that
- * first teaches it. A pin (`facing`, `selfCheck`) can stop any red piece; the General's own steps
- * onto an open file or an attacked point count apart, as `:general`.
+ * The rules a red move can be refused by that the board does not show, each with the Rulebook rule that teaches
+ * it. A pin (`facing`, `selfCheck`) can stop any red piece; the General's own steps onto an open file or an
+ * attacked point count apart, as `:general`. The attacked-point step has no gate (null): its tip names the rule
+ * when the player taps it.
  */
-export const RULE_LESSONS = {
-	facing: 'general.pin',
+export const REFUSAL_RULE = {
+	facing: 'general.face',
 	'facing:general': 'general.face',
-	// No lesson teaches it yet: the Check chapter, where the check-free rule ends, stands in.
-	selfCheck: 'check.chariot',
-	'selfCheck:general': 'check.chariot',
-	horseLeg: 'horse.hobbled',
+	selfCheck: 'check.pin',
+	'selfCheck:general': null,
+	horseLeg: 'horse.leg',
 	elephantEye: 'elephant.eye',
 	river: 'elephant.river',
-	'palace:advisor': 'advisor.palace',
-	'palace:general': 'general.step',
-	soldierSideways: 'soldier.sideways',
-	soldierBack: 'soldier.noBack',
+	'palace:advisor': 'advisor.move',
+	'palace:general': 'general.move',
+	// Each Soldier meets both on its first level: no later gate could hold.
+	soldierSideways: 'soldier.forward',
+	soldierBack: 'soldier.forward',
 	cannonScreen: 'cannon.screen',
-	// The Cannon's card and its first lesson say it moves like a Chariot, with no jump.
-	cannonJump: 'cannon.slide',
-} as const satisfies Record<string, Lesson>;
+	cannonJump: 'cannon.move',
+} as const satisfies Record<string, RuleId | null>;
 
-export type Rule = keyof typeof RULE_LESSONS;
+export type Rule = keyof typeof REFUSAL_RULE;
+
+/** The level that teaches a refusal's rule; 0 for one with no gate. */
+export const gateOf = (rule: Rule): number => {
+	const taught = REFUSAL_RULE[rule];
+	return taught ? learnLevelOf(taught) : 0;
+};
+
+/** No refusal is early from this level on. */
+export const LAST_GATE = Math.max(...(Object.keys(REFUSAL_RULE) as Rule[]).map(gateOf));
 
 /**
  * Every red-to-move state of a round where red plays a fastest win, as three stars count it (with
@@ -120,9 +129,8 @@ export function metRules(level: Level): Map<Rule, boolean> {
 	return met;
 }
 
-/** The rules `level`'s fastest play meets before `introOf` says they are taught. */
-export function earlyRules(level: Level, introOf: (lesson: Lesson) => number): Rule[] {
-	const rules = Object.keys(RULE_LESSONS) as Rule[];
-	if (rules.every((r) => level.id >= introOf(RULE_LESSONS[r]))) return [];
-	return [...metRules(level).keys()].filter((r) => level.id < introOf(RULE_LESSONS[r]));
+/** The rules `level`'s fastest play meets before the level that teaches them. */
+export function earlyRules(level: Level): Rule[] {
+	if (level.id >= LAST_GATE) return [];
+	return [...metRules(level).keys()].filter((r) => level.id < gateOf(r));
 }

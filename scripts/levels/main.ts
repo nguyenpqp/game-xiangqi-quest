@@ -2,7 +2,7 @@ import { gzipSync } from 'node:zlib';
 import { type Level, SAGA_SIZE } from '../../src/game/config/index.ts';
 import { writeBank } from './bank-file.ts';
 import type { Candidate } from './build.ts';
-import { ENDLESS_POOLS, FIRST_ENDLESS_ID, type Job, jobs } from './plan.ts';
+import { ENDLESS_POOLS, FIRST_ENDLESS_ID, type Job, jobs, unplanned } from './plan.ts';
 import { collect, createPool, type Pool } from './pool.ts';
 
 type Bank = { saga: Level[]; endless: Level[] };
@@ -53,6 +53,10 @@ const HEADER =
 const write = (file: string, name: string, levels: Level[]): number =>
 	writeBank(file, name, HEADER, levels);
 
+if (unplanned.rows.length || unplanned.recipes.length)
+	throw new Error(
+		`rows with no recipe: ${unplanned.rows.join(' ')}; recipes with no row: ${unplanned.recipes.join(' ')}`,
+	);
 const started = performance.now();
 // An optional first argument sets the worker count, for a machine that must stay usable.
 const threads = Number(process.argv[2]);

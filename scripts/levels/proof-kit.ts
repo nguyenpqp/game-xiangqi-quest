@@ -2,7 +2,7 @@ import type { Level } from '../../src/game/config/index.ts';
 import { type Kind, parseFen, type Square } from '../../src/game/logic/xiangqi/index.ts';
 import { redKinds, redPlies } from './geometry.ts';
 
-/** True when the stored level shows its lesson: the position holds the motif and the solution uses it. */
+/** True when the stored level shows its theme: the position holds the motif and the solution uses it. */
 export type Proof = (level: Level) => boolean;
 
 export const targetOf = (level: Level): Square => ('square' in level.goal ? level.goal.square : -1);

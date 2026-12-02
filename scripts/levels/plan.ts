@@ -1,20 +1,31 @@
 import {
 	CHAPTERS,
-	type Lesson,
+	CURRICULUM,
+	chapterOn,
 	type Level,
+	type LevelRow,
+	movesRange,
+	type RuleId,
+	rowOf,
 	SAGA_SIZE,
-	type Topic,
 } from '../../src/game/config/index.ts';
+import type { Kind } from '../../src/game/logic/xiangqi/index.ts';
 import { boosterRuleOf } from './booster.ts';
-import { CHARIOT } from './course-chariot.ts';
-import { CHECK } from './course-check.ts';
-import { CANNON, HORSE } from './course-early.ts';
-import { ADVISOR, ELEPHANT, GENERAL, SOLDIER } from './course-late.ts';
+import { ADVISOR } from './course/advisor.ts';
+import { CANNON } from './course/cannon.ts';
+import { CHARIOT } from './course/chariot.ts';
+import { CHECK } from './course/check.ts';
+import { ELEPHANT } from './course/elephant.ts';
+import { GENERAL } from './course/general.ts';
+import { HORSE } from './course/horse.ts';
+import { MATE1 } from './course/mate1.ts';
+import { MATE23 } from './course/mate23.ts';
+import { SOLDIER } from './course/soldier.ts';
 import { TAUGHT_AT } from './early.ts';
-import { bossRecipe, mateRecipe, shapedMate } from './mates.ts';
-import { PROOFS } from './proofs.ts';
-import { movesOf, needsUniqueKey, slackOf } from './ramp.ts';
-import type { Draft, Lessoned, Recipe } from './recipe.ts';
+import { bossRecipe, mateRecipe } from './mates.ts';
+import { proofOf } from './proofs.ts';
+import type { Draft, Lessoned, Recipe, RecipeKey } from './recipe.ts';
+import { needsUniqueKey, slackOf } from './roles.ts';
 
 /** One job of the generator: `count` levels from one recipe, attempt `i` seeded by `${name}-${i}`. */
 export interface Job {
@@ -25,88 +36,75 @@ export interface Job {
 
 export const FIRST_ENDLESS_ID = SAGA_SIZE + 1;
 
-function finish(id: number, draft: Draft): Recipe {
+const COURSES = [CHARIOT, CANNON, HORSE, SOLDIER, ELEPHANT, ADVISOR, GENERAL, CHECK, MATE1, MATE23];
+
+const RECIPES = new Map<RecipeKey, Lessoned>(
+	CHAPTERS.map((c) => [`boss:${c.topic}`, bossRecipe(c.topic)]),
+);
+for (const [key, recipe] of COURSES.flatMap((c) => Object.entries(c))) {
+	if (RECIPES.has(key as RecipeKey)) throw new Error(`two recipes for ${key}`);
+	RECIPES.set(key as RecipeKey, recipe);
+}
+
+/** The recipe a row names: by role and rule, by theme, or the chapter's boss. */
+export function recipeKeyOf(row: LevelRow): RecipeKey {
+	switch (row.role) {
+		case 'learn':
+		case 'familiar':
+			return `${row.role}:${row.rules[0] as RuleId}`;
+		case 'combine':
+		case 'review':
+			return row.theme;
+		case 'boss':
+			return `boss:${row.topic}`;
+	}
+}
+
+const ROW_KEYS = new Set(CURRICULUM.map(recipeKeyOf));
+
+/** Rows that name no recipe yet, and recipes no row names; a full run refuses both. */
+export const unplanned = {
+	rows: CURRICULUM.filter((r) => !RECIPES.has(recipeKeyOf(r))).map((r) => r.id),
+	recipes: [...RECIPES.keys()].filter((k) => !ROW_KEYS.has(k)),
+};
+
+const PIECE_TOPICS: readonly string[] = [
+	'chariot',
+	'cannon',
+	'horse',
+	'soldier',
+	'elephant',
+	'advisor',
+	'general',
+];
+
+/** The first level of a piece's chapter shows the piece's card. */
+const teachOf = (row: LevelRow): Kind | undefined =>
+	row.id === chapterOn(row.topic).first && PIECE_TOPICS.includes(row.topic)
+		? (row.topic as Kind)
+		: undefined;
+
+function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 	const rule = boosterRuleOf(id);
-	const { lesson } = draft;
+	const proof = row && proofOf(row);
 	return {
 		...draft,
-		...(lesson ? { prove: (level: Omit<Level, 'id'>) => PROOFS[lesson]({ id, ...level }) } : {}),
-		slack: slackOf({ id, kind: draft.kind }),
-		unique: needsUniqueKey({ id, kind: draft.kind, ...(lesson ? { lesson } : {}) }),
+		...(proof ? { prove: (level: Omit<Level, 'id'>) => proof({ id, ...level }) } : {}),
+		slack: slackOf(id),
+		unique: needsUniqueKey(id, draft.kind, draft.goal),
 		...(id < TAUGHT_AT ? { checkFreeId: id } : {}),
 		...(rule ? { booster: (level: Omit<Level, 'id'>) => rule({ id, ...level }) } : {}),
 	};
 }
 
-/** Mate puzzles later in a chapter stand among more pieces: one more black piece every four. */
-const crowdAt = (i: number): number => Math.floor(i / 4);
-
-/**
- * Each chapter's puzzles in lesson order; its boss follows. Mate in 1 shows each classic mate once; mate in 2–3
- * builds the common ones again over more moves, mate in 2 on the first half, mate in 3 on the rest.
- */
-const PUZZLES: Record<Topic, readonly Lessoned[]> = {
-	chariot: CHARIOT,
-	cannon: CANNON,
-	horse: HORSE,
-	soldier: SOLDIER,
-	elephant: ELEPHANT,
-	advisor: ADVISOR,
-	general: GENERAL,
-	check: CHECK,
-	mate1: (
-		[
-			'mate.ironBolt',
-			'mate.horseCannon',
-			'mate.doubleChariot',
-			'mate.doubleCannon',
-			'mate.smothered',
-			'mate.faceGeneral',
-			'mate.trough',
-			'mate.fishing',
-			'mate.soldier',
-			'mate.cornerHorse',
-			'mate.bottomChariot',
-		] as const
-	).map((l, i) => shapedMate(l, crowdAt(i))),
-	mate23: (
-		[
-			'mate.doubleChariot',
-			'mate.bottomChariot',
-			'mate.trough',
-			'mate.horseCannon',
-			'mate.soldier',
-			'mate.faceGeneral',
-			'mate.doubleChariot',
-			'mate.bottomChariot',
-			'mate.horseCannon',
-			'mate.trough',
-			'mate.soldier',
-		] as const
-	).map((l, i) => shapedMate(l, crowdAt(i))),
-};
-
-const SAGA_DRAFTS: readonly Lessoned[] = CHAPTERS.flatMap((c) => {
-	const puzzles = PUZZLES[c.topic];
-	if (puzzles.length !== c.last - c.first)
-		throw new Error(
-			`the ${c.topic} chapter has ${puzzles.length} puzzles for ${c.last - c.first} levels`,
-		);
-	return [...puzzles, bossRecipe(c.topic)];
-});
-
-/** A saga level's draft, its move count taken from the ramp. */
-const sagaDraft = (id: number): Draft => ({
-	...(SAGA_DRAFTS[id - 1] as Lessoned),
-	moves: movesOf(id),
-});
-
-/** What saga level `id` teaches. */
-export const lessonOf = (id: number): Lesson | undefined => SAGA_DRAFTS[id - 1]?.lesson;
-
-/** The saga level that first teaches `lesson`. */
-export const introOf = (lesson: Lesson): number =>
-	SAGA_DRAFTS.findIndex((d) => d.lesson === lesson) + 1;
+/** Saga level `id`'s recipe, its move count from its row; null while the row names no recipe. */
+export function sagaRecipe(id: number): Recipe | null {
+	const row = rowOf(id);
+	const recipe = row && RECIPES.get(recipeKeyOf(row));
+	if (!row || !recipe) return null;
+	const teach = teachOf(row);
+	return finish(id, { ...recipe, moves: movesRange(row), ...(teach ? { teach } : {}) }, row);
+}
 
 export const ENDLESS_POOLS: readonly { minMoves: number; count: number }[] = [
 	{ minMoves: 2, count: 90 },
@@ -114,12 +112,15 @@ export const ENDLESS_POOLS: readonly { minMoves: number; count: number }[] = [
 	{ minMoves: 4, count: 20 },
 ];
 
+/** Saga level `id`'s job, its attempts seeded `saga-<id>-<i>`; null while its row names no recipe. */
+export function sagaJob(id: number): Job | null {
+	const recipe = sagaRecipe(id);
+	return recipe ? { name: `saga-${id}`, recipe, count: 1 } : null;
+}
+
+/** A job for each saga row that names a recipe, then the endless pools. */
 export function jobs(): Job[] {
-	const saga = Array.from({ length: SAGA_SIZE }, (_, i) => ({
-		name: `saga-${i + 1}`,
-		recipe: finish(i + 1, sagaDraft(i + 1)),
-		count: 1,
-	}));
+	const saga = CURRICULUM.flatMap(({ id }) => sagaJob(id) ?? []);
 	const endless = ENDLESS_POOLS.map(({ minMoves, count }) => ({
 		name: `endless-${minMoves}`,
 		recipe: finish(FIRST_ENDLESS_ID, mateRecipe(minMoves, minMoves)),

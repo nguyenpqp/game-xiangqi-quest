@@ -1,4 +1,3 @@
-import type { Lesson } from '../../src/game/config/index.ts';
 import {
 	fileOf,
 	type Kind,
@@ -22,7 +21,6 @@ export interface Motif {
 }
 
 export interface Drill {
-	lesson: Lesson;
 	goal: 'capture' | 'reach' | 'check' | 'captureAll';
 	/** The piece the drill teaches: it makes every red move of the fastest wins. */
 	mover?: Kind;
@@ -44,7 +42,7 @@ export interface Drill {
 	from?: (t: Square) => readonly Square[];
 	teach?: Kind;
 	accept?: (s: Start) => boolean;
-	/** Places the lesson's motif on purpose, in place of the random target, screen and mover. */
+	/** Places the level's motif on purpose, in place of the random target, screen and mover. */
 	motif?: (rng: Rng) => Motif | null;
 	/** Red kinds the solution must move. */
 	uses?: Kind[];

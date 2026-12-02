@@ -100,7 +100,7 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 		if (recipe.unique && keys.length !== 1) return null;
 		const fastest = mover ? solver.winningMoves(position, minMoves) : [];
 		if (fastest.some((k) => position.board[parseMoveKey(k).from]?.kind !== mover)) return null;
-		// The first fastest win in key order, or, when it does not show the lesson, the first one that does.
+		// The first fastest win in key order, or, when it does not prove the row, the first one that does.
 		const firsts = recipe.unique
 			? keys
 			: recipe.prove
@@ -122,7 +122,6 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 				solution,
 				...(recipe.focus ? { focus: recipe.focus } : {}),
 				...(recipe.teach ? { teach: recipe.teach } : {}),
-				...(recipe.lesson ? { lesson: recipe.lesson } : {}),
 			};
 			if (checkFreeId !== undefined && botChecksAfterFirstMove({ id: checkFreeId, ...level }))
 				continue;

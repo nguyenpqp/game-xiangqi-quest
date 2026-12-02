@@ -13,7 +13,7 @@ import {
 	parseMoveKey,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { botChecksAfterFirstMove, checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
-import { slackOf } from './ramp.ts';
+import { slackOf } from './roles.ts';
 import { BudgetExceeded, type RedFilter, Solver } from './solver.ts';
 
 /**
@@ -76,7 +76,7 @@ function resolve(level: Level): Resolved {
 			throw new Error(`level ${level.id}: the check-free line does not play as a win`);
 		if (solutionChecks({ fen: level.fen, solution }))
 			throw new Error(`level ${level.id}: the check-free line gives check`);
-		return { id: level.id, solution, minMoves: d, moveLimit: d + slackOf(level) };
+		return { id: level.id, solution, minMoves: d, moveLimit: d + slackOf(level.id) };
 	} catch (err) {
 		if (err instanceof BudgetExceeded) return { id: level.id, reason: `budget of ${BUDGET} nodes` };
 		throw err;
