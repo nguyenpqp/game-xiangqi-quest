@@ -208,8 +208,7 @@ export const t = defineStrings({
 		'intro.chariot.title': 'Xe',
 		'intro.chariot.text': '俥 / 車 = Xe: đi thẳng bao nhiêu ô cũng được',
 		'intro.cannon.title': 'Pháo',
-		'intro.cannon.text':
-			'炮 / 砲 = Cannon: moves like a Chariot, no jumping; jumps one piece only to capture',
+		'intro.cannon.text': '炮 / 砲 = Pháo: đi như Xe, ăn quân bằng cách nhảy qua một quân',
 		'intro.soldier.title': 'Tốt',
 		'intro.soldier.text': '兵 / 卒 = Tốt: đi một ô về trước; qua sông thì đi được cả ngang',
 		'intro.pictures.title': 'Hình nhỏ hơn',
