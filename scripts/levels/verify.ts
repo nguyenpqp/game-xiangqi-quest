@@ -13,7 +13,8 @@ import { isFairStart } from './board.ts';
 import { boosterRuleOf } from './booster.ts';
 import { canStallBlack, endsAsTaught } from './build.ts';
 import { checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
-import { needsUniqueKey, slackOf } from './plan.ts';
+import { lessonOf, needsUniqueKey, slackOf } from './plan.ts';
+import { PROOFS } from './proofs.ts';
 import { Solver } from './solver.ts';
 
 function replayProblems(level: Level, start: Position): string[] {
@@ -65,5 +66,9 @@ export function problemsOf(level: Level): string[] {
 	if (rule && !extra) out.push('the booster that unlocks here does not matter');
 	if (extra?.bait !== level.bait)
 		out.push(`the bait is ${level.bait}, the rule finds ${extra?.bait}`);
+	if (level.lesson !== lessonOf(level.id))
+		out.push(`the lesson is ${level.lesson}, the plan names ${lessonOf(level.id)}`);
+	if (level.lesson && !PROOFS[level.lesson](level))
+		out.push(`the position does not show ${level.lesson}`);
 	return out.map((p) => `level ${level.id}: ${p}`);
 }

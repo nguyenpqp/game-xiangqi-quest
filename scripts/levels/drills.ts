@@ -1,3 +1,4 @@
+import type { Lesson } from '../../src/game/config/index.ts';
 import {
 	fileOf,
 	type Kind,
@@ -6,11 +7,23 @@ import {
 	type Side,
 	type Square,
 } from '../../src/game/logic/xiangqi/index.ts';
-import { homeOf, rect } from './board.ts';
+import { homeOf, type Placement, rect } from './board.ts';
 import { near, type Start } from './recipe.ts';
+import type { Rng } from './rng.ts';
+
+/** A drill's own placements: for a capture goal the target first; `t` is the target or the goal's centre. */
+export interface Motif {
+	pieces: Placement[];
+	t: Square;
+	/** The reach goal's square, exactly; near `t` when left out. */
+	star?: readonly Square[];
+	redGeneral?: readonly Square[];
+	blackGeneral?: readonly Square[];
+}
 
 export interface Drill {
-	goal: 'capture' | 'reach' | 'check';
+	lesson: Lesson;
+	goal: 'capture' | 'reach' | 'check' | 'captureAll';
 	moves: readonly [number, number];
 	/** The piece the drill teaches: it makes every red move of the fastest wins. */
 	mover?: Kind;
@@ -23,13 +36,19 @@ export interface Drill {
 	/** The kinds a guard may be; chariot, horse or cannon by default. */
 	guardKinds?: readonly Kind[];
 	stuck?: boolean;
-	/** The target, a screen of this side and the mover stand on one line, in that order. */
-	screen?: Side;
+	/** The target, a screen of this side (either when 'any') and the mover stand on one line, in that order. */
+	screen?: Side | 'any';
+	/** The extra red pieces start within this many points of the target. */
+	extraNear?: number;
 	target?: { kinds: Kind[]; area: readonly Square[] };
 	/** Where the mover starts, given the target or star square. */
 	from?: (t: Square) => readonly Square[];
 	teach?: Kind;
 	accept?: (s: Start) => boolean;
+	/** Places the lesson's motif on purpose, in place of the random target, screen and mover. */
+	motif?: (rng: Rng) => Motif | null;
+	/** Red kinds the solution must move. */
+	uses?: Kind[];
 }
 
 /** Squares from which a horse jumps onto `t`, its leg aside. */

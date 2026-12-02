@@ -107,8 +107,18 @@ describe('level bank', () => {
 		}
 	});
 
-	it('teaches one piece per chapter: only that piece moves for red, flying-general levels aside', () => {
-		const flying = [61, 63, 65];
+	it('names a lesson on every saga level, from its own chapter, and none on the endless bank', () => {
+		for (const level of sagaLevels) {
+			const chapter = CHAPTERS.find((c) => c.first <= level.id && level.id <= c.last);
+			const family = chapter?.topic.startsWith('mate') ? 'mate' : chapter?.topic;
+			const expected = level.kind === 'boss' ? 'boss' : family;
+			expect(level.lesson?.split('.')[0], `level ${level.id}`).toBe(expected);
+		}
+		expect(endlessLevels.some((l) => l.lesson)).toBe(false);
+	});
+
+	it('moves only the chapter piece for red unless the lesson brings in a partner', () => {
+		const partnered = /withChariot|combine|ownBlock|moveScreen|makeScreen|unblock|shield|pin$/;
 		for (const topic of [
 			'chariot',
 			'cannon',
@@ -119,29 +129,32 @@ describe('level bank', () => {
 			'general',
 		] as const) {
 			const { first, last } = chapterOn(topic);
-			for (const level of puzzles(first, last).filter((l) => !flying.includes(l.id))) {
+			for (const level of puzzles(first, last).filter((l) => !partnered.test(l.lesson ?? ''))) {
 				expect(new Set(redMovers(level)), `level ${level.id}`).toEqual(new Set([topic]));
-				expect(['capture', 'reach'], `level ${level.id}`).toContain(level.goal.type);
+				expect(['capture', 'reach', 'captureAll'], `level ${level.id}`).toContain(level.goal.type);
 			}
 		}
 	});
 
 	// The general's own rule: a piece alone between the generals cannot leave their file.
-	it.each([61, 63, 65])('level %i pins its target with the flying-general rule', (id) => {
-		const level = levelById(id) as Level;
-		const pos = parseFen(level.fen);
-		const target = level.goal.type === 'capture' ? level.goal.square : -1;
-		const onFile = pos.board.flatMap((p, sq) => (p && fileOf(sq) === fileOf(target) ? [sq] : []));
-		expect(onFile.map((sq) => pos.board[sq]?.kind)).toEqual([
-			'general',
-			expect.anything(),
-			'general',
-		]);
-		expect(onFile[1]).toBe(target);
-		const flees = legalMoves({ ...pos, turn: 'black' }, target).some(
-			(m) => fileOf(m.to) !== fileOf(target),
-		);
-		expect(flees).toBe(false);
+	it('pins the target with the flying-general rule on each pin lesson', () => {
+		const pins = sagaLevels.filter((l) => l.lesson === 'general.pin');
+		expect(pins.length).toBeGreaterThan(0);
+		for (const level of pins) {
+			const pos = parseFen(level.fen);
+			const target = level.goal.type === 'capture' ? level.goal.square : -1;
+			const onFile = pos.board.flatMap((p, sq) => (p && fileOf(sq) === fileOf(target) ? [sq] : []));
+			expect(onFile.map((sq) => pos.board[sq]?.kind)).toEqual([
+				'general',
+				expect.anything(),
+				'general',
+			]);
+			expect(onFile[1]).toBe(target);
+			const flees = legalMoves({ ...pos, turn: 'black' }, target).some(
+				(m) => fileOf(m.to) !== fileOf(target),
+			);
+			expect(flees).toBe(false);
+		}
 	});
 
 	it('sets teach on the first level of each piece chapter and nowhere else', () => {

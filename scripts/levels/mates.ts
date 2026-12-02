@@ -1,7 +1,7 @@
-import type { Topic } from '../../src/game/config/index.ts';
-import type { Kind, Square } from '../../src/game/logic/xiangqi/index.ts';
-import { BLACK_HALF, RED_HALF, rect } from './board.ts';
-import { type Draft, generals, type Layout, piece } from './recipe.ts';
+import type { Lesson, Topic } from '../../src/game/config/index.ts';
+import { type Kind, type Square, square } from '../../src/game/logic/xiangqi/index.ts';
+import { BLACK_HALF, type Placement, RED_HALF, rect } from './board.ts';
+import { type Draft, generals, type Layout, near, piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
 const ATTACKERS: readonly Kind[] = ['chariot', 'horse', 'cannon', 'soldier'];
@@ -24,6 +24,84 @@ export const mateRecipe = (lo: number, hi: number): Draft => ({
 	layout: attackLayout,
 	moves: [lo, hi],
 	budget: 400_000,
+});
+
+type Shape = (rng: Rng) => Placement[];
+const sq = (f: number, r: number) => square(f, r);
+const UPPER = rect(0, 8, 0, 3);
+
+/** The pieces that make each classic mate's shape; the rest of the board is random. */
+const SHAPES: Record<Extract<Lesson, `mate.${string}`>, Shape> = {
+	'mate.ironBolt': (rng) => [
+		piece('black', 'general', [rng.pick([sq(3, 0), sq(5, 0)])]),
+		piece('red', 'general', rect(4, 4, 7, 9)),
+		piece('red', 'chariot', UPPER),
+	],
+	'mate.horseCannon': () => [
+		piece('red', 'horse', rect(2, 6, 0, 3)),
+		piece('red', 'cannon', rect(0, 8, 0, 6)),
+	],
+	'mate.doubleChariot': () => [
+		piece('red', 'chariot', rect(0, 8, 0, 4)),
+		piece('red', 'chariot', rect(0, 8, 0, 4)),
+	],
+	'mate.doubleCannon': () => [
+		piece('red', 'cannon', rect(3, 5, 0, 7)),
+		piece('red', 'cannon', rect(3, 5, 0, 7)),
+	],
+	'mate.smothered': () => [
+		piece('black', 'general', [sq(4, 0)]),
+		piece('black', 'advisor', [sq(3, 0)]),
+		piece('black', 'advisor', [sq(5, 0)]),
+		piece('red', 'cannon', rect(4, 4, 2, 7)),
+	],
+	'mate.faceGeneral': () => [
+		piece('red', 'general', rect(3, 5, 7, 9)),
+		piece('red', 'chariot', UPPER),
+	],
+	// The General at home behind its Advisor, as the trough mate finds it; a Cannon, not a Chariot, helps the Horse.
+	'mate.trough': (rng) => [
+		piece('black', 'general', [sq(4, 0)]),
+		piece('black', 'advisor', [sq(4, 1)]),
+		piece('red', 'horse', near(rng.pick([sq(2, 1), sq(6, 1)]), 2)),
+		piece('red', 'cannon', rect(0, 8, 0, 4)),
+	],
+	'mate.fishing': (rng) => [
+		piece('red', 'horse', [rng.pick([sq(2, 2), sq(6, 2)])]),
+		piece('red', 'chariot', UPPER),
+	],
+	'mate.soldier': () => [
+		piece('red', 'soldier', rect(2, 6, 0, 2)),
+		piece('red', 'soldier', rect(2, 6, 0, 3)),
+	],
+	'mate.cornerHorse': (rng) => [
+		piece('red', 'horse', near(rng.pick([sq(3, 2), sq(5, 2)]), 2)),
+		piece('red', 'chariot', UPPER),
+	],
+	'mate.bottomChariot': () => [piece('red', 'chariot', UPPER)],
+};
+
+/** The shape first, then the Generals it leaves out, a few black defenders and attackers, and one red helper. */
+function shapeLayout(shape: Shape): (rng: Rng) => Layout {
+	return (rng) => {
+		const pieces = shape(rng);
+		const has = (side: 'red' | 'black') =>
+			pieces.some((p) => p.side === side && p.kind === 'general');
+		if (!has('black')) pieces.push(piece('black', 'general'));
+		if (!has('red')) pieces.push(piece('red', 'general'));
+		for (let k = rng.int(3); k > 0; k--) pieces.push(piece('black', rng.pick(DEFENDERS)));
+		pieces.push(piece('black', rng.pick(ATTACKERS), rect(0, 8, 4, 9)));
+		for (let k = rng.int(2); k > 0; k--)
+			pieces.push(piece('red', rng.pick(ATTACKERS), rect(1, 7, 0, 3)));
+		return { pieces };
+	};
+}
+
+/** A mate puzzle whose mate has the lesson's shape. */
+export const shapedMate = (lesson: Extract<Lesson, `mate.${string}`>, moves: number): Draft => ({
+	...mateRecipe(moves, moves),
+	layout: shapeLayout(SHAPES[lesson]),
+	lesson,
 });
 
 interface BossSpec {
@@ -110,5 +188,6 @@ export function bossRecipe(topic: Topic): Draft {
 		moves: spec.moves,
 		uses: spec.uses ?? spec.red,
 		budget: 600_000,
+		lesson: 'boss',
 	};
 }

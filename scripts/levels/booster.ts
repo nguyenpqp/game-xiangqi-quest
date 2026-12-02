@@ -37,7 +37,7 @@ const distance = (a: number, b: number) =>
 	Math.abs(fileOf(a) - fileOf(b)) + Math.abs(rankOf(a) - rankOf(b));
 
 /** A beginner's first try: a capture, or a step that lines up with the goal square and gets closer. */
-function naturalMoves({ fen, goal }: Level): Move[] {
+export function naturalMoves({ fen, goal }: Level): Move[] {
 	const start = parseFen(fen);
 	const g = 'square' in goal ? goal.square : undefined;
 	return legalMoves(start).filter((m) => {
@@ -67,7 +67,7 @@ function firstTurn(level: Level, move: Move): Turn | null {
 	return { move, takesMover: reply.to === move.to, canWin: stillWins(playMove(red, reply)) };
 }
 
-const failedTurns = (level: Level, moves: readonly Move[]): Turn[] =>
+export const failedTurns = (level: Level, moves: readonly Move[]): Turn[] =>
 	moves.flatMap((m) => {
 		const turn = firstTurn(level, m);
 		return turn && !turn.canWin ? [turn] : [];

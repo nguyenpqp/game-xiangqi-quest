@@ -62,9 +62,13 @@ describe('a round of level 1', () => {
 
 describe('the round log', () => {
 	it('records a red capture with the square it took', () => {
-		const won = playMove(startRound(level(1)), parseMoveKey('a1a3'));
-		expect(won.captures).toEqual([{ piece: { side: 'black', kind: 'soldier' }, square: 54 }]);
-		expect(won.history).toEqual(['a1a3']);
+		const key = level(1).solution[0] as string;
+		const start = startRound(level(1));
+		const won = playMove(start, parseMoveKey(key));
+		const square = parseMoveKey(key).to;
+		expect(won.captures).toEqual([{ piece: start.position.board[square], square }]);
+		expect(won.captures[0]?.piece.side).toBe('black');
+		expect(won.history).toEqual([key]);
 	});
 
 	it('undo takes back the red move and the reply, and gives the move back', () => {

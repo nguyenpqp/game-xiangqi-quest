@@ -292,6 +292,7 @@ export class BoardScene extends Scene {
 			turn: this.state.position.turn,
 			inCheck: inCheck(this.state.position, 'red'),
 			goal: this.state.goal,
+			lesson: this.level.lesson ?? null,
 			movesLeft: this.state.movesLeft,
 			selection: this.selected,
 			pieceStage: this.pieces?.shown.iconShare,

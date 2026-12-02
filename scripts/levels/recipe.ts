@@ -1,4 +1,4 @@
-import type { Goal, Level } from '../../src/game/config/index.ts';
+import type { Goal, Lesson, Level } from '../../src/game/config/index.ts';
 import {
 	fileOf,
 	type Kind,
@@ -55,9 +55,13 @@ export interface Recipe {
 	/** Solver nodes one sample may spend. */
 	budget: number;
 	accept?(start: Start): boolean;
+	/** What a saga level teaches; the level stores it. */
+	lesson?: Lesson;
+	/** Set on a saga level: the level, its fields all found, shows its lesson. */
+	prove?: (level: Omit<Level, 'id'>) => boolean;
 }
 
-export type Draft = Omit<Recipe, 'slack' | 'unique' | 'checkFreeId' | 'booster'>;
+export type Draft = Omit<Recipe, 'slack' | 'unique' | 'checkFreeId' | 'booster' | 'prove'>;
 
 export const piece = (side: Side, kind: Kind, area?: readonly Square[]): Placement =>
 	area ? { side, kind, area } : { side, kind };

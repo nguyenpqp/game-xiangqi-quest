@@ -1,4 +1,5 @@
 import { defineStrings } from '@zp/nibble/library/i18n';
+import { LESSON_EN, LESSON_VI } from './lessons';
 
 export const t = defineStrings({
 	en: {
@@ -10,6 +11,7 @@ export const t = defineStrings({
 		'board.goal.captureKind': 'Capture the black {piece}',
 		'board.goal.within': { one: '{goal} in {count} move', other: '{goal} in {count} moves' },
 		'board.goalCard.start': 'Tap to start',
+		'board.goalCard.lesson': 'Lesson: {lesson}',
 		'board.movesLeft': { one: '{count} move left', other: '{count} moves left' },
 		'board.showIcons': 'Show icons',
 		'round.revive': '+2 Moves',
@@ -97,6 +99,7 @@ export const t = defineStrings({
 		'meet.cannon.text': '炮 / 砲 = Cannon',
 		'meet.soldier.title': 'Meet the Soldier',
 		'meet.soldier.text': '兵 / 卒 = Soldier',
+		...LESSON_EN,
 	},
 	vi: {
 		'board.goal.capture': 'Ăn quân được đánh dấu',
@@ -107,6 +110,7 @@ export const t = defineStrings({
 		'board.goal.captureKind': 'Ăn quân {piece} đen',
 		'board.goal.within': '{goal} trong {count} nước',
 		'board.goalCard.start': 'Chạm để bắt đầu',
+		'board.goalCard.lesson': 'Bài học: {lesson}',
 		'board.movesLeft': 'Còn {count} nước',
 		'board.showIcons': 'Hiện hình',
 		'round.revive': '+2 nước đi',
@@ -193,5 +197,6 @@ export const t = defineStrings({
 		'meet.cannon.text': '炮 / 砲 = Pháo',
 		'meet.soldier.title': 'Làm quen với Tốt',
 		'meet.soldier.text': '兵 / 卒 = Tốt',
+		...LESSON_VI,
 	},
 });

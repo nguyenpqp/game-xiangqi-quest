@@ -1,28 +1,15 @@
-import type { Chapter } from '../../src/game/config/index.ts';
 import {
 	FILES,
-	fileOf,
 	type Kind,
 	legalMoves,
 	RANKS,
-	rankOf,
 	type Side,
 	type Square,
 	square,
 } from '../../src/game/logic/xiangqi/index.ts';
-import { homeOf, type Placement, rect } from './board.ts';
-import type { Drill } from './drills.ts';
-import { EARLY_DRILLS } from './drills-early.ts';
-import { LATE_DRILLS } from './drills-late.ts';
-import {
-	type Draft,
-	type Focus,
-	generals,
-	type Layout,
-	near,
-	piece,
-	type Start,
-} from './recipe.ts';
+import { homeOf, type Placement } from './board.ts';
+import type { Drill, Motif } from './drills.ts';
+import { type Draft, type Layout, near, piece, type Start } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
 const TARGETS: readonly Kind[] = ['soldier', 'elephant', 'advisor', 'horse', 'cannon'];
@@ -31,7 +18,8 @@ const WALLS: readonly Kind[] = ['soldier', 'elephant', 'advisor'];
 const SCREENS: readonly Kind[] = ['soldier', 'horse', 'elephant', 'advisor'];
 const GUARDS: readonly Kind[] = ['chariot', 'horse', 'cannon'];
 
-function lineOf(rng: Rng, count: number, gap: number): Square[] {
+/** `count` squares on one random file or rank, at least `gap` apart, in a random direction. */
+export function lineOf(rng: Rng, count: number, gap: number): Square[] {
 	for (;;) {
 		const byFile = rng.int(2) === 0;
 		const fixed = rng.int(byFile ? FILES : RANKS);
@@ -46,53 +34,52 @@ function lineOf(rng: Rng, count: number, gap: number): Square[] {
 const targetStuck = ({ position, goal }: Start): boolean =>
 	goal.type === 'capture' && legalMoves({ ...position, turn: 'black' }, goal.square).length === 0;
 
-interface Aim {
-	kind: Kind;
-	t: Square;
-	moverArea?: readonly Square[];
-	screen?: Placement;
-}
-
 const targetKinds = (d: Drill): readonly Kind[] => d.target?.kinds ?? (d.stuck ? STUCK : TARGETS);
 
-function freeAim(rng: Rng, d: Drill): Aim {
+/** The target on a free point, and the mover where the drill wants it. */
+function freeMotif(rng: Rng, d: Drill): Motif {
 	const kind = rng.pick(targetKinds(d));
 	const t = rng.pick(homeOf('black', kind).filter((sq) => !d.target || d.target.area.includes(sq)));
 	const moverArea = d.from?.(t);
-	return moverArea ? { kind, t, moverArea } : { kind, t };
+	const pieces: Placement[] = [];
+	if (d.goal === 'capture') pieces.push(piece('black', kind, [t]));
+	if (d.mover === 'general') return { pieces, t, ...(moverArea ? { redGeneral: moverArea } : {}) };
+	if (d.mover) pieces.push(piece('red', d.mover, moverArea));
+	return { pieces, t };
 }
 
-function screenAim(rng: Rng, d: Drill, side: Side): Aim | null {
+/** The target, a screen of `side` and the mover on one line, in that order. */
+function screenMotif(rng: Rng, d: Drill, side: Side): Motif | null {
 	const [a = 0, b = 0, c = 0] = lineOf(rng, 3, 2);
 	const fits = targetKinds(d).filter((k) => homeOf('black', k).includes(a));
 	const screens = SCREENS.filter((k) => homeOf(side, k).includes(b));
 	if (!fits.length || !screens.length) return null;
-	return {
-		kind: rng.pick(fits),
-		t: a,
-		moverArea: [c],
-		screen: piece(side, rng.pick(screens), [b]),
-	};
+	const pieces = [piece('black', rng.pick(fits), [a]), piece(side, rng.pick(screens), [b])];
+	if (d.mover) pieces.push(piece('red', d.mover, [c]));
+	return { pieces, t: a };
 }
 
-function drill(d: Drill): Draft {
+/** The level a drill makes: its motif, then the extra red pieces, the generals, the walls and the guards. */
+export function drill(d: Drill): Draft {
 	const layout = (rng: Rng): Layout | null => {
-		const aim = d.screen ? screenAim(rng, d, d.screen) : freeAim(rng, d);
-		if (!aim) return null;
-		const pieces: Placement[] = [];
-		if (d.goal === 'capture') pieces.push(piece('black', aim.kind, [aim.t]));
-		if (aim.screen) pieces.push(aim.screen);
-		if (d.mover && d.mover !== 'general') pieces.push(piece('red', d.mover, aim.moverArea));
-		for (const k of d.extra ?? []) pieces.push(piece('red', k));
-		pieces.push(...generals(d.mover === 'general' ? aim.moverArea : undefined));
+		const side = d.screen === 'any' ? rng.pick(['red', 'black'] as const) : d.screen;
+		const motif = d.motif ? d.motif(rng) : side ? screenMotif(rng, d, side) : freeMotif(rng, d);
+		if (!motif) return null;
+		const pieces = [...motif.pieces];
+		for (const k of d.extra ?? [])
+			pieces.push(piece('red', k, d.extraNear ? near(motif.t, d.extraNear) : undefined));
+		pieces.push(
+			piece('black', 'general', motif.blackGeneral),
+			piece('red', 'general', motif.redGeneral),
+		);
 		const [redWalls, blackWalls] = d.walls ?? [0, 0];
-		const nextToTarget = d.stuck ? near(aim.t, 1) : undefined;
+		const nextToTarget = d.stuck ? near(motif.t, 1) : undefined;
 		for (let i = 0; i < blackWalls; i++) pieces.push(piece('black', rng.pick(WALLS), nextToTarget));
 		for (let i = 0; i < redWalls; i++) pieces.push(piece('red', rng.pick(WALLS)));
 		const guards = d.guardKinds ?? GUARDS;
 		for (let i = 0; i < (d.guards ?? 0); i++) pieces.push(piece('black', rng.pick(guards)));
 		if (d.goal === 'capture') return { pieces, target: 0 };
-		return d.goal === 'reach' ? { pieces, star: near(aim.t, 4) } : { pieces };
+		return d.goal === 'reach' ? { pieces, star: motif.star ?? near(motif.t, 4) } : { pieces };
 	};
 	return {
 		kind: 'puzzle',
@@ -100,58 +87,10 @@ function drill(d: Drill): Draft {
 		layout,
 		moves: d.moves,
 		budget: 300_000,
+		lesson: d.lesson,
 		accept: (s) => (!d.stuck || targetStuck(s)) && (!d.accept || d.accept(s)),
 		...(d.mover ? { mover: d.mover } : {}),
+		...(d.uses ? { uses: d.uses } : {}),
 		...(d.teach ? { teach: d.teach } : {}),
 	};
-}
-
-interface Corner {
-	focus: Focus;
-	target: Kind;
-	align: 'file' | 'rank' | 'any';
-	teach?: Kind;
-}
-
-const CORNERS: readonly Corner[] = [
-	{ focus: { files: [0, 3], ranks: [6, 9] }, target: 'soldier', align: 'file', teach: 'chariot' },
-	{ focus: { files: [0, 3], ranks: [6, 9] }, target: 'horse', align: 'rank' },
-	{ focus: { files: [0, 4], ranks: [5, 9] }, target: 'cannon', align: 'any' },
-];
-
-function corner({ focus, target, align, teach }: Corner): Draft {
-	const lit = rect(focus.files[0], focus.files[1], focus.ranks[0], focus.ranks[1]);
-	const redPalace = homeOf('red', 'general').filter((sq) => fileOf(sq) > focus.files[1]);
-	return {
-		kind: 'puzzle',
-		goal: 'capture',
-		layout: () => ({
-			pieces: [piece('red', 'chariot', lit), piece('black', target, lit), ...generals(redPalace)],
-			target: 1,
-		}),
-		moves: [1, 1],
-		mover: 'chariot',
-		focus,
-		budget: 10_000,
-		// Not side by side, so the chariot visibly slides.
-		accept: ({ at: [a = 0, b = 0] }) => {
-			const df = Math.abs(fileOf(a) - fileOf(b));
-			const dr = Math.abs(rankOf(a) - rankOf(b));
-			return Math.max(df, dr) >= 2 && (align === 'any' || (align === 'file' ? df : dr) === 0);
-		},
-		...(teach ? { teach } : {}),
-	};
-}
-
-const DRILLS = { ...EARLY_DRILLS, ...LATE_DRILLS };
-
-/** The lit corners open the saga; then each chapter's drills fill it up to its boss, the last level. */
-export function beginnerRecipe(id: number, chapter: Chapter): Draft {
-	const lit = CORNERS[id - 1];
-	if (lit) return corner(lit);
-	const drills = DRILLS[chapter.topic] ?? [];
-	const offset = chapter.first === 1 ? CORNERS.length : 0;
-	if (drills.length !== chapter.last - chapter.first - offset)
-		throw new Error(`the ${chapter.topic} chapter has ${drills.length} drills for its puzzles`);
-	return drill(drills[id - chapter.first - offset] as Drill);
 }

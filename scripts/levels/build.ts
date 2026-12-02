@@ -100,27 +100,38 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 		if (recipe.unique && keys.length !== 1) return null;
 		const fastest = mover ? solver.winningMoves(position, minMoves) : [];
 		if (fastest.some((k) => position.board[parseMoveKey(k).from]?.kind !== mover)) return null;
-		const solution = stars.line(position, minMoves, keys[0]);
-		const { redKinds, end } = playLine(position, solution);
-		if (mover && redKinds.some((k) => k !== mover)) return null;
-		if (recipe.uses?.some((k) => !redKinds.includes(k))) return null;
-		if (!endsAsTaught(goal, end)) return null;
-		const level: Omit<Level, 'id'> = {
-			kind: recipe.kind,
-			fen: toFen(position),
-			goal,
-			moveLimit,
-			minMoves,
-			bot: botOf(recipe),
-			solution,
-			...(recipe.focus ? { focus: recipe.focus } : {}),
-			...(recipe.teach ? { teach: recipe.teach } : {}),
-		};
-		if (checkFreeId !== undefined && botChecksAfterFirstMove({ id: checkFreeId, ...level }))
-			return null;
-		const extra = recipe.booster ? recipe.booster(level) : {};
-		if (!extra) return null;
-		return { level: { ...level, ...extra }, effort };
+		// The first fastest win in key order, or, when it does not show the lesson, the first one that does.
+		const firsts = recipe.unique
+			? keys
+			: recipe.prove
+				? stars.winningMoves(position, minMoves)
+				: [undefined];
+		for (const first of firsts) {
+			const solution = stars.line(position, minMoves, first);
+			const { redKinds, end } = playLine(position, solution);
+			if (mover && redKinds.some((k) => k !== mover)) continue;
+			if (recipe.uses?.some((k) => !redKinds.includes(k))) continue;
+			if (!endsAsTaught(goal, end)) continue;
+			const level: Omit<Level, 'id'> = {
+				kind: recipe.kind,
+				fen: toFen(position),
+				goal,
+				moveLimit,
+				minMoves,
+				bot: botOf(recipe),
+				solution,
+				...(recipe.focus ? { focus: recipe.focus } : {}),
+				...(recipe.teach ? { teach: recipe.teach } : {}),
+				...(recipe.lesson ? { lesson: recipe.lesson } : {}),
+			};
+			if (checkFreeId !== undefined && botChecksAfterFirstMove({ id: checkFreeId, ...level }))
+				continue;
+			const extra = recipe.booster ? recipe.booster(level) : {};
+			if (!extra) continue;
+			const full = { ...level, ...extra };
+			if (!recipe.prove || recipe.prove(full)) return { level: full, effort };
+		}
+		return null;
 	} catch (err) {
 		if (err instanceof BudgetExceeded) return null;
 		throw err;

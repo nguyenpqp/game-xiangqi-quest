@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Level, levelById } from '../../src/game/config/index.ts';
 import { parseFen } from '../../src/game/logic/xiangqi/index.ts';
-import { attempt } from './build.ts';
 import { botChecksAfterFirstMove, checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
 import { jobs } from './plan.ts';
 import { Solver } from './solver.ts';
@@ -44,13 +43,10 @@ describe('levels before check is taught', () => {
 		},
 	);
 
-	it('makes the generator drop old level 7 and pick the stored one', () => {
-		const recipe = jobs().find((j) => j.name === 'saga-7')?.recipe;
-		if (!recipe) throw new Error('no saga-7 job');
-		const { checkFreeId: _, ...loose } = recipe;
-		expect(attempt(loose, 'saga-7-3')?.level.fen).toBe(OLD_SEVEN.fen);
-		expect(attempt(recipe, 'saga-7-3')).toBeNull();
-		expect(attempt(recipe, 'saga-7-9')?.level.fen).toBe(levelById(7)?.fen);
+	it('makes verify reject old level 7, whose only fast win checks', () => {
+		expect(problemsOf(OLD_SEVEN)).toContain(
+			'level 7: the solution gives check before check is taught',
+		);
 	});
 
 	it('applies to every saga slot before check is taught, so a full rerun keeps it', () => {

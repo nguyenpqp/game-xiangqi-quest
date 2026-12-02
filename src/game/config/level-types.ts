@@ -1,4 +1,5 @@
 import type { Kind, MoveKey, Square } from '../logic/xiangqi';
+import type { Lesson } from './lessons';
 
 export type Goal =
 	| { type: 'capture'; square: Square }
@@ -25,4 +26,6 @@ export interface Level {
 	teach?: Kind;
 	/** A tempting red move the Undo tutorial makes the player play and take back. */
 	bait?: MoveKey;
+	/** What a saga level teaches; endless levels teach nothing new. */
+	lesson?: Lesson;
 }

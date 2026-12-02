@@ -14,6 +14,7 @@ export const WELCOME_LEVEL: Level = {
 	bot: 'line',
 	solution: ['a0a5'],
 	focus: { files: [0, 4], ranks: [4, 9] },
+	lesson: 'basics',
 };
 
 export const isWelcome = (id: number): boolean => id === WELCOME_LEVEL.id;

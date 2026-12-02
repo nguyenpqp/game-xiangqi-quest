@@ -1,8 +1,19 @@
-import { chapterOf, chapterOn, type Level, SAGA_SIZE } from '../../src/game/config/index.ts';
-import { beginnerRecipe } from './beginner.ts';
+import {
+	CHAPTERS,
+	chapterOn,
+	type Lesson,
+	type Level,
+	SAGA_SIZE,
+	type Topic,
+} from '../../src/game/config/index.ts';
 import { boosterRuleOf } from './booster.ts';
+import { CHARIOT } from './course-chariot.ts';
+import { CHECK } from './course-check.ts';
+import { CANNON, HORSE } from './course-early.ts';
+import { ADVISOR, ELEPHANT, GENERAL, SOLDIER } from './course-late.ts';
 import { TAUGHT_AT } from './early.ts';
-import { bossRecipe, mateRecipe } from './mates.ts';
+import { bossRecipe, mateRecipe, shapedMate } from './mates.ts';
+import { PROOFS } from './proofs.ts';
 import type { Draft, Recipe } from './recipe.ts';
 
 /** One job of the generator: `count` levels from one recipe, attempt `i` seeded by `${name}-${i}`. */
@@ -27,8 +38,10 @@ export const needsUniqueKey = ({ id, kind }: Pick<Level, 'id' | 'kind'>): boolea
 
 function finish(id: number, draft: Draft): Recipe {
 	const rule = boosterRuleOf(id);
+	const { lesson } = draft;
 	return {
 		...draft,
+		...(lesson ? { prove: (level: Omit<Level, 'id'>) => PROOFS[lesson]({ id, ...level }) } : {}),
 		slack: slackOf({ id, kind: draft.kind }),
 		unique: needsUniqueKey({ id, kind: draft.kind }),
 		...(id < TAUGHT_AT ? { checkFreeId: id } : {}),
@@ -36,16 +49,62 @@ function finish(id: number, draft: Draft): Recipe {
 	};
 }
 
-/** Mate in 2 on the first half of the Mate in 2–3 chapter's puzzles, mate in 3 on the rest. */
-function sagaDraft(id: number): Draft {
-	const chapter = chapterOf(id);
-	if (!chapter) throw new Error(`level ${id} is outside the saga`);
-	if (id === chapter.last) return bossRecipe(chapter.topic);
-	if (chapter.topic === 'mate1') return mateRecipe(1, 1);
-	if (chapter.topic !== 'mate23') return beginnerRecipe(id, chapter);
-	const half = Math.ceil((chapter.last - chapter.first) / 2);
-	return id < chapter.first + half ? mateRecipe(2, 2) : mateRecipe(3, 3);
-}
+/**
+ * Each chapter's puzzles in lesson order; its boss follows. Mate in 1 shows each classic mate once; mate in 2–3
+ * builds the common ones again over more moves, mate in 2 on the first half, mate in 3 on the rest.
+ */
+const PUZZLES: Record<Topic, readonly Draft[]> = {
+	chariot: CHARIOT,
+	cannon: CANNON,
+	horse: HORSE,
+	soldier: SOLDIER,
+	elephant: ELEPHANT,
+	advisor: ADVISOR,
+	general: GENERAL,
+	check: CHECK,
+	mate1: (
+		[
+			'mate.ironBolt',
+			'mate.horseCannon',
+			'mate.doubleChariot',
+			'mate.doubleCannon',
+			'mate.smothered',
+			'mate.faceGeneral',
+			'mate.trough',
+			'mate.fishing',
+			'mate.soldier',
+			'mate.cornerHorse',
+			'mate.bottomChariot',
+		] as const
+	).map((l) => shapedMate(l, 1)),
+	mate23: [
+		shapedMate('mate.doubleChariot', 2),
+		shapedMate('mate.bottomChariot', 2),
+		shapedMate('mate.trough', 2),
+		shapedMate('mate.horseCannon', 2),
+		shapedMate('mate.soldier', 2),
+		shapedMate('mate.faceGeneral', 2),
+		shapedMate('mate.doubleChariot', 3),
+		shapedMate('mate.bottomChariot', 3),
+		shapedMate('mate.horseCannon', 3),
+		shapedMate('mate.trough', 3),
+		shapedMate('mate.soldier', 3),
+	],
+};
+
+const SAGA_DRAFTS: readonly Draft[] = CHAPTERS.flatMap((c) => {
+	const puzzles = PUZZLES[c.topic];
+	if (puzzles.length !== c.last - c.first)
+		throw new Error(
+			`the ${c.topic} chapter has ${puzzles.length} puzzles for ${c.last - c.first} levels`,
+		);
+	return [...puzzles, bossRecipe(c.topic)];
+});
+
+const sagaDraft = (id: number): Draft => SAGA_DRAFTS[id - 1] as Draft;
+
+/** What saga level `id` teaches. */
+export const lessonOf = (id: number): Lesson | undefined => SAGA_DRAFTS[id - 1]?.lesson;
 
 export const ENDLESS_POOLS: readonly { minMoves: number; count: number }[] = [
 	{ minMoves: 2, count: 90 },
