@@ -81,6 +81,38 @@ function inkBox({ width, height, data }: Rgba): [number, number, number, number]
 	return box;
 }
 
+type Point = [number, number];
+
+/** The convex hull of every ink pixel's corners, without collinear points. */
+function inkHull({ width, height, data }: Rgba): Point[] {
+	const points: Point[] = [];
+	for (let y = 0; y < height; y++) {
+		let left = width;
+		let right = -1;
+		for (let x = 0; x < width; x++) {
+			if ((data[(y * width + x) * 4 + 3] as number) < INK_ALPHA) continue;
+			left = Math.min(left, x);
+			right = x;
+		}
+		if (right < 0) continue;
+		points.push([left, y], [left, y + 1], [right + 1, y], [right + 1, y + 1]);
+	}
+	points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+	const turn = ([ox, oy]: Point, [ax, ay]: Point, [bx, by]: Point) =>
+		(ax - ox) * (by - oy) - (ay - oy) * (bx - ox);
+	const chain = (sorted: Point[]) => {
+		const out: Point[] = [];
+		for (const p of sorted) {
+			while (out.length >= 2 && turn(out.at(-2) as Point, out.at(-1) as Point, p) <= 0) {
+				out.pop();
+			}
+			out.push(p);
+		}
+		return out.slice(0, -1);
+	};
+	return [...chain(points), ...chain([...points].reverse())];
+}
+
 /** The shortest distance from the disc's centre to a pixel unlike the centre, over 64 rays in half-px steps. */
 function faceRadius({ width, height, data }: Rgba): number {
 	const cx = width / 2;
@@ -105,9 +137,14 @@ function faceRadius({ width, height, data }: Rgba): number {
 const files = readdirSync(ART)
 	.filter((f) => f.endsWith('.png'))
 	.sort();
-const boxes = files
-	.filter((f) => f.startsWith('icon-') || f.startsWith('char-'))
-	.map((f) => `\t'${f.slice(0, -4)}': [${inkBox(readPng(`${ART}/${f}`)).join(', ')}],`);
+const layers = files.filter((f) => f.startsWith('icon-') || f.startsWith('char-'));
+const boxes = layers.map(
+	(f) => `\t'${f.slice(0, -4)}': [${inkBox(readPng(`${ART}/${f}`)).join(', ')}],`,
+);
+const hulls = layers.map((f) => {
+	const corners = inkHull(readPng(`${ART}/${f}`)).map(([x, y]) => `\t\t[${x}, ${y}],`);
+	return `\t'${f.slice(0, -4)}': [\n${corners.join('\n')}\n\t],`;
+});
 const face = Math.min(
 	...files.filter((f) => f.startsWith('disc-')).map((f) => faceRadius(readPng(`${ART}/${f}`))),
 );
@@ -125,6 +162,11 @@ export const FACE_RADIUS = ${face};
 /** The [left, top, right, bottom) box of the pixels with alpha >= ${INK_ALPHA} in each icon and char layer. */
 export const INK_BOXES: Readonly<Record<string, readonly [number, number, number, number]>> = {
 ${boxes.join('\n')}
+};
+
+/** The convex hull of the same ink, as [x, y] pixel corners: a disc holds all the ink exactly when it holds these. */
+export const INK_HULLS: Readonly<Record<string, readonly (readonly [number, number])[]>> = {
+${hulls.join('\n')}
 };
 `,
 );

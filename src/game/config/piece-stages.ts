@@ -6,18 +6,20 @@ export interface PieceStage {
 	readonly iconScale: number;
 	readonly iconAlpha: number;
 	readonly charScale: number;
+	/** Layer-image px the illustration and character move down from the face's centre, where their ink fits best. */
+	readonly shift: number;
 }
 
 /**
  * One step after each boss milestone, so the player ends the saga on traditional pieces. The scales keep every kind's ink
- * on the face with `PIECE_GAP` between the illustration and the character.
+ * on the face with `PIECE_GAP` between the illustration and the character, filling the face's height.
  */
 export const PIECE_STAGES: readonly PieceStage[] = [
-	{ fromLevel: 1, iconScale: 0.5, iconAlpha: 1, charScale: 0.32 },
-	{ fromLevel: 11, iconScale: 0.42, iconAlpha: 1, charScale: 0.44 },
-	{ fromLevel: 21, iconScale: 0.34, iconAlpha: 0.8, charScale: 0.5 },
-	{ fromLevel: 31, iconScale: 0.28, iconAlpha: 0.55, charScale: 0.54 },
-	{ fromLevel: 41, iconScale: 0.18, iconAlpha: 0.35, charScale: 0.6 },
+	{ fromLevel: 1, iconScale: 0.52, iconAlpha: 1, charScale: 0.42, shift: 1 },
+	{ fromLevel: 11, iconScale: 0.45, iconAlpha: 1, charScale: 0.49, shift: 0 },
+	{ fromLevel: 21, iconScale: 0.38, iconAlpha: 0.8, charScale: 0.56, shift: -0.5 },
+	{ fromLevel: 31, iconScale: 0.32, iconAlpha: 0.55, charScale: 0.62, shift: -1 },
+	{ fromLevel: 41, iconScale: 0.26, iconAlpha: 0.45, charScale: 0.67, shift: -1.5 },
 ];
 
 /** The stage of a level id; the endless tail (61 and up) keeps the last one. */
@@ -28,7 +30,7 @@ export function pieceStage(levelId: number): PieceStage {
 }
 
 /** Layer-image px between the illustration's ink and the character's ink. */
-export const PIECE_GAP = 8;
+export const PIECE_GAP = 4;
 
 /** Where a layer image's centre goes on a `LAYER_SIZE` piece texture, and its scale. */
 export interface LayerPlace {
@@ -72,7 +74,7 @@ export function piecePlacement(
 ): { icon: LayerPlace; char: LayerPlace } {
 	const iconH = ICON_H * stage.iconScale;
 	const charH = CHAR_H * stage.charScale;
-	const top = CENTRE - (iconH + PIECE_GAP + charH) / 2;
+	const top = CENTRE - (iconH + PIECE_GAP + charH) / 2 + stage.shift;
 	return {
 		icon: place(`icon-${kind}`, stage.iconScale, top + iconH / 2),
 		char: place(`char-${side}-${kind}`, stage.charScale, top + iconH + PIECE_GAP + charH / 2),

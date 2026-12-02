@@ -5,7 +5,8 @@ import { GRID, pieceFrame, pointOf } from '../view';
 import { DEPTH } from './board-draw';
 
 const MOVE_MS = 220;
-const PIECE_SIZE = GRID * 0.94;
+/** The disc art fills 125 of its 128 px, so neighbouring discs keep about 3% of a grid step between them. */
+const PIECE_SIZE = GRID * 0.99;
 
 interface Placed {
 	readonly sprite: Phaser.GameObjects.Image;

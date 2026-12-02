@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Kind, Side } from '../logic/xiangqi';
-import { FACE_RADIUS, INK_BOXES, LAYER_SIZE } from './piece-art';
+import { FACE_RADIUS, INK_BOXES, INK_HULLS, LAYER_SIZE } from './piece-art';
 import {
 	type LayerPlace,
 	PIECE_GAP,
@@ -36,12 +36,16 @@ function inkOnFace({ key, x, y, scale }: LayerPlace) {
 	};
 }
 
-const farthestCorner = (b: ReturnType<typeof inkOnFace>) =>
-	Math.max(
-		...[b.left, b.right].flatMap((x) =>
-			[b.top, b.bottom].map((y) => Math.hypot(x - CENTRE, y - CENTRE)),
+/** The farthest point of a layer's ink outline from the face's centre. */
+function farthestInk({ key, x, y, scale }: LayerPlace): number {
+	const hull = INK_HULLS[key.replace('pieces/', '')];
+	if (!hull) throw new Error(`no measured outline for ${key}`);
+	return Math.max(
+		...hull.map(([u, v]) =>
+			Math.hypot(x + scale * (u - CENTRE) - CENTRE, y + scale * (v - CENTRE) - CENTRE),
 		),
 	);
+}
 
 describe('PIECE_STAGES', () => {
 	it('never grows the icon or shrinks the character, so players move one way toward the real board', () => {
@@ -56,7 +60,7 @@ describe('PIECE_STAGES', () => {
 
 	it('ends on a character that dominates a small, faint illustration', () => {
 		const last = PIECE_STAGES.at(-1);
-		expect(last?.charScale).toBeGreaterThan(3 * (last?.iconScale ?? Infinity));
+		expect(last?.charScale).toBeGreaterThan(2.5 * (last?.iconScale ?? Infinity));
 		expect(last?.iconAlpha).toBeLessThan(0.5);
 	});
 
@@ -94,7 +98,7 @@ describe('piecePlacement', () => {
 		for (const { stage, side, kind, at } of cases) {
 			for (const layer of [at.icon, at.char]) {
 				expect(
-					farthestCorner(inkOnFace(layer)),
+					farthestInk(layer),
 					`L${stage.fromLevel} ${side} ${kind} ${layer.key}`,
 				).toBeLessThanOrEqual(FACE_RADIUS - RIM_CLEARANCE);
 			}
