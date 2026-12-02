@@ -52,4 +52,4 @@ Packages come from `npm.zingplay.dev` (`.npmrc`): `nibi` on npmjs.org is an unre
 
 ## This game
 
-Read [docs/SPEC.md](docs/SPEC.md) before any change: it holds every design decision the user settled, the status of each part, and how we work on this repo. Update it in the same commit when a decision changes.
+Read [docs/SPEC.md](docs/SPEC.md) before any change: it holds every design decision the user settled and how we work on this repo. [docs/STATUS.md](docs/STATUS.md) says what is built, in progress and open. Update SPEC.md in the commit that changes a decision, and STATUS.md in the commit that merges a branch.

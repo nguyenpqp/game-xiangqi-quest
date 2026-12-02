@@ -1,9 +1,8 @@
 # Xiangqi Quest: design and decisions
 
-This file holds every design decision the user has settled. Read it before you change the game. Each
-decision names its status: **done** (on `main`), **in progress** (a branch exists), or **planned**.
-Quoted Vietnamese is the user's own words. When the user changes a decision, update this file in the
-same commit.
+This file holds every design decision the user has settled, and why. Read it before you change the game.
+Quoted Vietnamese is the user's own words. When the user changes a decision, update this file in the same
+commit. What is built, in progress or open lives in [STATUS.md](STATUS.md).
 
 ## 1. Product
 
@@ -36,23 +35,21 @@ same commit.
   3. Generated data: `pnpm levels` writes `src/game/config/levels/saga.ts` and `endless.ts`. Never edit these.
 - `verify.ts` (`problemsOf`) rejects any level that breaks a rule below. A full run takes about 18 min on one
   worker. `pnpm check` does not cover `scripts/`: run `tsc -p scripts/levels` and the scripts vitest config.
-- **Planned (curriculum v3):** one curriculum table replaces `lessons.ts` and `ramp.ts`. One row per saga
+- Curriculum v3: one curriculum table replaces `lessons.ts` and `ramp.ts`. One row per saga
   level: chapter, role (`learn`, `familiar`, `combine`, `review`, `boss`), rules, moves. The generator and the
   Rulebook both read it. The user approved this ("ok").
 
 ## 4. Curriculum
 
-### 4.1 Current (curriculum v2, done)
+### 4.1 Curriculum v2 (current levels)
 
 - 100 saga levels in 10 chapters, a boss at each chapter end, endless from 101:
   Chariot 1–10, Cannon 11–22, Horse 23–34, Soldier 35–42, Elephant 43–50, Advisor 51–58, General 59–66,
   Check 67–76, Mate in 1 77–88, Mate in 2–3 89–100.
 - Each level teaches one idea, named on the goal card ("Bài học").
 - The shortest win grows inside a chapter (about 1, 2, 2, 3, 3, 3, 4; boss 4–5).
-- Known gaps: the Advisor chapter holds at 2 moves; the Cannon chapter holds at 3 from L14 to L20; the classic
-  mate shapes were not checked against a Xiangqi reference.
 
-### 4.2 Curriculum v3 (planned, approved)
+### 4.2 Curriculum v3 (approved, replaces v2)
 
 The user: "người học được 1 luật mới sẽ chơi được 1 đến 2 màn làm quen, rồi kết hợp các luật cũ, số lượng kết
 hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bosses stay).
@@ -91,9 +88,7 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   facing-Generals pin before the General chapter. Cause found on L17: the red Cannon was pinned by the
   facing Generals at L17, 40 levels before that rule is taught.
 - A refused step of the red General itself gets the in-game tip only. The generator does not block it.
-- **In progress** (branch `fix/face-free`): `refusalOf` in `src/game/logic/xiangqi`, the audit lever
-  `scripts/levels/rules-audit.ts`, and the rule as code. The 15-level partial regeneration was cancelled
-  in favour of v3.
+- A 15-level partial regeneration for this rule was cancelled: v3 regenerates the levels anyway.
 
 ## 5. Board and round
 
@@ -104,10 +99,10 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
 - Tapping a red piece shows its legal targets. Only legal moves are possible.
 - Fail: the move limit runs out. Move limit = shortest solution + 2. One free revive adds 2 moves.
 - Stars: 3 = minimum moves and no Hint, 2 = no Hint, 1 = solved.
-- Tips (done): check cue (in check, red pieces with a legal move get a green ring); off-track warning; piece
+- Tips: check cue (in check, red pieces with a legal move get a green ring); off-track warning; piece
   lost; wrong tap; "1 move left!"; loss reason plus the first right move. Danger tips hold about 6 s with a
   pulsing red glow.
-- **In progress** (`fix/face-free`): one "why can't this move" tip, in every level and mode, shown when the
+- One "why can't this move" tip, in every level and mode, shown when the
   player taps a square the selected piece cannot reach. It names the first reason: facing Generals, leaves
   own General in check, Horse leg, Elephant eye, Elephant river, palace, Soldier sideways or back, Cannon
   screen, own piece. The tip appears on the tap, not when the position appears. A warning before the tap
@@ -128,7 +123,7 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   The player can replay it at any time. It gives no stars.
 - Piece intros: every piece kind gets a card the first time it appears on any board. Two kinds of card: name
   only (e.g. "傌 / 馬 = Mã") when the piece only appears, a full guide in its own chapter.
-- Opening scene: **planned**, remove the grey circle at the Generals' clash and make it more impressive.
+- Opening scene: remove the grey circle at the Generals' clash and make it more impressive.
 
 ## 7. Boosters
 
@@ -140,17 +135,16 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
 ## 8. Endless (L101+)
 
 - A pregenerated, verified bank shipped in the build.
-- Background: a random chapter scene per level, never the same as the level before; stable for a given level
-  (done).
-- **In progress** (`feat/endgames`): every other endless level is a "Tàn cuộc" endgame against the bot. Red
+- Background: a random chapter scene per level, never the same as the level before; stable for a given level.
+- Every other endless level is a "Tàn cuộc" endgame against the bot. Red
   starts with a winning edge; goal = checkmate within a move limit; lose = mated or out of moves; difficulty
   1–5 rotates and shows on the goal card; stars by moves used; Hint = the bot's best move for red. A side with
   no legal move loses, and the game says so.
-- **Planned, after the endgames:** a "Play the bot" button on the map: a full game, the player picks 1 of 5
+- After the endgames: a "Play the bot" button on the map: a full game, the player picks 1 of 5
   levels, open from L100. The user asked for both: "ok làm hướng B", "sau đó làm A". A full game after L200
   was rejected: rounds too long for a casual portal, and few players reach it.
 
-## 9. Saga map (done)
+## 9. Saga map
 
 - Living scene: falling petals, drifting mist with parallax, birds, glints on the river, swaying lanterns.
 - Node states: cleared = 1–3 gold stars and a red seal; current = glow and a pulsing halo; locked = mist.
@@ -158,8 +152,8 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   gate with a waving flag.
 - A top progress scroll: chapter and place, total stars, levels left to the Boss.
 - After a win the marker walks to the next node; after each boss a short cutscene plays.
-- After Next on a replayed older level, the map opens on the level about to start (fix 3a0d487).
-- **In progress** (`feat/rulebook`): a Rulebook ("Sổ tay luật") button. It lists every rule learned with a mini
+- After Next on a replayed older level, the map opens on the level about to start.
+- A Rulebook ("Sổ tay luật") button. It lists every rule learned with a mini
   diagram and one line; locked rules show their chapter; a tap replays the rule's learn level. The rule
   registry lives in `src/game/config/rules.ts`; v3 fills each rule's learn level.
 
@@ -179,17 +173,7 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
 - Cờ úp (hidden pieces), online 1v1, local 2-player.
 - Shop, daily rewards, lobby, skins. Resume of an unfinished round.
 
-## 13. Open items
-
-- CJK glyphs inside i18n text (帥, 將, piece names) may have no font on Nibi. Not checked.
-- The kit HUD shows "SCORE 0" on level 0.
-- Not yet played in the browser: the boss cutscenes after v2, the booster lessons on replay, the check and
-  capture-all goal cards. Not run: the headless sim (`nibble nibi-login` needed).
-- `IDLE_HINT_UNTIL = 40` may need to become 66. The loading tip "From level 21, hold Show icons" in
-  `nibble.yml` is stale.
-- Confirm the `packageId` before the first deploy.
-
-## 14. How we work on this repo
+## 13. How we work on this repo
 
 - One branch per worktree under `.worktrees/<name>`; rebase onto `main`, `pnpm check`, take
   `.git/merge.lock`, merge fast-forward only.

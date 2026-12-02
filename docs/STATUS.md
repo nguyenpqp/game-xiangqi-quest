@@ -1,0 +1,54 @@
+# Xiangqi Quest: status
+
+What is built, what is in progress, and what is open. The decisions behind each part live in
+[SPEC.md](SPEC.md). Update this file in the commit that merges a branch, and when an agent starts or stops.
+
+Last update: 2026-12-02, `main` at b4f27b0.
+
+## On main
+
+| Part | SPEC | Notes |
+|---|---|---|
+| Rules engine, bot, solver, level generator | §3 | |
+| Curriculum v2: 100 saga levels, lesson per level, move ramp | §4.1 | Advisor chapter holds at 2 moves; Cannon holds at 3 from L14 to L20; classic mate shapes not checked against a Xiangqi reference |
+| Goal card, goal pennant, tips, danger tips, check cue | §5 | |
+| Piece look per level, Show icons, restart key | §5 | |
+| Level 0, basics, piece intro cards | §6 | |
+| Boosters with lessons at L5, L8, L31; locked ones hidden | §7 | |
+| Endless bank; random scene per endless level | §8 | |
+| Saga map: living scene, node states, chapter regions, gate bosses, progress scroll, walk, cutscenes | §9 | Walk onto and off a gate node not seen in motion |
+| Map opens on the level Next starts | §9 | |
+| Capture effect, 勝 seal, chapter board scenes, music and SFX | §10 | |
+| Result: Next and "Highest level" buttons | §11 | |
+| docs: SPEC.md, STATUS.md | | |
+
+## In progress
+
+| Branch | Worktree | Part | SPEC |
+|---|---|---|---|
+| `fix/face-free` | `.worktrees/face-free` | `refusalOf`, the "why can't this move" tip, the rules audit, taught-before-met as code (regeneration on hold for v3) | §4.3, §5 |
+| `feat/endgames` | `.worktrees/endgames` | Endless "Tàn cuộc" endgames against the bot, difficulty 1–5 | §8 |
+| `feat/rulebook` | `.worktrees/rulebook` | Rulebook screen and the rule registry `src/game/config/rules.ts` | §9 |
+
+## Next, in order
+
+1. Curriculum v3: the curriculum table, recipes, regeneration of the 100 levels, the review level before each
+   boss. Starts after `fix/face-free` merges. Show the user the level split per chapter before regenerating.
+2. Wire each rule's learn level from the v3 table into the Rulebook.
+3. "Play the bot" on the map (full game, 5 levels), after the endgames.
+4. Opening scene: remove the grey circle at the Generals' clash.
+5. Self-review against the Nibble criteria. No submit without the user's go-ahead.
+
+## Open items
+
+- CJK glyphs inside i18n text (帥, 將, piece names) may have no font on Nibi. Not checked.
+- The kit HUD shows "SCORE 0" on level 0.
+- Not played in the browser: the boss cutscenes after v2, the booster lessons on replay, the check and
+  capture-all goal cards.
+- Not run: the headless sim (`nibble nibi-login` needed), speed and memory on a real phone. The 10 map region
+  images take about 16 MB of GPU memory at boot.
+- Vietnamese fit on the map scrolls not checked ("Pháo đài ven sông" is the longest name).
+- `IDLE_HINT_UNTIL = 40` may need to become 66. The loading tip "From level 21, hold Show icons" in
+  `nibble.yml` is stale.
+- Confirm the `packageId` before the first deploy.
+- A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
