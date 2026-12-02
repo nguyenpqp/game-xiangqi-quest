@@ -1,0 +1,81 @@
+import {
+	type Goal,
+	type Level,
+	learnLevelOf,
+	type RuleId,
+	rowOf,
+	taughtBy,
+} from '../../src/game/config/index.ts';
+import type { Kind } from '../../src/game/logic/xiangqi/index.ts';
+import type { MateEnd } from './build.ts';
+import { BOT_QUIET_UNTIL, botChecksAfterFirstMove } from './early.ts';
+import { redPlies } from './geometry.ts';
+import { earlyRules, metRules, REFUSAL_RULE, type Rule } from './hidden-rules.ts';
+import { proofOf } from './proofs.ts';
+import { SHOWN, type Showing } from './rules-shown.ts';
+
+/** The rule that first shows red moving a piece of each kind. */
+const FIRST_RULE: Readonly<Record<Kind, RuleId>> = {
+	chariot: 'chariot.move',
+	cannon: 'cannon.move',
+	horse: 'horse.move',
+	soldier: 'soldier.forward',
+	elephant: 'elephant.move',
+	advisor: 'advisor.move',
+	general: 'general.move',
+};
+
+const GOAL_RULE: Readonly<Partial<Record<Goal['type'], RuleId>>> = {
+	check: 'check.give',
+	mate: 'mate.one',
+};
+
+const teaches = (id: number, rule: RuleId): boolean => rowOf(id)?.rules.includes(rule) ?? false;
+
+/** A level that teaches getting out of check starts with red in check. */
+export const startsInCheck = (id: number): boolean => teaches(id, 'check.escape');
+
+/** A level that teaches a win with no moves left ends on a stalemate; every other mate on a checkmate. */
+export const mateEndOf = (id: number): MateEnd =>
+	teaches(id, 'mate.noMoves') ? 'stalemate' : 'checkmate';
+
+/**
+ * Each way `level` falls short of its curriculum row, cheapest check first: a piece kind, a goal or a bot check
+ * before its rule is taught, the theme's own proof, a rule of the row it does not show, a hidden rule its fastest
+ * play meets before it is taught. An endless level has no row and falls short of nothing.
+ */
+export function* rowProblems(level: Level): Generator<string> {
+	const row = rowOf(level.id);
+	if (!row) return;
+	const taught = taughtBy(level.id);
+	const plies = redPlies(level);
+	for (const kind of new Set(plies.map((p) => p.piece.kind))) {
+		const rule = FIRST_RULE[kind];
+		if (!taught.has(rule)) yield `red moves a ${kind} before ${rule} is taught`;
+	}
+	const goalRule = GOAL_RULE[level.goal.type];
+	if (goalRule && !taught.has(goalRule))
+		yield `the ${level.goal.type} goal comes before ${goalRule} is taught`;
+	const proof = proofOf(row);
+	if (proof && !proof(level)) yield `the position does not show ${'theme' in row ? row.theme : ''}`;
+	if (level.id < BOT_QUIET_UNTIL && botChecksAfterFirstMove(level))
+		yield 'the bot checks red before check.escape is taught';
+	let met: ReadonlyMap<Rule, boolean> | undefined;
+	const showing: Showing = {
+		level,
+		plies,
+		met: () => {
+			met ??= metRules(level);
+			return met;
+		},
+		tempting: row.role === 'learn' || row.role === 'familiar',
+	};
+	for (const rule of row.rules) if (!SHOWN[rule](showing)) yield `it does not show ${rule}`;
+	for (const rule of earlyRules(level, showing.met)) {
+		const gate = REFUSAL_RULE[rule] as RuleId;
+		yield `its fastest play meets the ${rule} rule before ${gate} is taught at L${learnLevelOf(gate)}`;
+	}
+}
+
+/** True when `level` falls short of its row in no way. */
+export const fitsRow = (level: Level): boolean => rowProblems(level).next().done === true;

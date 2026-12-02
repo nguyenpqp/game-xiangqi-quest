@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Level } from '../../src/game/config/index.ts';
 import { earlyRules } from './hidden-rules.ts';
+import { problemsOf } from './verify.ts';
 
 /** Level 17 as the user met it: after g5e4 e7d7 the Cannon on d4 may not leave the file, and nothing said why. */
 const OLD_SEVENTEEN: Level = {
@@ -18,5 +19,9 @@ const OLD_SEVENTEEN: Level = {
 describe('rules taught before they are met', () => {
 	it('flags old level 17, whose line pins the Cannon by the facing Generals in the Cannon chapter', () => {
 		expect(earlyRules(OLD_SEVENTEEN)).toContain('facing');
+	});
+
+	it('makes verify reject it, so a regenerated bank cannot bring it back', () => {
+		expect(problemsOf(OLD_SEVENTEEN).some((p) => p.includes('meets the facing rule'))).toBe(true);
 	});
 });

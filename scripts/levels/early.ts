@@ -13,6 +13,9 @@ import type { RedFilter } from './solver.ts';
 /** Check is taught at this saga level: before it, three stars never need a red check. */
 export const TAUGHT_AT = learnLevelOf('check.give');
 
+/** Getting out of check is taught at this saga level: before it, the bot gives red no check. */
+export const BOT_QUIET_UNTIL = learnLevelOf('check.escape');
+
 export const checkFree: RedFilter = (_, __, after) => !inCheck(after, 'black');
 
 export const solutionChecks = (level: Pick<Level, 'fen' | 'solution'>): boolean => {

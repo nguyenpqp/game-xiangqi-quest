@@ -10,7 +10,7 @@ import {
 	toFen,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { isFairStart, place } from './board.ts';
-import { botChecksAfterFirstMove, checkFree } from './early.ts';
+import { checkFree } from './early.ts';
 import type { Layout, Recipe } from './recipe.ts';
 import { type Rng, rngOf, seedOf } from './rng.ts';
 import { afterRed, BudgetExceeded, Solver } from './solver.ts';
@@ -53,10 +53,13 @@ export function canStallBlack(pos: Position, goal: Goal): boolean {
 	});
 }
 
-/** A check level ends on a plain check, a mate level on a true checkmate rather than a stalemate. */
-export function endsAsTaught(goal: Goal, end: Position): boolean {
+/** How a mate line ends: a checkmate, or a stalemate on the rows that teach a win with no moves left. */
+export type MateEnd = 'checkmate' | 'stalemate';
+
+/** A check level ends on a plain check, a mate level on the end its row teaches: a checkmate unless told. */
+export function endsAsTaught(goal: Goal, end: Position, ends: MateEnd = 'checkmate'): boolean {
 	const result = outcome(end);
-	return goal.type === 'check' ? result === null : goal.type !== 'mate' || result === 'checkmate';
+	return goal.type === 'check' ? result === null : goal.type !== 'mate' || result === ends;
 }
 
 function playLine(
@@ -79,7 +82,7 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 	const placed = layout && place(rng, layout.pieces);
 	if (!placed) return null;
 	const { position, at } = placed;
-	if (!isFairStart(position)) return null;
+	if (!isFairStart(position, recipe.startInCheck)) return null;
 	const goal = goalOf(recipe, layout, at, position, rng);
 	if (!goal || recipe.accept?.({ position, goal, at }) === false) return null;
 	if (canStallBlack(position, goal)) return null;
@@ -92,8 +95,8 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 		if (minMoves === null || minMoves < lo) return null;
 		const effort = solver.nodes;
 		solver.budget = recipe.budget;
-		const { mover, checkFreeId } = recipe;
-		const stars = checkFreeId === undefined ? solver : new Solver(goal, recipe.budget, checkFree);
+		const { mover } = recipe;
+		const stars = recipe.checkFree ? new Solver(goal, recipe.budget, checkFree) : solver;
 		if (!stars.wins(position, minMoves)) return null;
 		const moveLimit = minMoves + recipe.slack;
 		const keys = recipe.unique ? solver.winningMoves(position, moveLimit, 2) : [];
@@ -111,7 +114,7 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 			const { redKinds, end } = playLine(position, solution);
 			if (mover && redKinds.some((k) => k !== mover)) continue;
 			if (recipe.uses?.some((k) => !redKinds.includes(k))) continue;
-			if (!endsAsTaught(goal, end)) continue;
+			if (!endsAsTaught(goal, end, recipe.ends)) continue;
 			const level: Omit<Level, 'id'> = {
 				kind: recipe.kind,
 				fen: toFen(position),
@@ -123,8 +126,6 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 				...(recipe.focus ? { focus: recipe.focus } : {}),
 				...(recipe.teach ? { teach: recipe.teach } : {}),
 			};
-			if (checkFreeId !== undefined && botChecksAfterFirstMove({ id: checkFreeId, ...level }))
-				continue;
 			const extra = recipe.booster ? recipe.booster(level) : {};
 			if (!extra) continue;
 			const full = { ...level, ...extra };

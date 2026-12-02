@@ -13,18 +13,19 @@ import { isFairStart } from './board.ts';
 import { boosterRuleOf } from './booster.ts';
 import { canStallBlack, endsAsTaught } from './build.ts';
 import { checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
-import { proofOf } from './proofs.ts';
 import { needsUniqueKey, slackOf } from './roles.ts';
+import { mateEndOf, rowProblems, startsInCheck } from './row-checks.ts';
 import { Solver } from './solver.ts';
 
-function replayProblems(level: Level, start: Position): string[] {
+/** What is wrong with the stored line; `legal` is false when a move of it cannot be played. */
+function replayProblems(level: Level, start: Position): { out: string[]; legal: boolean } {
 	const out: string[] = [];
 	let pos = start;
 	const captures: Capture[] = [];
 	let goal = level.goal;
 	for (const [i, key] of level.solution.entries()) {
 		if (!legalMoves(pos).some((m) => moveKey(m) === key))
-			return [`move ${i + 1} ${key} is not legal`];
+			return { out: [`move ${i + 1} ${key} is not legal`], legal: false };
 		const move = parseMoveKey(key);
 		const { position, captured } = applyMove(pos, move);
 		if (captured && pos.turn === 'red') captures.push({ piece: captured, square: move.to });
@@ -34,15 +35,16 @@ function replayProblems(level: Level, start: Position): string[] {
 		const last = i === level.solution.length - 1;
 		if (met !== last) out.push(`the goal ${met ? 'holds early' : 'is unmet'} after move ${i + 1}`);
 	}
-	if (!endsAsTaught(level.goal, pos))
-		out.push('the solution ends on a stalemate or on a mate where a check is taught');
-	return out;
+	if (!endsAsTaught(level.goal, pos, mateEndOf(level.id)))
+		out.push('the solution does not end as its goal and row teach');
+	return { out, legal: true };
 }
 
 export function problemsOf(level: Level): string[] {
 	const start = parseFen(level.fen);
-	const out = replayProblems(level, start);
-	if (!isFairStart(start)) out.push('the start is not a fair position with red to move');
+	const { out, legal } = replayProblems(level, start);
+	if (!isFairStart(start, startsInCheck(level.id)))
+		out.push('the start is not a fair position with red to move');
 	if (canStallBlack(start, level.goal)) out.push('a red first move leaves black no legal reply');
 	if (level.solution.length !== 2 * level.minMoves - 1)
 		out.push('the solution length does not match minMoves');
@@ -70,8 +72,6 @@ export function problemsOf(level: Level): string[] {
 	if (rule && !extra) out.push('the booster that unlocks here does not matter');
 	if (extra?.bait !== level.bait)
 		out.push(`the bait is ${level.bait}, the rule finds ${extra?.bait}`);
-	const proof = row && proofOf(row);
-	if (proof && !proof(level))
-		out.push(`the position does not show ${'theme' in row ? row.theme : ''}`);
+	if (legal) out.push(...rowProblems(level));
 	return out.map((p) => `level ${level.id}: ${p}`);
 }

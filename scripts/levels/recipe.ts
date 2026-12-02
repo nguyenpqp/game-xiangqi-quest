@@ -45,11 +45,12 @@ export interface Recipe {
 	uses?: readonly Kind[];
 	focus?: Focus;
 	teach?: Kind;
-	/**
-	 * Set before check is taught, to the saga id that seeds the bot: the fewest red moves need no
-	 * check, the solution gives none, and the bot gives none after any red first move.
-	 */
-	checkFreeId?: number;
+	/** Set before check is taught: the fewest red moves need no check, and the solution gives none. */
+	checkFree?: true;
+	/** Red starts in check: the level teaches getting out of it. */
+	startInCheck?: true;
+	/** How a mate goal's line ends; a checkmate when unset. */
+	ends?: 'stalemate';
 	/** Set on the level a booster unlocks on: what the level must hold, and the fields it adds. */
 	booster?: (level: Omit<Level, 'id'>) => Pick<Level, 'bait'> | null;
 	/** Solver nodes one sample may spend. */
@@ -59,7 +60,10 @@ export interface Recipe {
 	prove?: (level: Omit<Level, 'id'>) => boolean;
 }
 
-export type Draft = Omit<Recipe, 'slack' | 'unique' | 'checkFreeId' | 'booster' | 'prove'>;
+export type Draft = Omit<
+	Recipe,
+	'slack' | 'unique' | 'checkFree' | 'startInCheck' | 'ends' | 'booster' | 'prove'
+>;
 
 /** A saga puzzle or boss before its curriculum row gives it its move count. */
 export type Lessoned = Omit<Draft, 'moves'>;

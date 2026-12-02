@@ -23,9 +23,9 @@ import { MATE23 } from './course/mate23.ts';
 import { SOLDIER } from './course/soldier.ts';
 import { TAUGHT_AT } from './early.ts';
 import { bossRecipe, mateRecipe } from './mates.ts';
-import { proofOf } from './proofs.ts';
 import type { Draft, Lessoned, Recipe, RecipeKey } from './recipe.ts';
 import { needsUniqueKey, slackOf } from './roles.ts';
+import { fitsRow, mateEndOf, startsInCheck } from './row-checks.ts';
 
 /** One job of the generator: `count` levels from one recipe, attempt `i` seeded by `${name}-${i}`. */
 export interface Job {
@@ -86,13 +86,14 @@ const teachOf = (row: LevelRow): Kind | undefined =>
 
 function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 	const rule = boosterRuleOf(id);
-	const proof = row && proofOf(row);
 	return {
 		...draft,
-		...(proof ? { prove: (level: Omit<Level, 'id'>) => proof({ id, ...level }) } : {}),
+		...(row ? { prove: (level: Omit<Level, 'id'>) => fitsRow({ id, ...level }) } : {}),
 		slack: slackOf(id),
 		unique: needsUniqueKey(id, draft.kind, draft.goal),
-		...(id < TAUGHT_AT ? { checkFreeId: id } : {}),
+		...(id < TAUGHT_AT ? { checkFree: true } : {}),
+		...(startsInCheck(id) ? { startInCheck: true } : {}),
+		...(mateEndOf(id) === 'stalemate' ? { ends: 'stalemate' } : {}),
 		...(rule ? { booster: (level: Omit<Level, 'id'>) => rule({ id, ...level }) } : {}),
 	};
 }

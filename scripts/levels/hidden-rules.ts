@@ -40,6 +40,7 @@ export const REFUSAL_RULE = {
 	soldierBack: 'soldier.forward',
 	cannonScreen: 'cannon.screen',
 	cannonJump: 'cannon.move',
+	blocked: 'chariot.block',
 } as const satisfies Record<string, RuleId | null>;
 
 export type Rule = keyof typeof REFUSAL_RULE;
@@ -90,12 +91,11 @@ export function redTurns(level: Level): RoundState[] {
 }
 
 /**
- * The rule a red piece of `kind` meets when `refusal` stops it, or null when the board shows it (a
- * Chariot's blocked line), or when it is a piece rule or a General's step and the line moves no
- * piece of that kind.
+ * The rule a red piece of `kind` meets when `refusal` stops it, or null when the board shows it,
+ * or when it is a piece rule or a General's step and the line moves no piece of that kind.
  */
 function ruleOf(refusal: Refusal, kind: Kind, moved: ReadonlySet<Kind>): Rule | null {
-	if (refusal === 'blocked' || refusal === 'shape' || refusal === 'ownPiece') return null;
+	if (refusal === 'shape' || refusal === 'ownPiece') return null;
 	if (refusal === 'facing' || refusal === 'selfCheck') {
 		if (kind !== 'general') return refusal;
 		return moved.has(kind) ? `${refusal}:general` : null;
@@ -122,6 +122,8 @@ export function metRules(level: Level): Map<Rule, boolean> {
 				const rule = why && ruleOf(why, kind, moved);
 				if (!rule) continue;
 				const tempting = position.board[to]?.side === 'black' || to === star;
+				// Every square past a piece is refused: only a blocked capture or goal is the rule met.
+				if (rule === 'blocked' && !tempting) continue;
 				met.set(rule, (met.get(rule) ?? false) || tempting);
 			}
 		}
@@ -129,8 +131,11 @@ export function metRules(level: Level): Map<Rule, boolean> {
 	return met;
 }
 
-/** The rules `level`'s fastest play meets before the level that teaches them. */
-export function earlyRules(level: Level): Rule[] {
+/** The rules `level`'s fastest play meets before the level that teaches them; `met` is `metRules(level)`. */
+export function earlyRules(
+	level: Level,
+	met: () => ReadonlyMap<Rule, boolean> = () => metRules(level),
+): Rule[] {
 	if (level.id >= LAST_GATE) return [];
-	return [...metRules(level).keys()].filter((r) => level.id < gateOf(r));
+	return [...met().keys()].filter((r) => level.id < gateOf(r));
 }

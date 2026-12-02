@@ -102,10 +102,10 @@ export function place(
 
 /**
  * A start a real game could reach, red to move: piece counts and squares fit each kind, soldiers
- * short of the river keep to separate files, neither general is in check (so the generals do not
- * face each other), and both sides have a legal move.
+ * short of the river keep to separate files, black is not in check (so the generals do not face
+ * each other), red is in check only when `redInCheck`, and both sides have a legal move.
  */
-export function isFairStart(pos: Position): boolean {
+export function isFairStart(pos: Position, redInCheck = false): boolean {
 	if (pos.turn !== 'red') return false;
 	const counts = new Map<string, number>();
 	const soldierFiles = new Set<string>();
@@ -122,6 +122,6 @@ export function isFairStart(pos: Position): boolean {
 			soldierFiles.add(file);
 		}
 	}
-	if (inCheck(pos, 'black') || inCheck(pos, 'red')) return false;
+	if (inCheck(pos, 'black') || inCheck(pos, 'red') !== redInCheck) return false;
 	return outcome(pos) === null && outcome({ ...pos, turn: 'black' }) === null;
 }

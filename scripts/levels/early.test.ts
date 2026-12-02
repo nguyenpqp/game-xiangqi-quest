@@ -50,7 +50,7 @@ describe('levels before check is taught', () => {
 
 	it('applies to every saga slot before check is taught, so a full rerun keeps it', () => {
 		const planned = CURRICULUM.filter((r) => sagaRecipe(r.id)).map((r) => r.id);
-		const ruled = planned.filter((id) => sagaRecipe(id)?.checkFreeId !== undefined);
+		const ruled = planned.filter((id) => sagaRecipe(id)?.checkFree);
 		expect(ruled).toEqual(planned.filter((id) => id < TAUGHT_AT));
 	});
 });

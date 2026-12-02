@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { type Level, learnLevelOf } from '../../src/game/config/index.ts';
+import { applyMove, parseFen, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
+import { isFairStart } from './board.ts';
+import { endsAsTaught } from './build.ts';
+import { mateEndOf, rowProblems, startsInCheck } from './row-checks.ts';
+
+const problemsAt = (level: Level, id: number): string[] => [...rowProblems({ ...level, id })];
+
+/** v2 level 3: the Horse steps aside so the Chariot can take. */
+const CHARIOT_AND_HORSE: Level = {
+	id: 3,
+	kind: 'puzzle',
+	fen: '9/9/3k5/9/9/R8/N8/p8/9/5K3 w - - 0 1',
+	goal: { type: 'capture', square: 63 },
+	moveLimit: 3,
+	minMoves: 2,
+	bot: 'line',
+	solution: ['a3c4', 'a2a1', 'a4a1'],
+};
+
+/** v2 level 67: a Chariot check in one. */
+const CHARIOT_CHECK: Level = {
+	id: 67,
+	kind: 'puzzle',
+	fen: '9/3ka4/5R3/P8/6b2/9/9/5K1c1/9/9 w - - 0 1',
+	goal: { type: 'check' },
+	moveLimit: 2,
+	minMoves: 1,
+	bot: 'line',
+	solution: ['f7d7'],
+};
+
+/** v2 level 7 before the check-free rule: the bot checks after c3c9. */
+const BOT_CHECKS: Level = {
+	id: 7,
+	kind: 'puzzle',
+	fen: '9/4a4/3k5/9/9/5r3/2R6/9/4K4/6B2 w - - 0 1',
+	goal: { type: 'reach', square: 23 },
+	moveLimit: 4,
+	minMoves: 2,
+	bot: 'line',
+	solution: ['c3c7', 'd7d8', 'c7f7'],
+};
+
+// SPEC §4: a beginner never meets a piece, a goal or a check before the level that teaches it.
+describe('rowProblems: the gates of taught before met', () => {
+	it('refuses a red piece before the level that teaches its move', () => {
+		const early = 'red moves a horse before horse.move is taught';
+		expect(problemsAt(CHARIOT_AND_HORSE, 3)).toContain(early);
+		expect(problemsAt(CHARIOT_AND_HORSE, learnLevelOf('horse.move'))).not.toContain(early);
+	});
+
+	it('refuses a check goal before the level that teaches check', () => {
+		const early = 'the check goal comes before check.give is taught';
+		expect(problemsAt(CHARIOT_CHECK, learnLevelOf('check.give') - 1)).toContain(early);
+		expect(problemsAt(CHARIOT_CHECK, learnLevelOf('check.give'))).not.toContain(early);
+	});
+
+	it('refuses a bot check before the level that teaches the way out, not only before check', () => {
+		const early = 'the bot checks red before check.escape is taught';
+		expect(problemsAt(BOT_CHECKS, learnLevelOf('check.give'))).toContain(early);
+		expect(problemsAt(BOT_CHECKS, learnLevelOf('check.escape'))).not.toContain(early);
+	});
+
+	it('finds nothing to say about an endless level, which has no row', () => {
+		expect(problemsAt(BOT_CHECKS, 1000)).toEqual([]);
+	});
+});
+
+describe('the starts and ends a row asks for', () => {
+	it('lets red start in check only on the rows that teach the way out', () => {
+		const inCheck = parseFen('3k5/9/9/9/4r4/9/9/9/9/4K4 w - - 0 1');
+		const escape = learnLevelOf('check.escape');
+		expect(startsInCheck(escape)).toBe(true);
+		expect(startsInCheck(escape - 1)).toBe(false);
+		expect(isFairStart(inCheck, startsInCheck(escape))).toBe(true);
+		expect(isFairStart(inCheck)).toBe(false);
+	});
+
+	it('wins by stalemate only on the rows that teach a win with no moves left', () => {
+		const stalemate = applyMove(
+			parseFen('3k5/9/9/9/9/9/9/9/R8/4K4 w - - 0 1'),
+			parseMoveKey('a1a8'),
+		).position;
+		const noMoves = learnLevelOf('mate.noMoves');
+		expect(mateEndOf(noMoves)).toBe('stalemate');
+		expect(mateEndOf(learnLevelOf('mate.one'))).toBe('checkmate');
+		expect(endsAsTaught({ type: 'mate' }, stalemate, mateEndOf(noMoves))).toBe(true);
+		expect(endsAsTaught({ type: 'mate' }, stalemate)).toBe(false);
+	});
+});
