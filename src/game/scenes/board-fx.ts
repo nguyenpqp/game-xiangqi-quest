@@ -4,7 +4,7 @@ import { confetti, nudge } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
 import { FX_TIMING } from '../config';
 import type { Move } from '../logic/xiangqi';
-import { FX_ATLAS, FX_INK, FX_LANTERN, GRID, pointOf } from '../view';
+import { FX_INK, FX_LANTERN, GRID, pointOf } from '../view';
 import { DEPTH as BOARD_DEPTH } from './board-draw';
 
 /** Ink and the loss dim sit between the goal marker and the pieces; the win's paper goes over everything. */
@@ -32,8 +32,7 @@ export class BoardFx {
 		this.scene = scene;
 		this.top = top;
 		this.drops = scene.add
-			.particles(0, 0, FX_ATLAS.key, {
-				frame: FX_INK,
+			.particles(0, 0, FX_INK, {
 				emitting: false,
 				lifespan: FX_TIMING.capture.splashMs,
 				speed: { min: 90, max: 230 },
@@ -50,10 +49,7 @@ export class BoardFx {
 		const { splashMs, flyMs, shakeMs } = FX_TIMING.capture;
 		const at = pointOf(move.to, this.top);
 		const still = reduceMotion();
-		const ink = this.scene.add
-			.image(at.x, at.y, FX_ATLAS.key, FX_INK)
-			.setDepth(DEPTH.ink)
-			.setAlpha(0.85);
+		const ink = this.scene.add.image(at.x, at.y, FX_INK).setDepth(DEPTH.ink).setAlpha(0.85);
 		const inkScale = INK_SIZE / Math.max(ink.width, ink.height);
 		ink.setScale(still ? inkScale : inkScale * 0.3).setAngle(Math.random() * 360);
 		this.scene.tweens.add({
@@ -102,7 +98,7 @@ export class BoardFx {
 		for (let i = 0; i < LANTERNS; i++) {
 			const x = view.x + (view.width * (i + 0.5)) / LANTERNS + (Math.random() - 0.5) * 60;
 			const lantern = this.scene.add
-				.image(x, view.y + view.height + 80, FX_ATLAS.key, FX_LANTERN)
+				.image(x, view.y + view.height + 80, FX_LANTERN)
 				.setScale(0.6 + Math.random() * 0.3)
 				.setAlpha(0);
 			this.layer.add(lantern);
@@ -111,7 +107,7 @@ export class BoardFx {
 				y: view.y + view.height * (0.25 + Math.random() * 0.2),
 				x: x + (Math.random() - 0.5) * 50,
 				alpha: { value: 1, duration: 300 },
-				duration: ms,
+				duration: ms - i * 90,
 				delay: i * 90,
 				ease: 'Sine.easeOut',
 				onComplete: () => lantern.destroy(),
