@@ -7,10 +7,10 @@ import {
 	taughtBy,
 } from '../../src/game/config/index.ts';
 import type { RoundState } from '../../src/game/logic/round-state/index.ts';
-import { inCheck, type Kind } from '../../src/game/logic/xiangqi/index.ts';
+import { inCheck, type Kind, type Square } from '../../src/game/logic/xiangqi/index.ts';
 import type { MateEnd } from './build.ts';
 import { BOT_QUIET_UNTIL, botChecksAfterFirstMove } from './early.ts';
-import { redPlies } from './geometry.ts';
+import { type Ply, redPlies } from './geometry.ts';
 import { earlyRules, metRules, REFUSAL_RULE, type Rule, redTurns } from './hidden-rules.ts';
 import { proofOf } from './proofs.ts';
 import { SHOWN, type Showing } from './rules-shown.ts';
@@ -40,10 +40,23 @@ export const startsInCheck = (id: number): boolean => teaches(id, 'check.escape'
 export const mateEndOf = (id: number): MateEnd =>
 	teaches(id, 'mate.noMoves') ? 'stalemate' : 'checkmate';
 
+/** The kind of the first red piece that moves back onto a square it stood on earlier in the line, or null. */
+function returnOf(plies: readonly Ply[]): Kind | null {
+	const trails = new Map<Square, Square[]>();
+	for (const { move, piece } of plies) {
+		const trail = trails.get(move.from) ?? [move.from];
+		if (trail.includes(move.to)) return piece.kind;
+		trails.delete(move.from);
+		trails.set(move.to, [...trail, move.to]);
+	}
+	return null;
+}
+
 /**
  * Each way `level` falls short of its curriculum row, cheapest check first: a piece kind, a goal or a bot check
- * before its rule is taught, the theme's own proof, a rule of the row it does not show, a hidden rule its fastest
- * play meets before it is taught. An endless level has no row and falls short of nothing.
+ * before its rule is taught, the theme's own proof, below the boss a red piece that retraces its steps,
+ * a rule of the row it does not show, a hidden rule its fastest play meets before it is taught. An endless
+ * level has no row and falls short of nothing.
  */
 export function* rowProblems(level: Level): Generator<string> {
 	const row = rowOf(level.id);
@@ -65,6 +78,8 @@ export function* rowProblems(level: Level): Generator<string> {
 	const checkedEarly =
 		quiet && (plies.some((p) => inCheck(p.before, 'red')) || botChecksAfterFirstMove(level));
 	if (checkedEarly) yield botCheck;
+	const back = row.role !== 'boss' && returnOf(plies);
+	if (back) yield `red's ${back} goes back to a square it left`;
 	let turns: RoundState[] | undefined;
 	const turnsOf = () => {
 		turns ??= redTurns(level);

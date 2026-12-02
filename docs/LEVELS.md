@@ -28,6 +28,7 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
   - Red moves only piece kinds already taught, and meets a check or mate goal only after its rule.
   - The bot gives red no check before `check.escape` (L75).
   - The theme's proof holds.
+  - Below the boss, no red piece of the stored line goes back to a square it left (`returnOf`).
   - Each rule of the row is shown: `rules-shown.ts` has one predicate per rule (`SHOWN`).
   - Taught before met: on red's fastest play and every bot reply, no move is refused by a rule that is not
     taught yet (`earlyRules`, `REFUSAL_RULE` in `hidden-rules.ts`).
@@ -50,6 +51,7 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
   `node --import ./scripts/levels/hooks.ts scripts/levels/main.ts 1`.
 - A full run tries each row for at most `MAX_ATTEMPTS` (200,000) attempts in `pool.ts`. A row that reaches it
   fails the run. The slowest rows of the last run: L29 (64,632 attempts) and L51 (37,745).
+  L33, made again later with `redo.ts`, took 93,006 attempts (49 s).
 - `probe.ts` uses the same seeds as the full run, so its hit is the level the full run finds. A row that stops
   on time with fewer than 200,000 attempts is slow, not missed: probe it again with more seconds.
 - `redo.ts` replaces only the levels named. It runs on one worker and skips a position already in the bank.

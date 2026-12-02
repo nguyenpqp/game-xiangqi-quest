@@ -87,6 +87,33 @@ describe('rowProblems: the gates of taught before met', () => {
 	});
 });
 
+/** v3 level 33, the Horse review: the Horse goes c5, b7, then back to c5 to chase the fleeing Soldier. */
+const HORSE_RETURNS: Level = {
+	id: 33,
+	kind: 'puzzle',
+	fen: '9/9/4k4/4N4/p1cP4P/pp7/9/9/5K3/9 w - - 0 1',
+	goal: { type: 'capture', square: 36 },
+	moveLimit: 5,
+	minMoves: 4,
+	bot: 'line',
+	solution: ['e6c5', 'a4a3', 'c5b7', 'a5a4', 'b7c5', 'a3a2', 'c5a4'],
+};
+
+// A beginner and the Hint read a piece that walks back to where it stood as an aimless move, even when the
+// solver proves it the fastest win. A puzzle level must show a plan that only goes forward.
+describe('rowProblems: a line that goes somewhere', () => {
+	const retrace = "red's horse goes back to a square it left";
+
+	it('refuses a red piece that returns to a square it left, on a review row and a learn row alike', () => {
+		expect(problemsAt(HORSE_RETURNS, 33)).toContain(retrace);
+		expect(problemsAt(HORSE_RETURNS, learnLevelOf('horse.move'))).toContain(retrace);
+	});
+
+	it('leaves a boss out: it is a hunt against a bot that flees, not one stored plan', () => {
+		expect(problemsAt(HORSE_RETURNS, 34)).not.toContain(retrace);
+	});
+});
+
 describe('the starts and ends a row asks for', () => {
 	it('lets red start in check only on the rows that teach the way out', () => {
 		const inCheck = parseFen('3k5/9/9/9/4r4/9/9/9/9/4K4 w - - 0 1');
