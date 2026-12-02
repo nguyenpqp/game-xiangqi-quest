@@ -1,5 +1,5 @@
 import { endgameStrength } from '../../config';
-import { type BotRun, endgameBot } from '../bot';
+import { type BotRun, endgameBot, endgameSeed } from '../bot';
 import { playMove, type RoundState, verdict } from '../round-state';
 import {
 	applyMove,
@@ -33,7 +33,8 @@ function solutionMove({ level, history, position }: RoundState): Move | null {
  */
 export function startHint(state: RoundState): BotRun {
 	const { level, position, history } = state;
-	if (endgameStrength(level)) return endgameBot(position, 5, level.id + history.length);
+	if (endgameStrength(level))
+		return endgameBot(position, 5, endgameSeed(level.fen, history.length));
 	const onLine = solutionMove(state);
 	if (onLine) return { nodes: 0, step: () => onLine };
 	const search = winning(state);

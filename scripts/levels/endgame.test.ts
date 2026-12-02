@@ -4,9 +4,9 @@ import { parseFen, toFen } from '../../src/game/logic/xiangqi/index.ts';
 import { ENDGAME_COUNT, endgameProblems, idOf, mirror } from './endgame.ts';
 
 describe('endgame bank rules', () => {
-	// The game walks puzzle, endgame, puzzle...: endgame k of walk c is served at 102 + 2k + 2c * count.
-	it('numbers endgame k as the walk serves it, so the proof seeds the bot as the game does', () => {
-		expect([idOf(0), idOf(1), idOf(0, 1)]).toEqual([102, 104, 102 + 2 * ENDGAME_COUNT]);
+	// The game walks puzzle, endgame, puzzle...: endgame k is first served at 102 + 2k.
+	it('numbers endgame k as the first walk serves it', () => {
+		expect([idOf(0), idOf(1)]).toEqual([102, 104]);
 		expect(endgameLevels.length).toBe(ENDGAME_COUNT);
 	});
 

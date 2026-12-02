@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import type { Strength } from '../../config';
-import { applyMove, legalMoves, outcome, type Position, parseFen } from '../xiangqi';
+import { endgameLevels, type Level, type Strength } from '../../config';
+import {
+	applyMove,
+	legalMoves,
+	type Move,
+	moveKey,
+	outcome,
+	type Position,
+	parseFen,
+} from '../xiangqi';
 import { evaluateEndgame } from './eval';
 import { MIDDLE_GAME } from './fixtures';
-import { endgameBot, runToEnd, STRENGTHS } from './index';
+import { createBot, endgameBot, runToEnd, STRENGTHS } from './index';
 
 const finish = (pos: Position, strength: Strength, seed: number) => {
 	const run = endgameBot(pos, strength, seed);
@@ -38,6 +46,20 @@ describe('endgame bot strengths', () => {
 		for (const s of [1, 2, 3, 4, 5] as const)
 			for (const seed of [1, 2, 3])
 				expect(finish(pos, s, seed).nodes).toBeLessThanOrEqual(STRENGTHS[s].budget);
+	});
+});
+
+// The bank proves each start with one play-out; the bot must play it the same on every walk of the bank.
+describe('endgame seeds', () => {
+	it('plays the same reply whatever level id the walk serves the start at', () => {
+		const level = endgameLevels[0] as Level;
+		const start = parseFen(level.fen);
+		const red = legalMoves(start)[0] as Move;
+		const pos = applyMove(start, red).position;
+		const reply = (id: number) =>
+			runToEnd(createBot({ ...level, id }, pos, [moveKey(red)], { seed: id + 1 }));
+		expect(reply(182)).toEqual(reply(level.id));
+		expect(reply(902)).toEqual(reply(level.id));
 	});
 });
 

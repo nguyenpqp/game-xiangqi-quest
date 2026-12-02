@@ -16,6 +16,7 @@ export { stepFor } from './frame';
 export type { BotRun } from './search';
 
 export interface BotOptions {
+	/** Ignored on an endgame, which seeds from its start: see `endgameSeed`. */
 	seed: number;
 	/** Total nodes a `fight` or off-line `line` search may visit; defaults to the style's own. */
 	budget?: number | undefined;
@@ -35,6 +36,16 @@ export const STRENGTHS: Record<Strength, { budget: number; maxDepth: number; blu
 	4: { budget: 4_500, maxDepth: 4, blunder: 0 },
 	5: { budget: FIGHT.budget, maxDepth: 6, blunder: 0 },
 };
+
+/**
+ * The seed of an endgame's bot or hint after `plies` moves: from its start, not its walked id, so every walk of the
+ * bank replays the play-out that proved the start.
+ */
+export function endgameSeed(fen: string, plies: number): number {
+	let h = 0x811c9dc5;
+	for (let i = 0; i < fen.length; i++) h = Math.imul(h ^ fen.charCodeAt(i), 0x01000193);
+	return (h >>> 0) + plies;
+}
 
 /** The endgame bot at `strength` for the side to move; at 5 it is also red's endgame hint. */
 export function endgameBot(position: Position, strength: Strength, seed: number): BotRun {
@@ -74,7 +85,7 @@ export function createBot(
 		return { nodes: 0, step: () => move };
 	}
 	const strength = endgameStrength(level);
-	if (strength) return endgameBot(position, strength, options.seed);
+	if (strength) return endgameBot(position, strength, endgameSeed(level.fen, history.length));
 	const random = seeded(options.seed);
 	if (level.bot === 'flee') return new Flee(position, random);
 	const limits = level.bot === 'fight' ? FIGHT : OFF_LINE;

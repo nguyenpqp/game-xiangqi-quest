@@ -14,5 +14,5 @@ export function devLevel(): number | undefined {
 			'',
 			`${location.pathname}${query ? `?${query}` : ''}${location.hash}`,
 		);
-	return playableLevel(id) ? id : undefined;
+	return id > 0 && playableLevel(id) ? id : undefined;
 }

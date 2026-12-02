@@ -9,7 +9,7 @@ describe('endgame bank', () => {
 		expect(endgameLevels.map((l) => l.bot)).toEqual(endgameLevels.map((_, k) => (k % 5) + 1));
 	});
 
-	// The walk serves endgame k at level 102 + 2k; the seeds of its proof come from that id.
+	// The first walk serves endgame k at level 102 + 2k.
 	it('numbers each start with the level its first walk serves it at', () => {
 		expect(endgameLevels.map((l) => l.id)).toEqual(endgameLevels.map((_, k) => 102 + 2 * k));
 	});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { endgameLevels, type Level } from '../../config';
-import { endgameBot, runToEnd } from '../bot';
+import { endgameBot, endgameSeed, runToEnd } from '../bot';
 import { startRound } from '../round-state';
 import { startTrackCheck } from './hint';
 import { startHint } from './index';
@@ -13,7 +13,7 @@ describe('Hint and the off-track tip on an endgame', () => {
 		const state = startRound(level);
 		expect(level.solution).toEqual([]);
 		expect(runToEnd(startHint(state))).toEqual(
-			runToEnd(endgameBot(state.position, 5, level.id + state.history.length)),
+			runToEnd(endgameBot(state.position, 5, endgameSeed(level.fen, 0))),
 		);
 	});
 

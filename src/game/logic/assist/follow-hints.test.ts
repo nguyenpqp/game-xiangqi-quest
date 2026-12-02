@@ -24,14 +24,19 @@ function followHints(level: Level) {
 	}
 }
 
-// The 3-fail guide and a Hint from the first move must never lead a beginner into a loss; an endgame's bot replies
-// with the seeds the game gives it on its first walk of the bank.
+// The 3-fail guide and a Hint from the first move must never lead a beginner into a loss; an endgame seeds its bot
+// and hint from its start, so this one play-out holds on every walk of the bank.
 describe('following every hint from the first move', () => {
 	it.each(
 		[...sagaLevels, ...endlessLevels, ...endgameLevels].map((l) => [l.kind, l.id, l] as const),
-	)('wins the %s at level %i within its move limit', (_, __, level) => {
-		const { end, redMoves } = followHints(level);
-		expect(end).toBe('won');
-		expect(redMoves).toBeLessThanOrEqual(level.moveLimit);
-	});
+	)(
+		'wins the %s at level %i within its move limit',
+		(_, __, level) => {
+			const { end, redMoves } = followHints(level);
+			expect(end).toBe('won');
+			expect(redMoves).toBeLessThanOrEqual(level.moveLimit);
+		},
+		// An endgame runs a full search on every move of both sides.
+		30_000,
+	);
 });

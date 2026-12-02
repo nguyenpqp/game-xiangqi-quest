@@ -18,8 +18,6 @@ import { BudgetExceeded, Solver } from './solver.ts';
 
 /** Starts in the bank; a multiple of 5, so each start keeps the one Strength it was proven at. */
 export const ENDGAME_COUNT = 40;
-/** Walks of the bank each start is played out on, with the bot seeds the game gives it on each. */
-const CYCLES = 3;
 /** The fewest and most red moves the hint's engine may need to mate: no puzzle in disguise, no long grind. */
 export const MOVES: readonly [number, number] = [5, 14];
 const QUICK_MATE = 3;
@@ -43,15 +41,14 @@ const CLASSES: readonly { red: Kind[]; black: Kind[] }[] = [
 	{ red: ['chariot', 'horse', 'advisor'], black: ['advisor', 'advisor', 'elephant'] },
 ];
 
-/** Endgame `k` of the bank is the k-th even step of the endless walk: 102, 104, ... */
-export const idOf = (k: number, cycle = 0): number =>
-	FIRST_ENDLESS_ID + 1 + 2 * (k + cycle * ENDGAME_COUNT);
+/** Endgame `k` of the bank is served first at the k-th even step of the endless walk: 102, 104, ... */
+export const idOf = (k: number): number => FIRST_ENDLESS_ID + 1 + 2 * k;
 const strengthOf = (k: number): Strength => ((k % 5) + 1) as Strength;
 const moveLimitOf = (minMoves: number): number => minMoves + Math.ceil(minMoves / 2);
 
 /**
- * Plays `level` out as a player who taps every Hint would, against the level's bot with the seeds the game gives
- * it; the red moves to mate, or null when red is mated or runs out of `level.moveLimit`.
+ * Plays `level` out as a player who taps every Hint would, against the level's bot; both seed from the start, so the
+ * play-out is the same on every walk. The red moves to mate, or null when red is mated or runs out of `level.moveLimit`.
  */
 function playOut(level: Level): number | null {
 	let state = startRound(level);
@@ -62,7 +59,7 @@ function playOut(level: Level): number | null {
 		const move =
 			position.turn === 'red'
 				? runToEnd(startHint(state))
-				: chooseMoveSync(level, position, history, { seed: level.id + history.length });
+				: chooseMoveSync(level, position, history, { seed: 0 });
 		state = playMove(state, move);
 	}
 }
@@ -86,22 +83,17 @@ function mateWithin(pos: Position, n: number): boolean {
 	}
 }
 
-/** The red moves to mate on each walk of the bank, or the first reason the start fails. */
-function proof(fen: string, k: number): number[] | string {
+/** The red moves to mate, or the first reason the start fails. */
+function proof(fen: string, k: number): number | string {
 	const start = parseFen(fen);
 	if (!isFairStart(start)) return 'not a fair start with red to move';
 	if (mateWithin(start, QUICK_MATE)) return `red mates by force within ${QUICK_MATE}: a puzzle`;
 	if (mateWithin(mirror(start), BLACK_THREAT))
 		return `black would mate within ${BLACK_THREAT} if red stood still`;
-	const runs: number[] = [];
-	for (let cycle = 0; cycle < CYCLES; cycle++) {
-		const [fewest, most] = MOVES;
-		const red = playOut({ ...levelOf(k, fen, most), moveLimit: most, id: idOf(k, cycle) });
-		if (red === null) return `the hint does not mate within ${most} on walk ${cycle + 1}`;
-		if (red < fewest) return `the hint mates in ${red} on walk ${cycle + 1}, under ${fewest}`;
-		runs.push(red);
-	}
-	return runs;
+	const [fewest, most] = MOVES;
+	const red = playOut({ ...levelOf(k, fen, most), moveLimit: most });
+	if (red === null) return `the hint does not mate within ${most}`;
+	return red < fewest ? `the hint mates in ${red}, under ${fewest}` : red;
 }
 
 function levelOf(k: number, fen: string, minMoves: number): Level {
@@ -134,8 +126,8 @@ export function attemptEndgame(k: number, i: number): Level | null {
 	const placed = place(rng, pieces);
 	if (!placed) return null;
 	const fen = toFen(placed.position);
-	const runs = proof(fen, k);
-	return typeof runs === 'string' ? null : levelOf(k, fen, Math.max(...runs));
+	const moves = proof(fen, k);
+	return typeof moves === 'string' ? null : levelOf(k, fen, moves);
 }
 
 /** What is wrong with bank entry `k`; empty when its proof still holds. */
@@ -144,9 +136,9 @@ export function endgameProblems(level: Level, k: number): string[] {
 	const out: string[] = [];
 	if (JSON.stringify(level) !== JSON.stringify(expected))
 		out.push(`fields differ from the rule: ${JSON.stringify(expected)}`);
-	const runs = proof(level.fen, k);
-	if (typeof runs === 'string') out.push(runs);
-	else if (Math.max(...runs) !== level.minMoves)
-		out.push(`the hint needs ${runs.join('/')} moves, minMoves is ${level.minMoves}`);
+	const red = proof(level.fen, k);
+	if (typeof red === 'string') out.push(red);
+	else if (red !== level.minMoves)
+		out.push(`the hint needs ${red} moves, minMoves is ${level.minMoves}`);
 	return out.map((p) => `endgame ${k} (level ${level.id}): ${p}`);
 }
