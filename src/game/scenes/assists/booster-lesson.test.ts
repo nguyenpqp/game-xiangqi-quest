@@ -1,0 +1,150 @@
+import { defineGame, type LevelRound } from '@zp/nibble';
+import { fakeUi, runGame } from '@zp/nibble/testing';
+import { describe, expect, it } from 'vitest';
+import { GAME_SLUG, type Level, levelById } from '../../config';
+import { t } from '../../i18n';
+import {
+	markHintUsed,
+	playMove,
+	type RoundState,
+	stars,
+	startRound,
+} from '../../logic/round-state';
+import { parseMoveKey } from '../../logic/xiangqi';
+import { boosters, profile } from '../../persistence';
+import type { BoosterId } from './booster-info';
+import { BoosterLessons, type LessonBoard } from './booster-lesson';
+
+const game = defineGame({
+	gameSlug: GAME_SLUG,
+	strings: t,
+	ui: fakeUi(),
+	start: () => null,
+	save: profile,
+	boosters,
+});
+const BUTTON_X: Record<BoosterId, number> = { hint: 120, undo: 360, scan: 600 };
+const BOARD: LessonBoard = {
+	button: (id) => ({ x: BUTTON_X[id] - 44, y: 1100, width: 88, height: 88 }),
+	cell: (sq) => ({ x: (sq % 9) * 80, y: 300 + Math.floor(sq / 9) * 80, width: 80, height: 80 }),
+};
+/** The unlock grant in `boosters`: the trial must leave the player exactly this. */
+const GRANT = 3;
+const unlockAt = (id: BoosterId): number => boosters.items[id]?.unlockAt as number;
+const UNLOCK: Record<BoosterId, number> = {
+	hint: unlockAt('hint'),
+	undo: unlockAt('undo'),
+	scan: unlockAt('scan'),
+};
+
+async function boot(storage?: Record<string, string>) {
+	const run = await runGame(game, storage ? { storage } : {});
+	const begin = (id: number): LevelRound => run.ctx.begin({ level: id, play: () => undefined });
+	return { run, begin };
+}
+
+/** What the booster button does in the board scene: the kit's tap, the use, then the lesson hears of it. */
+const tapBooster = (
+	run: Awaited<ReturnType<typeof boot>>['run'],
+	lessons: BoosterLessons,
+	id: BoosterId,
+	use: () => void = () => undefined,
+) =>
+	run.ctx.boosters.tap(id, () => {
+		use();
+		lessons.used(id);
+	});
+
+describe('a booster lesson', () => {
+	for (const id of ['hint', 'undo', 'scan'] as const) {
+		it(`opens once at level ${UNLOCK[id]}, opens only ${id}'s button, and leaves the unlock grant after the trial`, async () => {
+			const { run, begin } = await boot();
+			const lessons = new BoosterLessons(run.ctx, begin(UNLOCK[id]), BOARD);
+			const taught = lessons.teach(id);
+			await run.settle();
+			const step = run.ui.open('tutorial')?.host.step;
+			expect(step?.holes()).toEqual([BOARD.button(id)]);
+			expect(step?.tip?.text).toBe(t(`lesson.booster.${id}`));
+			expect(run.ctx.boosters.state(id)).toEqual({ kind: 'owned', count: GRANT + 1 });
+
+			await tapBooster(run, lessons, id);
+			if (id === 'hint') {
+				const move = parseMoveKey(levelById(UNLOCK.hint)?.solution[0] as string);
+				lessons.hintFound(move);
+				await run.settle();
+				lessons.tapped(move.from);
+				await run.settle();
+				lessons.tapped(move.to);
+			}
+			await run.settle();
+			expect(run.ui.open('intro')?.host.title).toBe(t(`booster.${id}.name`));
+			run.ui.tap('intro', 'ok');
+			await taught;
+			expect(run.ctx.boosters.state(id)).toEqual({ kind: 'owned', count: GRANT });
+
+			const again = await boot(run.ports.stored());
+			await new BoosterLessons(again.run.ctx, again.begin(UNLOCK[id]), BOARD).teach(id);
+			expect(again.run.ui.open('tutorial')).toBeUndefined();
+			expect(again.run.ctx.boosters.state(id)).toEqual({ kind: 'owned', count: GRANT });
+		});
+	}
+
+	it('waits while the booster is locked, and opens at a later level for a player who jumped there', async () => {
+		const { run, begin } = await boot();
+		await new BoosterLessons(run.ctx, begin(UNLOCK.hint - 1), BOARD).teach('hint');
+		expect(run.ui.open('tutorial')).toBeUndefined();
+		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'locked', level: UNLOCK.hint });
+
+		void new BoosterLessons(run.ctx, begin(UNLOCK.scan), BOARD).teach('hint');
+		await run.settle();
+		expect(run.ui.open('tutorial')?.host.step?.holes()).toEqual([BOARD.button('hint')]);
+	});
+
+	it('plays the trial Hint at no star cost: the hinted level still clears with 3 stars', async () => {
+		const { run, begin } = await boot();
+		const level = levelById(UNLOCK.hint) as Level;
+		const lessons = new BoosterLessons(run.ctx, begin(UNLOCK.hint), BOARD);
+		void lessons.teach('hint');
+		await run.settle();
+		let state: RoundState = startRound(level);
+		// The board scene's Hint: it marks the round as hinted unless the lesson's trial runs.
+		const useHint = () => {
+			if (!lessons.isTrial('hint')) state = markHintUsed(state);
+		};
+		await tapBooster(run, lessons, 'hint', useHint);
+		for (const key of level.solution) state = playMove(state, parseMoveKey(key));
+		expect(stars(state)).toBe(3);
+
+		await tapBooster(run, lessons, 'hint', useHint);
+		expect(stars(state)).toBeLessThan(3);
+	});
+
+	it('on a level with a bait, makes the player play it, waits for black, then makes the player take it back', async () => {
+		const { run, begin } = await boot();
+		const bait = parseMoveKey('a1a2');
+		run.ctx.seen.mark('tutorial.booster.hint');
+		const lessons = new BoosterLessons(run.ctx, begin(UNLOCK.undo), BOARD, 'a1a2');
+		lessons.start();
+		await run.settle();
+		const holes = () => run.ui.open('tutorial')?.host.step?.holes();
+		expect(holes()).toEqual([BOARD.cell(bait.from)]);
+		lessons.tapped(bait.from);
+		await run.settle();
+		expect(holes()).toEqual([BOARD.cell(bait.to)]);
+		lessons.tapped(bait.to);
+		await run.settle();
+		// Black has not answered yet: Undo's step waits for the next red turn.
+		lessons.onRedTurn(false);
+		await run.settle();
+		expect(run.ui.open('tutorial')).toBeDefined();
+		expect(holes()).toBeUndefined();
+		lessons.onRedTurn(true);
+		await run.settle();
+		expect(holes()).toEqual([BOARD.button('undo')]);
+		await tapBooster(run, lessons, 'undo');
+		await run.settle();
+		run.ui.tap('intro', 'ok');
+		await run.settle();
+		expect(run.ctx.boosters.state('undo')).toEqual({ kind: 'owned', count: GRANT });
+	});
+});

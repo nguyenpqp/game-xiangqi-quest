@@ -15,22 +15,13 @@ export class Teach {
 	/** The square whose tap passes the open step. */
 	private waitFor: Square | null = null;
 
-	constructor(ctx: AssistContext, round: LevelRound, level: Level, top: number) {
-		void this.run(ctx, round, level, top);
-	}
-
 	tapped(sq: Square): void {
 		if (sq !== this.waitFor) return;
 		this.waitFor = null;
 		this.tutorial?.next();
 	}
 
-	private async run(
-		ctx: AssistContext,
-		round: LevelRound,
-		level: Level,
-		top: number,
-	): Promise<void> {
+	async run(ctx: AssistContext, round: LevelRound, level: Level, top: number): Promise<void> {
 		const stage = pieceStage(level.id);
 		if (stage.fromLevel === level.id && level.id > 1) {
 			await ctx.introduce({

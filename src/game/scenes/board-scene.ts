@@ -15,7 +15,7 @@ import {
 } from '../logic/round-state';
 import { inCheck, legalMoves, type Move, type Square, toFen } from '../logic/xiangqi';
 import type { Profile } from '../persistence';
-import { bakePieces, hud, playSfx, SFX } from '../view';
+import { bakePieces, hud, playSfx, RESTART_EVENT, SFX } from '../view';
 import { Assists } from './assists/assists';
 import type { AssistContext } from './assists/round-assists';
 import { drawBackground, drawBoard, drawCells, drawInfo, drawSelection } from './board-draw';
@@ -78,7 +78,8 @@ export class BoardScene extends Scene {
 		drawBackground(this);
 		const infoY = hud.layout().bottom + 30;
 		this.top = infoY + INFO_HEIGHT - 30;
-		this.movesText = drawInfo(this, this.level, infoY);
+		const info = drawInfo(this, this.level, infoY);
+		this.movesText = info.moves;
 		this.placeMarker = drawBoard(this, this.level, this.top);
 		this.pieces = new PieceLayer(this, this.top, stage);
 		this.pieces.draw(this.state.position);
@@ -107,8 +108,19 @@ export class BoardScene extends Scene {
 			restore: (state) => this.restore(state),
 			say: (tip) => this.tips?.say(tip),
 			lostOnMoves,
+			info: [info.goal, info.moves],
 		});
 		installDebugHook(this, () => this.describe());
+		this.game.events.on(RESTART_EVENT, this.restartLevel, this);
+		this.events.once('shutdown', () =>
+			this.game.events.off(RESTART_EVENT, this.restartLevel, this),
+		);
+	}
+
+	/** The HUD's restart key: a new round of this level, which `begin` records as a quit of this one. */
+	private restartLevel(): void {
+		if (this.over || this.animating || this.ctx.paused) return;
+		this.scene.restart({ level: this.level.id });
 	}
 
 	override update(_time: number, delta: number): void {

@@ -23,4 +23,6 @@ export interface Level {
 	solution: MoveKey[];
 	focus?: { files: [number, number]; ranks: [number, number] };
 	teach?: Kind;
+	/** A tempting red move the Undo tutorial makes the player play and take back. */
+	bait?: MoveKey;
 }

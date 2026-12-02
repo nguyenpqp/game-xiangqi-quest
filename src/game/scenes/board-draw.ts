@@ -80,10 +80,23 @@ function drawFocus(scene: Phaser.Scene, focus: NonNullable<Level['focus']>, top:
 	band(right, litTop, DESIGN_WIDTH - right, litBottom - litTop);
 }
 
-export function drawInfo(scene: Phaser.Scene, level: Level, y: number): Phaser.GameObjects.Text {
-	const goal = t(GOAL_TEXT[level.goal.type]);
-	makeText(scene, { x: DESIGN_WIDTH / 2, y, text: goal, size: 34, color: '#3b2614' });
-	return makeText(scene, { x: DESIGN_WIDTH / 2, y: y + 44, text: '', size: 30, color: '#a8321e' });
+/** The goal line and, under it, the moves counter the scene keeps current. */
+export function drawInfo(
+	scene: Phaser.Scene,
+	level: Level,
+	y: number,
+): { readonly goal: Phaser.GameObjects.Text; readonly moves: Phaser.GameObjects.Text } {
+	const text = t(GOAL_TEXT[level.goal.type]);
+	return {
+		goal: makeText(scene, { x: DESIGN_WIDTH / 2, y, text, size: 34, color: '#3b2614' }),
+		moves: makeText(scene, {
+			x: DESIGN_WIDTH / 2,
+			y: y + 44,
+			text: '',
+			size: 30,
+			color: '#a8321e',
+		}),
+	};
 }
 
 export function drawSelection(

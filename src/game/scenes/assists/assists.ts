@@ -15,9 +15,11 @@ import { type BotRun, stepFor } from '../../logic/bot';
 import { markHintUsed } from '../../logic/round-state';
 import type { Move, Square } from '../../logic/xiangqi';
 import { hud, playSfx, pointOf, SFX } from '../../view';
-import { destroy, drawArrow, drawDanger, drawScan, pulseRing } from './assist-draw';
+import { cellRect, destroy, drawArrow, drawDanger, drawScan, pulseRing } from './assist-draw';
+import { teachBasics } from './basics';
 import type { BoosterId } from './booster-info';
-import { boosterSlot } from './booster-slot';
+import { BoosterLessons } from './booster-lesson';
+import { boosterSlot, buttonRect } from './booster-slot';
 import {
 	type AssistContext,
 	type AssistHost,
@@ -35,7 +37,8 @@ export class Assists {
 	private readonly guide: Guidance;
 	readonly record: RoundRecord;
 	private readonly idle: IdleHintHandle | null;
-	private readonly teach: Teach;
+	private readonly teach = new Teach();
+	private readonly lessons: BoosterLessons;
 	private readonly hand: TutorialHand | null;
 	private pending: { run: BotRun; show: Show } | null = null;
 	private found: { move: Move; show: Show } | null = null;
@@ -65,18 +68,28 @@ export class Assists {
 		this.record = new RoundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
-		hud.layBottomRow([
-			this.button('hint', () => this.useHint()),
-			this.button('undo', () => this.useUndo()),
-			this.button('scan', () => this.useScan()),
-		]);
+		const buttons = {
+			hint: this.button('hint', () => this.useHint()),
+			undo: this.button('undo', () => this.useUndo()),
+			scan: this.button('scan', () => this.useScan()),
+		};
+		hud.layBottomRow(Object.values(buttons));
 		this.idle = armIdleHint(
 			round,
 			level,
 			() => this.find('ring'),
 			() => this.clearRing(),
 		);
-		this.teach = new Teach(ctx, round, level, top);
+		this.lessons = new BoosterLessons(
+			ctx,
+			round,
+			{ button: (id) => buttonRect(buttons[id]), cell: (sq) => cellRect(sq, top) },
+			level.bait,
+		);
+		if (level.id === 1)
+			this.lessons.queue(() => teachBasics(scene, round, host.state().position, top, host.info));
+		this.lessons.queue(() => this.teach.run(ctx, round, level, top));
+		this.lessons.start();
 		this.onRedTurn();
 	}
 
@@ -91,6 +104,7 @@ export class Assists {
 		if (show === 'arrow') {
 			playSfx(SFX.hint);
 			this.hintMarks = drawArrow(this.scene, move, this.top);
+			this.lessons.hintFound(move);
 			const first = this.host.state().history.length === 0;
 			if (this.guide === 'firstMove' && first) this.host.say({ key: 'assist.firstMove' });
 		} else if (show === 'ring') this.hintMarks = [pulseRing(this.scene, move.from, this.top)];
@@ -105,6 +119,7 @@ export class Assists {
 	/** Marks to draw with the selection of `sq`: its danger squares, and the guiding hand moved to the target. */
 	onSelect(sq: Square, targets: readonly Move[]): Phaser.GameObjects.GameObject[] {
 		this.teach.tapped(sq);
+		this.lessons.tapped(sq);
 		const hint = this.found?.move;
 		if (this.hand && hint?.from === sq) this.hand.loopTap(pointOf(hint.to, this.top));
 		const { position } = this.host.state();
@@ -115,11 +130,14 @@ export class Assists {
 
 	onMove(move: Move): void {
 		this.teach.tapped(move.to);
+		this.lessons.tapped(move.to);
 		this.clear();
 	}
 
 	onRedTurn(): void {
-		const first = this.host.state().history.length === 0;
+		const { history, undo } = this.host.state();
+		const first = history.length === 0;
+		this.lessons.onRedTurn(undo.length > 0);
 		if (this.guide === 'everyMove') this.find('hand');
 		else if (this.guide === 'firstMove' && first) this.find('arrow');
 	}
@@ -132,6 +150,7 @@ export class Assists {
 			searching: this.pending !== null,
 			scan: scan(position),
 			marks: { hint: this.hintMarks.length, scan: this.scanMarks.length },
+			lesson: this.lessons.describe(),
 		};
 	}
 
@@ -143,12 +162,13 @@ export class Assists {
 		const run = () => {
 			this.input();
 			use();
+			this.lessons.used(id);
 		};
 		return boosterSlot(this.scene, this.ctx, id, run, canUse);
 	}
 
 	private useHint(): void {
-		this.host.restore(markHintUsed(this.host.state()));
+		if (!this.lessons.isTrial('hint')) this.host.restore(markHintUsed(this.host.state()));
 		this.find('arrow');
 	}
 

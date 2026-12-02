@@ -1,0 +1,144 @@
+import type { DesignPoint, DesignRect, LevelRound, Tutorial } from '@zp/nibble';
+import { type Move, type MoveKey, parseMoveKey, type Square } from '../../logic/xiangqi';
+import { type BoosterId, boosterCard } from './booster-info';
+import type { AssistContext } from './round-assists';
+
+/** Where the lesson's holes go, in design px. */
+export interface LessonBoard {
+	button(id: BoosterId): DesignRect;
+	cell(sq: Square): DesignRect;
+}
+
+export const centre = (r: DesignRect): DesignPoint => ({
+	x: r.x + r.width / 2,
+	y: r.y + r.height / 2,
+});
+
+/**
+ * The forced Tutorial of a booster, once per player, at the first round where it is unlocked: one free use is
+ * granted, the fog leaves only the button open, and the player taps it for real. A Hint then makes the player play
+ * the arrow's move. Undo needs a move to take back: on a level with a `bait`, the lesson makes the player play it
+ * first and waits for black's answer; on any other, it waits for the player's first move. The booster's card closes
+ * the lesson. The free use keeps the count at the unlock grant, and a Hint used in it costs no star.
+ */
+export class BoosterLessons {
+	private readonly ctx: AssistContext;
+	private readonly round: LevelRound;
+	private readonly board: LessonBoard;
+	private readonly bait: Move | undefined;
+	private tutorial: Tutorial | null = null;
+	private trial: BoosterId | null = null;
+	private waitFor: Square | null = null;
+	private hinted: ((move: Move) => void) | null = null;
+	/** Resolves at the next red turn with a move to take back. */
+	private undoable: (() => void) | null = null;
+	/** The round's Tutorials in order, one open at a time. */
+	private chain: Promise<void> = Promise.resolve();
+	private undoQueued = false;
+
+	constructor(ctx: AssistContext, round: LevelRound, board: LessonBoard, bait?: MoveKey) {
+		this.ctx = ctx;
+		this.round = round;
+		this.board = board;
+		this.bait = bait === undefined ? undefined : parseMoveKey(bait);
+	}
+
+	/** Runs `lesson` once every Tutorial queued before it has ended. */
+	queue(lesson: () => Promise<void>): void {
+		this.chain = this.chain.then(lesson).catch((error: unknown) => console.error(error));
+	}
+
+	/** Queues the round's booster lessons: Undo's at once on a level with a bait, else at the first move to take back. */
+	start(): void {
+		this.queue(() => this.teach('hint'));
+		this.queue(() => this.teach('scan'));
+		if (this.bait) this.queueUndo();
+	}
+
+	/** Red is to move. */
+	onRedTurn(canUndo: boolean): void {
+		if (!canUndo) return;
+		this.undoable?.();
+		this.undoable = null;
+		this.queueUndo();
+	}
+
+	/** True while the lesson waits for the tap on `id`: that use is the free trial. */
+	isTrial(id: BoosterId): boolean {
+		return this.trial === id;
+	}
+
+	/** For `gameDebug.describe()`: the booster whose trial tap the lesson waits for, and the square it waits on. */
+	describe(): object {
+		return { trial: this.trial, waitFor: this.waitFor };
+	}
+
+	/** The booster's tap ran its use. */
+	used(id: BoosterId): void {
+		if (this.trial !== id) return;
+		this.trial = null;
+		this.tutorial?.next();
+	}
+
+	/** The Hint's search found its arrow. */
+	hintFound(move: Move): void {
+		this.hinted?.(move);
+		this.hinted = null;
+	}
+
+	/** A tap on a board square, or a move's target. */
+	tapped(sq: Square): void {
+		if (sq !== this.waitFor) return;
+		this.waitFor = null;
+		this.tutorial?.next();
+	}
+
+	async teach(id: BoosterId): Promise<void> {
+		if (this.ctx.boosters.state(id).kind === 'locked') return;
+		const bait = id === 'undo' ? this.bait : undefined;
+		this.tutorial = this.round.tutorial(`tutorial.booster.${id}`, {
+			steps: id === 'hint' || bait ? 3 : 1,
+			seenAt: 'start',
+			back: 'ignore',
+		});
+		if (!this.tutorial) return;
+		this.ctx.boosters.grant(id, 1, 'tutorial');
+		if (bait) {
+			const answered = new Promise<void>((resolve) => (this.undoable = resolve));
+			if (!(await this.play(bait))) return;
+			await answered;
+		}
+		const hinted = id === 'hint' ? new Promise<Move>((found) => (this.hinted = found)) : undefined;
+		this.trial = id;
+		const button = this.board.button(id);
+		const tapped = await this.tutorial.step({
+			holes: [button],
+			hand: { tap: centre(button) },
+			tip: `lesson.booster.${id}`,
+		});
+		this.trial = null;
+		if (tapped !== 'next') return;
+		if (hinted && !(await this.play(await hinted))) return;
+		await this.ctx.introduce(boosterCard(id, this.ctx.boosters.state(id)));
+	}
+
+	private queueUndo(): void {
+		if (this.undoQueued) return;
+		this.undoQueued = true;
+		this.queue(() => this.teach('undo'));
+	}
+
+	/** Two steps on `move`: tap its piece, then its target. False when the Tutorial ended first. */
+	private async play(move: Move): Promise<boolean> {
+		for (const [sq, tip] of [
+			[move.from, 'assist.tapPiece'],
+			[move.to, 'assist.tapTarget'],
+		] as const) {
+			this.waitFor = sq;
+			const cell = this.board.cell(sq);
+			const end = await this.tutorial?.step({ holes: [cell], hand: { tap: centre(cell) }, tip });
+			if (end !== 'next') return false;
+		}
+		return true;
+	}
+}

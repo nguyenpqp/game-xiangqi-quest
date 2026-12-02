@@ -1,4 +1,4 @@
-import type { BoosterTap } from '@zp/nibble';
+import type { BoosterTap, DesignRect } from '@zp/nibble';
 import { makeText } from '@zp/nibble/library/ui';
 import { boosterButton } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
@@ -67,4 +67,10 @@ export function boosterSlot(
 		.setInteractive({ useHandCursor: true })
 		.on('pointerup', showInfo);
 	return scene.add.container(0, 0, [button, name, key, hit]);
+}
+
+/** The kit button's square in a slot from `boosterSlot`, once the row placed it: a Tutorial's hole. */
+export function buttonRect(slot: Phaser.GameObjects.Container): DesignRect {
+	const half = BUTTON.size / 2;
+	return { x: slot.x - half, y: slot.y + BUTTON.y - half, width: BUTTON.size, height: BUTTON.size };
 }

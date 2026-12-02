@@ -124,3 +124,17 @@ describe('the idle hint', () => {
 		expect(shown).toEqual([5]);
 	});
 });
+
+describe('the restart key', () => {
+	it('starts the level again as a quit: no fail in the streak, no star, the boosters as they were', async () => {
+		const { run, begin } = await boot();
+		begin(5);
+		const hints = run.ctx.boosters.state('hint');
+		// The board scene's restart: `scene.restart` draws the level again, and its `create` calls `begin`.
+		begin(5);
+		expect(streakOf(run.ctx, level(5))).toBe(0);
+		expect(run.ctx.progress.stars(5)).toBe(0);
+		expect(run.ui.open('result')).toBeUndefined();
+		expect(run.ctx.boosters.state('hint')).toEqual(hints);
+	});
+});
