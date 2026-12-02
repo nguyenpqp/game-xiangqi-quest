@@ -14,7 +14,6 @@ import { type LevelRow, learnLevelOf, movesRange, rowOf } from '../curriculum';
 import type { Level } from '../level-types';
 import { endlessLevels, sagaLevels } from './index';
 
-const V2 = '[fails on the v2 bank until it is regenerated from the curriculum]';
 const PIECES: readonly Kind[] = [
 	'chariot',
 	'cannon',
@@ -49,7 +48,7 @@ const SLACK: Readonly<Record<LevelRow['role'], number>> = {
 };
 
 describe('each saga level against its curriculum row', () => {
-	it.fails(`needs the row's fewest moves, with the row's spare moves on top ${V2}`, () => {
+	it("needs the row's fewest moves, with the row's spare moves on top", () => {
 		for (const level of sagaLevels) {
 			const row = rowFor(level);
 			const [lo, hi] = movesRange(row);
@@ -60,7 +59,7 @@ describe('each saga level against its curriculum row', () => {
 		for (const level of endlessLevels) expect(level.moveLimit).toBe(level.minMoves + 1);
 	});
 
-	it.fails(`chases every piece on a boss before mate is taught, then asks for a real mate ${V2}`, () => {
+	it('chases every piece on a boss before mate is taught, then asks for a real mate', () => {
 		const bosses = sagaLevels
 			.filter((l) => l.kind === 'boss')
 			.map((l) => [l.id, l.goal.type, l.bot]);
@@ -73,7 +72,7 @@ describe('each saga level against its curriculum row', () => {
 		for (const level of puzzles) expect(level.bot).toBe('line');
 	});
 
-	it.fails(`asks for check or mate only once the rule is taught, and for mate on every Mate level ${V2}`, () => {
+	it('asks for check or mate only once the rule is taught, and for mate on every Mate level', () => {
 		const idsOf = (goal: Level['goal']['type']) =>
 			puzzles.filter((l) => l.goal.type === goal).map((l) => l.id);
 		expect(Math.min(...idsOf('check'))).toBeGreaterThanOrEqual(learnLevelOf('check.give'));
@@ -81,7 +80,7 @@ describe('each saga level against its curriculum row', () => {
 		expect(idsOf('mate')).toEqual(puzzles.filter((l) => l.id >= mate).map((l) => l.id));
 	});
 
-	it.fails(`lights a small corner on the first three levels: reach in 1, reach in 2, capture in 1 ${V2}`, () => {
+	it('lights a small corner on the first three levels: reach in 1, reach in 2, capture in 1', () => {
 		for (const level of sagaLevels) expect(!!level.focus, `level ${level.id}`).toBe(level.id <= 3);
 		expect(sagaLevels.slice(0, 3).map((l) => [l.goal.type, l.minMoves])).toEqual([
 			['reach', 1],
@@ -100,7 +99,7 @@ describe('each saga level against its curriculum row', () => {
 		}
 	});
 
-	it.fails(`sets teach on the first level of each piece chapter and nowhere else ${V2}`, () => {
+	it('sets teach on the first level of each piece chapter and nowhere else', () => {
 		const taught = sagaLevels.filter((l) => l.teach).map((l) => [l.id, l.teach]);
 		const openers = CHAPTERS.filter((c) => PIECES.includes(c.topic as Kind));
 		expect(taught).toEqual(openers.map((c) => [c.first, c.topic]));
@@ -108,7 +107,7 @@ describe('each saga level against its curriculum row', () => {
 	});
 
 	// Red moves only pieces the level's rules name, so a partner piece is always one the player has learned.
-	it.fails(`moves for red only the pieces its row's rules name, in the seven piece chapters ${V2}`, () => {
+	it("moves for red only the pieces its row's rules name, in the seven piece chapters", () => {
 		for (const topic of PIECES) {
 			const { first, last } = chapterOn(topic);
 			for (const level of puzzles.filter((l) => l.id >= first && l.id <= last)) {
@@ -120,7 +119,7 @@ describe('each saga level against its curriculum row', () => {
 	});
 
 	// The general's own rule: a piece alone between the generals cannot leave their file.
-	it.fails(`pins the target with the facing-Generals rule on the pin level ${V2}`, () => {
+	it('pins the target with the facing-Generals rule on the pin level', () => {
 		const pins = sagaLevels.filter((l) => {
 			const row = rowFor(l);
 			return row.role === 'combine' && row.theme === 'general.pin';

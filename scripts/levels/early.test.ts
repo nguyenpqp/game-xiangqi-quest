@@ -32,7 +32,7 @@ describe('levels before check is taught', () => {
 	});
 
 	// Combine and review levels have the longest lines and the most bot replies before check is taught.
-	it.fails('makes each combine and review level before check is taught win fastest with no check and meet no bot check [fails on the v2 bank until it is regenerated from the curriculum]', () => {
+	it('makes each combine and review level before check is taught win fastest with no check and meet no bot check', () => {
 		const rows = CURRICULUM.filter(
 			(r) => r.id < TAUGHT_AT && (r.role === 'combine' || r.role === 'review'),
 		);

@@ -32,8 +32,6 @@ export interface Level {
 	teach?: Kind;
 	/** A tempting red move the Undo tutorial makes the player play and take back. */
 	bait?: MoveKey;
-	/** The v2 bank's name for what the level teaches; nothing reads it, and the v3 bank drops it. */
-	lesson?: string;
 }
 
 /** The bot's Strength on an endgame; null on every other level. */

@@ -61,7 +61,7 @@ describe('pieceStage', () => {
 		for (const { first } of CHAPTERS) expect(pieceStage(first), `L${first}`).toBe(PICTURE_STAGE);
 	});
 
-	it.fails("opens every new piece's teach level on the largest picture [fails on the v2 bank until it is regenerated from the curriculum]", () => {
+	it("opens every new piece's teach level on the largest picture", () => {
 		for (const level of sagaLevels.filter((l) => l.teach)) {
 			expect(pieceStage(level.id), `L${level.id}`).toBe(PICTURE_STAGE);
 		}
