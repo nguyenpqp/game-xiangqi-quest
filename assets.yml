@@ -29,3 +29,4 @@ res/sfx/:
   source: ZPS AI (sfx /send, converted to mp3 128 kbps with the Windows Media Foundation encoder)
   license: Generated with ZPS AI; the portal states no separate license
 res/bgm/main.mp3: { source: ZPS AI (music /release_task), license: Generated with ZPS AI; the portal states no separate license }
+art/ui/hud-restart.png: { source: "Drawn by scripts/restart-art.py in the look of the kit HUD keys", license: Original to this game }
