@@ -90,7 +90,11 @@ export class BoardScene extends Scene {
 		this.showMovesLeft();
 		this.round = this.ctx.begin({
 			level: this.level.id,
-			play: (level) => this.scene.restart({ level }),
+			// Next goes through the map so the player sees the walk (and a boss scene) before the next level.
+			play: (level) =>
+				level === this.level.id
+					? this.scene.restart({ level })
+					: this.scene.start(SCENE_MAP, { playAfter: level }),
 			// Phaser keeps the map's last data when start gets none, so `{}` drops a `level` from the boot.
 			home: () => this.scene.start(SCENE_MAP, {}),
 			busy: () => this.busy(),

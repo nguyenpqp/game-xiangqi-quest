@@ -12,6 +12,8 @@ import { clampOffset, focusOffset, SEGMENT_COUNT, segmentSpan } from './map-layo
 import { MapMarker } from './map-walk';
 import { SCENE_BOARD, SCENE_MAP } from './scene-keys';
 
+const THEN_DELAY_MS = 400;
+
 /** Design px a finger must travel before a touch is a scroll and not a tap on a node. */
 const DRAG_SLOP = 10;
 /** Share of the scroll speed kept each frame after the finger lifts, and the speed below which it stops. */
@@ -32,6 +34,8 @@ export class MapScene extends Scene {
 	private downAt: number | null = null;
 	private dragged = false;
 	private phase: 'idle' | 'cutscene' | 'walking' = 'idle';
+	/** The level Next asked for: it starts once the walk ends. */
+	private playAfter: number | null = null;
 	private marker: MapMarker | null = null;
 	private cutscene: BossCutscene | null = null;
 	/** The next level the map showed last; kept across scene restarts, so a return after a win can walk. */
@@ -43,7 +47,8 @@ export class MapScene extends Scene {
 	}
 
 	/** Phaser reuses the scene on every return to the map, so every field is rebuilt here. */
-	create(data: { readonly level?: number } = {}): void {
+	create(data: { readonly level?: number; readonly playAfter?: number } = {}): void {
+		this.playAfter = data.playAfter ?? null;
 		if (data.level !== undefined) {
 			this.shownNext = this.ctx.progress.next;
 			this.scene.start(SCENE_BOARD, { level: data.level });
@@ -97,15 +102,13 @@ export class MapScene extends Scene {
 		const walk = () => {
 			this.cutscene = null;
 			if (plan.walkFrom === null) {
-				this.phase = 'idle';
+				this.idle();
 				return;
 			}
 			this.phase = 'walking';
 			void marker
 				.walk(this, plan.walkFrom, (u) => this.scrollTo(focusOffset(u)))
-				.then(() => {
-					this.phase = 'idle';
-				});
+				.then(() => this.idle());
 		};
 		if (plan.cutscene === null) {
 			walk();
@@ -116,6 +119,14 @@ export class MapScene extends Scene {
 		const back = focusOffset(start);
 		this.cutscene = new BossCutscene(this, plan.cutscene, back, (o) => this.scrollTo(o), walk);
 		this.scrollTo(this.offset);
+	}
+
+	private idle(): void {
+		this.phase = 'idle';
+		const level = this.playAfter;
+		if (level === null) return;
+		this.playAfter = null;
+		this.time.delayedCall(THEN_DELAY_MS, () => this.scene.start(SCENE_BOARD, { level }));
 	}
 
 	private press(p: Input.Pointer): void {
