@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Kind, Side } from '../logic/xiangqi';
-import { FACE_RADIUS, INK_BOXES, INK_HULLS, LAYER_SIZE } from './piece-art';
+import { sagaLevels } from './levels';
+import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
 import {
 	type LayerPlace,
+	PICTURE_STAGE,
 	PIECE_GAP,
 	PIECE_STAGES,
 	piecePlacement,
@@ -20,20 +22,14 @@ const KINDS: readonly Kind[] = [
 	'soldier',
 ];
 const CENTRE = LAYER_SIZE / 2;
-/** Ink this close to the face's edge reads as touching the rim. */
-const RIM_CLEARANCE = 2;
+const shareOf = (levelId: number) => pieceStage(levelId).iconShare;
 
-/** Where a layer's ink box lands on the piece texture. */
-function inkOnFace({ key, x, y, scale }: LayerPlace) {
+/** Where a layer's ink box lands on the piece texture, top to bottom. */
+function inkOnFace({ key, y, scale }: LayerPlace) {
 	const box = INK_BOXES[key.replace('pieces/', '')];
 	if (!box) throw new Error(`no measured box for ${key}`);
-	const [left, top, right, bottom] = box;
-	return {
-		left: x + scale * (left - CENTRE),
-		top: y + scale * (top - CENTRE),
-		right: x + scale * (right - CENTRE),
-		bottom: y + scale * (bottom - CENTRE),
-	};
+	const [, top, , bottom] = box;
+	return { top: y + scale * (top - CENTRE), bottom: y + scale * (bottom - CENTRE) };
 }
 
 /** The farthest point of a layer's ink outline from the face's centre. */
@@ -47,71 +43,73 @@ function farthestInk({ key, x, y, scale }: LayerPlace): number {
 	);
 }
 
-describe('PIECE_STAGES', () => {
-	it('never grows the icon or shrinks the character, so players move one way toward the real board', () => {
-		for (let i = 1; i < PIECE_STAGES.length; i++) {
-			const prev = PIECE_STAGES[i - 1];
-			const next = PIECE_STAGES[i];
-			expect(next?.iconScale).toBeLessThanOrEqual(prev?.iconScale ?? 0);
-			expect(next?.iconAlpha).toBeLessThanOrEqual(prev?.iconAlpha ?? 0);
-			expect(next?.charScale).toBeGreaterThanOrEqual(prev?.charScale ?? Infinity);
+describe('pieceStage', () => {
+	it('has four looks, from a 70/30 picture to the character alone', () => {
+		expect(PIECE_STAGES.map((s) => s.iconShare)).toEqual([0.7, 0.5, 0.3, 0]);
+	});
+
+	it('gives Show icons the largest picture', () => {
+		expect(PICTURE_STAGE).toBe(PIECE_STAGES[0]);
+		expect(PICTURE_STAGE.iconShare).toBe(Math.max(...PIECE_STAGES.map((s) => s.iconShare)));
+	});
+
+	it('opens every new piece on the largest picture, so the player meets it by its picture', () => {
+		for (const level of sagaLevels.filter((l) => l.teach)) {
+			expect(pieceStage(level.id), `L${level.id}`).toBe(PICTURE_STAGE);
 		}
 	});
 
-	it('ends on a character that dominates a small, faint illustration', () => {
-		const last = PIECE_STAGES.at(-1);
-		expect(last?.charScale).toBeGreaterThan(2.5 * (last?.iconScale ?? Infinity));
-		expect(last?.iconAlpha).toBeLessThan(0.5);
+	it('shrinks the picture every three levels after a teach level, down to the character alone', () => {
+		expect([1, 2, 3, 4, 6, 7, 9, 10].map(shareOf)).toEqual([0.7, 0.7, 0.7, 0.5, 0.5, 0.3, 0.3, 0]);
+		expect([11, 13, 14, 17, 20].map(shareOf)).toEqual([0.7, 0.7, 0.5, 0.3, 0]);
 	});
 
-	it('changes the look one level after each boss milestone', () => {
-		expect(PIECE_STAGES.map((s) => s.fromLevel)).toEqual([1, 11, 21, 31, 41]);
-		expect(pieceStage(10).fromLevel).toBe(1);
-		expect(pieceStage(11).fromLevel).toBe(11);
-		expect(pieceStage(40).fromLevel).toBe(31);
-	});
-
-	it('keeps the endless tail on the traditional pieces', () => {
-		expect(pieceStage(61)).toBe(PIECE_STAGES.at(-1));
-		expect(pieceStage(500)).toBe(PIECE_STAGES.at(-1));
+	it('ends the saga and the endless tail on the character alone', () => {
+		expect([60, 61, 500].map(shareOf)).toEqual([0, 0, 0]);
 	});
 });
 
 describe('piecePlacement', () => {
 	const cases = PIECE_STAGES.flatMap((stage) =>
 		SIDES.flatMap((side) =>
-			KINDS.map((kind) => ({ stage, side, kind, at: piecePlacement(stage, side, kind) })),
+			KINDS.map((kind) => ({
+				name: `${stage.iconShare} ${side} ${kind}`,
+				stage,
+				at: piecePlacement(stage, side, kind),
+			})),
 		),
 	);
 
-	it('keeps a visible gap between the illustration above and the character below, so the ink never touches', () => {
-		for (const { stage, side, kind, at } of cases) {
+	it('draws no illustration on the character-only look', () => {
+		for (const { name, stage, at } of cases) {
+			expect(at.icon === null, `${name}`).toBe(stage.iconShare === 0);
+		}
+	});
+
+	it("splits each piece's ink height between illustration and character within 5 points of its look", () => {
+		for (const { name, stage, at } of cases) {
+			if (!at.icon) continue;
 			const icon = inkOnFace(at.icon);
 			const char = inkOnFace(at.char);
-			expect(char.top - icon.bottom, `L${stage.fromLevel} ${side} ${kind}`).toBeGreaterThanOrEqual(
-				PIECE_GAP - 1e-9,
-			);
+			const iconH = icon.bottom - icon.top;
+			const split = iconH / (iconH + char.bottom - char.top);
+			expect(Math.abs(split - stage.iconShare), `${name}`).toBeLessThanOrEqual(0.05);
 		}
 	});
 
-	it('keeps both inks on the paper face, clear of the rim', () => {
-		for (const { stage, side, kind, at } of cases) {
-			for (const layer of [at.icon, at.char]) {
-				expect(
-					farthestInk(layer),
-					`L${stage.fromLevel} ${side} ${kind} ${layer.key}`,
-				).toBeLessThanOrEqual(FACE_RADIUS - RIM_CLEARANCE);
-			}
+	it('keeps a gap between the illustration above and the character below, so the ink never touches', () => {
+		for (const { name, at } of cases) {
+			if (!at.icon) continue;
+			const gap = inkOnFace(at.char).top - inkOnFace(at.icon).bottom;
+			expect(gap, `${name}`).toBeGreaterThanOrEqual(PIECE_GAP - 1e-9);
 		}
 	});
 
-	it('lines the characters of a stage up on one row', () => {
-		for (const stage of PIECE_STAGES) {
-			const mids = cases
-				.filter((c) => c.stage === stage)
-				.map((c) => inkOnFace(c.at.char))
-				.map((b) => (b.top + b.bottom) / 2);
-			expect(Math.max(...mids) - Math.min(...mids)).toBeLessThan(1e-9);
+	it('fills the face up to the gold ring and never covers it', () => {
+		for (const { name, at } of cases) {
+			const reach = Math.max(...[at.icon, at.char].flatMap((l) => (l ? [farthestInk(l)] : [])));
+			expect(reach, `${name}`).toBeLessThanOrEqual(RING_RADIUS + 1e-6);
+			expect(reach, `${name}`).toBeGreaterThan(RING_RADIUS - 0.01);
 		}
 	});
 });

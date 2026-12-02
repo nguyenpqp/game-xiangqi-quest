@@ -3,8 +3,8 @@
 /** The side of every layer image, in px. */
 export const LAYER_SIZE = 128;
 
-/** The shortest distance from a disc's centre to the edge of its paper face, over both discs. */
-export const FACE_RADIUS = 48;
+/** The shortest distance from a disc's centre to the inner edge of its gold ring, over both discs: ink may reach it. */
+export const RING_RADIUS = 48.5;
 
 /** The [left, top, right, bottom) box of the pixels with alpha >= 1 in each icon and char layer. */
 export const INK_BOXES: Readonly<Record<string, readonly [number, number, number, number]>> = {

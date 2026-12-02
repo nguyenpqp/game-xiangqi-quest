@@ -262,7 +262,7 @@ export class BoardScene extends Scene {
 			goal: this.state.goal,
 			movesLeft: this.state.movesLeft,
 			selection: this.selected,
-			pieceStage: this.pieces?.shown.fromLevel,
+			pieceStage: this.pieces?.shown.iconShare,
 			targets: this.targets.map((m) => m.to),
 			busy: this.busy(),
 			over: this.over,

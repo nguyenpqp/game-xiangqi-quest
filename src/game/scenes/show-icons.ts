@@ -1,15 +1,12 @@
 import { makeText } from '@zp/nibble/library/ui';
 import { Core, type GameObjects, type Input, type Scene, Scenes } from 'phaser';
-import { DESIGN_WIDTH, PIECE_STAGES, type PieceStage } from '../config';
+import { DESIGN_WIDTH, PICTURE_STAGE, type PieceStage, pieceStage } from '../config';
 import { t } from '../i18n';
 import { BOARD_HEIGHT, bakePieces, pieceFrame } from '../view';
 import type { PieceLayer } from './board-pieces';
 
-/** The first level whose pieces hide enough of the illustration to need the button. */
-const SHOW_ICONS_FROM = 21;
 /** From the board's bottom edge to the button's centre. */
 const GAP = 50;
-const PICTURE_STAGE = PIECE_STAGES[0] as PieceStage;
 const SIZE = { w: 260, h: 76, token: 60, radius: 38 } as const;
 const PAPER = 0xf6e3bd;
 const WOOD = 0x7a4a24;
@@ -34,7 +31,7 @@ export class ShowIcons {
 		top: number,
 		ctx: { readonly paused: boolean },
 	): ShowIcons | null {
-		if (levelId < SHOW_ICONS_FROM) return null;
+		if (pieceStage(levelId) === PICTURE_STAGE) return null;
 		const at = { x: DESIGN_WIDTH / 2, y: top + BOARD_HEIGHT + GAP };
 		return new ShowIcons(scene, pieces, at, ctx);
 	}

@@ -20,7 +20,7 @@ const KINDS: readonly Kind[] = [
 
 /** The texture key of a piece's face at `stage`, once `bakePieces` ran for that stage. */
 export function pieceFrame(piece: Piece, stage: PieceStage): string {
-	return `piece/${stage.fromLevel}/${piece.side}-${piece.kind}`;
+	return `piece/${stage.iconShare}/${piece.side}-${piece.kind}`;
 }
 
 /** Composes the disc, icon and character layers of `stage` into one texture per side and kind; a stage bakes once. */
@@ -36,13 +36,14 @@ export function bakePieces(scene: Scene, stage: PieceStage): void {
 			if (!texture) continue;
 			const place = piecePlacement(stage, side, kind);
 			texture.stamp(`pieces/disc-${side}`, undefined, CENTRE, CENTRE);
-			icon
-				.setTexture(place.icon.key)
-				.setPosition(place.icon.x, place.icon.y)
-				.setScale(place.icon.scale)
-				.setAlpha(stage.iconAlpha)
-				.setTint(ICON_INK[side]);
-			texture.draw(icon);
+			if (place.icon) {
+				icon
+					.setTexture(place.icon.key)
+					.setPosition(place.icon.x, place.icon.y)
+					.setScale(place.icon.scale)
+					.setTint(ICON_INK[side]);
+				texture.draw(icon);
+			}
 			texture.stamp(place.char.key, undefined, place.char.x, place.char.y, {
 				scale: place.char.scale,
 			});

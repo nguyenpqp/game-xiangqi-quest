@@ -9,8 +9,8 @@ const ART = 'art/pieces';
 const OUT = 'src/game/config/piece-art.ts';
 /** A pixel with any alpha counts as ink. */
 const INK_ALPHA = 1;
-/** A face pixel differs from the face's centre colour by less than this sum of RGB steps. */
-const FACE_TOLERANCE = 60;
+/** A gold ring pixel differs from the paper face's centre colour by at least this sum of RGB steps. */
+const RING_TOLERANCE = 120;
 
 interface Rgba {
 	readonly width: number;
@@ -113,8 +113,8 @@ function inkHull({ width, height, data }: Rgba): Point[] {
 	return [...chain(points), ...chain([...points].reverse())];
 }
 
-/** The shortest distance from the disc's centre to a pixel unlike the centre, over 64 rays in half-px steps. */
-function faceRadius({ width, height, data }: Rgba): number {
+/** The shortest distance from the disc's centre to a pixel of its gold ring, over 64 rays in half-px steps. */
+function ringRadius({ width, height, data }: Rgba): number {
 	const cx = width / 2;
 	const cy = height / 2;
 	const rgb = (x: number, y: number) =>
@@ -125,7 +125,7 @@ function faceRadius({ width, height, data }: Rgba): number {
 		const angle = (k / 64) * 2 * Math.PI;
 		for (let r = 0; r < width / 2; r += 0.5) {
 			const p = rgb(Math.round(cx + r * Math.cos(angle)), Math.round(cy + r * Math.sin(angle)));
-			if (p.reduce((sum, v, i) => sum + Math.abs(v - (centre[i] as number)), 0) >= FACE_TOLERANCE) {
+			if (p.reduce((sum, v, i) => sum + Math.abs(v - (centre[i] as number)), 0) >= RING_TOLERANCE) {
 				shortest = Math.min(shortest, r);
 				break;
 			}
@@ -145,8 +145,8 @@ const hulls = layers.map((f) => {
 	const corners = inkHull(readPng(`${ART}/${f}`)).map(([x, y]) => `\t\t[${x}, ${y}],`);
 	return `\t'${f.slice(0, -4)}': [\n${corners.join('\n')}\n\t],`;
 });
-const face = Math.min(
-	...files.filter((f) => f.startsWith('disc-')).map((f) => faceRadius(readPng(`${ART}/${f}`))),
+const ring = Math.min(
+	...files.filter((f) => f.startsWith('disc-')).map((f) => ringRadius(readPng(`${ART}/${f}`))),
 );
 
 writeFileSync(
@@ -156,8 +156,8 @@ writeFileSync(
 /** The side of every layer image, in px. */
 export const LAYER_SIZE = 128;
 
-/** The shortest distance from a disc's centre to the edge of its paper face, over both discs. */
-export const FACE_RADIUS = ${face};
+/** The shortest distance from a disc's centre to the inner edge of its gold ring, over both discs: ink may reach it. */
+export const RING_RADIUS = ${ring};
 
 /** The [left, top, right, bottom) box of the pixels with alpha >= ${INK_ALPHA} in each icon and char layer. */
 export const INK_BOXES: Readonly<Record<string, readonly [number, number, number, number]>> = {

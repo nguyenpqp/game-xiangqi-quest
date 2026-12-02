@@ -55,14 +55,9 @@ export const t = defineStrings({
 			'炮 / 砲 = Cannon: moves like a Chariot, captures by a jump over one piece',
 		'intro.soldier.title': 'Soldier',
 		'intro.soldier.text': '兵 / 卒 = Soldier: one step forward; past the river, also sideways',
-		'intro.stage.title': 'New piece faces',
-		'intro.stage.11.text':
-			'The characters on the pieces are bigger now. The pictures are still there to help.',
-		'intro.stage.21.text':
-			'The pictures fade as the characters grow. Hold Show icons under the board to see the pictures again.',
-		'intro.stage.31.text':
-			'The character now fills the middle of each piece. Only a faint picture stays behind it.',
-		'intro.stage.41.text': 'These are real Xiangqi pieces. Read each piece by its character.',
+		'intro.pictures.title': 'Smaller pictures',
+		'intro.pictures.text':
+			'The pictures on the pieces get smaller as you learn each piece. Hold Show icons under the board to see them big again.',
 		'cutscene.cleared': 'Boss defeated!',
 		'cutscene.next': 'Next on the path',
 		'cutscene.army': 'Four new pieces join the fight. You meet them one by one.',
@@ -134,12 +129,9 @@ export const t = defineStrings({
 		'intro.cannon.text': '炮 / 砲 = Pháo: đi như Xe, ăn quân bằng cách nhảy qua một quân',
 		'intro.soldier.title': 'Tốt',
 		'intro.soldier.text': '兵 / 卒 = Tốt: đi một ô về trước; qua sông thì đi được cả ngang',
-		'intro.stage.title': 'Mặt quân cờ mới',
-		'intro.stage.11.text': 'Chữ trên quân cờ giờ đã to hơn. Hình ảnh vẫn còn đó để giúp bạn.',
-		'intro.stage.21.text':
-			'Hình ảnh mờ dần khi chữ lớn lên. Giữ nút Hiện hình dưới bàn cờ để xem lại hình.',
-		'intro.stage.31.text': 'Chữ giờ đã chiếm giữa mỗi quân cờ. Chỉ còn một hình mờ phía sau.',
-		'intro.stage.41.text': 'Đây là những quân cờ tướng thật. Hãy đọc từng quân theo chữ của nó.',
+		'intro.pictures.title': 'Hình nhỏ hơn',
+		'intro.pictures.text':
+			'Hình trên quân cờ nhỏ dần khi bạn học từng quân. Giữ nút Hiện hình dưới bàn cờ để xem hình to lại.',
 		'cutscene.cleared': 'Đã hạ Boss!',
 		'cutscene.next': 'Chặng tiếp theo',
 		'cutscene.army': 'Bốn quân mới sẽ vào trận. Bạn sẽ gặp từng quân một.',

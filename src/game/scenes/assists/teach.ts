@@ -1,12 +1,12 @@
 import type { LevelRound, Tutorial } from '@zp/nibble';
-import { type Level, pieceStage } from '../../config';
+import { type Level, PICTURE_STAGE, pieceStage } from '../../config';
 import { parseMoveKey, type Square } from '../../logic/xiangqi';
 import { pieceFrame, pointOf } from '../../view';
 import { cellRect } from './assist-draw';
 import type { AssistContext } from './round-assists';
 
 /**
- * The first level of a piece stage after the first shows an Intro card: the pieces now show more of their character.
+ * The first level whose pieces show a smaller picture shows an Intro card that points to Show icons.
  * The first level of a piece kind shows an Intro card that names both characters and the kind, then a Tutorial whose
  * hand taps the piece and then its target (the solution's first move). Each shows once per player.
  */
@@ -23,11 +23,11 @@ export class Teach {
 
 	async run(ctx: AssistContext, round: LevelRound, level: Level, top: number): Promise<void> {
 		const stage = pieceStage(level.id);
-		if (stage.fromLevel === level.id && level.id > 1) {
+		if (stage !== PICTURE_STAGE) {
 			await ctx.introduce({
-				id: `intro.stage.${level.id}`,
-				title: 'intro.stage.title',
-				text: `intro.stage.${level.id}.text`,
+				id: 'intro.pictures',
+				title: 'intro.pictures.title',
+				text: 'intro.pictures.text',
 				art: pieceFrame({ side: 'red', kind: 'general' }, stage),
 			});
 		}
