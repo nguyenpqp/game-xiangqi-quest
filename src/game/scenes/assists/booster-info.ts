@@ -9,7 +9,7 @@ export function boosterCard(id: BoosterId, state: BoosterState): IntroCard {
 	const info = `booster.${id}.info` as const;
 	const lockedAt = state.kind === 'locked' ? state.level : undefined;
 	return {
-		id: `booster.${id}.info`,
+		id: info,
 		title: `booster.${id}.name`,
 		text:
 			lockedAt === undefined
