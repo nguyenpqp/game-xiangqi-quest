@@ -49,3 +49,7 @@ This repo is one game for Nibble Verse, ZPS's no-ads casual games portal. It run
 
 Packages come from `npm.zingplay.dev` (`.npmrc`): `nibi` on npmjs.org is an unrelated package.
 <!-- END:nibble -->
+
+## This game
+
+Read [docs/SPEC.md](docs/SPEC.md) before any change: it holds every design decision the user settled, the status of each part, and how we work on this repo. Update it in the same commit when a decision changes.
