@@ -1,6 +1,6 @@
 import type { Topic } from '../../src/game/config/index.ts';
 import { type Kind, type Square, square } from '../../src/game/logic/xiangqi/index.ts';
-import { BLACK_HALF, type Placement, RED_HALF, rect } from './board.ts';
+import { BLACK_HALF, homeOf, type Placement, RED_HALF, rect } from './board.ts';
 import { type Draft, generals, type Layout, type Lessoned, near, piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
@@ -122,15 +122,15 @@ const BOSSES: Record<Topic, BossSpec> = {
 	soldier: {
 		goal: 'captureAll',
 		red: ['soldier', 'soldier', 'chariot'],
-		black: ['soldier', 'horse'],
+		black: ['soldier', 'elephant'],
 		blackArea: BLACK_HALF,
 		uses: ['soldier'],
 	},
 	elephant: {
 		goal: 'captureAll',
 		red: ['elephant', 'chariot'],
-		black: ['soldier', 'horse'],
-		blackArea: RED_HALF,
+		black: ['soldier', 'soldier'],
+		blackArea: homeOf('red', 'elephant'),
 	},
 	advisor: {
 		goal: 'captureAll',
@@ -154,6 +154,9 @@ const BOSSES: Record<Topic, BossSpec> = {
 	},
 };
 
+/** A red piece of `kind` may stand past the river. */
+const crosses = (kind: Kind): boolean => homeOf('red', kind).some((s) => BLACK_HALF.includes(s));
+
 export function bossRecipe(topic: Topic): Lessoned {
 	const spec = BOSSES[topic];
 	return {
@@ -162,7 +165,7 @@ export function bossRecipe(topic: Topic): Lessoned {
 		layout: (rng) => ({
 			pieces: [
 				...generals(),
-				...spec.red.map((k) => piece('red', k, rng.int(2) ? BLACK_HALF : undefined)),
+				...spec.red.map((k) => piece('red', k, rng.int(2) && crosses(k) ? BLACK_HALF : undefined)),
 				...spec.black.map((k) => piece('black', k, spec.blackArea)),
 			],
 		}),

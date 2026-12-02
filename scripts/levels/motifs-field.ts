@@ -5,10 +5,10 @@ import { ANY, INVADERS, kindOn } from './motifs.ts';
 import { near, piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
-/** A Soldier short of the river with the target right in front of it. */
-export function soldierFront(rng: Rng): Motif | null {
+/** A Soldier short of the river with the target `ahead` points straight in front of it. */
+export function soldierFront(rng: Rng, ahead = 1): Motif | null {
 	const s = rng.pick(homeOf('red', 'soldier').filter((sq) => rankOf(sq) >= 5));
-	const t = s - 9;
+	const t = s - 9 * ahead;
 	const tk = kindOn(rng, 'black', ANY, t);
 	return tk ? { pieces: [piece('black', tk, [t]), piece('red', 'soldier', [s])], t } : null;
 }

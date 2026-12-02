@@ -80,16 +80,17 @@ export const EARLY_PROOFS: Partial<Record<Theme, Proof>> = {
 		);
 		return stuck && screenSide(l) !== null;
 	},
-	// One of two screens, a red one, steps off the line, then the same Cannon takes.
+	// A Cannon takes over one screen, after a red piece stepped off that line while it held two.
 	'cannon.moveScreen': (l) => {
 		const plies = redPlies(l);
 		const last = plies.at(-1);
-		if (!last?.captured) return false;
-		const t = targetOf(l);
-		return cannonsBehind(l, 2).some(
-			(c) =>
-				plies.some((p) => legOn(c, t, p.move.from) && !legOn(c, t, p.move.to)) &&
-				last.move.from === c,
+		if (last?.piece.kind !== 'cannon' || !last.captured) return false;
+		const [c, t] = [last.move.from, last.move.to];
+		return plies.some(
+			(p) =>
+				legOn(c, t, p.move.from) &&
+				!legOn(c, t, p.move.to) &&
+				piecesBetween(p.before.board, c, t)?.length === 2,
 		);
 	},
 	// A Cannon takes over a red screen that stepped onto an empty point during the solution.

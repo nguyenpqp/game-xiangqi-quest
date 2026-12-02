@@ -33,7 +33,7 @@ export function lineOf(rng: Rng, count: number, gap: number): Square[] {
 	}
 }
 
-const targetStuck = ({ position, goal }: Start): boolean =>
+export const targetStuck = ({ position, goal }: Start): boolean =>
 	goal.type === 'capture' && legalMoves({ ...position, turn: 'black' }, goal.square).length === 0;
 
 const targetKinds = (d: Drill): readonly Kind[] => d.target?.kinds ?? (d.stuck ? STUCK : TARGETS);
@@ -77,7 +77,13 @@ export function drill(d: Drill): Lessoned {
 		);
 		const [redWalls, blackWalls] = d.walls ?? [0, 0];
 		const nextToTarget = d.stuck ? near(motif.t, 1) : undefined;
-		for (let i = 0; i < blackWalls; i++) pieces.push(piece('black', rng.pick(WALLS), nextToTarget));
+		// Only the kinds that may stand next to the target, or a stuck target's walls find no point.
+		const blackWallKinds = nextToTarget
+			? WALLS.filter((k) => homeOf('black', k).some((sq) => nextToTarget.includes(sq)))
+			: WALLS;
+		if (blackWalls && !blackWallKinds.length) return null;
+		for (let i = 0; i < blackWalls; i++)
+			pieces.push(piece('black', rng.pick(blackWallKinds), nextToTarget));
 		for (let i = 0; i < redWalls; i++) pieces.push(piece('red', rng.pick(WALLS)));
 		const guards = d.guardKinds ?? GUARDS;
 		for (let i = 0; i < (d.guards ?? 0); i++) pieces.push(piece('black', rng.pick(guards)));

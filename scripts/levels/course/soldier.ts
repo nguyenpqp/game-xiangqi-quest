@@ -1,7 +1,7 @@
-import type { Kind } from '../../../src/game/logic/xiangqi/index.ts';
+import type { Kind, Square } from '../../../src/game/logic/xiangqi/index.ts';
 import { drill } from '../beginner.ts';
 import { BLACK_HALF, rect } from '../board.ts';
-import { beside } from '../drills.ts';
+import { around, beside } from '../drills.ts';
 import { soldierBehind, soldierFront } from '../motifs-field.ts';
 import { type Course, near } from '../recipe.ts';
 
@@ -9,21 +9,17 @@ import { type Course, near } from '../recipe.ts';
 const acrossRiver = { kinds: ['soldier', 'horse', 'cannon'] as Kind[], area: BLACK_HALF };
 const PALACE = rect(3, 5, 0, 2);
 
-const forward = drill({ goal: 'capture', mover: 'soldier', walls: [0, 1], motif: soldierFront });
-const sideways = drill({
-	goal: 'capture',
-	mover: 'soldier',
-	walls: [1, 1],
-	target: acrossRiver,
-	from: beside,
-});
+const forward = (ahead: number) =>
+	drill({ goal: 'capture', mover: 'soldier', walls: [0, 1], motif: (r) => soldierFront(r, ahead) });
+const sideways = (from: (t: Square) => readonly Square[]) =>
+	drill({ goal: 'capture', mover: 'soldier', walls: [1, 1], target: acrossRiver, from });
 const noBack = drill({ goal: 'capture', mover: 'soldier', walls: [1, 1], motif: soldierBehind });
 
 export const SOLDIER: Course = {
-	'learn:soldier.forward': forward,
-	'familiar:soldier.forward': forward,
-	'learn:soldier.sideways': sideways,
-	'familiar:soldier.sideways': sideways,
+	'learn:soldier.forward': forward(1),
+	'familiar:soldier.forward': forward(2),
+	'learn:soldier.sideways': sideways(beside),
+	'familiar:soldier.sideways': sideways(around(2)),
 	'learn:soldier.noBack': noBack,
 	'familiar:soldier.noBack': noBack,
 	'soldier.press': drill({
