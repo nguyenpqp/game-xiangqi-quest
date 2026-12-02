@@ -52,8 +52,8 @@ describe('the endgame names the bot level the player faces', () => {
 
 	it('shows the level above the board and on the card, and leaves a puzzle as it was', () => {
 		setLangOverride('en');
-		expect(infoLabel(endgame)).toBe(`Checkmate the bot · Level ${endgame.bot}/5`);
-		expect(cardTopic(endgame)).toBe(`Endgame vs the bot · Level ${endgame.bot} of 5`);
+		expect(infoLabel(endgame)).toBe(`Checkmate the bot · Difficulty ${endgame.bot}/5`);
+		expect(cardTopic(endgame)).toBe(`Endgame vs the bot · Difficulty ${endgame.bot} of 5`);
 		expect(infoLabel(puzzle)).toBe('Checkmate the black General');
 		expect(cardTopic(puzzle)).toBeNull();
 	});
