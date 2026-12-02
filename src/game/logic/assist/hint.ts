@@ -1,5 +1,5 @@
-import { endgameStrength } from '../../config';
-import { type BotRun, endgameBot, endgameSeed } from '../bot';
+import { endgameStrength, matchStrength, versusBot } from '../../config';
+import { type BotRun, endgameBot, endgameSeed, matchBot } from '../bot';
 import { playMove, type RoundState, verdict } from '../round-state';
 import {
 	applyMove,
@@ -29,12 +29,14 @@ function solutionMove({ level, history, position }: RoundState): Move | null {
  * The move to hint at, red to move, found a few nodes per `step` as the bot's move is: the solution's next move on the
  * line; off it, a move that meets the goal within `HINT_DEPTH` red moves against every reply, found by a bounded
  * search; failing that, the first safe capture, else the first safe move. An endgame has no solution to follow: its
- * hint is the strongest endgame bot's move for red, the engine its bank was proven with.
+ * hint is the strongest endgame bot's move for red, the engine its bank was proven with; a full game's, the strongest
+ * full-game bot's move.
  */
 export function startHint(state: RoundState): BotRun {
 	const { level, position, history } = state;
 	if (endgameStrength(level))
 		return endgameBot(position, 5, endgameSeed(level.fen, history.length));
+	if (matchStrength(level)) return matchBot(position, 5, state.seed + history.length);
 	const onLine = solutionMove(state);
 	if (onLine) return { nodes: 0, step: () => onLine };
 	const search = winning(state);
@@ -64,11 +66,12 @@ export type Track = 'win' | 'noWin' | 'unknown';
 
 /**
  * Whether red, to move, can still force the goal within the moves left against every reply, found a few nodes per
- * `step`. A round still on the solution line is `win` at once. An endgame is `unknown`: its bot is no perfect
- * defender, so a proof against every reply would call lost a round the player can still win.
+ * `step`. A round still on the solution line is `win` at once. A round vs the bot is `unknown`: its bot is no perfect
+ * defender, so a proof against every reply would call lost a round the player can still win, and on a full board
+ * the proof never fits the budget.
  */
 export function startTrackCheck(state: RoundState): { step(maxNodes: number): Track | null } {
-	if (endgameStrength(state.level)) return { step: () => 'unknown' };
+	if (versusBot(state.level)) return { step: () => 'unknown' };
 	if (solutionMove(state)) return { step: () => 'win' };
 	if (state.movesLeft > TRACK_MAX_MOVES) return { step: () => 'unknown' };
 	const search = firstWin(state, state.movesLeft);

@@ -5,6 +5,7 @@ import type { GameObjects, Scene } from 'phaser';
 import { t } from '../i18n';
 import { bakeTexture } from './ambience-textures';
 import { PAPER, PAPER_INK, RED } from './map-paper';
+import { matchIcon, pulse } from './match-button';
 import { PLATE_RADIUS, plateButton } from './plate-button';
 
 /** Gap from the safe area's edge to the Home and Settings buttons. */
@@ -12,8 +13,10 @@ const EDGE = 16;
 const DEPTH_BUTTONS = 10;
 /** The kit HUD's button size, so the map's Home and Settings match the board's. */
 const BUTTON_SIZE = 72;
-/** Room under a first-row button for the Rulebook button's label. */
+/** Room under a first-row button for the label of a second-row button. */
 const BOOK_GAP = 40;
+/** "Play the bot" is centred on a right-edge button: its label must stay inside the safe area. */
+const MATCH_LABEL_WIDTH = 2 * EDGE + BUTTON_SIZE - 8;
 const BOOK_INK = 0x6b3f1f;
 const BOOK = { key: 'map/rulebook', width: 64, height: 52 } as const;
 
@@ -23,6 +26,12 @@ export interface Pinned {
 	readonly object: GameObjects.Container;
 	readonly side: 'left' | 'right';
 	readonly row: 0 | 1;
+}
+
+/** "Play the bot", once open: it pulses until its first tap. */
+export interface MatchButton {
+	readonly pulse: boolean;
+	run(): void;
 }
 
 /** An open book in red covers: the Rulebook's icon. */
@@ -44,15 +53,40 @@ function bookTexture(scene: Scene): string {
 	});
 }
 
+/** A smaller round button with its label under it, for the second row. */
+function labelled(
+	scene: Scene,
+	o: {
+		name: string;
+		texture: string;
+		text: string;
+		labelWidth: number;
+		blocked: () => boolean;
+		run: () => void;
+	},
+): GameObjects.Container {
+	const button = plateButton(scene, { ...o, size: BUTTON_SIZE * 0.8 });
+	const label = makeText(scene, {
+		y: PLATE_RADIUS + 14,
+		text: o.text,
+		size: 22,
+		color: '#fff4dc',
+		outline: { color: PAPER_INK, px: 3 },
+		maxWidth: o.labelWidth,
+	});
+	return button.add(label);
+}
+
 /**
- * The kit draws no HUD here, so the map draws the Home and Settings the Console allows, in the kit's HUD art, and the
- * Rulebook button under Home.
+ * The kit draws no HUD here, so the map draws the Home and Settings the Console allows, in the kit's HUD art, the
+ * Rulebook button under Home and, once open, "Play the bot" under Settings.
  */
 export function drawButtons(
 	scene: Scene,
 	ctx: ButtonContext,
 	dragged: () => boolean,
 	openRulebook: () => void,
+	match: MatchButton | null,
 ): Pinned[] {
 	const { buttons } = ctx;
 	const make = (
@@ -71,20 +105,13 @@ export function drawButtons(
 		side,
 		row: 0,
 	});
-	const book = plateButton(scene, {
+	const book = labelled(scene, {
 		name: 'map.rulebook',
 		texture: bookTexture(scene),
-		size: BUTTON_SIZE * 0.8,
+		text: t('map.rulebook'),
+		labelWidth: BUTTON_SIZE + 40,
 		blocked: dragged,
 		run: openRulebook,
-	});
-	const label = makeText(scene, {
-		y: PLATE_RADIUS + 14,
-		text: t('map.rulebook'),
-		size: 22,
-		color: '#fff4dc',
-		outline: { color: PAPER_INK, px: 3 },
-		maxWidth: BUTTON_SIZE + 40,
 	});
 	return [
 		...(buttons.home ? [make('map.home', 'btnHome', 'left', () => ctx.home())] : []),
@@ -92,8 +119,40 @@ export function drawButtons(
 			? [make('map.settings', 'btnSetting', 'right', () => ctx.settings())]
 			: []),
 		// Under Home when the Console shows it, else in Home's place.
-		{ object: book.add(label).setDepth(DEPTH_BUTTONS), side: 'left', row: buttons.home ? 1 : 0 },
+		{ object: book.setDepth(DEPTH_BUTTONS), side: 'left', row: buttons.home ? 1 : 0 },
+		...(match
+			? [
+					{
+						object: matchButton(scene, match, dragged),
+						side: 'right',
+						row: buttons.settings ? 1 : 0,
+					} as const,
+				]
+			: []),
 	];
+}
+
+/** The press scales the button itself, so the pulse scales a container around it. */
+function matchButton(
+	scene: Scene,
+	match: MatchButton,
+	dragged: () => boolean,
+): GameObjects.Container {
+	let stop: (() => void) | null = null;
+	const button = labelled(scene, {
+		name: 'map.match',
+		texture: matchIcon(scene),
+		text: t('map.match'),
+		labelWidth: MATCH_LABEL_WIDTH,
+		blocked: dragged,
+		run: () => {
+			stop?.();
+			match.run();
+		},
+	});
+	const outer = scene.add.container(0, 0, [button]).setDepth(DEPTH_BUTTONS);
+	if (match.pulse) stop = pulse(scene, outer);
+	return outer;
 }
 
 /** Pins the buttons to the safe area's top corners, the second row under the first; the map calls it on every scroll. */

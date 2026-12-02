@@ -2,6 +2,7 @@ import { designView } from '@zp/nibble/library/platform';
 import { makeText, reduceMotion } from '@zp/nibble/library/ui';
 import type Phaser from 'phaser';
 import { type ChapterScene, DESIGN_WIDTH, type Goal, type Level, TOUCH_FX } from '../config';
+import { t } from '../i18n';
 import { infoLabel } from '../logic/goal';
 import type { Move, Square } from '../logic/xiangqi';
 import { BOARD_HEIGHT, BOARD_IMAGE, BOARD_SCALE, cells, GRID, pointOf, sceneImage } from '../view';
@@ -120,4 +121,21 @@ export function drawSelection(
 		});
 	});
 	return marks;
+}
+
+/**
+ * "The bot is thinking…" on the river, the one free band of the board; the scene shows it while the bot of a full
+ * game looks for its move. Under the board, the Show icons button leaves no room.
+ */
+export function drawThinking(scene: Phaser.Scene, top: number): Phaser.GameObjects.Text {
+	return makeText(scene, {
+		x: DESIGN_WIDTH / 2,
+		y: top + GRID * 5.5,
+		text: t('match.thinking'),
+		size: 28,
+		color: '#fff4dc',
+		outline: { color: '#3b2416', px: 4 },
+	})
+		.setDepth(DEPTH.mark)
+		.setVisible(false);
 }

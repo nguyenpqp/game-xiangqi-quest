@@ -28,12 +28,14 @@ export interface RoundState extends Snapshot {
 	readonly redMoves: number;
 	readonly undo: readonly Snapshot[];
 	readonly hintUsed: boolean;
+	/** The bot and the Hint play from `seed + history.length`; a full game draws a new one per game. */
+	readonly seed: number;
 }
 
 /** How the round stands: won, red out of moves, red with no legal move, or still on. */
 export type Verdict = 'won' | 'outOfMoves' | 'mated' | null;
 
-export function startRound(level: Level): RoundState {
+export function startRound(level: Level, seed = level.id): RoundState {
 	return {
 		level,
 		position: parseFen(level.fen),
@@ -45,6 +47,7 @@ export function startRound(level: Level): RoundState {
 		redMoves: 0,
 		undo: [],
 		hintUsed: false,
+		seed,
 	};
 }
 

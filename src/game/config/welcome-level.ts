@@ -18,3 +18,9 @@ export const WELCOME_LEVEL: Level = {
 };
 
 export const isWelcome = (id: number): boolean => id === WELCOME_LEVEL.id;
+
+/**
+ * The welcome's Console mode. The welcome is a score round, and a mode whose last round was a score round reads its
+ * Progress as empty: in its own mode, the saga's Progress stays readable after it.
+ */
+export const WELCOME_MODE = 'welcome';

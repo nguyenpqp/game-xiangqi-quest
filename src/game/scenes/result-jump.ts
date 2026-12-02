@@ -20,6 +20,12 @@ export function offerJump(level: number, next: number): void {
 	pending = null;
 }
 
+/** A round with no jump begins: a full game vs the bot shares level numbers with the saga, never its offer. */
+export function clearJump(): void {
+	offer = null;
+	pending = null;
+}
+
 /** The level this result's jump button opens, or null when the result has none. */
 export function jumpOf<R>(host: ResultHost<R>): number | null {
 	return host.outcome === 'cleared' && offer !== null && offer.level === host.level

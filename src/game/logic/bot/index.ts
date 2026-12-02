@@ -1,4 +1,4 @@
-import { endgameStrength, type Level, type Strength } from '../../config';
+import { endgameStrength, type Level, matchStrength, type Strength } from '../../config';
 import {
 	legalMoves,
 	type Move,
@@ -16,7 +16,7 @@ export { stepFor } from './frame';
 export type { BotRun } from './search';
 
 export interface BotOptions {
-	/** Ignored on an endgame, which seeds from its start: see `endgameSeed`. */
+	/** Ignored on an endgame, which seeds from its start: see `endgameSeed`. A full game passes its own per move. */
 	seed: number;
 	/** Total nodes a `fight` or off-line `line` search may visit; defaults to the style's own. */
 	budget?: number | undefined;
@@ -25,11 +25,13 @@ export interface BotOptions {
 const FIGHT = { budget: 6_000, maxDepth: 8 };
 const OFF_LINE = { budget: 3_000, maxDepth: 3 };
 
+type Limits = Record<Strength, { budget: number; maxDepth: number; blunder: number }>;
+
 /**
  * An endgame bot per Strength: how deep it looks, the nodes it may spend, and how often it plays a random move
  * instead. 5 spends what a boss's `fight` does, which phones already run, and also gives the endgame hint.
  */
-export const STRENGTHS: Record<Strength, { budget: number; maxDepth: number; blunder: number }> = {
+export const STRENGTHS: Limits = {
 	1: { budget: 400, maxDepth: 1, blunder: 0.35 },
 	2: { budget: 1_500, maxDepth: 2, blunder: 0.15 },
 	3: { budget: 3_000, maxDepth: 3, blunder: 0 },
@@ -47,9 +49,20 @@ export function endgameSeed(fen: string, plies: number): number {
 	return (h >>> 0) + plies;
 }
 
-/** The endgame bot at `strength` for the side to move; at 5 it is also red's endgame hint. */
-export function endgameBot(position: Position, strength: Strength, seed: number): BotRun {
-	const { budget, maxDepth, blunder } = STRENGTHS[strength];
+/**
+ * The full-game bot per level. The endgame table stops near depth 3 on a full board at 3 to 5, so a full game has its
+ * own. The budget stays at most `FIGHT`'s, the most the game spends on a move anywhere.
+ */
+export const MATCH: Limits = {
+	1: { budget: 400, maxDepth: 1, blunder: 0.35 },
+	2: { budget: 1_500, maxDepth: 2, blunder: 0.2 },
+	3: { budget: 1_500, maxDepth: 2, blunder: 0 },
+	4: { budget: 4_500, maxDepth: 3, blunder: 0.1 },
+	5: { budget: FIGHT.budget, maxDepth: 4, blunder: 0 },
+};
+
+function tableBot(limits: Limits, position: Position, strength: Strength, seed: number): BotRun {
+	const { budget, maxDepth, blunder } = limits[strength];
 	const random = seeded(seed);
 	if (random() < blunder) {
 		const moves = legalMoves(position);
@@ -58,6 +71,14 @@ export function endgameBot(position: Position, strength: Strength, seed: number)
 	}
 	return new Search(position, budget, maxDepth, random, evaluateEndgame);
 }
+
+/** The endgame bot at `strength` for the side to move; at 5 it is also red's endgame hint. */
+export const endgameBot = (position: Position, strength: Strength, seed: number): BotRun =>
+	tableBot(STRENGTHS, position, strength, seed);
+
+/** The full-game bot at `strength` for the side to move; at 5 it is also red's full-game hint. */
+export const matchBot = (position: Position, strength: Strength, seed: number): BotRun =>
+	tableBot(MATCH, position, strength, seed);
 
 /** The stored black reply, when `history` is the solution so far and black is to move. */
 function storedReply(level: Level, history: readonly MoveKey[]): MoveKey | null {
@@ -86,6 +107,8 @@ export function createBot(
 	}
 	const strength = endgameStrength(level);
 	if (strength) return endgameBot(position, strength, endgameSeed(level.fen, history.length));
+	const match = matchStrength(level);
+	if (match) return matchBot(position, match, options.seed);
 	const random = seeded(options.seed);
 	if (level.bot === 'flee') return new Flee(position, random);
 	const limits = level.bot === 'fight' ? FIGHT : OFF_LINE;

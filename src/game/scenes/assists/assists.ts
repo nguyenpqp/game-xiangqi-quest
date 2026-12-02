@@ -1,7 +1,7 @@
 import type { BoosterHandle, IdleHintHandle } from '@zp/nibble';
 import { TutorialHand } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
-import { isWelcome, type Level } from '../../config';
+import { isWelcome, type Level, matchStrength } from '../../config';
 import {
 	dangerTargets,
 	type Guidance,
@@ -29,7 +29,8 @@ import {
 	type AssistHost,
 	armIdleHint,
 	type BoardRound,
-	RoundRecord,
+	type RoundRecord,
+	roundRecord,
 	streakOf,
 } from './round-assists';
 import { Teach } from './teach';
@@ -40,7 +41,7 @@ type Show = 'arrow' | 'ring' | 'hand';
 
 export class Assists {
 	private readonly guide: Guidance;
-	readonly record: RoundRecord;
+	readonly record: RoundRecord | null;
 	private readonly idle: IdleHintHandle | null;
 	private readonly teach = new Teach();
 	private readonly lessons: BoosterLessons;
@@ -58,6 +59,7 @@ export class Assists {
 	private readonly top: number;
 	private readonly host: AssistHost;
 	private readonly boosterRow: boolean;
+	private readonly boosterLessons: boolean;
 
 	constructor(
 		scene: Phaser.Scene,
@@ -72,11 +74,14 @@ export class Assists {
 		this.level = level;
 		this.top = top;
 		this.host = host;
-		this.guide = guidance(streakOf(ctx, level), host.lostOnMoves);
-		this.record = new RoundRecord(ctx, level);
+		// A full game teaches nothing: no guided moves, no record, no booster lessons.
+		const teaching = !matchStrength(level);
+		this.guide = teaching ? guidance(streakOf(ctx, level), host.lostOnMoves) : 'none';
+		this.record = roundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
 		this.boosterRow = showsBoosterRow(level);
+		this.boosterLessons = this.boosterRow && teaching;
 		const use = {
 			hint: () => this.useHint(),
 			undo: () => this.useUndo(),
@@ -113,7 +118,7 @@ export class Assists {
 			this.lessons.queue(() => teachBasics(scene, round, host.state().position, top, host.info));
 		this.lessons.queue(() => this.showGoal());
 		this.lessons.queue(() => this.teach.run(ctx, round, level, top));
-		if (this.boosterRow) this.lessons.start();
+		if (this.boosterLessons) this.lessons.start();
 	}
 
 	private async showGoal(): Promise<void> {
@@ -167,7 +172,7 @@ export class Assists {
 	onRedTurn(): void {
 		const { history, undo } = this.host.state();
 		const first = history.length === 0;
-		if (this.boosterRow) this.lessons.onRedTurn(undo.length > 0);
+		if (this.boosterLessons) this.lessons.onRedTurn(undo.length > 0);
 		if (this.guide === 'everyMove') this.find('hand');
 		else if (this.guide === 'firstMove' && first) this.find('arrow');
 	}

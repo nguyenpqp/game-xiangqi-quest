@@ -2,13 +2,15 @@ import type { GameContext, LevelRound } from '@zp/nibble';
 import { applyHostCamera } from '@zp/nibble/library/platform';
 import { type GameObjects, Scene } from 'phaser';
 import {
+	boardSceneOf,
 	CAPTURE_SHAKE,
 	FINAL_SHAKE,
 	isWelcome,
 	type Level,
+	matchStrength,
 	pieceStage,
+	type Strength,
 	sagaLevels,
-	sceneOf,
 } from '../config';
 import { t } from '../i18n';
 import { lockedTip, tapTip } from '../logic/assist';
@@ -26,12 +28,19 @@ import type { Profile } from '../persistence';
 import { bakePieces, hud, playSfx, RESTART_EVENT, SFX, sceneImage } from '../view';
 import { Assists } from './assists/assists';
 import type { AssistContext, BoardRound } from './assists/round-assists';
-import { drawBackground, drawBoard, drawCells, drawInfo, drawSelection } from './board-draw';
+import {
+	drawBackground,
+	drawBoard,
+	drawCells,
+	drawInfo,
+	drawSelection,
+	drawThinking,
+} from './board-draw';
 import { BoardFx } from './board-fx';
 import { PieceLayer } from './board-pieces';
 import { CheckCue } from './check-cue';
 import { installDebugHook } from './debug-hook';
-import { playableLevel } from './level-route';
+import { type BoardData, beginMatch, boardLevel, matchSeed } from './match-round';
 import { reportVerdict } from './round-report';
 import { RoundTips } from './round-tips';
 import { SCENE_BOARD } from './scene-keys';
@@ -45,6 +54,7 @@ type BoardContext = AssistContext & Pick<GameContext<undefined, Profile>, 'begin
 export class BoardScene extends Scene {
 	private readonly ctx: BoardContext;
 	private level: Level = sagaLevels[0] as Level;
+	private thinking: GameObjects.Text | null = null;
 	private state: RoundState = startRound(this.level);
 	private round: BoardRound | null = null;
 	private bot: BotRun | null = null;
@@ -72,16 +82,16 @@ export class BoardScene extends Scene {
 
 	/** Chapter 1's painting loads at boot; another chapter's loads the first time one of its levels starts. */
 	preload(): void {
-		const { level } = (this.sys.settings.data ?? {}) as { readonly level?: number };
-		const { key, url } = sceneImage(sceneOf(level ?? 1).image);
+		const data = (this.sys.settings.data ?? {}) as BoardData;
+		const { key, url } = sceneImage(boardSceneOf(boardLevel(data)).image);
 		if (!this.textures.exists(key)) this.load.image(key, url);
 	}
 
 	/** Phaser reuses the scene on Replay and Next, so every field is rebuilt here. */
-	create(data: { readonly level?: number } = {}): void {
+	create(data: BoardData = {}): void {
 		applyHostCamera(this);
-		this.level = playableLevel(data.level ?? 1) ?? (sagaLevels[0] as Level);
-		this.state = startRound(this.level);
+		this.level = boardLevel(data);
+		this.state = startRound(this.level, this.match ? matchSeed() : this.level.id);
 		this.bot = null;
 		this.animating = false;
 		this.over = false;
@@ -91,7 +101,7 @@ export class BoardScene extends Scene {
 
 		const stage = pieceStage(this.level.id);
 		bakePieces(this, stage);
-		drawBackground(this, sceneOf(this.level.id));
+		drawBackground(this, boardSceneOf(this.level));
 		const infoY = hud.layout().bottom + 30;
 		this.top = infoY + INFO_HEIGHT - 30;
 		const info = drawInfo(this, this.level, infoY);
@@ -104,8 +114,12 @@ export class BoardScene extends Scene {
 		this.showIcons = ShowIcons.forLevel(this, this.level.id, this.pieces, this.top, this.ctx);
 		this.tips = new RoundTips(this, this.top);
 		this.checkCue = new CheckCue(this, this.top, (tip, urgent) => this.tips?.say(tip, urgent));
+		this.thinking = this.match ? drawThinking(this, this.top) : null;
 		this.showMovesLeft();
-		this.round = beginRound(this, this.ctx, this.level.id, () => this.busy());
+		const busy = () => this.busy();
+		this.round = this.match
+			? beginMatch(this, this.ctx, this.match, busy)
+			: beginRound(this, this.ctx, this.level.id, busy);
 		const lostOnMoves = this.lostOnMoves === this.level.id;
 		this.lostOnMoves = null;
 		this.assists = new Assists(this, this.ctx, this.round, this.level, this.top, {
@@ -126,18 +140,24 @@ export class BoardScene extends Scene {
 	/** The HUD's restart key: a new round of this level, which `begin` records as a quit of this one. */
 	private restartLevel(): void {
 		if (this.over || this.animating || this.ctx.paused) return;
-		this.scene.restart({ level: this.level.id });
+		this.scene.restart(this.match ? { match: this.match } : { level: this.level.id });
 	}
 
 	override update(_time: number, delta: number): void {
 		const hinting = this.assists?.update() ?? false;
 		this.showIcons?.update();
 		this.tips?.update(delta, this.ctx.paused, !hinting && !this.bot);
+		this.thinking?.setVisible(this.bot !== null);
 		if (!this.bot || this.ctx.paused) return;
 		const move = stepFor(this.bot);
 		if (!move) return;
 		this.bot = null;
 		this.play(move);
+	}
+
+	/** The bot's level on a full game; null on any other level. */
+	private get match(): Strength | null {
+		return matchStrength(this.level);
 	}
 
 	private busy(): boolean {
@@ -233,7 +253,9 @@ export class BoardScene extends Scene {
 		}
 		const { position, history } = this.state;
 		if (position.turn === 'black') {
-			this.bot = createBot(this.level, position, history, { seed: this.level.id + history.length });
+			this.bot = createBot(this.level, position, history, {
+				seed: this.state.seed + history.length,
+			});
 		} else {
 			this.assists?.onRedTurn();
 			this.checkCue?.show(position);
@@ -257,12 +279,17 @@ export class BoardScene extends Scene {
 			);
 			return;
 		}
-		this.assists?.record.ended(this.state);
+		this.assists?.record?.ended(this.state);
 		if (ended === 'outOfMoves') this.lostOnMoves = this.level.id;
 		const report = (celebration?: Promise<void>) =>
 			reportVerdict(this.round as LevelRound, this.state, () => this.revived(), celebration);
 		if (ended === 'won') {
 			report(this.fx?.win());
+			return;
+		}
+		// A full game out of moves is a draw: the red pieces stay standing.
+		if (ended === 'outOfMoves' && this.match) {
+			report();
 			return;
 		}
 		this.animating = true;
@@ -275,7 +302,7 @@ export class BoardScene extends Scene {
 	private revived(): void {
 		this.fx?.clearLoss();
 		this.state = revive(this.state);
-		this.assists?.record.revived();
+		this.assists?.record?.revived();
 		this.lostOnMoves = null;
 		this.over = false;
 		this.showMovesLeft();
@@ -289,7 +316,8 @@ export class BoardScene extends Scene {
 	private describe(): unknown {
 		return {
 			level: this.level.id,
-			scene: sceneOf(this.level.id).topic,
+			match: this.match,
+			scene: boardSceneOf(this.level).topic,
 			fen: toFen(this.state.position),
 			turn: this.state.position.turn,
 			inCheck: inCheck(this.state.position, 'red'),

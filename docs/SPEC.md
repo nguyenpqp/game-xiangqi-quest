@@ -141,8 +141,26 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   1–5 rotates and shows on the goal card; stars by moves used; Hint = the bot's best move for red. A side with
   no legal move loses, and the game says so.
 - After the endgames: a "Play the bot" button on the map: a full game, the player picks 1 of 5
-  levels, open from L100. The user asked for both: "ok làm hướng B", "sau đó làm A". A full game after L200
+  levels. The user asked for both: "ok làm hướng B", "sau đó làm A". A full game after L200
   was rejected: rounds too long for a casual portal, and few players reach it.
+- "Play the bot" details, decided with Fable (the user gave these decisions to Fable; the plan is
+  `.nstack/plans/play-the-bot.md`):
+  - Gate: the button shows once the boss of the `mate1` chapter is cleared (L88 in v2), keyed on the chapter,
+    not a level number (`MATCH_OPENS_AFTER`). This replaces "open from L100": check, mate and "no legal move
+    loses" are all taught by then. Before the gate the button is not drawn. It sits under Settings and pulses
+    until the first tap.
+  - Picker: 5 rows (Novice, Easy, Medium, Hard, Master) with the stars won at each; all 5 open from the start;
+    the lowest level with no win glows. A tap starts the game.
+  - Rules: the standard start, the player is red and moves first, no colour choice. A side with no legal move
+    loses. A cap of 100 red moves ends the game as a draw (the kit shows it as a fail with a "Draw" note). No
+    repetition rule. No revive. Home asks "Leave the game? It is not saved."
+  - The kit keeps a full game in its own Console mode `bot` (level 1 to 5 = the bot's level): saga progress
+    and stars never change. Boosters stay one wallet; Hint is the level-5 bot's move. No booster lesson, idle
+    hint or fail streak in a full game. Stars: 3 for a win in 40 red moves or fewer, 2 above, 1 with a Hint.
+  - The bot has its own table `MATCH` (depth 1 to 4, at most 6 000 nodes a move) and a new random seed per
+    game. `scripts/levels/match-ladder.ts` shows each level beats the one below and levels 4 and 5 mate
+    inside the cap.
+  - No resume: a game lives in memory and is lost when the system closes the app.
 
 ## 9. Saga map
 

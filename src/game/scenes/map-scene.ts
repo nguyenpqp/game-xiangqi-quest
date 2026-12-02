@@ -1,8 +1,8 @@
-import type { GameContext } from '@zp/nibble';
+import type { GameContext, MenuScreen } from '@zp/nibble';
 import { applyHostCamera, designView, safeView } from '@zp/nibble/library/platform';
 import { nudge } from '@zp/nibble/phaser';
 import { type GameObjects, type Input, Scene } from 'phaser';
-import { sagaStanding, TOUCH_FX } from '../config';
+import { matchOpen, sagaStanding, TOUCH_FX } from '../config';
 import { installDebugHook } from './debug-hook';
 import { isOpen, levelOfNode } from './level-route';
 import { MapAmbience } from './map-ambience';
@@ -15,7 +15,9 @@ import { type Block, drawBackground, drawRegions } from './map-regions';
 import { drawStanding, placeStanding } from './map-standing';
 import type { StoneTap } from './map-stone';
 import { MapMarker } from './map-walk';
+import { MATCH_SEEN, openPicker } from './match-picker';
 import { warmResult } from './result-jump-art';
+import { sagaProgress } from './saga-progress';
 import { SCENE_BOARD, SCENE_MAP, SCENE_OPENING, SCENE_RULEBOOK } from './scene-keys';
 
 const THEN_DELAY_MS = 400;
@@ -39,7 +41,8 @@ export class MapScene extends Scene {
 	private speed = 0;
 	private downAt: number | null = null;
 	private dragged = false;
-	private phase: 'idle' | 'cutscene' | 'walking' | 'leaving' = 'idle';
+	private phase: 'idle' | 'cutscene' | 'walking' | 'picking' | 'leaving' = 'idle';
+	private menu: MenuScreen | null = null;
 	/** The level Next asked for: it starts once the walk ends. */
 	private playAfter: number | null = null;
 	private marker: MapMarker | null = null;
@@ -61,18 +64,18 @@ export class MapScene extends Scene {
 	): void {
 		this.playAfter = data.playAfter ?? null;
 		if (data.level !== undefined) {
-			this.shownNext = this.ctx.progress.next;
+			this.shownNext = sagaProgress(this.ctx).next;
 			this.scene.start(SCENE_BOARD, { level: data.level });
 			return;
 		}
 		applyHostCamera(this);
-		this.ctx.menu({ hud: false });
+		this.menu = this.ctx.menu({ hud: false });
 		this.baseScroll = this.cameras.main.scrollY;
 		this.speed = 0;
 		this.downAt = null;
 		this.dragged = false;
 
-		const progress = this.ctx.progress;
+		const progress = sagaProgress(this.ctx);
 		const here = markerNode(progress.next, (id) => this.ctx.seen.has(id));
 		const { blocks, bg } = drawBackground(this);
 		this.ambience = new MapAmbience(this, bg);
@@ -90,6 +93,9 @@ export class MapScene extends Scene {
 			this.ctx,
 			() => this.dragged || this.phase === 'leaving',
 			() => this.openRulebook(),
+			matchOpen(progress.next)
+				? { pulse: !this.ctx.seen.has(MATCH_SEEN), run: () => this.openMatch() }
+				: null,
 		);
 		this.standing = drawStanding(
 			this,
@@ -116,7 +122,7 @@ export class MapScene extends Scene {
 
 	/** After a boss, its scene; after a win, the marker's walk to the node just opened; else the marker waits. */
 	private journey(nodes: ReadonlyMap<number, MapNode>, here: number, walkFrom?: number): void {
-		const { next } = this.ctx.progress;
+		const { next } = sagaProgress(this.ctx);
 		const plan: Journey =
 			walkFrom === undefined
 				? planJourney(this.shownNext, next, (id) => this.ctx.seen.has(id))
@@ -175,7 +181,7 @@ export class MapScene extends Scene {
 	private tap(id: number, stone: StoneTap): void {
 		if (this.dragged || this.phase !== 'idle') return;
 		stone.puff();
-		const { next } = this.ctx.progress;
+		const { next } = sagaProgress(this.ctx);
 		if (!isOpen(id, next)) {
 			nudge(this, stone.body);
 			return;
@@ -196,6 +202,21 @@ export class MapScene extends Scene {
 		this.time.delayedCall(TOUCH_FX.leaveMs, () => this.scene.start(SCENE_RULEBOOK));
 	}
 
+	/** The picker over the map; its pick starts a full game at that level. */
+	private openMatch(): void {
+		if (this.phase !== 'idle' || !this.menu) return;
+		this.phase = 'picking';
+		openPicker(this, this.menu, this.ctx, {
+			pick: (match) => {
+				this.phase = 'leaving';
+				this.time.delayedCall(TOUCH_FX.leaveMs, () => this.scene.start(SCENE_BOARD, { match }));
+			},
+			closed: () => {
+				this.phase = 'idle';
+			},
+		});
+	}
+
 	private scrollTo(offset: number): void {
 		this.offset = clampOffset(offset);
 		this.cameras.main.scrollY = this.baseScroll + this.offset;
@@ -213,14 +234,16 @@ export class MapScene extends Scene {
 	}
 
 	private describe(): unknown {
-		const { next } = this.ctx.progress;
+		const progress = sagaProgress(this.ctx);
+		const { next } = progress;
 		return {
 			scene: SCENE_MAP,
 			next,
 			phase: this.phase,
 			marker: this.marker?.node ?? null,
 			offset: this.offset,
-			standing: sagaStanding(next, (id) => this.ctx.progress.stars(id)),
+			standing: sagaStanding(next, (id) => progress.stars(id)),
+			match: matchOpen(next),
 			shown: this.blocks.filter((b) => b.object.visible).length,
 			blocks: this.blocks.length,
 		};

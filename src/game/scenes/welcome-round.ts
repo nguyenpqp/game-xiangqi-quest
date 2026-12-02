@@ -1,17 +1,18 @@
 import type { GameContext } from '@zp/nibble';
 import type { Scene } from 'phaser';
-import { isWelcome, WELCOME_LEVEL } from '../config';
+import { isWelcome, WELCOME_LEVEL, WELCOME_MODE } from '../config';
 import type { BoardRound } from './assists/round-assists';
 import { markerNode, WELCOME_SEEN } from './map-journey';
 import { WELCOME_NODE } from './map-layout';
 import { offerJump, routeNext } from './result-jump';
+import { sagaProgress } from './saga-progress';
 import { SCENE_MAP } from './scene-keys';
 
 type RoundContext = Pick<GameContext, 'begin' | 'seen' | 'progress'>;
 
 /**
  * Begins the board's round. The kit's level ids start at 1, so the welcome is a score round that ends with `leave`:
- * it records no Progress, stars or best. A saga or endless level is a level round whose Next goes through the map, so
+ * it records no Progress, stars or best, in a mode of its own so the saga's Progress still reads after it. A saga or endless level is a level round whose Next goes through the map, so
  * the player sees the walk (and a boss scene) before the next level.
  */
 export function beginRound(
@@ -23,8 +24,13 @@ export function beginRound(
 	// Phaser keeps the map's last data when start gets none, so `{}` drops a `level` from the boot.
 	const home = () => scene.scene.start(SCENE_MAP, {});
 	if (isWelcome(level))
-		return ctx.begin({ play: () => scene.scene.restart({ level }), home, busy });
-	offerJump(level, ctx.progress.next);
+		return ctx.begin({
+			mode: WELCOME_MODE,
+			play: () => scene.scene.restart({ level }),
+			home,
+			busy,
+		});
+	offerJump(level, sagaProgress(ctx).next);
 	return ctx.begin({
 		level,
 		play: (next) =>
@@ -47,7 +53,7 @@ export async function endWelcome(
 	won: boolean,
 	celebration?: Promise<void>,
 ): Promise<void> {
-	const walk = won && markerNode(ctx.progress.next, (id) => ctx.seen.has(id)) === WELCOME_NODE;
+	const walk = won && markerNode(sagaProgress(ctx).next, (id) => ctx.seen.has(id)) === WELCOME_NODE;
 	if (won) ctx.seen.mark(WELCOME_SEEN);
 	await celebration?.catch(() => undefined);
 	// Home during the celebration already left the board.

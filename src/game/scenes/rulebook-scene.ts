@@ -23,6 +23,7 @@ import { PAPER_INK, PAPER_RED, RED } from './map-paper';
 import { plateButton } from './plate-button';
 import { pressSpring, wirePress } from './press-fx';
 import { type BookRow, chapterHeading, learnedCard, lockedCard } from './rulebook-card';
+import { sagaProgress } from './saga-progress';
 import { SCENE_BOARD, SCENE_MAP, SCENE_RULEBOOK } from './scene-keys';
 
 const BACKGROUND = 0xf3e3c3;
@@ -73,7 +74,7 @@ export class RulebookScene extends Scene {
 		this.baseScroll = this.cameras.main.scrollY;
 		this.offset = 0;
 		this.leaving = false;
-		const cleared = (level: number): boolean => this.ctx.progress.cleared(level);
+		const cleared = (level: number): boolean => sagaProgress(this.ctx).cleared(level);
 		this.learned = new Set(RULES.filter((r) => isLearned(r.id, cleared)).map((r) => r.id));
 
 		const safe = safeView(this);

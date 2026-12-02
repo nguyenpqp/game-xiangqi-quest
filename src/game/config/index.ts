@@ -11,6 +11,16 @@ export {
 	type Strength,
 } from './level-types';
 export { endgameLevels, endlessLevels, levelById, sagaLevels } from './levels';
+export {
+	boardSceneOf,
+	MATCH_LEVELS,
+	MATCH_MODE,
+	MATCH_MOVE_CAP,
+	matchLevel,
+	matchOpen,
+	matchStrength,
+	versusBot,
+} from './match';
 export { kindsOn, meetsAt } from './piece-meetings';
 export {
 	PICTURE_STAGE,
@@ -33,4 +43,4 @@ export {
 	STARS_PER_LEVEL,
 	sagaStanding,
 } from './saga-standing';
-export { isWelcome, WELCOME_LEVEL } from './welcome-level';
+export { isWelcome, WELCOME_LEVEL, WELCOME_MODE } from './welcome-level';

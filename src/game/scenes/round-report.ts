@@ -1,12 +1,17 @@
 import type { LevelRound } from '@zp/nibble';
-import { endgameStrength } from '../config';
+import { endgameStrength, matchStrength } from '../config';
 import { type RoundState, stars, verdict } from '../logic/round-state';
 import { outcome } from '../logic/xiangqi';
 
+function outOfMovesNote({ level }: RoundState): string {
+	if (matchStrength(level)) return 'match.draw';
+	return endgameStrength(level) ? 'assist.endgameOutOfMoves' : 'assist.lostOutOfMoves';
+}
+
 /**
- * Tells the kit how the round stands: a win with its stars, out of moves with the revive offer, or red with no legal
- * move. True once the round is over or waits on the revive gate; `revive` runs if the player takes it. A win's
- * result waits on `celebration`.
+ * Tells the kit how the round stands: a win with its stars, out of moves with the revive offer (a draw with none on a
+ * full game), or red with no legal move. True once the round is over or waits on the revive gate; `revive` runs if
+ * the player takes it. A win's result waits on `celebration`.
  */
 export function reportVerdict(
 	round: LevelRound,
@@ -25,12 +30,11 @@ export function reportVerdict(
 			});
 			return true;
 		case 'outOfMoves':
+			// A full game begins with no revive, so this ends it: the kit has no draw, and the note says it is one.
 			round.fail('out_of_resource', {
 				label: 'round.revive',
 				revive,
-				notes: [
-					endgameStrength(state.level) ? 'assist.endgameOutOfMoves' : 'assist.lostOutOfMoves',
-				],
+				notes: [outOfMovesNote(state)],
 			});
 			return true;
 		case 'mated':

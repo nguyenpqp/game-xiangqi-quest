@@ -53,3 +53,7 @@ Last update: 2026-12-02, `main` at b4f27b0.
 - The bot seed formula `level.id + history.length` is copied in four places (board-scene, early.ts, booster.ts, hidden-rules.ts).
 - "A side with no legal move loses": the endgame result explains it; no lesson until v3.
 - A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
+- Before a submit, the Console must accept the modes `bot` (full game vs the bot) and `welcome` (level 0):
+  no file in the repo declares a mode. Telemetry is off in dev, so both work on the device now.
+- "Play the bot": the Vietnamese texts (`map.match`, `match.*` in `src/game/i18n/match.ts`) are English
+  placeholders. Bot speed on Hermes not measured (level 5: about 41 ms a move in Node on this PC).

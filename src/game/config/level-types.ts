@@ -20,7 +20,7 @@ export type BotStyle = 'line' | 'flee' | 'fight' | Strength;
 export interface Level {
 	id: number;
 	/** An endgame is played out against the bot: no stored solution, a forced win not proven. */
-	kind: 'puzzle' | 'boss' | 'endgame';
+	kind: 'puzzle' | 'boss' | 'endgame' | 'match';
 	fen: string;
 	goal: Goal;
 	moveLimit: number;
