@@ -8,6 +8,7 @@ import {
 	AUDIO,
 	BG_IMAGE,
 	BOARD_IMAGE,
+	FX_ATLAS,
 	hud,
 	MAP_BG_IMAGE,
 	PIECES_ATLAS,
@@ -21,7 +22,7 @@ export default defineGame({
 	ui: phaserUi({
 		// The kit's Boot scene shows the loading screen, loads these and starts the first scene of `start`.
 		boot: {
-			atlases: [UI_ATLAS, PIECES_ATLAS],
+			atlases: [UI_ATLAS, PIECES_ATLAS, FX_ATLAS],
 			images: [BOARD_IMAGE, BG_IMAGE, MAP_BG_IMAGE],
 			audio: AUDIO,
 			opening: () => ({ level: devLevel() }),

@@ -5,13 +5,21 @@ import { type Level, pieceStage, sagaLevels } from '../config';
 import { t } from '../i18n';
 import { tapTip } from '../logic/assist';
 import { type BotRun, createBot, stepFor } from '../logic/bot';
-import { playMove, type RoundState, revive, startRound, verdict } from '../logic/round-state';
+import {
+	playMove,
+	type RoundState,
+	revive,
+	startRound,
+	type Verdict,
+	verdict,
+} from '../logic/round-state';
 import { inCheck, legalMoves, type Move, type Square, toFen } from '../logic/xiangqi';
 import type { Profile } from '../persistence';
 import { bakePieces, hud, playSfx, SFX } from '../view';
 import { Assists } from './assists/assists';
 import type { AssistContext } from './assists/round-assists';
 import { drawBackground, drawBoard, drawCells, drawInfo, drawSelection } from './board-draw';
+import { BoardFx } from './board-fx';
 import { PieceLayer } from './board-pieces';
 import { CheckCue } from './check-cue';
 import { installDebugHook } from './debug-hook';
@@ -44,6 +52,7 @@ export class BoardScene extends Scene {
 	private showIcons: ShowIcons | null = null;
 	private checkCue: CheckCue | null = null;
 	private tips: RoundTips | null = null;
+	private fx: BoardFx | null = null;
 	/** The level whose last round ran out of moves; kept across the restart a Replay makes. */
 	private lostOnMoves: number | null = null;
 
@@ -74,6 +83,7 @@ export class BoardScene extends Scene {
 		this.pieces = new PieceLayer(this, this.top, stage);
 		this.pieces.draw(this.state.position);
 		drawCells(this, this.top, (sq) => this.tap(sq));
+		this.fx = new BoardFx(this, this.top);
 		this.showIcons = ShowIcons.forLevel(this, this.level.id, this.pieces, this.top, this.ctx);
 		this.tips = new RoundTips(this, this.top);
 		this.checkCue = new CheckCue(this, this.top, (tip, urgent) => this.tips?.say(tip, urgent));
@@ -167,8 +177,9 @@ export class BoardScene extends Scene {
 		this.assists?.onMove(move);
 		this.showMovesLeft();
 		this.animating = true;
-		this.pieces?.move(move, () => {
+		this.pieces?.move(move, (captured) => {
 			this.animating = false;
+			if (captured) this.fx?.capture(captured, move);
 			this.placeMarker(this.state.goal);
 			playSfx(capture ? SFX.capture : SFX.move);
 			if (inCheck(this.state.position, this.state.position.turn)) playSfx(SFX.check);
@@ -177,20 +188,9 @@ export class BoardScene extends Scene {
 	}
 
 	private advance(): void {
-		const ended = reportVerdict(this.round as LevelRound, this.state, () => {
-			this.state = revive(this.state);
-			this.assists?.record.revived();
-			this.lostOnMoves = null;
-			this.over = false;
-			this.showMovesLeft();
-			this.advance();
-		});
+		const ended = verdict(this.state);
 		if (ended) {
-			playSfx(verdict(this.state) === 'won' ? SFX.win : SFX.lose);
-			this.assists?.record.ended(this.state);
-			this.tips?.clear();
-			if (verdict(this.state) === 'outOfMoves') this.lostOnMoves = this.level.id;
-			this.over = true;
+			this.end(ended);
 			return;
 		}
 		const { position, history } = this.state;
@@ -201,6 +201,36 @@ export class BoardScene extends Scene {
 			this.checkCue?.show(position);
 			this.tips?.onRedTurn(this.state);
 		}
+	}
+
+	/** The win's beat runs while the kit already records it; a loss holds the fail screen, as busy, until its beat ends. */
+	private end(ended: NonNullable<Verdict>): void {
+		playSfx(ended === 'won' ? SFX.win : SFX.lose);
+		this.assists?.record.ended(this.state);
+		this.tips?.clear();
+		if (ended === 'outOfMoves') this.lostOnMoves = this.level.id;
+		this.over = true;
+		const report = (celebration?: Promise<void>) =>
+			reportVerdict(this.round as LevelRound, this.state, () => this.revived(), celebration);
+		if (ended === 'won') {
+			report(this.fx?.win());
+			return;
+		}
+		this.animating = true;
+		this.fx?.lose(this.pieces?.sprites('red') ?? [], () => {
+			this.animating = false;
+			report();
+		});
+	}
+
+	private revived(): void {
+		this.fx?.clearLoss();
+		this.state = revive(this.state);
+		this.assists?.record.revived();
+		this.lostOnMoves = null;
+		this.over = false;
+		this.showMovesLeft();
+		this.advance();
 	}
 
 	private showMovesLeft(): void {

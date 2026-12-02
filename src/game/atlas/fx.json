@@ -1,0 +1,54 @@
+{
+	"frames": {
+		"fx/ink-splash": {
+			"frame": {
+				"x": 1,
+				"y": 1,
+				"w": 192,
+				"h": 183
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 192,
+				"h": 183
+			},
+			"sourceSize": {
+				"w": 192,
+				"h": 183
+			}
+		},
+		"fx/lantern": {
+			"frame": {
+				"x": 1,
+				"y": 188,
+				"w": 92,
+				"h": 144
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 92,
+				"h": 144
+			},
+			"sourceSize": {
+				"w": 92,
+				"h": 144
+			}
+		}
+	},
+	"meta": {
+		"app": "pack-assets",
+		"format": "RGBA8888",
+		"scale": "1",
+		"image": "fx.png",
+		"size": {
+			"w": 194,
+			"h": 333
+		}
+	}
+}

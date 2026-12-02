@@ -50,9 +50,10 @@ export class PieceLayer {
 		});
 	}
 
-	move(move: Move, done: () => void): void {
+	/** Slides the piece; `done` gets the captured sprite, which is no longer the layer's to destroy. */
+	move(move: Move, done: (captured: Phaser.GameObjects.Image | null) => void): void {
 		const moving = this.placed.get(move.from) as Placed;
-		this.placed.get(move.to)?.sprite.destroy();
+		const captured = this.placed.get(move.to)?.sprite.setDepth(DEPTH.piece - 0.1) ?? null;
 		this.placed.delete(move.from);
 		this.placed.set(move.to, moving);
 		this.scene.tweens.add({
@@ -60,7 +61,11 @@ export class PieceLayer {
 			...pointOf(move.to, this.top),
 			duration: MOVE_MS,
 			ease: 'Quad.easeOut',
-			onComplete: done,
+			onComplete: () => done(captured),
 		});
+	}
+
+	sprites(side: Piece['side']): Phaser.GameObjects.Image[] {
+		return [...this.placed.values()].filter((p) => p.piece.side === side).map((p) => p.sprite);
 	}
 }

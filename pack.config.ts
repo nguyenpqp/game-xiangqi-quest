@@ -5,6 +5,7 @@ const config: PackConfig = {
 	groups: [
 		{ out: 'src/game/atlas/ui', sources: [{ dir: 'art/ui', prefix: 'ui/' }] },
 		{ out: 'src/game/atlas/pieces', sources: [{ dir: 'art/pieces', prefix: 'pieces/' }] },
+		{ out: 'src/game/atlas/fx', sources: [{ dir: 'art/fx', prefix: 'fx/' }] },
 	],
 };
 
