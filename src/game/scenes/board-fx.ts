@@ -2,9 +2,10 @@ import { designView } from '@zp/nibble/library/platform';
 import { createTutorialDim, reduceMotion } from '@zp/nibble/library/ui';
 import { confetti, nudge } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
+import { Geom, TintModes } from 'phaser';
 import { FINAL_SHAKE, FX_TIMING } from '../config';
 import type { Move } from '../logic/xiangqi';
-import { FX_INK, FX_LANTERN, GRID, pointOf } from '../view';
+import { BOARD_HEIGHT, FX_INK, FX_SEAL, GRID, pointOf } from '../view';
 import { DEPTH as BOARD_DEPTH } from './board-draw';
 import { inkRipple } from './press-fx';
 
@@ -19,7 +20,10 @@ const INK_SIZE = GRID * 2;
 const ARC_HEIGHT = GRID * 0.6;
 const DROPS = 14;
 const PAPER_COLORS = [0xc8102e, 0xe03a2f, 0xa50d1f, 0xf2c14e, 0xd4a017, 0xfbe3a1];
-const LANTERNS = 4;
+const SEAL_SIZE = GRID * 3.2;
+const SEAL_RED = 0xb2181e;
+const SPLATTER = 18;
+const SEAL_SHAKE = 0.008;
 const DIM_ALPHA = 0.45;
 
 /** The board's ink-and-paper effects: a capture, the win before the result, the loss before the fail screen. */
@@ -94,7 +98,7 @@ export class BoardFx {
 		});
 	}
 
-	/** Red and gold paper falls and lanterns rise; resolves when the kit may show the result. */
+	/** Red and gold paper falls and a red seal stamps the board; resolves when the kit may show the result. */
 	win(): Promise<void> {
 		if (reduceMotion()) return Promise.resolve();
 		const ms = FX_TIMING.win.beatMs;
@@ -107,28 +111,51 @@ export class BoardFx {
 			count: 70,
 			layer: this.layer,
 		});
-		for (let i = 0; i < LANTERNS; i++) {
-			const x = view.x + (view.width * (i + 0.5)) / LANTERNS + (Math.random() - 0.5) * 60;
-			const lantern = this.scene.add
-				.image(x, view.y + view.height + 80, FX_LANTERN)
-				.setScale(0.6 + Math.random() * 0.3)
-				.setAlpha(0);
-			this.layer.add(lantern);
-			this.scene.tweens.add({
-				targets: lantern,
-				y: view.y + view.height * (0.25 + Math.random() * 0.2),
-				x: x + (Math.random() - 0.5) * 50,
-				alpha: { value: 1, duration: 300 },
-				duration: ms - i * 90,
-				delay: i * 90,
-				ease: 'Sine.easeOut',
-				onComplete: () => lantern.destroy(),
-			});
-		}
+		this.stampSeal();
 		// Settles on a shutdown too, so the kit never waits on a board that is gone.
 		return new Promise((resolve) => {
 			this.scene.time.delayedCall(ms, resolve);
 			this.scene.events.once('shutdown', resolve);
+		});
+	}
+
+	/** The 勝 seal drops onto the middle of the board, big and tilted, and stamps with a splatter of red ink. */
+	private stampSeal(): void {
+		const { sealDelayMs, sealDropMs, sealShakeMs } = FX_TIMING.win;
+		const x = GRID * 5;
+		const y = this.top + BOARD_HEIGHT / 2;
+		const splatter = this.scene.add.particles(x, y, FX_INK, {
+			emitting: false,
+			lifespan: 520,
+			speed: { min: 60, max: 260 },
+			scale: { min: 0.04, max: 0.12 },
+			alpha: { start: 0.9, end: 0 },
+			rotate: { min: 0, max: 360 },
+			tint: SEAL_RED,
+			tintMode: TintModes.FILL,
+			// Drops start on the seal's rim, so the seal never hides them.
+			emitZone: {
+				type: 'edge',
+				source: new Geom.Rectangle(-SEAL_SIZE / 2, -SEAL_SIZE / 2, SEAL_SIZE, SEAL_SIZE),
+				quantity: SPLATTER,
+			},
+		});
+		const seal = this.scene.add.image(x, y, FX_SEAL).setAlpha(0).setAngle(-20);
+		const scale = SEAL_SIZE / seal.width;
+		seal.setScale(scale * 2.2);
+		this.layer.add([splatter, seal]);
+		this.scene.tweens.add({
+			targets: seal,
+			scale,
+			angle: -6,
+			alpha: 1,
+			delay: sealDelayMs,
+			duration: sealDropMs,
+			ease: 'Quad.In',
+			onComplete: () => {
+				splatter.explode(SPLATTER);
+				this.scene.cameras.main.shake(sealShakeMs, SEAL_SHAKE);
+			},
 		});
 	}
 

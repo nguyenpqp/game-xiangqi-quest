@@ -20,24 +20,24 @@
 				"h": 183
 			}
 		},
-		"fx/lantern": {
+		"fx/seal-win": {
 			"frame": {
 				"x": 1,
 				"y": 188,
-				"w": 92,
-				"h": 144
+				"w": 256,
+				"h": 256
 			},
 			"rotated": false,
 			"trimmed": false,
 			"spriteSourceSize": {
 				"x": 0,
 				"y": 0,
-				"w": 92,
-				"h": 144
+				"w": 256,
+				"h": 256
 			},
 			"sourceSize": {
-				"w": 92,
-				"h": 144
+				"w": 256,
+				"h": 256
 			}
 		}
 	},
@@ -47,8 +47,8 @@
 		"scale": "1",
 		"image": "fx.png",
 		"size": {
-			"w": 194,
-			"h": 333
+			"w": 258,
+			"h": 445
 		}
 	}
 }

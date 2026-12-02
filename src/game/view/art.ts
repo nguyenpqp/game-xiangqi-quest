@@ -22,4 +22,4 @@ export const MAP_BG_IMAGE = { key: 'img/map-bg', url: 'img/map-bg.png' } as cons
 
 export const MARKER_TARGET = 'ui/marker-target';
 export const FX_INK = 'fx/ink-splash';
-export const FX_LANTERN = 'fx/lantern';
+export const FX_SEAL = 'fx/seal-win';

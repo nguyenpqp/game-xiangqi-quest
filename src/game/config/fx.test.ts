@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CAPTURE_SHAKE, FINAL_SHAKE, FX_TIMING, TOUCH_FX } from './fx';
 
 describe('FX_TIMING', () => {
-	const { capture } = FX_TIMING;
+	const { capture, win } = FX_TIMING;
 
 	it('ends a capture inside 0.7 s, so its motion is over by the time the next move lands', () => {
 		const ends = [
@@ -16,6 +16,16 @@ describe('FX_TIMING', () => {
 	it('settles the capturing piece before a recapture could slide onto it', () => {
 		// The bot may answer on the next frame, and its slide must not take a sprite that is still squashed.
 		expect(capture.hitStopMs + TOUCH_FX.piece.landMs).toBeLessThan(TOUCH_FX.piece.slideMs);
+	});
+
+	it('stamps the win seal after the winning capture stops shaking, since Phaser drops a second shake', () => {
+		expect(win.sealDelayMs + win.sealDropMs).toBeGreaterThan(
+			capture.hitStopMs + capture.finalShakeMs,
+		);
+	});
+
+	it('shows the stamped seal at least 0.5 s before the result covers it', () => {
+		expect(win.beatMs - (win.sealDelayMs + win.sealDropMs)).toBeGreaterThanOrEqual(500);
 	});
 
 	it('holds a win or a loss 1 to 1.5 s: long enough to see, short of the kit waiting 3 s on busy', () => {

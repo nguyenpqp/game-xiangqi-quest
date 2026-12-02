@@ -4,7 +4,8 @@ import type { Kind } from '../logic/xiangqi';
 export const FX_TIMING = {
 	/** The impact holds `hitStopMs`, then the captured piece arcs away and the board shakes. */
 	capture: { hitStopMs: 60, splashMs: 420, flyMs: 480, shakeMs: 140, finalShakeMs: 220 },
-	win: { beatMs: 1300 },
+	/** The seal waits `sealDelayMs`, then drops `sealDropMs` and stamps with a `sealShakeMs` shake; the result shows at `beatMs`. */
+	win: { sealDelayMs: 300, sealDropMs: 220, sealShakeMs: 160, beatMs: 1300 },
 	loss: { dimMs: 400, shakeMs: 560, beatMs: 1100 },
 } as const;
 
