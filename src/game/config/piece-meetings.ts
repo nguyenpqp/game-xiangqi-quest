@@ -19,12 +19,12 @@ export function kindsOn(level: Level): Set<Kind> {
 }
 
 /**
- * The level id where the player first sees each kind, red or black: the welcome meets the two Generals, then each
- * other kind is met on the first saga level whose board holds it.
+ * The level id where the player first sees each kind, red or black: the welcome meets the two Generals and the pieces
+ * on its own board, then each other kind is met on the first saga level whose board holds it.
  */
 const FIRST_MET: ReadonlyMap<Kind, number> = (() => {
 	const met = new Map<Kind, number>([['general', WELCOME_LEVEL.id]]);
-	for (const level of sagaLevels)
+	for (const level of [WELCOME_LEVEL, ...sagaLevels])
 		for (const kind of kindsOn(level)) if (!met.has(kind)) met.set(kind, level.id);
 	return met;
 })();

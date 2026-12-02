@@ -11,11 +11,12 @@ it('meets both Generals on the welcome, before any saga level shows them', () =>
 	for (const level of sagaLevels) expect(meetsAt(level)).not.toContain('general');
 });
 
-it('meets each kind no later than its chapter, and only with the full intro where they coincide', () => {
+it('meets each kind no later than its chapter, pieces on the welcome board there, and only with the full intro where they coincide', () => {
 	for (const kind of KINDS.filter((k) => k !== 'general')) {
 		const first = chapterOn(kind).first;
-		const metAt = sagaLevels.find((l) => kindsOn(l).has(kind))?.id as number;
-		const owners = sagaLevels.filter((l) => meetsAt(l).includes(kind)).map((l) => l.id);
+		const boards = [WELCOME_LEVEL, ...sagaLevels];
+		const metAt = boards.find((l) => kindsOn(l).has(kind))?.id as number;
+		const owners = boards.filter((l) => meetsAt(l).includes(kind)).map((l) => l.id);
 		expect({ kind, early: metAt <= first, owners }).toEqual({
 			kind,
 			early: true,
