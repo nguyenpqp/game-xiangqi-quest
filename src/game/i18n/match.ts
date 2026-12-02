@@ -14,5 +14,17 @@ export const MATCH_EN = {
 	'match.draw': 'Draw! 100 moves and no checkmate.',
 } as const;
 
-/** English placeholders until the Vietnamese lands. */
-export const MATCH_VI = MATCH_EN;
+export const MATCH_VI = {
+	'map.match': 'Đấu với máy',
+	'match.pick': 'Chọn độ khó',
+	'match.name.1': 'Tập sự',
+	'match.name.2': 'Dễ',
+	'match.name.3': 'Vừa',
+	'match.name.4': 'Khó',
+	'match.name.5': 'Cao thủ',
+	'match.label': 'Bot · Độ khó {level}',
+	'match.card': 'Ván đầy đủ với bot · Độ khó {level}/5',
+	'match.thinking': 'Bot đang nghĩ…',
+	'match.leave': 'Thoát ván này? Ván chưa được lưu.',
+	'match.draw': 'Hòa! 100 nước mà chưa chiếu hết.',
+} as const;
