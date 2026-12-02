@@ -14,6 +14,7 @@ export const OPENING_SEEN = 'opening.played';
 const INK = 0x1c1410;
 const PAPER = 0xf3e6c8;
 const SEAL = 0xb3261e;
+const GOLD = 0xe8b04a;
 const CENTRE_X = DESIGN_WIDTH / 2;
 const TITLE_Y = 470;
 const CLASH_Y = 800;
@@ -203,22 +204,68 @@ export class OpeningScene extends Scene {
 		}
 	}
 
-	/** Ink bursts from the point of the clash: one wide blot under the pieces and drops flung outward. */
+	/**
+	 * The clash: a white flash, a gold and a red shock ring, ink blots that bloom and fade away, and drops flung outward.
+	 * Nothing stays on the paper, so the title is all that remains.
+	 */
 	private splash(): void {
-		const blot = this.add.circle(CENTRE_X, CLASH_Y, 40, INK, 0.75).setDepth(DEPTH.blot);
-		this.tweens.add({
-			targets: blot,
-			scale: 4.2,
-			alpha: 0.18,
-			duration: 900,
-			ease: 'Cubic.easeOut',
-		});
+		const view = designView(this);
+		const flash = this.add
+			.rectangle(
+				view.x + view.width / 2,
+				view.y + view.height / 2,
+				view.width,
+				view.height,
+				0xffffff,
+				0.85,
+			)
+			.setDepth(DEPTH.drop);
+		this.tweens.add({ targets: flash, alpha: 0, duration: 280, onComplete: () => flash.destroy() });
+		for (const [color, delay] of [
+			[GOLD, 0],
+			[SEAL, 120],
+		] as const) {
+			const ring = this.add
+				.circle(CENTRE_X, CLASH_Y, 30)
+				.setStrokeStyle(8, color, 1)
+				.setDepth(DEPTH.drop);
+			this.tweens.add({
+				targets: ring,
+				scale: 9,
+				alpha: 0,
+				delay,
+				duration: 700,
+				ease: 'Cubic.easeOut',
+				onComplete: () => ring.destroy(),
+			});
+		}
+		for (let i = 0; i < 7; i++) {
+			const angle = Math.random() * Math.PI * 2;
+			const off = Math.random() * 40;
+			const blot = this.add
+				.circle(
+					CENTRE_X + Math.cos(angle) * off,
+					CLASH_Y + Math.sin(angle) * off,
+					18 + Math.random() * 18,
+					INK,
+					0.7,
+				)
+				.setDepth(DEPTH.blot);
+			this.tweens.add({
+				targets: blot,
+				scale: 2.5 + Math.random() * 1.5,
+				alpha: 0,
+				duration: 800 + Math.random() * 300,
+				ease: 'Cubic.easeOut',
+				onComplete: () => blot.destroy(),
+			});
+		}
 		const drops = 16;
 		for (let i = 0; i < drops; i++) {
 			const angle = (Math.PI * 2 * i) / drops + Math.random() * 0.3;
 			const reach = 140 + Math.random() * 160;
 			const drop = this.add
-				.circle(CENTRE_X, CLASH_Y, 6 + Math.random() * 12, INK, 0.9)
+				.circle(CENTRE_X, CLASH_Y, 6 + Math.random() * 12, i % 4 === 0 ? GOLD : INK, 0.9)
 				.setDepth(DEPTH.drop);
 			this.tweens.add({
 				targets: drop,
