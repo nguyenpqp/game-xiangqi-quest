@@ -1,15 +1,18 @@
 import type { GameContext } from '@zp/nibble';
 import { applyHostCamera, designView, safeView } from '@zp/nibble/library/platform';
 import { nudge } from '@zp/nibble/phaser';
-import { type Input, Scene } from 'phaser';
-import { TOUCH_FX } from '../config';
+import { type GameObjects, type Input, Scene } from 'phaser';
+import { sagaStanding, TOUCH_FX } from '../config';
 import { installDebugHook } from './debug-hook';
 import { isOpen, levelOfNode } from './level-route';
+import { MapAmbience } from './map-ambience';
 import { drawButtons, type Pinned, placeButtons } from './map-buttons';
 import { BossCutscene } from './map-cutscene';
-import { type Block, drawBackground, drawNodes, drawPath, type MapNode } from './map-draw';
+import { drawNodes, drawPath, type MapNode } from './map-draw';
 import { cutsceneSeenId, type Journey, markerNode, openingFocus, planJourney } from './map-journey';
 import { clampOffset, focusOffset, SEGMENT_COUNT, segmentSpan, WELCOME_NODE } from './map-layout';
+import { type Block, drawBackground, drawRegions } from './map-regions';
+import { drawStanding, placeStanding } from './map-standing';
 import type { StoneTap } from './map-stone';
 import { MapMarker } from './map-walk';
 import { warmResult } from './result-jump-art';
@@ -29,6 +32,8 @@ export class MapScene extends Scene {
 	private readonly ctx: MapContext;
 	private blocks: Block[] = [];
 	private pinned: Pinned[] = [];
+	private standing: GameObjects.Container | null = null;
+	private ambience: MapAmbience | null = null;
 	private baseScroll = 0;
 	private offset = 0;
 	private speed = 0;
@@ -69,7 +74,9 @@ export class MapScene extends Scene {
 
 		const progress = this.ctx.progress;
 		const here = markerNode(progress.next, (id) => this.ctx.seen.has(id));
-		this.blocks = drawBackground(this);
+		const { blocks, bg } = drawBackground(this);
+		this.ambience = new MapAmbience(this, bg);
+		this.blocks = [...blocks, ...drawRegions(this, bg.scale)];
 		const nodes = new Map<number, MapNode>();
 		for (let segment = 0; segment < SEGMENT_COUNT; segment++) {
 			const { top, bottom } = segmentSpan(segment);
@@ -79,6 +86,10 @@ export class MapScene extends Scene {
 			this.blocks.push({ top, bottom, object: path }, { top, bottom, object: drawn.box });
 		}
 		this.pinned = drawButtons(this, this.ctx, () => this.dragged || this.phase === 'leaving');
+		this.standing = drawStanding(
+			this,
+			sagaStanding(progress.next, (id) => progress.stars(id)),
+		);
 		this.journey(nodes, here, data.walkFrom);
 		this.input.on('pointerdown', (p: Input.Pointer) => this.press(p));
 		this.input.on('pointermove', (p: Input.Pointer) => this.drag(p));
@@ -181,7 +192,10 @@ export class MapScene extends Scene {
 		this.cutscene?.follow(view);
 		const top = view.y - VIEW_MARGIN;
 		const bottom = view.y + view.height + VIEW_MARGIN;
-		placeButtons(this.pinned, safeView(this));
+		const safe = safeView(this);
+		placeButtons(this.pinned, safe);
+		if (this.standing) placeStanding(this.standing, safe);
+		this.ambience?.follow(view, this.offset);
 		for (const block of this.blocks) {
 			block.object.setVisible(block.bottom >= top && block.top <= bottom);
 		}
@@ -195,6 +209,7 @@ export class MapScene extends Scene {
 			phase: this.phase,
 			marker: this.marker?.node ?? null,
 			offset: this.offset,
+			standing: sagaStanding(next, (id) => this.ctx.progress.stars(id)),
 			shown: this.blocks.filter((b) => b.object.visible).length,
 			blocks: this.blocks.length,
 		};

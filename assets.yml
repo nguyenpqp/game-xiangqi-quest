@@ -30,3 +30,6 @@ res/sfx/:
   license: Generated with ZPS AI; the portal states no separate license
 res/bgm/main.mp3: { source: ZPS AI (music /release_task), license: Generated with ZPS AI; the portal states no separate license }
 art/ui/hud-restart.png: { source: "Drawn by scripts/restart-art.py in the look of the kit HUD keys", license: Original to this game }
+art/ui/map-gate.png: { source: "ZPS AI (image /send-reference with the boss node stone, remove_background; cropped and resized by scripts/gate-art.py)", license: Generated with ZPS AI; the portal states no separate license }
+art/ui/map-gate-locked.png: { source: "ZPS AI (image /send-reference with the boss node stone, remove_background; cropped, resized and faded by scripts/gate-art.py)", license: Generated with ZPS AI; the portal states no separate license }
+res/img/regions/: { source: "ZPS AI chapter scenes of res/img/scenes, the blank paper keyed out to alpha by scripts/region-art.py", license: Generated with ZPS AI; the portal states no separate license }

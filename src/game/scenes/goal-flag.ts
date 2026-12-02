@@ -37,8 +37,15 @@ export function drawFlag(
 	top: number,
 	onPiece: boolean,
 ): GameObjects.Container {
-	const pole = POLE.length * GRID;
-	const cloth = drawCloth(scene, CLOTH.length * GRID, CLOTH.height * GRID).setPosition(
+	const flag = pennant(scene, GRID);
+	placeFlag(flag, sq, top, onPiece);
+	return flag;
+}
+
+/** The waving pennant on its pole, `size` setting its scale (the board's grid step); its origin is the pole's foot. */
+export function pennant(scene: Scene, size: number): GameObjects.Container {
+	const pole = POLE.length * size;
+	const cloth = drawCloth(scene, CLOTH.length * size, CLOTH.height * size).setPosition(
 		POLE.width / 2,
 		-pole + POLE.width,
 	);
@@ -50,9 +57,7 @@ export function drawFlag(
 		ease: 'Sine.InOut',
 	});
 	cloth.once('destroy', () => wave.remove());
-	const flag = scene.add.container(0, 0, [drawPole(scene, pole), cloth]);
-	placeFlag(flag, sq, top, onPiece);
-	return flag;
+	return scene.add.container(0, 0, [drawPole(scene, pole), cloth]);
 }
 
 function drawPole(scene: Scene, length: number): GameObjects.Graphics {

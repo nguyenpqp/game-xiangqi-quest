@@ -19,6 +19,9 @@ export const BOARD_IMAGE = { key: 'img/board', url: 'img/board.png' } as const;
 /** The board's painted background of a chapter, `res/img/scenes/<image>.jpg`, 480x840. */
 export const sceneImage = (image: string) =>
 	({ key: `img/scene/${image}`, url: `img/scenes/${image}.jpg` }) as const;
+/** A chapter's painting with its blank paper keyed out, `res/img/regions/<image>.png`, 480x840: its saga map region. */
+export const regionImage = (image: string) =>
+	({ key: `img/region/${image}`, url: `img/regions/${image}.png` }) as const;
 /** The level map's painted background, 480x700, tiled vertically. */
 export const MAP_BG_IMAGE = { key: 'img/map-bg', url: 'img/map-bg.png' } as const;
 

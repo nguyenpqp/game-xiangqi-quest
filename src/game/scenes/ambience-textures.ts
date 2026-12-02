@@ -33,17 +33,19 @@ const SHAPES: Record<Shape, readonly [number, number, Draw]> = {
 	streak: [220, 4, soft(4, (g, k) => g.fillRect(110 * (1 - k), 0, 220 * k, 4))],
 };
 
+/** Draws once into a texture the game keeps across scene restarts; returns its key. */
+export function bakeTexture(scene: Scene, key: string, w: number, h: number, draw: Draw): string {
+	if (scene.textures.exists(key)) return key;
+	const g = new GameObjects.Graphics(scene);
+	draw(g);
+	scene.textures.addDynamicTexture(key, w, h)?.draw(g).render();
+	g.destroy();
+	return key;
+}
+
 /** Bakes the shapes once per game; Phaser reuses the board scene, and the textures outlive it. */
 export function bakeAmbience(scene: Scene): void {
-	const g = new GameObjects.Graphics(scene);
 	for (const [shape, [w, h, draw]] of Object.entries(SHAPES) as [Shape, (typeof SHAPES)[Shape]][]) {
-		const key = ambienceKey(shape);
-		if (scene.textures.exists(key)) continue;
-		const texture = scene.textures.addDynamicTexture(key, w, h);
-		if (!texture) continue;
-		g.clear();
-		draw(g);
-		texture.draw(g).render();
+		bakeTexture(scene, ambienceKey(shape), w, h, draw);
 	}
-	g.destroy();
 }

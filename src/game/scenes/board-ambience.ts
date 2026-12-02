@@ -1,5 +1,5 @@
 import { designView, type ViewRect } from '@zp/nibble/library/platform';
-import { type GameObjects, Math as PMath, type Scene } from 'phaser';
+import { type GameObjects, Math as PMath, type Scene, type Types } from 'phaser';
 import type { Band, Motion, Shape } from '../config';
 import { ambienceKey, bakeAmbience } from './ambience-textures';
 
@@ -25,28 +25,11 @@ export function playAmbience(scene: Scene, motions: readonly Motion[], painting:
 
 	for (const m of motions) {
 		switch (m.kind) {
-			case 'fall': {
-				const lifespan = ((view.height + 60) / m.speed) * 1000;
-				const drop = m.shape === 'drop';
+			case 'fall':
 				scene.add
-					.particles(0, 0, ambienceKey(m.shape), {
-						x: { min: view.x - m.sway, max: view.x + view.width + m.sway },
-						y: view.y - 30,
-						speedY: { min: m.speed * 0.85, max: m.speed * 1.15 },
-						speedX: drop ? -m.sway : { min: -m.sway, max: m.sway },
-						rotate: drop
-							? PMath.RadToDeg(Math.atan2(m.sway, m.speed))
-							: { start: rand(0, 90), end: rand(270, 540) },
-						tint: m.tint,
-						alpha: drop ? 0.6 : 0.85,
-						lifespan,
-						frequency: lifespan / m.count,
-						maxAliveParticles: m.count,
-						advance: lifespan,
-					})
+					.particles(view.x, view.y, ambienceKey(m.shape), fallConfig(m, view))
 					.setDepth(AMBIENCE_DEPTH.motion);
 				break;
-			}
 			case 'drift':
 				for (let i = 0; i < m.count; i++) {
 					const x = randX();
@@ -140,8 +123,32 @@ export function playAmbience(scene: Scene, motions: readonly Motion[], painting:
 	}
 }
 
+/** Particles that fall from just above a `view`-sized area to its bottom; the emitter stands at the area's top left. */
+export function fallConfig(
+	m: Extract<Motion, { kind: 'fall' }>,
+	view: { readonly width: number; readonly height: number },
+): Types.GameObjects.Particles.ParticleEmitterConfig {
+	const lifespan = ((view.height + 60) / m.speed) * 1000;
+	const drop = m.shape === 'drop';
+	return {
+		x: { min: -m.sway, max: view.width + m.sway },
+		y: -30,
+		speedY: { min: m.speed * 0.85, max: m.speed * 1.15 },
+		speedX: drop ? -m.sway : { min: -m.sway, max: m.sway },
+		rotate: drop
+			? PMath.RadToDeg(Math.atan2(m.sway, m.speed))
+			: { start: rand(0, 90), end: rand(270, 540) },
+		tint: m.tint,
+		alpha: drop ? 0.6 : 0.85,
+		lifespan,
+		frequency: lifespan / m.count,
+		maxAliveParticles: m.count,
+		advance: lifespan,
+	};
+}
+
 /** One crossing: a small flock (or a wind streak) flies over the top band and is gone. */
-function cross(
+export function cross(
 	scene: Scene,
 	m: Extract<Motion, { kind: 'cross' }>,
 	view: ViewRect,

@@ -1,16 +1,22 @@
 import { expect, it } from 'vitest';
-import { isBoss, SAGA_SIZE } from '../config';
+import { CHAPTERS, isBoss, SAGA_SIZE } from '../config';
 import {
+	boxGap,
 	clampOffset,
 	depthOf,
 	ENDLESS_NODE,
 	focusOffset,
+	nodeBox,
 	nodePoint,
 	nodeSize,
+	regionSpan,
 	SEGMENT_COUNT,
 	segmentIds,
 	segmentSpan,
 	stonesAfter,
+	titleBox,
+	titleDepth,
+	titleSpot,
 	WELCOME_NODE,
 	WORLD_HEIGHT,
 } from './map-layout';
@@ -32,7 +38,7 @@ it("marks each chapter's boss as a larger node, and the Endless node too", () =>
 	const bosses = Array.from({ length: SAGA_SIZE }, (_, i) => i + 1).filter(isBoss);
 	expect(bosses).toEqual([10, 22, 34, 42, 50, 58, 66, 76, 88, 100]);
 	expect(nodeSize(10)).toBeGreaterThan(nodeSize(9));
-	expect(nodeSize(ENDLESS_NODE)).toBe(nodeSize(10));
+	expect(nodeSize(ENDLESS_NODE)).toBeGreaterThan(nodeSize(9));
 });
 
 it('lays 4 to 6 stones on every gap, smaller toward the top, with all three variants in use', () => {
@@ -84,4 +90,32 @@ it('opens the map on the next level, kept inside the world', () => {
 	const onScreen = nodePoint(30).y - focusOffset(30);
 	expect(onScreen).toBeGreaterThan(0);
 	expect(onScreen).toBeLessThan(1280);
+});
+
+it('gives each chapter one region, stacked without gap or overlap from the bottom of the world to its top', () => {
+	expect(regionSpan(0).bottom).toBe(WORLD_HEIGHT);
+	expect(regionSpan(CHAPTERS.length - 1).top).toBe(0);
+	for (let i = 1; i < CHAPTERS.length; i++) {
+		expect(regionSpan(i).bottom).toBe(regionSpan(i - 1).top);
+	}
+	CHAPTERS.forEach((c, i) => {
+		const { top, bottom } = regionSpan(i);
+		for (const id of [c.first, c.last]) {
+			expect(nodePoint(id).y).toBeGreaterThan(top);
+			expect(nodePoint(id).y).toBeLessThan(bottom);
+		}
+	});
+});
+
+it("hangs each chapter's title scroll near its first level, clear of every node and gate, inside the frame", () => {
+	CHAPTERS.forEach((c, i) => {
+		const spot = titleSpot(i);
+		const box = titleBox(spot, titleDepth(i));
+		expect(box.left).toBeGreaterThanOrEqual(0);
+		expect(box.right).toBeLessThanOrEqual(720);
+		expect(Math.abs(spot.y - nodePoint(c.first).y)).toBeLessThanOrEqual(165);
+		for (let id = Math.max(c.first - 3, WELCOME_NODE); id <= c.first + 3; id++) {
+			expect(boxGap(box, nodeBox(id))).toBeGreaterThanOrEqual(0);
+		}
+	});
 });

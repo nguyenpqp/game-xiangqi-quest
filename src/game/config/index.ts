@@ -12,4 +12,10 @@ export {
 	piecePlacement,
 	pieceStage,
 } from './piece-stages';
+export {
+	SAGA_STARS,
+	type SagaStanding,
+	STARS_PER_LEVEL,
+	sagaStanding,
+} from './saga-standing';
 export { isWelcome, WELCOME_LEVEL } from './welcome-level';
