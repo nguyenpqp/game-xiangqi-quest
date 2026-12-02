@@ -4,6 +4,7 @@ import type { GameObjects, Scene } from 'phaser';
 import { CHAPTERS, type Chapter, SAGA_STARS, type SagaStanding } from '../config';
 import { t } from '../i18n';
 import { PAPER_INK, PAPER_RED, paperScroll } from './map-paper';
+import { lineCentre } from './standing-line';
 
 /** Between the Home and Settings buttons, with a little air on each side. */
 const SIZE = { width: 440, height: 92 } as const;
@@ -14,6 +15,8 @@ const TOP_GAP = 8;
 const ROD_OVER = 8;
 const STAR = 'ui/star';
 const STAR_SIZE = 30;
+/** Air between the star count and the Boss line. */
+const BOSS_GAP = 16;
 
 /**
  * The scroll pinned at the top of the map: the chapter of the next level and its place, then the stars won so far and
@@ -55,8 +58,10 @@ export function drawStanding(scene: Scene, standing: SagaStanding): GameObjects.
 	star.setX(left);
 	stars.setX(left + STAR_SIZE / 2 + 4);
 	if (standing.toBoss !== null) {
+		const from = stars.x + stars.displayWidth + BOSS_GAP;
+		const right = w * 0.46;
 		const boss = makeText(scene, {
-			x: w * 0.17,
+			x: 0,
 			y: h * 0.2,
 			text:
 				standing.toBoss === 0
@@ -64,8 +69,9 @@ export function drawStanding(scene: Scene, standing: SagaStanding): GameObjects.
 					: t('map.standing.toBoss', { count: standing.toBoss }),
 			size: 24,
 			color: PAPER_INK,
-			maxWidth: w * 0.58,
+			maxWidth: Math.min(w * 0.58, right - from),
 		});
+		boss.setX(lineCentre(boss.displayWidth, w * 0.17, from, right));
 		parts.push(boss);
 	}
 	return scene.add.container(0, 0, parts).setDepth(DEPTH);
