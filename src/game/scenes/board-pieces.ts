@@ -148,7 +148,8 @@ export class PieceLayer {
 			sprite,
 			this.scene.tweens.add({
 				targets: sprite,
-				scale: restScale(sprite) * share,
+				scaleX: restScale(sprite) * share,
+				scaleY: restScale(sprite) * share,
 				duration,
 				delay,
 				ease,
