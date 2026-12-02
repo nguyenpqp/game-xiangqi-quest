@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import {
+	kindsOn,
 	type Level,
 	levelById,
 	PICTURE_STAGE,
@@ -11,14 +12,37 @@ import { boosters } from '../../persistence';
 import { BASICS, ownedGuidance, WELCOME_MOVE } from './owned-guidance';
 
 const level = (id: number) => levelById(id) as Level;
+const KINDS = ['general', 'advisor', 'elephant', 'horse', 'chariot', 'cannon', 'soldier'];
 
-it('gives the welcome the basics and its move, so a replay of level 0 is the whole welcome again', () => {
-	expect(ownedGuidance(WELCOME_LEVEL)).toEqual([BASICS, WELCOME_MOVE]);
+it('gives the welcome the Generals, the basics and its move, so a replay of level 0 is the whole welcome again', () => {
+	expect(ownedGuidance(WELCOME_LEVEL)).toEqual(
+		expect.arrayContaining(['meet.general', BASICS, WELCOME_MOVE]),
+	);
+	expect(ownedGuidance(WELCOME_LEVEL)[0]).toBe('meet.general');
+});
+
+it('introduces every kind on a saga board at or before that level, so no piece shows unexplained', () => {
+	const introduced = new Set<string>();
+	for (const owner of [WELCOME_LEVEL, ...sagaLevels]) {
+		const ids = ownedGuidance(owner);
+		for (const id of ids) introduced.add(id.replace(/^(meet|intro)\./, ''));
+		for (const kind of KINDS)
+			expect(ids.includes(`meet.${kind}`) && ids.includes(`intro.${kind}`)).toBe(false);
+		if (owner === WELCOME_LEVEL) continue;
+		for (const kind of kindsOn(owner))
+			expect({ level: owner.id, met: introduced.has(kind) }).toEqual({
+				level: owner.id,
+				met: true,
+			});
+	}
 });
 
 it('gives each piece kind its card and Tutorial on its first level only, and level 1 no basics', () => {
 	const first = level(1);
-	expect(ownedGuidance(first)).toEqual(['intro.chariot', 'tutorial.chariot']);
+	expect(ownedGuidance(first)).toEqual(
+		expect.arrayContaining(['intro.chariot', 'tutorial.chariot']),
+	);
+	expect(ownedGuidance(first)).not.toContain(BASICS);
 	for (const taught of sagaLevels.filter((l) => l.teach))
 		expect(ownedGuidance(taught)).toContain(`tutorial.${taught.teach}`);
 	expect(ownedGuidance(level(2))).not.toContain('tutorial.chariot');

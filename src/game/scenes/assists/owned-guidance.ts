@@ -1,5 +1,12 @@
 import type { GameContext } from '@zp/nibble';
-import { isWelcome, type Level, PICTURE_STAGE, pieceStage, sagaLevels } from '../../config';
+import {
+	isWelcome,
+	type Level,
+	meetsAt,
+	PICTURE_STAGE,
+	pieceStage,
+	sagaLevels,
+} from '../../config';
 import { boosters } from '../../persistence';
 import { BOOSTER_IDS } from './booster-info';
 
@@ -16,8 +23,8 @@ const FIRST_SMALLER_PICTURE = sagaLevels.find((l) => pieceStage(l.id) !== PICTUR
  * played its level.
  */
 export function ownedGuidance(level: Level): string[] {
-	if (isWelcome(level.id)) return [BASICS, WELCOME_MOVE];
-	const ids: string[] = [];
+	const ids = meetsAt(level).map((kind) => `meet.${kind}`);
+	if (isWelcome(level.id)) return [...ids, BASICS, WELCOME_MOVE];
 	if (level.teach) ids.push(`intro.${level.teach}`, `tutorial.${level.teach}`);
 	if (level.id === FIRST_SMALLER_PICTURE) ids.push('intro.pictures');
 	for (const id of BOOSTER_IDS)

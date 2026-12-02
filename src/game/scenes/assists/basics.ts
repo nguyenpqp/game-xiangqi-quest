@@ -32,8 +32,8 @@ function around(objects: readonly TutorialObject[]): DesignRect {
 }
 
 /**
- * The welcome's first Tutorial, before its move: who plays which side, how turns go, and where the goal and the
- * moves left are. A step with holes passes on a tap in one of them.
+ * The welcome's first Tutorial, before its move: each side's General, who plays which side, how turns go, and where
+ * the goal and the moves left are. A step with holes passes on a tap in one of them.
  */
 export async function teachBasics(
 	scene: Phaser.Scene,
@@ -42,20 +42,23 @@ export async function teachBasics(
 	top: number,
 	info: readonly TutorialObject[],
 ): Promise<void> {
-	const tutorial = round.tutorial(BASICS, { steps: 4 });
+	const tutorial = round.tutorial(BASICS, { steps: 6 });
 	if (!tutorial) return;
 	const cells = (side: Side) => squaresOf(position, side).map((sq) => cellRect(sq, top));
 	const red = cells('red');
 	const black = cells('black');
-	const general = squaresOf(position, 'black').find((sq) => position.board[sq]?.kind === 'general');
+	const generalOf = (side: Side) =>
+		squaresOf(position, side).find((sq) => position.board[sq]?.kind === 'general');
+	const [mine, theirs] = [generalOf('red'), generalOf('black')];
+	const pointAt = (sq: Square | undefined): Step['hand'] =>
+		sq === undefined ? undefined : centre(cellRect(sq, top));
+	const only = (sq: Square | undefined) => (sq === undefined ? [] : [cellRect(sq, top)]);
 	const infoRect = around(info);
 	const steps: Step[] = [
+		{ holes: only(mine), hand: pointAt(mine), tip: 'meet.general.red' },
+		{ holes: only(theirs), hand: pointAt(theirs), tip: 'meet.general.black' },
 		{ holes: red, hand: red[0] && centre(red[0]), tip: 'lesson.basics.red' },
-		{
-			holes: black,
-			hand: general === undefined ? undefined : centre(cellRect(general, top)),
-			tip: 'lesson.basics.black',
-		},
+		{ holes: black, hand: pointAt(theirs), tip: 'lesson.basics.black' },
 		{ holes: [], tip: 'lesson.basics.turns' },
 		{ holes: [infoRect], hand: centre(infoRect), tip: 'lesson.basics.goal' },
 	];
