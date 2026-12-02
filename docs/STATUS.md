@@ -24,6 +24,7 @@ Last update: 2026-12-02, `main` at b4f27b0.
 | Opening clash: flash, shock rings, ink that fades | §6 | |
 | Rulebook ("Sổ tay luật"): map button, 24 rules with diagrams, replay a learn level; registry `src/game/config/rules.ts` | §9 | check.pin, check.escape, mate.noMoves have no learn level until v3; `learnLevelOf` is the v3 swap point |
 | Endless "Tàn cuộc": every even endless level an endgame vs the bot, difficulty 1–5 (bank of 40, `pnpm endgames`), stalemate and mate notes | §8 | Hermes speed unknown (node counts only); in-game Hint on an endgame covered by tests only; existing saves past L101 get new content |
+| "Play the bot": full game vs the bot, 5 difficulties, opens after the Mate-in-1 boss; mode `bot`; level 0 in mode `welcome` (fixes the map locking after a welcome replay) | §8 | Loss and draw not played in the browser; levels 3–5 not played to a result |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
@@ -35,8 +36,7 @@ Last update: 2026-12-02, `main` at b4f27b0.
 
 1. Curriculum v3: the curriculum table, recipes, regeneration of the 100 levels, the review level before each
    boss. A Fable plan is in `.nstack/plans/curriculum-v3.md`. The held `general.safe` work is in `git stash` ("held: general.safe intro at L62"). Show the user the level split per chapter before regenerating.
-2. "Play the bot" on the map (full game, 5 levels), after the endgames.
-3. Self-review against the Nibble criteria. No submit without the user's go-ahead.
+2. Self-review against the Nibble criteria. No submit without the user's go-ahead.
 
 ## Open items
 
@@ -55,5 +55,4 @@ Last update: 2026-12-02, `main` at b4f27b0.
 - A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
 - Before a submit, the Console must accept the modes `bot` (full game vs the bot) and `welcome` (level 0):
   no file in the repo declares a mode. Telemetry is off in dev, so both work on the device now.
-- "Play the bot": the Vietnamese texts (`map.match`, `match.*` in `src/game/i18n/match.ts`) are English
-  placeholders. Bot speed on Hermes not measured (level 5: about 41 ms a move in Node on this PC).
+- "Play the bot": Vietnamese fit of the "Đấu với máy" map label not checked on screen. Bot speed on Hermes not measured (level 5: about 41 ms a move in Node on this PC).
