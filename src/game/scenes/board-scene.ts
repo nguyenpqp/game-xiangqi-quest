@@ -12,6 +12,7 @@ import { Assists } from './assists/assists';
 import type { AssistContext } from './assists/round-assists';
 import { drawBackground, drawBoard, drawCells, drawInfo, drawSelection } from './board-draw';
 import { PieceLayer } from './board-pieces';
+import { CheckCue } from './check-cue';
 import { installDebugHook } from './debug-hook';
 import { playableLevel } from './level-route';
 import { reportVerdict } from './round-report';
@@ -20,7 +21,7 @@ import { ShowIcons } from './show-icons';
 
 const INFO_HEIGHT = 110;
 
-type BoardContext = AssistContext & Pick<GameContext<undefined, Profile>, 'begin'>;
+type BoardContext = AssistContext & Pick<GameContext<undefined, Profile>, 'begin' | 'toast'>;
 
 export class BoardScene extends Scene {
 	private readonly ctx: BoardContext;
@@ -39,6 +40,7 @@ export class BoardScene extends Scene {
 	private movesText: GameObjects.Text | null = null;
 	private placeMarker: (goal: RoundState['goal']) => void = () => {};
 	private showIcons: ShowIcons | null = null;
+	private checkCue: CheckCue | null = null;
 
 	constructor(ctx: BoardContext) {
 		super(SCENE_BOARD);
@@ -68,6 +70,7 @@ export class BoardScene extends Scene {
 		this.pieces.draw(this.state.position);
 		drawCells(this, this.top, (sq) => this.tap(sq));
 		this.showIcons = ShowIcons.forLevel(this, this.level.id, this.pieces, this.top, this.ctx);
+		this.checkCue = new CheckCue(this, this.top, (text, options) => this.ctx.toast(text, options));
 		this.showMovesLeft();
 		this.round = this.ctx.begin({
 			level: this.level.id,
@@ -112,6 +115,7 @@ export class BoardScene extends Scene {
 		} else if (this.state.position.board[sq]?.side === 'red') {
 			playSfx(SFX.tap);
 			this.select(sq === this.selected ? null : sq);
+			if (this.selected !== null && this.targets.length === 0) this.checkCue?.locked();
 		}
 	}
 
@@ -137,11 +141,13 @@ export class BoardScene extends Scene {
 		this.pieces?.draw(state.position);
 		this.placeMarker(state.goal);
 		this.showMovesLeft();
+		this.checkCue?.show(state.position);
 	}
 
 	private play(move: Move): void {
 		const capture = this.state.position.board[move.to] !== null;
 		this.state = playMove(this.state, move);
+		this.checkCue?.clear();
 		this.assists?.onMove(move);
 		this.showMovesLeft();
 		this.animating = true;
@@ -171,7 +177,10 @@ export class BoardScene extends Scene {
 		const { position, history } = this.state;
 		if (position.turn === 'black') {
 			this.bot = createBot(this.level, position, history, { seed: this.level.id + history.length });
-		} else this.assists?.onRedTurn();
+		} else {
+			this.assists?.onRedTurn();
+			this.checkCue?.show(position);
+		}
 	}
 
 	private showMovesLeft(): void {
@@ -183,6 +192,7 @@ export class BoardScene extends Scene {
 			level: this.level.id,
 			fen: toFen(this.state.position),
 			turn: this.state.position.turn,
+			inCheck: inCheck(this.state.position, 'red'),
 			goal: this.state.goal,
 			movesLeft: this.state.movesLeft,
 			selection: this.selected,

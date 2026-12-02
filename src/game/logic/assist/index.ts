@@ -3,6 +3,7 @@ import { type RoundState, undo } from '../round-state';
 import { attackedBy, type Move, type Position, type Square } from '../xiangqi';
 import { standsAttacked } from './hint';
 
+export { checkAnswers } from './check-answers';
 export { startHint } from './hint';
 
 const DANGER_UNTIL = 30;

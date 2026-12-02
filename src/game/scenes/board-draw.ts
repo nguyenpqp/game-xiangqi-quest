@@ -17,7 +17,7 @@ import {
 
 export const DEPTH = { board: 0, marker: 1, piece: 2, dim: 3, mark: 4 } as const;
 const DIM = { color: 0x000000, alpha: 0.55 };
-const MARK_COLOR = 0x3ddc84;
+export const MARK_COLOR = 0x3ddc84;
 
 const GOAL_TEXT = {
 	capture: 'board.goal.capture',

@@ -16,19 +16,20 @@ export function cellRect(sq: Square, top: number) {
 	return { x: x - GRID / 2, y: y - GRID / 2, width: GRID, height: GRID };
 }
 
-/** A ring on `sq` that grows and shrinks until destroyed. */
+/** A ring on `sq` that grows and shrinks `repeat` more times (-1: until destroyed), then stays. */
 export function pulseRing(
 	scene: Phaser.Scene,
 	sq: Square,
 	top: number,
 	color = HINT_COLOR,
+	repeat = -1,
 ): Phaser.GameObjects.Arc {
 	const { x, y } = pointOf(sq, top);
 	const ring = scene.add
 		.circle(x, y, GRID * 0.5)
 		.setStrokeStyle(6, color)
 		.setDepth(DEPTH.mark);
-	scene.tweens.add({ targets: ring, ...PULSE, yoyo: true, repeat: -1 });
+	scene.tweens.add({ targets: ring, ...PULSE, yoyo: true, repeat });
 	return ring;
 }
 

@@ -14,6 +14,9 @@ export const t = defineStrings({
 		'map.boss': 'Boss',
 		'assist.tapPiece': 'Tap this piece',
 		'assist.tapTarget': 'Now tap here',
+		'assist.checkTip':
+			'Your General is in check! Move it, block the attack, or capture the attacker.',
+		'assist.checkLocked': "This piece can't help. Save your General first!",
 		'booster.hint.gain': '+1 Hint',
 		'intro.general.title': 'General',
 		'intro.general.text': '帥 / 將 = General: one step along a line, inside the palace',
@@ -52,6 +55,9 @@ export const t = defineStrings({
 		'map.boss': 'Boss',
 		'assist.tapPiece': 'Chạm vào quân này',
 		'assist.tapTarget': 'Giờ chạm vào đây',
+		'assist.checkTip':
+			'Tướng của bạn đang bị chiếu! Hãy đi Tướng, chặn đường chiếu hoặc ăn quân đang chiếu.',
+		'assist.checkLocked': 'Quân này không giúp được. Hãy cứu Tướng trước!',
 		'booster.hint.gain': '+1 Gợi ý',
 		'intro.general.title': 'Tướng',
 		'intro.general.text': '帥 / 將 = Tướng: đi một ô theo đường thẳng, chỉ trong cung',
