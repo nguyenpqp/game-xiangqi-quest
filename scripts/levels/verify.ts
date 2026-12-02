@@ -11,6 +11,7 @@ import {
 } from '../../src/game/logic/xiangqi/index.ts';
 import { isFairStart } from './board.ts';
 import { canStallBlack, endsAsTaught } from './build.ts';
+import { checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
 import { needsUniqueKey, slackOf } from './plan.ts';
 import { Solver } from './solver.ts';
 
@@ -45,10 +46,14 @@ export function problemsOf(level: Level): string[] {
 		out.push('the solution length does not match minMoves');
 	if (level.moveLimit !== level.minMoves + slackOf(level))
 		out.push('moveLimit breaks the slack rule');
+	const early = level.id < TAUGHT_AT;
+	if (early && solutionChecks(level)) out.push('the solution gives check before check is taught');
 	const solver = new Solver(level.goal);
 	if (!solver.wins(start, level.minMoves))
 		out.push(`the solver finds no forced win in ${level.minMoves}`);
-	if (solver.wins(start, level.minMoves - 1)) out.push('the solver finds a faster win');
+	// Before check is taught, three stars count the fewest moves of a win with no red check.
+	const fastest = early ? new Solver(level.goal, Number.POSITIVE_INFINITY, checkFree) : solver;
+	if (fastest.wins(start, level.minMoves - 1)) out.push('the solver finds a faster win');
 	if (needsUniqueKey(level)) {
 		const keys = solver.winningMoves(start, level.moveLimit, 2);
 		if (keys.length !== 1 || keys[0] !== level.solution[0])

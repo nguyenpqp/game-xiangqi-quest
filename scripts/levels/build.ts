@@ -10,6 +10,7 @@ import {
 	toFen,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { isFairStart, place } from './board.ts';
+import { botChecksAfterFirstMove, checkFree } from './early.ts';
 import type { Layout, Recipe } from './recipe.ts';
 import { type Rng, rngOf, seedOf } from './rng.ts';
 import { afterRed, BudgetExceeded, Solver } from './solver.ts';
@@ -91,13 +92,15 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 		if (minMoves === null || minMoves < lo) return null;
 		const effort = solver.nodes;
 		solver.budget = recipe.budget;
+		const { mover, checkFreeId } = recipe;
+		const stars = checkFreeId === undefined ? solver : new Solver(goal, recipe.budget, checkFree);
+		if (!stars.wins(position, minMoves)) return null;
 		const moveLimit = minMoves + recipe.slack;
 		const keys = recipe.unique ? solver.winningMoves(position, moveLimit, 2) : [];
 		if (recipe.unique && keys.length !== 1) return null;
-		const { mover } = recipe;
 		const fastest = mover ? solver.winningMoves(position, minMoves) : [];
 		if (fastest.some((k) => position.board[parseMoveKey(k).from]?.kind !== mover)) return null;
-		const solution = solver.line(position, minMoves, keys[0]);
+		const solution = stars.line(position, minMoves, keys[0]);
 		const { redKinds, end } = playLine(position, solution);
 		if (mover && redKinds.some((k) => k !== mover)) return null;
 		if (recipe.uses?.some((k) => !redKinds.includes(k))) return null;
@@ -113,6 +116,8 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 			...(recipe.focus ? { focus: recipe.focus } : {}),
 			...(recipe.teach ? { teach: recipe.teach } : {}),
 		};
+		if (checkFreeId !== undefined && botChecksAfterFirstMove({ id: checkFreeId, ...level }))
+			return null;
 		return { level, effort };
 	} catch (err) {
 		if (err instanceof BudgetExceeded) return null;

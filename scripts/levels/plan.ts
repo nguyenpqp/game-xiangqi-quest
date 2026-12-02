@@ -1,5 +1,6 @@
 import type { Level } from '../../src/game/config/index.ts';
 import { beginnerRecipe } from './beginner.ts';
+import { TAUGHT_AT } from './early.ts';
 import { bossRecipe, mateRecipe } from './mates.ts';
 import type { Draft, Recipe } from './recipe.ts';
 
@@ -23,6 +24,7 @@ const finish = (id: number, draft: Draft): Recipe => ({
 	...draft,
 	slack: slackOf({ id, kind: draft.kind }),
 	unique: needsUniqueKey({ id, kind: draft.kind }),
+	...(id < TAUGHT_AT ? { checkFreeId: id } : {}),
 });
 
 function sagaDraft(id: number): Draft {

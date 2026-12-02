@@ -1,6 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { type Level, sagaLevels } from '../../src/game/config/index.ts';
-import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
 import { playMove, startRound, verdict } from '../../src/game/logic/round-state/index.ts';
 import {
 	applyMove,
@@ -9,11 +8,11 @@ import {
 	legalMoves,
 	type Move,
 	type MoveKey,
-	moveKey,
 	type Position,
 	parseFen,
 	parseMoveKey,
 } from '../../src/game/logic/xiangqi/index.ts';
+import { botChecksAfterFirstMove, checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
 import { slackOf } from './plan.ts';
 import { BudgetExceeded, type RedFilter, Solver } from './solver.ts';
 
@@ -25,14 +24,11 @@ import { BudgetExceeded, type RedFilter, Solver } from './solver.ts';
  * black can give red a check.
  * Run: node --import ./scripts/levels/hooks.ts scripts/levels/check-free.ts [--write]
  */
-const TAUGHT_AT = 37;
 /** Extra red moves past the old minimum the check-free search may look. */
 const EXTRA_DEPTH = 4;
 const BUDGET = 2_000_000;
 const REACH_BUDGET = 200_000;
 const SAGA_FILE = new URL('../../src/game/config/levels/saga.ts', import.meta.url);
-
-const checkFree: RedFilter = (_, __, after) => !inCheck(after, 'black');
 
 function replay(level: Level, solution: readonly MoveKey[]) {
 	let pos = parseFen(level.fen);
@@ -78,7 +74,7 @@ function resolve(level: Level): Resolved {
 		const next = { ...level, solution, minMoves: d };
 		if (solution.length !== 2 * d - 1 || !playsAsWon(next, solution))
 			throw new Error(`level ${level.id}: the check-free line does not play as a win`);
-		if (replay(level, solution).red.some((r) => r.check))
+		if (solutionChecks({ fen: level.fen, solution }))
 			throw new Error(`level ${level.id}: the check-free line gives check`);
 		return { id: level.id, solution, minMoves: d, moveLimit: d + slackOf(level) };
 	} catch (err) {
@@ -120,20 +116,6 @@ function blackCanCheck(start: Position, redMoves: number): boolean | null {
 	}
 }
 
-/** True when the game's own bot answers some red first move with a check. */
-function botChecksAfterFirstMove(level: Level): boolean {
-	const start = parseFen(level.fen);
-	return legalMoves(start).some((m) => {
-		const after = applyMove(start, m).position;
-		if (legalMoves(after).length === 0) return false;
-		const history = [moveKey(m)];
-		const reply = chooseMoveSync(level, after, history, {
-			seed: level.id + history.length,
-		});
-		return inCheck(applyMove(after, reply).position, 'red');
-	});
-}
-
 function writeSaga(changes: readonly Extract<Resolved, { solution: MoveKey[] }>[]): void {
 	let text = readFileSync(SAGA_FILE, 'utf8');
 	for (const c of changes) {
@@ -154,7 +136,7 @@ function writeSaga(changes: readonly Extract<Resolved, { solution: MoveKey[] }>[
 }
 
 const early = sagaLevels.filter((l) => l.id < TAUGHT_AT);
-const listed = early.filter((l) => replay(l, l.solution).red.some((r) => r.check));
+const listed = early.filter(solutionChecks);
 console.log(
 	`levels below ${TAUGHT_AT} whose solution has a red check: ${listed.map((l) => l.id).join(' ')}`,
 );

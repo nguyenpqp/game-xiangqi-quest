@@ -45,12 +45,17 @@ export interface Recipe {
 	uses?: readonly Kind[];
 	focus?: Focus;
 	teach?: Kind;
+	/**
+	 * Set before check is taught, to the saga id that seeds the bot: the fewest red moves need no
+	 * check, the solution gives none, and the bot gives none after any red first move.
+	 */
+	checkFreeId?: number;
 	/** Solver nodes one sample may spend. */
 	budget: number;
 	accept?(start: Start): boolean;
 }
 
-export type Draft = Omit<Recipe, 'slack' | 'unique'>;
+export type Draft = Omit<Recipe, 'slack' | 'unique' | 'checkFreeId'>;
 
 export const piece = (side: Side, kind: Kind, area?: readonly Square[]): Placement =>
 	area ? { side, kind, area } : { side, kind };
