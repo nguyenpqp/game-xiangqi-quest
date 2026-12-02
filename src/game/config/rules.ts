@@ -55,7 +55,7 @@ const LEARN_LESSON: Readonly<Record<RuleId, Lesson | null>> = {
 	'general.move': 'general.step',
 	'general.face': 'general.face',
 	'check.give': 'check.chariot',
-	'check.pin': 'general.pin',
+	'check.pin': null,
 	'check.escape': null,
 	'mate.one': 'mate.ironBolt',
 	'mate.noMoves': null,
