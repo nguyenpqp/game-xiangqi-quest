@@ -20,8 +20,9 @@ import { BudgetExceeded, type RedFilter, Solver } from './solver.ts';
 /**
  * Check is taught at level 37. For saga levels below it whose stored solution has a red move that
  * gives check, finds the shortest win with no red check against every black defence. A puzzle's
- * line moves only the piece kinds its old solution moved, since each block teaches one piece. `--write` stores it in saga.ts (solution, minMoves,
- * moveLimit). Also counts the levels where black can give red a check.
+ * line moves only the piece kinds its old solution moved, since each block teaches one piece.
+ * `--write` stores it in saga.ts (solution, minMoves, moveLimit). Also counts the levels where
+ * black can give red a check.
  * Run: node --import ./scripts/levels/hooks.ts scripts/levels/check-free.ts [--write]
  */
 const TAUGHT_AT = 37;
@@ -65,22 +66,15 @@ type Resolved =
 function resolve(level: Level): Resolved {
 	const start = parseFen(level.fen);
 	const kinds = new Set(replay(level, level.solution).red.map((r) => r.kind));
-	const freeByKind: RedFilter = (b, m, a) =>
+	const allowed: RedFilter = (b, m, a) =>
 		checkFree(b, m, a) && (level.kind === 'boss' || kinds.has(b.board[m.from]?.kind));
+	const bound = level.minMoves + EXTRA_DEPTH;
 	try {
-		const d = new Solver(level.goal, BUDGET, checkFree).distance(
-			start,
-			level.minMoves + EXTRA_DEPTH,
-		);
+		const solver = new Solver(level.goal, BUDGET, allowed);
+		const d = solver.distance(start, bound);
 		if (d === null)
-			return { id: level.id, reason: `no check-free win within ${level.minMoves + EXTRA_DEPTH}` };
-		const byKind = new Solver(level.goal, BUDGET, freeByKind);
-		if (!byKind.wins(start, d))
-			return {
-				id: level.id,
-				reason: `check-free win in ${d} needs a piece other than ${[...kinds]}`,
-			};
-		const solution = byKind.line(start, d);
+			return { id: level.id, reason: `no check-free win by ${[...kinds]} within ${bound}` };
+		const solution = solver.line(start, d);
 		const next = { ...level, solution, minMoves: d };
 		if (solution.length !== 2 * d - 1 || !playsAsWon(next, solution))
 			throw new Error(`level ${level.id}: the check-free line does not play as a win`);
@@ -133,7 +127,7 @@ function botChecksAfterFirstMove(level: Level): boolean {
 		const after = applyMove(start, m).position;
 		if (legalMoves(after).length === 0) return false;
 		const history = [moveKey(m)];
-		const reply = chooseMoveSync({ ...level, solution: [] }, after, history, {
+		const reply = chooseMoveSync(level, after, history, {
 			seed: level.id + history.length,
 		});
 		return inCheck(applyMove(after, reply).position, 'red');
