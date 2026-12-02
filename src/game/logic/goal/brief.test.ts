@@ -96,6 +96,17 @@ describe('the goal card names what a saga level teaches', () => {
 		expect(cardTopic(saga(at + 1))).toBe(`Practice: ${name}`);
 	});
 
+	// A chapter's place name does not tell a beginner what to use; the Rulebook names of the rules do.
+	it('names the rules a review level reviews, at most two, with their Rulebook names', () => {
+		setLangOverride('en');
+		const row = CURRICULUM.find((r) => r.role === 'review' && r.theme === 'horse.journey');
+		expect(cardTopic(saga(row?.id ?? 0))).toBe(
+			`Review: ${t('rule.horse.move.name')} · ${t('rule.horse.leg.name')}`,
+		);
+		const long = CURRICULUM.find((r) => r.role === 'review' && r.rules.length > 2);
+		expect(cardTopic(saga(long?.id ?? 0))?.split(' · ')).toHaveLength(2);
+	});
+
 	it('gives every saga level a line in each language', () => {
 		for (const lang of ['en', 'vi'] as const) {
 			setLangOverride(lang);

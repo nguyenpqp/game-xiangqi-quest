@@ -67,7 +67,8 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
 - One rule per learn level. A level that introduces a rule is easy. The user: "luật mới thì màn chơi phải dễ,
   tránh tình trạng khó cả 2".
 - The goal card's lesson line follows the role: learn "New rule", familiar "Practice", combine the theme's
-  lesson text, review "Review: {chapter}", boss "Boss: use all you learned".
+  lesson text, review "Review: " and the Rulebook names of the row's first two rules, boss "Boss: use all you
+  learned". A chapter's place name does not tell a beginner what to use.
 - Rule table. The 24 rules are the Rulebook's (`src/game/config/rules.ts`):
 
 | Chapter | Rules |

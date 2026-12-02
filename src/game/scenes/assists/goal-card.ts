@@ -2,7 +2,7 @@ import { createTutorialDim, makeText } from '@zp/nibble/library/ui';
 import type Phaser from 'phaser';
 import { DESIGN_WIDTH, type Level, pieceStage } from '../../config';
 import { t } from '../../i18n';
-import { cardTopic, goalBrief, goalSquares } from '../../logic/goal';
+import { cardTopic, goalBrief, goalSquares, TOPIC_SEP } from '../../logic/goal';
 import type { Position } from '../../logic/xiangqi';
 import { BOARD_HEIGHT, pieceFrame, pointOf } from '../../view';
 import { drawFlag } from '../goal-flag';
@@ -51,8 +51,12 @@ export function showGoalCard(
 	line.setWordWrapWidth(CARD.width - CARD.pad * 2);
 	const topic = cardTopic(level);
 	const topicLine = topic ? makeText(scene, { text: topic, size: 30, color: '#8a5a2b' }) : null;
-	// One line at any width: a long name shrinks rather than wraps.
-	if (topicLine) topicLine.setScale(Math.min(1, (CARD.width - CARD.pad * 2) / topicLine.width));
+	const inner = CARD.width - CARD.pad * 2;
+	// A review's rules too long for one line go one to a line, so no rule name is cut in two.
+	if (topicLine && topicLine.width > inner)
+		topicLine.setText(topicLine.text.replaceAll(TOPIC_SEP, `${TOPIC_SEP.trimEnd()}\n`));
+	// What is still too wide shrinks rather than wraps.
+	if (topicLine) topicLine.setScale(Math.min(1, inner / topicLine.width));
 	const start = makeText(scene, { text: t('board.goalCard.start'), size: 28, color: '#a8321e' });
 
 	const artH = art ? ART_SIZE + CARD.gap : 0;

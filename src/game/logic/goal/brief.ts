@@ -30,6 +30,11 @@ export function infoLabel(level: Level): string {
 	return strength ? t('board.goal.endgame', { level: strength }) : goalLabel(level);
 }
 
+/** A review card names this many of its row's rules at most, so the line stays short enough to read. */
+const REVIEW_RULES = 2;
+/** Between the rules a review card names; a card too narrow for the line breaks it only here. */
+export const TOPIC_SEP = ' · ';
+
 /**
  * The goal card's small line over the goal: on a saga level what its row teaches, by the row's role; vs the bot
  * the bot's level; nothing on the endless bank.
@@ -48,7 +53,12 @@ export function cardTopic(level: Level): string | null {
 		case 'combine':
 			return t('board.goalCard.lesson', { lesson: t(`learn.${row.theme}`) });
 		case 'review':
-			return t('board.goalCard.review', { chapter: t(`map.region.${row.topic}`) });
+			return t('board.goalCard.review', {
+				rules: row.rules
+					.slice(0, REVIEW_RULES)
+					.map((rule) => t(`rule.${rule}.name`))
+					.join(TOPIC_SEP),
+			});
 		case 'boss':
 			return t('board.goalCard.lesson', { lesson: t('learn.boss') });
 	}
