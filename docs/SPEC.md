@@ -37,23 +37,26 @@ commit. What is built, in progress or open lives in [STATUS.md](STATUS.md).
      a recipe. `verify.ts` proves that the level shows the row's rules in the row's move range.
   3. Generated data: `pnpm levels` writes `src/game/config/levels/saga.ts` and `endless.ts`. Never edit these.
 - `verify.ts` (`problemsOf`) rejects any level that breaks a rule below. A full run takes about 16 min on one
-  worker. `pnpm check` does not cover `scripts/`: run `tsc -p scripts/levels` and the scripts vitest config.
+  worker. `pnpm check` lints `scripts/` but does not typecheck or test it: run `tsc -p scripts/levels` and the
+  scripts vitest config. [LEVELS.md](LEVELS.md) describes the pipeline and its commands.
 
 ## 4. Curriculum
 
-### 4.1 Curriculum v2 (current levels)
+### 4.1 Curriculum v2 (replaced by v3)
 
-- 100 saga levels in 10 chapters, a boss at each chapter end, endless from 101:
-  Chariot 1–10, Cannon 11–22, Horse 23–34, Soldier 35–42, Elephant 43–50, Advisor 51–58, General 59–66,
-  Check 67–76, Mate in 1 77–88, Mate in 2–3 89–100.
-- Each level teaches one idea, named on the goal card ("Bài học").
-- The shortest win grows inside a chapter (about 1, 2, 2, 3, 3, 3, 4; boss 4–5).
+- v2 had 100 saga levels in 10 chapters: Chariot 1–10, Cannon 11–22, Horse 23–34, Soldier 35–42, Elephant
+  43–50, Advisor 51–58, General 59–66, Check 67–76, Mate in 1 77–88, Mate in 2–3 89–100.
+- Each level named one lesson on the goal card, and the shortest win grew inside a chapter.
+- Curriculum v3 (§4.2) replaced it. The v3 bank was generated on `feat/curriculum-v3`.
 
-### 4.2 Curriculum v3 (approved, replaces v2)
+### 4.2 Curriculum v3 (current levels)
 
 The user: "người học được 1 luật mới sẽ chơi được 1 đến 2 màn làm quen, rồi kết hợp các luật cũ, số lượng kết
 hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bosses stay).
 
+- `src/game/config/curriculum.ts` holds one row per level. `chapters.ts` derives the chapter bounds from it:
+  Chariot 1–10, Cannon 11–22, Horse 23–34, Soldier 35–44, Elephant 45–54, Advisor 55–62, General 63–70,
+  Check 71–80, Mate in 1 81–88, Mate in 2–3 89–100. Endless starts at 101.
 - Chapter template:
   1. For each new rule: a **learn** level (1 move, only that rule, few pieces), then a **familiar** level
      (1–2 moves, same rule, one distractor).
@@ -63,7 +66,9 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   4. The **boss**: every rule learned so far, the hardest level of the chapter.
 - One rule per learn level. A level that introduces a rule is easy. The user: "luật mới thì màn chơi phải dễ,
   tránh tình trạng khó cả 2".
-- Rule table:
+- The goal card's lesson line follows the role: learn "New rule", familiar "Practice", combine the theme's
+  lesson text, review "Review: {chapter}", boss "Boss: use all you learned".
+- Rule table. The 24 rules are the Rulebook's (`src/game/config/rules.ts`):
 
 | Chapter | Rules |
 |---|---|
@@ -76,9 +81,7 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
 | 7 General | one step in the palace · facing Generals |
 | 8 Check | giving check · do not leave your General in check (pins) · escape check: move, block, capture |
 | 9 Mate | mate in 1 · a side with no legal move loses |
-| 10 Classic mates | each pattern (Horse-Cannon, Double Chariot, stacked Cannons, …) counts as one rule |
-
-- Before v3 regenerates, the chat shows the user the level split per chapter for approval.
+| 10 Classic mates | Double Chariot · Horse and Cannon · Double Cannon, each one rule; other mate shapes are themes |
 
 ### 4.3 Taught before met (rule for every level)
 
@@ -88,7 +91,52 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   facing-Generals pin before the General chapter. Cause found on L17: the red Cannon was pinned by the
   facing Generals at L17, 40 levels before that rule is taught.
 - A refused step of the red General itself gets the in-game tip only. The generator does not block it.
-- A 15-level partial regeneration for this rule was cancelled: v3 regenerates the levels anyway.
+- The rule is wired: `scripts/levels/row-checks.ts` runs it (`REFUSAL_RULE`, `earlyRules`) in the generator
+  and in `verify.ts`. Every level of the v3 bank passes it. The cancelled 15-level partial regeneration is
+  not needed.
+
+### 4.4 Curriculum v3 decisions (decided with Fable)
+
+The plan's design owner, Fable, decided these. The user approved the table ("ok", §3).
+
+- D1 Chapter lengths 10, 12, 12, 10, 10, 8, 8, 10, 8, 12.
+- D2 No chapter has fewer than 8 levels, so map bands do not overlap more than in v2.
+- D3 Chapters 1–3 keep their v2 bounds: bosses 10, 22, 34, Undo L8, Scan L31 and `DANGER_UNTIL = 30` stay.
+- D4 The rule ids are the Rulebook's 24. No rule is added.
+- D5 Hint unlocks at L7, the first combine row. L5 is the learn row of `chariot.block`.
+- D6 A booster lesson sits on a combine row with few rules (L7, L8, L31): a new booster and a hard level never
+  come together.
+- D7 `check.pin` is taught in the Check chapter (L73).
+- D8 The General's own refused step onto an attacked point is not gated. `general.face` is one rule, taught at L65.
+- D9 Spare moves by role: learn 2, familiar 2, combine 1, review 1, boss 2, endless 1 (§5).
+- D10 Combine and review rows have one key move. Fork themes, team themes, and themes where the target cannot
+  run on 3 moves or more (`cannon.twoScreens`) keep several (`MANY_KEYS` in `scripts/levels/roles.ts`).
+- D11 A learn row for a "cannot" rule is 1 move: two pieces seem to reach the target, and the rule refuses one.
+- D12 A familiar row is one level of 1–2 moves.
+- D13 `soldier.sideways` and `soldier.noBack` gate on `soldier.forward`.
+- D14 `chariot.block` is gated only when the blocked square holds a capture or the goal.
+- D15 Red moves only piece kinds already taught.
+- D16 The Check boss (L80) is `captureAll`: a mate goal before `mate.one` (L81) breaks taught before met.
+- D17 The bot gives red no check before `check.escape` (L75).
+- D18 `check.escape` is one rule: learn by a capture of the checker (L75), familiar by a block or a step (L76),
+  then L77 and the review L79.
+- D19 `mate.noMoves` (L83) uses the `mate` goal with a stalemate end and its own goal text.
+- D20 `Level.lesson` is gone. The level id finds the row, so the table is the one source.
+- D21 `theme` stays on combine and review rows. It names the recipe and reuses 31 translated v2 lesson lines.
+- D22 The Horse and Cannon mate comes after the Double Chariot mate.
+- D23 The mate reviews do not hold every chapter rule. L87 is a mate in 2, L99 the Horse and Cannon mate in 3.
+- D24 The v2 mate shapes with no rule (iron bolt, trough, soldier, bottom Chariot, face General) stay as combine
+  themes. Smothered, fishing and corner Horse mates leave the saga.
+- D25 Advisor combine rows are teams with older pieces. The Advisor alone holds at 2 moves.
+- D26 `IDLE_HINT_UNTIL = 40` does not change.
+- D27 `chariot.move` is shown by any Chariot move, a capture too. `cannon.move` needs a move that does not capture.
+- Row 16 `cannon.makeScreen`: the screen is a second red Cannon, 2 moves, one key move.
+- Row 18 `cannon.moveScreen`: two black Soldiers on red's back rank (`backRankPair`).
+- Row 21 `cannon.twoScreens`: several key moves.
+- Row 28 `horse.avoidHobble`: 2 moves, the v2 drill.
+- Row 68 `general.combine`: several key moves, as a team theme.
+- Row 78 `check.safe`: no `check.pin`. L73, L74 and the review L79 teach and review it.
+- Row 98 `mate.trough` at 3 moves stays, a slow row: about 70 s of a full run.
 
 ## 5. Board and round
 
