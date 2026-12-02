@@ -21,6 +21,10 @@ const MANY_KEYS: ReadonlySet<Theme> = new Set<Theme>([
 	'cannon.fork',
 	'horse.fork',
 	'cannon.withChariot',
+	// A Chariot and a Cannon both move, and either may go first.
+	'cannon.makeScreen',
+	'cannon.overWall',
+	'cannon.moveScreen',
 	'soldier.withChariot',
 	'horse.withCannon',
 	'advisor.withHorse',

@@ -1,6 +1,7 @@
 import type { Level } from '../../src/game/config/index.ts';
 import { type Kind, parseFen, type Square } from '../../src/game/logic/xiangqi/index.ts';
 import { redKinds, redPlies } from './geometry.ts';
+import { BudgetExceeded, Solver } from './solver.ts';
 
 /** True when the stored level shows its theme: the position holds the motif and the solution uses it. */
 export type Proof = (level: Level) => boolean;
@@ -34,4 +35,20 @@ export const teamsUp =
 	(level) => {
 		const moved = redKinds(level);
 		return moved.has(kind) && moved.size >= 2;
+	};
+
+/**
+ * Red cannot win within the move limit without moving a piece of `kind`: no spare move lets the player skip what the
+ * level teaches. Past the solver budget it counts as not needed.
+ */
+export const needs =
+	(kind: Kind): Proof =>
+	(level) => {
+		const without = new Solver(level.goal, 200_000, (b, m) => b.board[m.from]?.kind !== kind);
+		try {
+			return !without.wins(startOf(level), level.moveLimit);
+		} catch (err) {
+			if (err instanceof BudgetExceeded) return false;
+			throw err;
+		}
 	};

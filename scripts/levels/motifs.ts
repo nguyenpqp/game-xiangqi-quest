@@ -106,14 +106,13 @@ export const forkReady =
 		);
 	};
 
-/** Target, two screens and a Cannon on one line; `redScreen` makes one screen a red piece of that kind. */
-export function twoScreens(rng: Rng, redScreen?: Kind): Motif | null {
+/** Target, two screens and a Cannon on one line; `redScreen` makes one screen red. */
+export function twoScreens(rng: Rng, redScreen: boolean): Motif | null {
 	const [t = 0, a = 0, b = 0, c = 0] = lineOf(rng, 4, 1);
 	const red = redScreen ? rng.pick([a, b]) : -1;
 	const tk = kindOn(rng, 'black', CHEAP, t);
-	const kindsAt = (sq: Square) => (sq === red && redScreen ? [redScreen] : ANY);
-	const ak = kindOn(rng, a === red ? 'red' : 'black', kindsAt(a), a);
-	const bk = kindOn(rng, b === red ? 'red' : 'black', kindsAt(b), b);
+	const ak = kindOn(rng, a === red ? 'red' : 'black', ANY, a);
+	const bk = kindOn(rng, b === red ? 'red' : 'black', ANY, b);
 	if (!tk || !ak || !bk) return null;
 	return {
 		pieces: [

@@ -142,7 +142,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		familiar('cannon.screen', 2),
 		combine('cannon.ownScreen', 2, ['cannon.move', 'cannon.screen']),
 		combine('cannon.makeScreen', [2, 3], ['chariot.move', 'cannon.screen']),
-		combine('cannon.overWall', [2, 3], ['cannon.move', 'cannon.screen', 'chariot.block']),
+		combine('cannon.overWall', [2, 3], ['cannon.move', 'cannon.screen']),
 		combine('cannon.moveScreen', 3, ['chariot.move', 'cannon.screen', 'cannon.move']),
 		combine('cannon.withChariot', 3, ['chariot.move', 'cannon.screen', 'cannon.move']),
 		combine(

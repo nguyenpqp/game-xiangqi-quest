@@ -12,7 +12,16 @@ import {
 } from '../../src/game/logic/xiangqi/index.ts';
 import { scanRule, undoRule } from './booster.ts';
 import { attacksOf, between, legOf, piecesBetween, redPlies, squaresOf } from './geometry.ts';
-import { capturesWith, lastPly, only, type Proof, startOf, targetOf, uses } from './proof-kit.ts';
+import {
+	capturesWith,
+	lastPly,
+	needs,
+	only,
+	type Proof,
+	startOf,
+	targetOf,
+	uses,
+} from './proof-kit.ts';
 
 /** A red move of `kind` captures nothing, and the piece then attacks two black pieces it did not attack before. */
 const forks =
@@ -86,19 +95,35 @@ export const EARLY_PROOFS: Partial<Record<Theme, Proof>> = {
 		const last = plies.at(-1);
 		if (last?.piece.kind !== 'cannon' || !last.captured) return false;
 		const [c, t] = [last.move.from, last.move.to];
-		return plies.some(
+		const stepped = plies.some(
 			(p) =>
 				legOn(c, t, p.move.from) &&
 				!legOn(c, t, p.move.to) &&
 				piecesBetween(p.before.board, c, t)?.length === 2,
 		);
+		return stepped && needs('cannon')(l);
 	},
 	// A Cannon takes over a red screen that stepped onto an empty point during the solution.
 	'cannon.makeScreen': (l) => {
 		const last = lastPly(l);
 		if (screenSide(l) !== 'red' || !last) return false;
 		const screen = between(last.move.from, last.move.to)?.find((sq) => last.before.board[sq]);
-		return screen !== undefined && startOf(l).board[screen] === null;
+		return screen !== undefined && startOf(l).board[screen] === null && needs('cannon')(l);
+	},
+	// The Cannon takes over the piece that blocks a red Chariot's line to the target.
+	'cannon.overWall': (l) => {
+		const last = lastPly(l);
+		if (screenSide(l) !== 'red' || !last) return false;
+		const t = targetOf(l);
+		const wall = between(last.move.from, t)?.find((sq) => last.before.board[sq]);
+		const board = startOf(l).board;
+		const blocks = squaresOf(board, 'red', 'chariot').some(
+			(r) =>
+				wall !== undefined &&
+				!!between(r, t)?.includes(wall) &&
+				piecesBetween(board, r, t)?.length === 1,
+		);
+		return blocks && needs('cannon')(l);
 	},
 	'cannon.withChariot': uses('cannon', 'chariot'),
 	'cannon.fork': forks('cannon'),

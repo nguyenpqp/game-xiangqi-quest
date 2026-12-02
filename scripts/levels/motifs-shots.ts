@@ -1,6 +1,6 @@
 import { fileOf, rankOf, type Square, square } from '../../src/game/logic/xiangqi/index.ts';
 import { lineOf } from './beginner.ts';
-import { ALL, homeOf } from './board.ts';
+import { ALL, homeOf, rect } from './board.ts';
 import { horseFrom, type Motif } from './drills.ts';
 import { between, legOf } from './geometry.ts';
 import { ANY, INVADERS, kindOn, twoScreens } from './motifs.ts';
@@ -80,24 +80,40 @@ export function cannonShot(rng: Rng): Motif | null {
 }
 
 /**
- * A red Chariot whose line to the target holds one red piece, then one empty point, and a Cannon across that point:
- * the piece that blocks the Chariot is the Cannon's screen.
+ * A black target in a corner, shut in along the edge by two black pieces. On its one open line stand a red piece
+ * and behind it a red Chariot, which can never take. With `gap`, one point lies between them and a Cannon waits
+ * across it, to take over the red piece; without, the Cannon waits further off and can use that piece only once
+ * the Chariot steps off the line.
  */
-export function overWall(rng: Rng): Motif | null {
-	const [t = 0, s = 0, r = 0] = lineOf(rng, 3, 2);
-	const gap = between(s, r) ?? [];
-	const tk = kindOn(rng, 'black', ANY, t);
-	const sk = kindOn(rng, 'red', ['soldier', 'advisor', 'elephant', 'horse'], s);
-	if (gap.length !== 1 || !tk || !sk) return null;
-	const g = gap[0] as Square;
+export function cornerPocket(rng: Rng, gap: boolean): Motif | null {
+	const [f, r] = [rng.pick([0, 8]), rng.pick([0, 9])];
+	const t = square(f, r);
+	const df = f === 0 ? 1 : -1;
+	const dr = r === 0 ? 1 : -1;
+	const byFile = rng.int(2) === 0;
+	const along = (n: number) => (byFile ? square(f, r + n * dr) : square(f + n * df, r));
+	const edge = (n: number) => (byFile ? square(f + n * df, r) : square(f, r + n * dr));
+	const d = 1 + rng.int(3);
+	const [s, chariot] = [along(d), along(d + (gap ? 2 : 1))];
+	const far = gap
+		? [along(d + 1)]
+		: Array.from({ length: 4 }, (_, i) => along(d + 3 + i)).filter((sq) => ALL.includes(sq));
+	const tk = kindOn(rng, 'black', ['horse', 'cannon'], t);
+	// Not a Soldier: next to the target it would take it.
+	const sk = kindOn(rng, 'red', ['horse', 'advisor', 'elephant'], s);
+	const [ak, bk] = [edge(1), edge(2)].map((sq) => kindOn(rng, 'black', ANY, sq));
+	if (!tk || !sk || !ak || !bk || !far.length) return null;
+	const p = rng.pick(far);
 	const across = ALL.filter((sq) =>
-		fileOf(t) === fileOf(r) ? rankOf(sq) === rankOf(g) : fileOf(sq) === fileOf(g),
-	).filter((sq) => sq !== g);
+		byFile ? rankOf(sq) === rankOf(p) && sq !== p : fileOf(sq) === fileOf(p) && sq !== p,
+	);
 	return {
 		pieces: [
 			piece('black', tk, [t]),
 			piece('red', sk, [s]),
-			piece('red', 'chariot', [r]),
+			piece('red', 'chariot', [chariot]),
+			piece('black', ak, [edge(1)]),
+			piece('black', bk, [edge(2)]),
 			piece('red', 'cannon', across),
 		],
 		t,
@@ -121,7 +137,7 @@ export function blockedChariot(rng: Rng): Motif | null {
  * cannot take over two screens, and goes round to take over the one.
  */
 export function screensAround(rng: Rng): Motif | null {
-	const motif = twoScreens(rng);
+	const motif = twoScreens(rng, false);
 	if (!motif) return null;
 	const { t } = motif;
 	const c = motif.pieces[3]?.area?.[0] as Square;
@@ -137,4 +153,23 @@ export function screensAround(rng: Rng): Motif | null {
 	if (!k) return null;
 	motif.pieces.push(piece(side, k, [sq]));
 	return motif;
+}
+
+/**
+ * A Horse three jumps from the target, clear of the black palace. On the way, the jump that looks nearest lands
+ * where a black piece holds the leg of the last jump.
+ */
+export function horseTrap(rng: Rng): Motif | null {
+	const t = rng.pick(rect(0, 8, 3, 9));
+	const trap = rng.pick(horseFrom(t));
+	const leg = legOf(trap, t) as Square;
+	const mid = rng.pick(horseFrom(trap).filter((s) => s !== t));
+	const starts = horseFrom(mid).filter((s) => s !== trap && !horseFrom(t).includes(s));
+	const tk = kindOn(rng, 'black', ['soldier', 'horse', 'elephant'], t);
+	const lk = kindOn(rng, 'black', ANY, leg);
+	if (!starts.length || !tk || !lk) return null;
+	return {
+		pieces: [piece('black', tk, [t]), piece('red', 'horse', starts), piece('black', lk, [leg])],
+		t,
+	};
 }

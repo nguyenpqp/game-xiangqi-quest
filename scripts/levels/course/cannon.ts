@@ -1,6 +1,6 @@
 import { drill } from '../beginner.ts';
-import { blockedStar, cannonFork, forkReady, openLine, twoScreens } from '../motifs.ts';
-import { cannonShot, overWall, screensAround } from '../motifs-shots.ts';
+import { blockedStar, cannonFork, forkReady, openLine } from '../motifs.ts';
+import { cannonShot, cornerPocket, screensAround } from '../motifs-shots.ts';
 import type { Course } from '../recipe.ts';
 
 const screen = drill({ goal: 'capture', mover: 'cannon', screen: 'any' });
@@ -27,16 +27,12 @@ export const CANNON: Course = {
 	'cannon.overWall': drill({
 		goal: 'capture',
 		mover: 'cannon',
-		walls: [0, 1],
-		guards: 1,
-		motif: overWall,
+		motif: (r) => cornerPocket(r, true),
 	}),
 	'cannon.moveScreen': drill({
 		goal: 'capture',
 		uses: ['cannon', 'chariot'],
-		walls: [0, 1],
-		guards: 1,
-		motif: (r) => twoScreens(r, 'chariot'),
+		motif: (r) => cornerPocket(r, false),
 	}),
 	'cannon.withChariot': drill({
 		goal: 'capture',
