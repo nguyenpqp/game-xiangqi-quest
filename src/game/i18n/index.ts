@@ -142,7 +142,7 @@ export const t = defineStrings({
 		'board.goal.reach': 'Đưa một quân đến điểm được đánh dấu',
 		'board.goal.check': 'Chiếu tướng đen',
 		'board.goal.mate': 'Chiếu hết tướng đen',
-		'board.goal.noMoves': 'Leave black no legal move',
+		'board.goal.noMoves': 'Khiến Đen hết nước đi',
 		'board.goal.captureAll': 'Ăn hết quân đen (trừ Tướng)',
 		'board.goal.captureKind': 'Ăn quân {piece} đen',
 		'board.goal.within': '{goal} trong {count} nước',
