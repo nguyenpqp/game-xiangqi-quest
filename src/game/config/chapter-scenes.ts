@@ -66,7 +66,7 @@ export interface ChapterScene {
 	readonly motions: readonly Motion[];
 }
 
-const MIST = 0xffffff;
+const MIST = 0xdde5ee;
 
 export const CHAPTER_SCENES: readonly ChapterScene[] = [
 	{
@@ -81,7 +81,7 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 		topic: 'cannon',
 		image: 'ch02-riverside-fortress',
 		motions: [
-			{ kind: 'twinkle', tint: 0xffffff, count: 10, band: 'bottom', wander: 0 },
+			{ kind: 'twinkle', tint: 0xffffff, count: 14, band: 'bottom', wander: 12 },
 			{ kind: 'drift', tint: MIST, alpha: 0.65, count: 4, band: 'both', range: 90 },
 		],
 	},
