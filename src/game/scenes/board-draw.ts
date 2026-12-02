@@ -4,15 +4,7 @@ import type Phaser from 'phaser';
 import { type ChapterScene, DESIGN_WIDTH, type Goal, type Level, TOUCH_FX } from '../config';
 import { goalLabel } from '../logic/goal';
 import type { Move, Square } from '../logic/xiangqi';
-import {
-	BOARD_HEIGHT,
-	BOARD_IMAGE,
-	BOARD_SCALE,
-	cells,
-	GRID,
-	pointOf,
-	sceneImage,
-} from '../view';
+import { BOARD_HEIGHT, BOARD_IMAGE, BOARD_SCALE, cells, GRID, pointOf, sceneImage } from '../view';
 import { AMBIENCE_DEPTH, playAmbience } from './board-ambience';
 import { drawFlag, placeFlag } from './goal-flag';
 
