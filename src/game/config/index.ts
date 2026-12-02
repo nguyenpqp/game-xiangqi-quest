@@ -3,8 +3,14 @@ export * from './chapters';
 export * from './fx';
 export * from './game-config';
 export { LESSONS, type Lesson } from './lessons';
-export type { BotStyle, Goal, Level } from './level-types';
-export { endlessLevels, levelById, sagaLevels } from './levels';
+export {
+	type BotStyle,
+	endgameStrength,
+	type Goal,
+	type Level,
+	type Strength,
+} from './level-types';
+export { endgameLevels, endlessLevels, levelById, sagaLevels } from './levels';
 export { kindsOn, meetsAt } from './piece-meetings';
 export {
 	PICTURE_STAGE,

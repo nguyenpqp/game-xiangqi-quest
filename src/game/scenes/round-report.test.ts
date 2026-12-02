@@ -1,7 +1,7 @@
 import { defineGame, type LevelRound } from '@zp/nibble';
 import { fakeUi, runGame } from '@zp/nibble/testing';
 import { expect, it } from 'vitest';
-import { GAME_SLUG, type Level, levelById } from '../config';
+import { endgameLevels, GAME_SLUG, type Level, levelById } from '../config';
 import { t } from '../i18n';
 import { chooseMoveSync } from '../logic/bot';
 import { playMove, type RoundState, revive, startRound, verdict } from '../logic/round-state';
@@ -67,4 +67,51 @@ it('goes on with no report while the goal is unmet and moves remain', async () =
 	const { run, round } = await boot();
 	expect(reportVerdict(round, startRound(LEVEL_1), () => undefined)).toBe(false);
 	expect(run.ui.open('result')).toBeUndefined();
+});
+
+/** The result after red plays `key` from `fen`, a mate level. */
+const resultAfter = async (fen: string, key: string) => {
+	const { run, round } = await boot();
+	const state = playMove(
+		startRound({ ...LEVEL_1, fen, goal: { type: 'mate' } }),
+		parseMoveKey(key),
+	);
+	reportVerdict(round, state, () => undefined);
+	return run.ui.open('result')?.host;
+};
+
+/** The result notes when red, to move in `fen`, has no legal move. */
+const notesWhenStuck = async (fen: string) => {
+	const { run, round } = await boot();
+	const state = startRound({ ...LEVEL_1, fen, goal: { type: 'mate' } });
+	expect(verdict(state)).toBe('mated');
+	reportVerdict(round, state, () => undefined);
+	return run.ui.open('result')?.host.notes;
+};
+
+// A beginner expects a draw when a side has no legal move; in Xiangqi that side loses, so the result says why.
+it('names the rule when a round ends with a side out of legal moves, in check or not', async () => {
+	const stalemated = await resultAfter('3k5/9/R8/9/9/9/9/9/9/4K4 w - - 0 1', 'a7a8');
+	expect(stalemated?.outcome).toBe('cleared');
+	expect(stalemated?.notes).toEqual([t('round.stalemateWin')]);
+
+	expect(await notesWhenStuck('4k4/9/9/9/9/9/9/9/r8/r2K5 w - - 0 1')).toEqual([
+		t('round.matedLoss'),
+	]);
+	expect(await notesWhenStuck('4k4/9/9/9/9/9/9/9/r8/3K5 w - - 0 1')).toEqual([
+		t('round.stalemateLoss'),
+	]);
+});
+
+// An endgame has no draw: the move limit ends it, and the note tells a beginner that only mate in time wins.
+it('tells an endgame player out of moves that the bot held out', async () => {
+	const { run, round } = await boot();
+	const level = endgameLevels[0] as Level;
+	const start = startRound(level);
+	const quiet = legalMoves(start.position).find((m) => verdict(playMove(start, m)) === null);
+	const state = { ...playMove(start, quiet as NonNullable<typeof quiet>), movesLeft: 0 };
+	reportVerdict(round, state, () => undefined);
+	run.ui.tap('reward', 'skip');
+	await run.settle();
+	expect(run.ui.open('result')?.host.notes).toEqual([t('assist.endgameOutOfMoves')]);
 });

@@ -26,10 +26,6 @@ interface Frame {
 /** The score of a side with no legal move at `ply`: it has lost, in check or not. */
 const lost = (ply: number): number => -(MATE - ply);
 
-/** From the view of the side to move. */
-const leafScore = (pos: Position, ply: number): number =>
-	outcome(pos) ? lost(ply) : evaluate(pos);
-
 /**
  * Iterative-deepening alpha-beta (negamax) on an explicit stack, so the search can stop after any
  * node and go on in the next `step`. It ends at `maxDepth`, at a proven mate, or after `budget`
@@ -47,12 +43,21 @@ export class Search implements BotRun {
 	private readonly budget: number;
 	private readonly maxDepth: number;
 	private readonly random: () => number;
+	/** Scores a position from the view of the side to move. */
+	private readonly score: (pos: Position) => number;
 
-	constructor(root: Position, budget: number, maxDepth: number, random: () => number) {
+	constructor(
+		root: Position,
+		budget: number,
+		maxDepth: number,
+		random: () => number,
+		score: (pos: Position) => number = evaluate,
+	) {
 		this.root = root;
 		this.budget = budget;
 		this.maxDepth = maxDepth;
 		this.random = random;
+		this.score = score;
 	}
 
 	step(maxNodes: number): Move | null {
@@ -98,7 +103,7 @@ export class Search implements BotRun {
 		const child = applyMove(f.pos, f.moves[f.next++] as Move).position;
 		this.nodes++;
 		if (this.depth - ply === 1) {
-			this.report(f, -leafScore(child, ply + 1));
+			this.report(f, -(outcome(child) ? lost(ply + 1) : this.score(child)));
 			return;
 		}
 		const moves = legalMoves(child);

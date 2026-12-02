@@ -1,5 +1,7 @@
 import type { LevelRound } from '@zp/nibble';
+import { endgameStrength } from '../config';
 import { type RoundState, stars, verdict } from '../logic/round-state';
+import { outcome } from '../logic/xiangqi';
 
 /**
  * Tells the kit how the round stands: a win with its stars, out of moves with the revive offer, or red with no legal
@@ -12,19 +14,29 @@ export function reportVerdict(
 	revive: () => void,
 	celebration?: Promise<void>,
 ): boolean {
+	// A side with no legal move loses in Xiangqi, out of check too: a beginner expects a draw there, so the result says why.
+	const stalemate = () => outcome(state.position) === 'stalemate';
 	switch (verdict(state)) {
 		case 'won':
-			round.win({ stars: stars(state), ...(celebration && { resultAfter: celebration }) });
+			round.win({
+				stars: stars(state),
+				...(stalemate() && { notes: ['round.stalemateWin'] }),
+				...(celebration && { resultAfter: celebration }),
+			});
 			return true;
 		case 'outOfMoves':
 			round.fail('out_of_resource', {
 				label: 'round.revive',
 				revive,
-				notes: ['assist.lostOutOfMoves'],
+				notes: [
+					endgameStrength(state.level) ? 'assist.endgameOutOfMoves' : 'assist.lostOutOfMoves',
+				],
 			});
 			return true;
 		case 'mated':
-			round.fail('objective_unmet');
+			round.fail('objective_unmet', {
+				notes: [stalemate() ? 'round.stalemateLoss' : 'round.matedLoss'],
+			});
 			return true;
 		case null:
 			return false;

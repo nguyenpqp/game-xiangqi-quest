@@ -1,5 +1,13 @@
-import type { Level } from '../../config';
-import { type Move, type MoveKey, outcome, type Position, parseMoveKey } from '../xiangqi';
+import { endgameStrength, type Level, type Strength } from '../../config';
+import {
+	legalMoves,
+	type Move,
+	type MoveKey,
+	outcome,
+	type Position,
+	parseMoveKey,
+} from '../xiangqi';
+import { evaluateEndgame } from './eval';
 import { Flee } from './flee';
 import { seeded } from './rng';
 import { type BotRun, Search } from './search';
@@ -15,6 +23,30 @@ export interface BotOptions {
 
 const FIGHT = { budget: 6_000, maxDepth: 8 };
 const OFF_LINE = { budget: 3_000, maxDepth: 3 };
+
+/**
+ * An endgame bot per Strength: how deep it looks, the nodes it may spend, and how often it plays a random move
+ * instead. 5 spends what a boss's `fight` does, which phones already run, and also gives the endgame hint.
+ */
+export const STRENGTHS: Record<Strength, { budget: number; maxDepth: number; blunder: number }> = {
+	1: { budget: 400, maxDepth: 1, blunder: 0.35 },
+	2: { budget: 1_500, maxDepth: 2, blunder: 0.15 },
+	3: { budget: 3_000, maxDepth: 3, blunder: 0 },
+	4: { budget: 4_500, maxDepth: 4, blunder: 0 },
+	5: { budget: FIGHT.budget, maxDepth: 6, blunder: 0 },
+};
+
+/** The endgame bot at `strength` for the side to move; at 5 it is also red's endgame hint. */
+export function endgameBot(position: Position, strength: Strength, seed: number): BotRun {
+	const { budget, maxDepth, blunder } = STRENGTHS[strength];
+	const random = seeded(seed);
+	if (random() < blunder) {
+		const moves = legalMoves(position);
+		const move = moves[Math.floor(random() * moves.length)] as Move;
+		return { nodes: 0, step: () => move };
+	}
+	return new Search(position, budget, maxDepth, random, evaluateEndgame);
+}
 
 /** The stored black reply, when `history` is the solution so far and black is to move. */
 function storedReply(level: Level, history: readonly MoveKey[]): MoveKey | null {
@@ -41,10 +73,20 @@ export function createBot(
 		const move = parseMoveKey(reply);
 		return { nodes: 0, step: () => move };
 	}
+	const strength = endgameStrength(level);
+	if (strength) return endgameBot(position, strength, options.seed);
 	const random = seeded(options.seed);
 	if (level.bot === 'flee') return new Flee(position, random);
 	const limits = level.bot === 'fight' ? FIGHT : OFF_LINE;
 	return new Search(position, options.budget ?? limits.budget, limits.maxDepth, random);
+}
+
+/** Runs `run` to its move in one call: for tests and offline tools, never during play. */
+export function runToEnd(run: BotRun): Move {
+	for (;;) {
+		const move = run.step(10_000);
+		if (move) return move;
+	}
 }
 
 /** Runs the bot to the end in one call: for tests and offline tools, never during play. */
@@ -54,9 +96,5 @@ export function chooseMoveSync(
 	history: readonly MoveKey[],
 	options: BotOptions,
 ): Move {
-	const run = createBot(level, position, history, options);
-	for (;;) {
-		const move = run.step(10_000);
-		if (move) return move;
-	}
+	return runToEnd(createBot(level, position, history, options));
 }

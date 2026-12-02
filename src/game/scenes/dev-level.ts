@@ -1,4 +1,4 @@
-import { levelById } from '../config';
+import { playableLevel } from './level-route';
 
 /** `?level=<n>` on a dev build opens that level once; no param, an unknown id or a live build gives undefined. */
 export function devLevel(): number | undefined {
@@ -14,5 +14,5 @@ export function devLevel(): number | undefined {
 			'',
 			`${location.pathname}${query ? `?${query}` : ''}${location.hash}`,
 		);
-	return levelById(id) ? id : undefined;
+	return playableLevel(id) ? id : undefined;
 }

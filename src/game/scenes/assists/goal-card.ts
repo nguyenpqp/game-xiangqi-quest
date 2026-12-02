@@ -2,7 +2,7 @@ import { createTutorialDim, makeText } from '@zp/nibble/library/ui';
 import type Phaser from 'phaser';
 import { DESIGN_WIDTH, type Level, pieceStage } from '../../config';
 import { t } from '../../i18n';
-import { goalBrief, goalSquares } from '../../logic/goal';
+import { cardTopic, goalBrief, goalSquares } from '../../logic/goal';
 import type { Position } from '../../logic/xiangqi';
 import { BOARD_HEIGHT, pieceFrame, pointOf } from '../../view';
 import { drawFlag } from '../goal-flag';
@@ -15,9 +15,10 @@ const ART_SIZE = 120;
 const BOUNCE = { lift: 16, duration: 380 };
 
 /**
- * The goal card: over a light dim, the target's art, the level's lesson on one small line, the goal in one big line
- * with its move limit, and red flags that bounce on the squares the goal points at. It sits in the board's half away from them. A tap anywhere closes it
- * and resolves; a tap's release from the screen before (the map's node, Replay) does not.
+ * The goal card: over a light dim, the target's art, the level's lesson or an endgame's bot level on one small line,
+ * the goal in one big line with its move limit, and red flags that bounce on the squares the goal points at. It sits
+ * in the board's half away from them. A tap anywhere closes it and resolves; a tap's release from the screen before
+ * (the map's node, Replay) does not.
  */
 export function showGoalCard(
 	scene: Phaser.Scene,
@@ -48,25 +49,20 @@ export function showGoalCard(
 	const brief = goalBrief(level.goal, level.moveLimit, position);
 	const line = makeText(scene, { text: brief, size: 46, color: '#3b2614' });
 	line.setWordWrapWidth(CARD.width - CARD.pad * 2);
-	const lesson = level.lesson
-		? makeText(scene, {
-				text: t('board.goalCard.lesson', { lesson: t(`learn.${level.lesson}`) }),
-				size: 30,
-				color: '#8a5a2b',
-			})
-		: null;
+	const topic = cardTopic(level);
+	const topicLine = topic ? makeText(scene, { text: topic, size: 30, color: '#8a5a2b' }) : null;
 	// One line at any width: a long name shrinks rather than wraps.
-	if (lesson) lesson.setScale(Math.min(1, (CARD.width - CARD.pad * 2) / lesson.width));
+	if (topicLine) topicLine.setScale(Math.min(1, (CARD.width - CARD.pad * 2) / topicLine.width));
 	const start = makeText(scene, { text: t('board.goalCard.start'), size: 28, color: '#a8321e' });
 
 	const artH = art ? ART_SIZE + CARD.gap : 0;
-	const lessonH = lesson ? lesson.displayHeight + CARD.gap : 0;
-	const height = CARD.pad * 2 + artH + lessonH + line.height + CARD.gap + start.height;
+	const topicH = topicLine ? topicLine.displayHeight + CARD.gap : 0;
+	const height = CARD.pad * 2 + artH + topicH + line.height + CARD.gap + start.height;
 	const cardTop = -height / 2 + CARD.pad;
 	art?.setY(cardTop + ART_SIZE / 2);
-	lesson?.setY(cardTop + artH + lesson.displayHeight / 2);
-	line.setY(cardTop + artH + lessonH + line.height / 2);
-	start.setY(cardTop + artH + lessonH + line.height + CARD.gap + start.height / 2);
+	topicLine?.setY(cardTop + artH + topicLine.displayHeight / 2);
+	line.setY(cardTop + artH + topicH + line.height / 2);
+	start.setY(cardTop + artH + topicH + line.height + CARD.gap + start.height / 2);
 	const left = -CARD.width / 2;
 	const panel = scene.add.graphics();
 	panel.fillStyle(CARD.fill).fillRoundedRect(left, -height / 2, CARD.width, height, CARD.radius);
@@ -76,7 +72,7 @@ export function showGoalCard(
 	const card = scene.add.container(DESIGN_WIDTH / 2, cardY, [
 		panel,
 		...(art ? [art] : []),
-		...(lesson ? [lesson] : []),
+		...(topicLine ? [topicLine] : []),
 		line,
 		start,
 	]);

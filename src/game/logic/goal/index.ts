@@ -34,4 +34,4 @@ export function goalMet(
 	}
 }
 
-export { goalBrief, goalLabel, goalSquares } from './brief';
+export { cardTopic, goalBrief, goalLabel, goalSquares, infoLabel } from './brief';

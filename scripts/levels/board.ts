@@ -24,7 +24,7 @@ export const ALL = rect(0, 8, 0, 9);
 export const BLACK_HALF = rect(0, 8, 0, 4);
 export const RED_HALF = rect(0, 8, 5, 9);
 
-const flip = (sq: Square): Square => square(fileOf(sq), RANKS - 1 - rankOf(sq));
+export const flip = (sq: Square): Square => square(fileOf(sq), RANKS - 1 - rankOf(sq));
 const red = (cells: [number, number][]): Square[] => cells.map(([f, r]) => square(f, r));
 
 const RED_HOME: Record<Kind, Square[]> = {

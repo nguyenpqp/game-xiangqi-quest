@@ -1,7 +1,14 @@
 import { defineGame } from '@zp/nibble';
 import { fakeUi, runGame } from '@zp/nibble/testing';
 import { expect, it } from 'vitest';
-import { endlessLevels, GAME_SLUG, SAGA_SIZE, sagaLevels, WELCOME_LEVEL } from '../config';
+import {
+	endgameLevels,
+	endlessLevels,
+	GAME_SLUG,
+	SAGA_SIZE,
+	sagaLevels,
+	WELCOME_LEVEL,
+} from '../config';
 import { t } from '../i18n';
 import { playMove, startRound, verdict } from '../logic/round-state';
 import { legalMoves, parseMoveKey } from '../logic/xiangqi';
@@ -37,14 +44,26 @@ it('plays a saga node as its own level and the Endless node as the next walked i
 	expect(levelOfNode(ENDLESS_NODE, 102)).toBe(102);
 });
 
-it('walks the endless bank in order after 100 and starts it again past its end', () => {
+// Endless play must feel like real chess without losing the short puzzle rhythm: every other step is an endgame.
+it('alternates an endless puzzle with an endgame vs the bot after 100, each bank in order and again past its end', () => {
 	const first = endlessLevels[0];
 	expect(playableLevel(101)).toEqual({ ...first, id: 101 });
-	expect(playableLevel(102)?.fen).toBe(endlessLevels[1]?.fen);
-	const wrap = 101 + endlessLevels.length;
-	expect(playableLevel(wrap - 1)?.fen).toBe(endlessLevels.at(-1)?.fen);
-	expect(playableLevel(wrap)?.fen).toBe(first?.fen);
-	expect(playableLevel(wrap)?.id).toBe(wrap);
+	expect(playableLevel(102)).toEqual({ ...endgameLevels[0], id: 102 });
+	expect(playableLevel(103)?.fen).toBe(endlessLevels[1]?.fen);
+	expect(playableLevel(104)?.fen).toBe(endgameLevels[1]?.fen);
+	const puzzleWrap = 101 + 2 * endlessLevels.length;
+	expect(playableLevel(puzzleWrap - 2)?.fen).toBe(endlessLevels.at(-1)?.fen);
+	expect(playableLevel(puzzleWrap)?.fen).toBe(first?.fen);
+	expect(playableLevel(puzzleWrap)?.id).toBe(puzzleWrap);
+	const endgameWrap = 102 + 2 * endgameLevels.length;
+	expect(playableLevel(endgameWrap - 2)?.fen).toBe(endgameLevels.at(-1)?.fen);
+	expect(playableLevel(endgameWrap)?.fen).toBe(endgameLevels[0]?.fen);
+});
+
+it('rotates the bot from Strength 1 to 5 across the endgames, and keeps the rotation past the bank end', () => {
+	const strengths = Array.from({ length: 12 }, (_, i) => playableLevel(102 + 2 * i)?.bot);
+	expect(strengths).toEqual([1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2]);
+	expect(playableLevel(102 + 2 * endgameLevels.length)?.bot).toBe(1);
 });
 
 it('serves the welcome at 0 and the saga as it is, and refuses other ids below 1', () => {

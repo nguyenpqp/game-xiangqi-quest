@@ -1,4 +1,4 @@
-import type { Goal } from '../../config';
+import { endgameStrength, type Goal, type Level } from '../../config';
 import { t } from '../../i18n';
 import type { Position, Square } from '../xiangqi';
 
@@ -12,6 +12,19 @@ const GOAL_TEXT = {
 
 /** The goal line above the board. */
 export const goalLabel = (goal: Goal): string => t(GOAL_TEXT[goal.type]);
+
+/** The line above the board: the goal, or on an endgame the goal with the bot's level. */
+export function infoLabel(level: Level): string {
+	const strength = endgameStrength(level);
+	return strength ? t('board.goal.endgame', { level: strength }) : goalLabel(level.goal);
+}
+
+/** The goal card's small line over the goal: the lesson a saga level teaches, the bot's level on an endgame. */
+export function cardTopic(level: Level): string | null {
+	const strength = endgameStrength(level);
+	if (strength) return t('board.goalCard.endgame', { level: strength });
+	return level.lesson ? t('board.goalCard.lesson', { lesson: t(`learn.${level.lesson}`) }) : null;
+}
 
 /** The goal card's line: the goal, naming the black piece to capture, and the moves it may take. */
 export function goalBrief(goal: Goal, moveLimit: number, position: Position): string {

@@ -1,4 +1,5 @@
 import { defineStrings } from '@zp/nibble/library/i18n';
+import { ENDGAME_EN, ENDGAME_VI } from './endgame';
 import { LESSON_EN, LESSON_VI } from './lessons';
 import { RULE_EN, RULE_VI } from './rules';
 
@@ -128,6 +129,7 @@ export const t = defineStrings({
 		'meet.soldier.text': '兵 / 卒 = Soldier',
 		...LESSON_EN,
 		...RULE_EN,
+		...ENDGAME_EN,
 	},
 	vi: {
 		'board.goal.capture': 'Ăn quân được đánh dấu',
@@ -254,5 +256,6 @@ export const t = defineStrings({
 		'meet.soldier.text': '兵 / 卒 = Tốt',
 		...LESSON_VI,
 		...RULE_VI,
+		...ENDGAME_VI,
 	},
 });

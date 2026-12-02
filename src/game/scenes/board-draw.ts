@@ -2,7 +2,7 @@ import { designView } from '@zp/nibble/library/platform';
 import { makeText, reduceMotion } from '@zp/nibble/library/ui';
 import type Phaser from 'phaser';
 import { type ChapterScene, DESIGN_WIDTH, type Goal, type Level, TOUCH_FX } from '../config';
-import { goalLabel } from '../logic/goal';
+import { infoLabel } from '../logic/goal';
 import type { Move, Square } from '../logic/xiangqi';
 import { BOARD_HEIGHT, BOARD_IMAGE, BOARD_SCALE, cells, GRID, pointOf, sceneImage } from '../view';
 import { AMBIENCE_DEPTH, playAmbience } from './board-ambience';
@@ -76,7 +76,7 @@ export function drawInfo(
 	level: Level,
 	y: number,
 ): { readonly goal: Phaser.GameObjects.Text; readonly moves: Phaser.GameObjects.Text } {
-	const text = goalLabel(level.goal);
+	const text = infoLabel(level);
 	return {
 		goal: makeText(scene, { x: DESIGN_WIDTH / 2, y, text, size: 34, color: '#3b2614' }),
 		moves: makeText(scene, {

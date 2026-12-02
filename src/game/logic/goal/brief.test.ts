@@ -1,8 +1,8 @@
 import { setLangOverride } from '@zp/nibble/library/i18n';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Goal } from '../../config';
+import { endgameLevels, endlessLevels, type Goal, type Level } from '../../config';
 import { parseFen, parseMoveKey } from '../xiangqi';
-import { goalBrief, goalSquares } from './index';
+import { cardTopic, goalBrief, goalSquares, infoLabel } from './index';
 
 afterEach(() => setLangOverride(undefined));
 
@@ -43,5 +43,18 @@ describe('goalSquares: the flags of the card stand where the goal is', () => {
 
 	it('capture all points at every black piece but the General, which it never has to take', () => {
 		expect(goalSquares(goals.captureAll, position).sort()).toEqual([sq('h7'), sq('c2')].sort());
+	});
+});
+
+describe('the endgame names the bot level the player faces', () => {
+	const endgame = endgameLevels[2] as Level;
+	const puzzle = endlessLevels[0] as Level;
+
+	it('shows the level above the board and on the card, and leaves a puzzle as it was', () => {
+		setLangOverride('en');
+		expect(infoLabel(endgame)).toBe(`Checkmate the bot · Level ${endgame.bot}/5`);
+		expect(cardTopic(endgame)).toBe(`Endgame vs the bot · Level ${endgame.bot} of 5`);
+		expect(infoLabel(puzzle)).toBe('Checkmate the black General');
+		expect(cardTopic(puzzle)).toBeNull();
 	});
 });
