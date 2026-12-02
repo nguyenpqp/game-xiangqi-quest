@@ -104,6 +104,10 @@ const sagaDraft = (id: number): Draft => ({
 /** What saga level `id` teaches. */
 export const lessonOf = (id: number): Lesson | undefined => SAGA_DRAFTS[id - 1]?.lesson;
 
+/** The saga level that first teaches `lesson`. */
+export const introOf = (lesson: Lesson): number =>
+	SAGA_DRAFTS.findIndex((d) => d.lesson === lesson) + 1;
+
 export const ENDLESS_POOLS: readonly { minMoves: number; count: number }[] = [
 	{ minMoves: 2, count: 90 },
 	{ minMoves: 3, count: 90 },

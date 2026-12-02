@@ -1,0 +1,128 @@
+import type { Goal, Lesson, Level } from '../../src/game/config/index.ts';
+import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
+import {
+	playMove,
+	type RoundState,
+	startRound,
+	verdict,
+} from '../../src/game/logic/round-state/index.ts';
+import {
+	type Kind,
+	type Piece,
+	parseMoveKey,
+	type Refusal,
+	refusalOf,
+	SQUARES,
+	toFen,
+} from '../../src/game/logic/xiangqi/index.ts';
+import { checkFree, TAUGHT_AT } from './early.ts';
+import { redKinds, squaresOf } from './geometry.ts';
+import { Solver } from './solver.ts';
+
+/**
+ * The rules a red move can be refused by that the board does not show, each with the lesson that
+ * first teaches it. A pin (`facing`, `selfCheck`) can stop any red piece; the General's own steps
+ * onto an open file or an attacked point count apart, as `:general`.
+ */
+export const RULE_LESSONS = {
+	facing: 'general.pin',
+	'facing:general': 'general.face',
+	// No lesson teaches it yet: the Check chapter, where the check-free rule ends, stands in.
+	selfCheck: 'check.chariot',
+	'selfCheck:general': 'check.chariot',
+	horseLeg: 'horse.hobbled',
+	elephantEye: 'elephant.eye',
+	river: 'elephant.river',
+	'palace:advisor': 'advisor.palace',
+	'palace:general': 'general.step',
+	soldierSideways: 'soldier.sideways',
+	soldierBack: 'soldier.noBack',
+	cannonScreen: 'cannon.screen',
+	// The Cannon's card and its first lesson say it moves like a Chariot, with no jump.
+	cannonJump: 'cannon.slide',
+} as const satisfies Record<string, Lesson>;
+
+export type Rule = keyof typeof RULE_LESSONS;
+
+/**
+ * Every red-to-move state of a round where red plays a fastest win, as three stars count it (with
+ * no check before check is taught): the stored line, and the level's bot's answer, seeded as the
+ * board scene seeds it, to every other fastest move.
+ */
+export function redTurns(level: Level): RoundState[] {
+	const solvers = new Map<string, Solver>();
+	const solverOf = (goal: Goal): Solver => {
+		const key = JSON.stringify(goal);
+		let solver = solvers.get(key);
+		if (!solver) {
+			const filter = level.id < TAUGHT_AT ? checkFree : undefined;
+			solver = new Solver(goal, Number.POSITIVE_INFINITY, filter);
+			solvers.set(key, solver);
+		}
+		return solver;
+	};
+	const seen = new Set<string>();
+	const out: RoundState[] = [];
+	const walk = (state: RoundState, left: number): void => {
+		const key = `${left}|${JSON.stringify(state.goal)}|${toFen(state.position)}`;
+		if (seen.has(key)) return;
+		seen.add(key);
+		out.push(state);
+		for (const red of solverOf(state.goal).winningMoves(state.position, left)) {
+			const after = playMove(state, parseMoveKey(red));
+			if (verdict(after) !== null) continue;
+			const seed = level.id + after.history.length;
+			const reply = chooseMoveSync(level, after.position, after.history, { seed });
+			walk(playMove(after, reply), left - 1);
+		}
+	};
+	walk(startRound(level), level.minMoves);
+	return out;
+}
+
+/**
+ * The rule a red piece of `kind` meets when `refusal` stops it, or null when the board shows it (a
+ * Chariot's blocked line), or when it is a piece rule or a General's step and the line moves no
+ * piece of that kind.
+ */
+function ruleOf(refusal: Refusal, kind: Kind, moved: ReadonlySet<Kind>): Rule | null {
+	if (refusal === 'blocked' || refusal === 'shape' || refusal === 'ownPiece') return null;
+	if (refusal === 'facing' || refusal === 'selfCheck') {
+		if (kind !== 'general') return refusal;
+		return moved.has(kind) ? `${refusal}:general` : null;
+	}
+	if (!moved.has(kind)) return null;
+	if (refusal === 'palace') return kind === 'advisor' ? 'palace:advisor' : 'palace:general';
+	return refusal;
+}
+
+/**
+ * The rules `level`'s fastest play (`redTurns`) meets, each with whether a refused move would
+ * capture or reach the goal square: a move a beginner is likely to try.
+ */
+export function metRules(level: Level): Map<Rule, boolean> {
+	const moved = redKinds(level);
+	const met = new Map<Rule, boolean>();
+	for (const { position, goal } of redTurns(level)) {
+		const star = goal.type === 'reach' ? goal.square : -1;
+		for (const from of squaresOf(position.board, 'red')) {
+			const kind = (position.board[from] as Piece).kind;
+			for (let to = 0; to < SQUARES; to++) {
+				if (to === from) continue;
+				const why = refusalOf(position, { from, to });
+				const rule = why && ruleOf(why, kind, moved);
+				if (!rule) continue;
+				const tempting = position.board[to]?.side === 'black' || to === star;
+				met.set(rule, (met.get(rule) ?? false) || tempting);
+			}
+		}
+	}
+	return met;
+}
+
+/** The rules `level`'s fastest play meets before `introOf` says they are taught. */
+export function earlyRules(level: Level, introOf: (lesson: Lesson) => number): Rule[] {
+	const rules = Object.keys(RULE_LESSONS) as Rule[];
+	if (rules.every((r) => level.id >= introOf(RULE_LESSONS[r]))) return [];
+	return [...metRules(level).keys()].filter((r) => level.id < introOf(RULE_LESSONS[r]));
+}
