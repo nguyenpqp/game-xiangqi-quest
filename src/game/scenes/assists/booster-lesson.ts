@@ -1,7 +1,7 @@
-import type { DesignPoint, DesignRect, LevelRound, Tutorial } from '@zp/nibble';
+import type { DesignPoint, DesignRect, Tutorial } from '@zp/nibble';
 import { type Move, type MoveKey, parseMoveKey, type Square } from '../../logic/xiangqi';
 import { type BoosterId, boosterCard } from './booster-info';
-import type { AssistContext } from './round-assists';
+import type { AssistContext, BoardRound } from './round-assists';
 
 /** Where the lesson's holes go, in design px. */
 export interface LessonBoard {
@@ -23,7 +23,7 @@ export const centre = (r: DesignRect): DesignPoint => ({
  */
 export class BoosterLessons {
 	private readonly ctx: AssistContext;
-	private readonly round: LevelRound;
+	private readonly round: BoardRound;
 	private readonly board: LessonBoard;
 	private readonly bait: Move | undefined;
 	private tutorial: Tutorial | null = null;
@@ -40,7 +40,7 @@ export class BoosterLessons {
 	private chain: Promise<void> = Promise.resolve();
 	private undoQueued = false;
 
-	constructor(ctx: AssistContext, round: LevelRound, board: LessonBoard, bait?: MoveKey) {
+	constructor(ctx: AssistContext, round: BoardRound, board: LessonBoard, bait?: MoveKey) {
 		this.ctx = ctx;
 		this.round = round;
 		this.board = board;

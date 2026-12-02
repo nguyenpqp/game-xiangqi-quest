@@ -29,8 +29,10 @@ export function chapterStage(age: number, length: number): PieceStage {
 /** A chapter opens on each saga level that teaches a piece and runs to the next one, or to the saga's end. */
 const CHAPTER_STARTS = sagaLevels.flatMap((level) => (level.teach ? [level.id] : []));
 
-/** The look of a level id by its place in its chapter; a level outside every chapter, endless ones too, is character only. */
+/** The look of a level id by its place in its chapter; a saga level outside every chapter, and every endless one, is character only. */
 export function pieceStage(levelId: number): PieceStage {
+	// The welcome, level 0, shows the pictures that the Chariot's chapter opens on.
+	if (levelId < 1) return PICTURE_STAGE;
 	if (levelId > sagaLevels.length) return CHARACTER_ONLY;
 	let chapter = -1;
 	while ((CHAPTER_STARTS[chapter + 1] ?? Infinity) <= levelId) chapter++;

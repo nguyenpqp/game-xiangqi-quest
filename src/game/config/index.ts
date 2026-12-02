@@ -8,3 +8,4 @@ export {
 	piecePlacement,
 	pieceStage,
 } from './piece-stages';
+export { isWelcome, WELCOME_LEVEL } from './welcome-level';

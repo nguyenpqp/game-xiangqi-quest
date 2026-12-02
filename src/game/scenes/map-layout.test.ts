@@ -12,14 +12,15 @@ import {
 	segmentIds,
 	segmentSpan,
 	stonesAfter,
+	WELCOME_NODE,
 	WORLD_HEIGHT,
 } from './map-layout';
 
-it('puts level 1 at the bottom and every later node higher, inside the 720 px width', () => {
-	for (let id = 1; id < ENDLESS_NODE; id++) {
+it('puts the welcome at the bottom and every later node higher, inside the 720 px width', () => {
+	for (let id = WELCOME_NODE; id < ENDLESS_NODE; id++) {
 		expect(nodePoint(id + 1).y).toBeLessThan(nodePoint(id).y);
 	}
-	for (let id = 1; id <= ENDLESS_NODE; id++) {
+	for (let id = WELCOME_NODE; id <= ENDLESS_NODE; id++) {
 		const { x, y } = nodePoint(id);
 		expect(x - nodeSize(id) / 2).toBeGreaterThan(0);
 		expect(x + nodeSize(id) / 2).toBeLessThan(720);
@@ -67,7 +68,7 @@ it('draws later nodes farther away, but every node stays a tap target of at leas
 
 it('splits the nodes into segments that cover every node once, and span the node rows', () => {
 	const ids = Array.from({ length: SEGMENT_COUNT }, (_, s) => segmentIds(s)).flat();
-	expect(ids).toEqual(Array.from({ length: ENDLESS_NODE }, (_, i) => i + 1));
+	expect(ids).toEqual(Array.from({ length: ENDLESS_NODE + 1 }, (_, i) => WELCOME_NODE + i));
 	for (let s = 0; s < SEGMENT_COUNT; s++) {
 		const { top, bottom } = segmentSpan(s);
 		for (const id of segmentIds(s)) {

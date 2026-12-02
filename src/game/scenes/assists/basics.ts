@@ -1,20 +1,16 @@
-import type {
-	DesignPoint,
-	DesignRect,
-	LevelRound,
-	Note,
-	Tutorial,
-	TutorialObject,
-} from '@zp/nibble';
+import type { DesignPoint, DesignRect, Note, Tutorial, TutorialObject } from '@zp/nibble';
 import type Phaser from 'phaser';
 import type { Position, Side, Square } from '../../logic/xiangqi';
 import { cellRect } from './assist-draw';
 import { centre } from './booster-lesson';
+import type { BoardRound } from './round-assists';
 
 /** Above the board's cell zones, so a tap in a hole passes the step and selects nothing. */
 const CATCH_DEPTH = 1000;
 /** Room around the goal line and the moves counter in their hole. */
 const PAD = 12;
+
+export const BASICS = 'tutorial.basics';
 
 interface Step {
 	readonly holes: readonly DesignRect[];
@@ -37,17 +33,17 @@ function around(objects: readonly TutorialObject[]): DesignRect {
 }
 
 /**
- * Level 1's first Tutorial, before the Chariot's: who plays which side, how turns go, and where the goal and the
+ * The welcome's first Tutorial, before its move: who plays which side, how turns go, and where the goal and the
  * moves left are. A step with holes passes on a tap in one of them.
  */
 export async function teachBasics(
 	scene: Phaser.Scene,
-	round: LevelRound,
+	round: BoardRound,
 	position: Position,
 	top: number,
 	info: readonly TutorialObject[],
 ): Promise<void> {
-	const tutorial = round.tutorial('tutorial.basics', { steps: 4 });
+	const tutorial = round.tutorial(BASICS, { steps: 4 });
 	if (!tutorial) return;
 	const cells = (side: Side) => squaresOf(position, side).map((sq) => cellRect(sq, top));
 	const red = cells('red');

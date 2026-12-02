@@ -1,6 +1,7 @@
-import { DESIGN_HEIGHT } from '../config';
+import { DESIGN_HEIGHT, WELCOME_LEVEL } from '../config';
 
-/** Saga levels 1..60, then one Endless node that sits above level 60 on the same path. */
+/** The welcome's node 0 below level 1, saga levels 1..60, then one Endless node above level 60 on the same path. */
+export const WELCOME_NODE = WELCOME_LEVEL.id;
 export const SAGA_COUNT = 60;
 export const ENDLESS_NODE = SAGA_COUNT + 1;
 /** Levels per culling segment: a segment is built as one unit and shown only near the view. */
@@ -21,7 +22,7 @@ const SEGMENT_MARGIN = 140;
 /** Where the focused node sits in the frame, from its top: low, so the levels ahead show above it. */
 const FOCUS_Y = 820;
 
-export const WORLD_HEIGHT = TOP_PAD + SAGA_COUNT * STEP + BOTTOM_PAD;
+export const WORLD_HEIGHT = TOP_PAD + (ENDLESS_NODE - WELCOME_NODE) * STEP + BOTTOM_PAD;
 
 export interface Point {
 	readonly x: number;
@@ -77,15 +78,15 @@ export function stonesAfter(id: number): Stone[] {
 }
 
 export function segmentOf(id: number): number {
-	return Math.floor((id - 1) / SEGMENT);
+	return Math.max(0, Math.floor((id - 1) / SEGMENT));
 }
 
 export const SEGMENT_COUNT = segmentOf(ENDLESS_NODE) + 1;
 
-/** Node ids of a segment; the last segment also holds the Endless node. */
+/** Node ids of a segment; the first also holds the welcome's node, the last the Endless node. */
 export function segmentIds(segment: number): number[] {
-	const first = segment * SEGMENT + 1;
-	const last = Math.min(first + SEGMENT - 1, ENDLESS_NODE);
+	const first = segment === 0 ? WELCOME_NODE : segment * SEGMENT + 1;
+	const last = Math.min((segment + 1) * SEGMENT, ENDLESS_NODE);
 	return Array.from({ length: last - first + 1 }, (_, i) => first + i);
 }
 

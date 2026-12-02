@@ -91,6 +91,7 @@ export function drawNodes(
 	scene: Scene,
 	segment: number,
 	progress: MapProgress,
+	here: number,
 	onTap: (id: number, tap: StoneTap) => void,
 ): { box: GameObjects.Container; nodes: Map<number, MapNode> } {
 	const box = scene.add.container(0, 0).setDepth(DEPTH.node);
@@ -114,7 +115,7 @@ export function drawNodes(
 		root.add(
 			scene.add.image(0, height * GROUND, NODE_SHADOW).setDisplaySize(width * 1.05, width * 0.36),
 		);
-		if (id === Math.min(progress.next, ENDLESS_NODE)) root.add(glow(scene, width));
+		if (id === here) root.add(glow(scene, width));
 		const faceY = -height * (big ? FACE_TOP.boss : FACE_TOP.stone);
 		const marks =
 			id <= SAGA_COUNT

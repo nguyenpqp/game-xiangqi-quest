@@ -2,13 +2,13 @@ import type { DesignRect, GameContext } from '@zp/nibble';
 import { applyHostCamera, designView } from '@zp/nibble/library/platform';
 import { makeText } from '@zp/nibble/library/ui';
 import { type GameObjects, Scene } from 'phaser';
-import { DESIGN_WIDTH, pieceStage } from '../config';
+import { DESIGN_WIDTH, pieceStage, WELCOME_LEVEL } from '../config';
 import { t } from '../i18n';
 import { addBackground, bakePieces, MAP_BG_IMAGE, pieceFrame, playSfx, SFX } from '../view';
 import { installDebugHook } from './debug-hook';
-import { SCENE_MAP, SCENE_OPENING } from './scene-keys';
+import { SCENE_BOARD, SCENE_MAP, SCENE_OPENING } from './scene-keys';
 
-/** The Seen id of the opening: it plays on the first launch only. */
+/** The Seen id of the opening: a launch plays it on its own only while it is unseen. */
 export const OPENING_SEEN = 'opening.played';
 
 const INK = 0x1c1410;
@@ -27,9 +27,10 @@ const DEPTH = { blot: 1, piece: 2, drop: 3 } as const;
 type OpeningContext = Pick<GameContext, 'seen' | 'menu'>;
 
 /**
- * The first launch's 5 s opening, in ink and paper: the mountain rises, brush strokes paint in, the title appears
- * with a brush wipe, then the red and black Generals clash with an ink splash and a gong. A tap skips it. It hands
- * on to the map, or straight there on any later launch and when the boot asks for a level.
+ * The welcome's 5 s opening, in ink and paper: the mountain rises, brush strokes paint in, the title appears with a
+ * brush wipe, then the red and black Generals clash with an ink splash and a gong. A tap skips it. It hands on to the
+ * welcome's board. The first launch plays it, and so does a tap on the welcome's node (`welcome`); any later launch,
+ * and a boot that asks for a level, go straight to the map.
  */
 export class OpeningScene extends Scene {
 	private readonly ctx: OpeningContext;
@@ -41,8 +42,8 @@ export class OpeningScene extends Scene {
 		this.ctx = ctx;
 	}
 
-	create(data: { readonly level?: number } = {}): void {
-		if (data.level !== undefined || this.ctx.seen.has(OPENING_SEEN)) {
+	create(data: { readonly level?: number; readonly welcome?: boolean } = {}): void {
+		if (data.level !== undefined || (!data.welcome && this.ctx.seen.has(OPENING_SEEN))) {
 			this.scene.start(SCENE_MAP, data);
 			return;
 		}
@@ -237,6 +238,8 @@ export class OpeningScene extends Scene {
 		this.leaving = true;
 		this.beat = 'leaving';
 		this.cameras.main.fadeOut(FADE_MS, 0x1c, 0x14, 0x10);
-		this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(SCENE_MAP, {}));
+		this.cameras.main.once('camerafadeoutcomplete', () =>
+			this.scene.start(SCENE_BOARD, { level: WELCOME_LEVEL.id }),
+		);
 	}
 }

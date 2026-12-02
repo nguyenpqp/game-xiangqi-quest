@@ -1,11 +1,19 @@
-import { endlessLevels, type Level, levelById, sagaLevels } from '../config';
+import {
+	endlessLevels,
+	isWelcome,
+	type Level,
+	levelById,
+	sagaLevels,
+	WELCOME_LEVEL,
+} from '../config';
 import { ENDLESS_NODE } from './map-layout';
 
 /**
- * The level to play for a kit level id. Saga ids are the saga's; ids from 61 walk the endless bank in order and
+ * The level to play for a level id: 0 is the welcome, which the kit never sees as a level. Saga ids are the saga's; ids from 61 walk the endless bank in order and
  * start it again at its end, so Next never runs out. The copy takes the walked id, which the kit records as cleared.
  */
 export function playableLevel(id: number): Level | undefined {
+	if (isWelcome(id)) return WELCOME_LEVEL;
 	if (!Number.isInteger(id) || id < 1) return undefined;
 	if (id <= sagaLevels.length) return levelById(id);
 	const index = (id - ENDLESS_NODE) % endlessLevels.length;

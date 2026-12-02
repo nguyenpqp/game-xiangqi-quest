@@ -1,4 +1,10 @@
-import type { GameContext, IdleHintHandle, LevelRound, TutorialObject } from '@zp/nibble';
+import type {
+	GameContext,
+	IdleHintHandle,
+	LevelRound,
+	ScoreRound,
+	TutorialObject,
+} from '@zp/nibble';
 import type { Level } from '../../config';
 import { hasIdleHint, IDLE_HINT_MS, type Tip } from '../../logic/assist';
 import { type RoundState, stars, verdict } from '../../logic/round-state';
@@ -7,8 +13,11 @@ import { failStreak, type Profile, withFailStreak } from '../../persistence';
 /** What the assists use of the kit's `ctx`; free of Phaser, so `runGame` tests it in Node. */
 export type AssistContext = Pick<
 	GameContext<undefined, Profile>,
-	'boosters' | 'save' | 'progress' | 'introduce' | 'paused'
+	'boosters' | 'save' | 'progress' | 'introduce' | 'paused' | 'seen'
 >;
+
+/** The board's round: a level round, or the welcome's score round. */
+export type BoardRound = LevelRound | ScoreRound;
 
 /** What the assists use of the board scene. */
 export interface AssistHost {
@@ -68,7 +77,7 @@ export class RoundRecord {
 
 /** The idle hint of levels 1–40; null on later levels. */
 export function armIdleHint(
-	round: LevelRound,
+	round: BoardRound,
 	level: Level,
 	show: () => void | false,
 	clear: () => void,

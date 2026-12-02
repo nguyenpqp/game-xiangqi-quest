@@ -1,14 +1,18 @@
-import type { LevelRound, Tutorial } from '@zp/nibble';
-import { type Level, PICTURE_STAGE, pieceStage } from '../../config';
+import type { Tutorial } from '@zp/nibble';
+import { isWelcome, type Level, PICTURE_STAGE, pieceStage } from '../../config';
 import { parseMoveKey, type Square } from '../../logic/xiangqi';
 import { pieceFrame, pointOf } from '../../view';
 import { cellRect } from './assist-draw';
-import type { AssistContext } from './round-assists';
+import type { AssistContext, BoardRound } from './round-assists';
+
+/** The welcome's Tutorial of its one move. */
+export const WELCOME_MOVE = 'tutorial.welcome';
 
 /**
  * The first level whose pieces show a smaller picture shows an Intro card that points to Show icons.
  * The first level of a piece kind shows an Intro card that names both characters and the kind, then a Tutorial whose
- * hand taps the piece and then its target (the solution's first move). Each shows once per player.
+ * hand taps the piece and then its target (the solution's first move). Each shows once per player. The welcome
+ * shows its one move with the same Tutorial, and no card.
  */
 export class Teach {
 	private tutorial: Tutorial | null = null;
@@ -21,7 +25,7 @@ export class Teach {
 		this.tutorial?.next();
 	}
 
-	async run(ctx: AssistContext, round: LevelRound, level: Level, top: number): Promise<void> {
+	async run(ctx: AssistContext, round: BoardRound, level: Level, top: number): Promise<void> {
 		const stage = pieceStage(level.id);
 		if (stage !== PICTURE_STAGE) {
 			await ctx.introduce({
@@ -33,14 +37,15 @@ export class Teach {
 		}
 		const kind = level.teach;
 		const first = level.solution[0];
-		if (!kind || !first) return;
-		await ctx.introduce({
-			id: `intro.${kind}`,
-			title: `intro.${kind}.title`,
-			text: `intro.${kind}.text`,
-			art: pieceFrame({ side: 'red', kind }, stage),
-		});
-		this.tutorial = round.tutorial(`tutorial.${kind}`, { steps: 2 });
+		if (!first || (!kind && !isWelcome(level.id))) return;
+		if (kind)
+			await ctx.introduce({
+				id: `intro.${kind}`,
+				title: `intro.${kind}.title`,
+				text: `intro.${kind}.text`,
+				art: pieceFrame({ side: 'red', kind }, stage),
+			});
+		this.tutorial = round.tutorial(kind ? `tutorial.${kind}` : WELCOME_MOVE, { steps: 2 });
 		const { from, to } = parseMoveKey(first);
 		const step = (sq: Square, tip: string) => {
 			this.waitFor = sq;

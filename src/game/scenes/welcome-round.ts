@@ -1,0 +1,56 @@
+import type { GameContext } from '@zp/nibble';
+import type { Scene } from 'phaser';
+import { isWelcome, WELCOME_LEVEL } from '../config';
+import type { BoardRound } from './assists/round-assists';
+import { markerNode, WELCOME_SEEN } from './map-journey';
+import { WELCOME_NODE } from './map-layout';
+import { SCENE_MAP } from './scene-keys';
+
+type RoundContext = Pick<GameContext, 'begin' | 'seen' | 'progress'>;
+
+/**
+ * Begins the board's round. The kit's level ids start at 1, so the welcome is a score round that ends with `leave`:
+ * it records no Progress, stars or best. A saga or endless level is a level round whose Next goes through the map, so
+ * the player sees the walk (and a boss scene) before the next level.
+ */
+export function beginRound(
+	scene: Scene,
+	ctx: RoundContext,
+	level: number,
+	busy: () => boolean,
+): BoardRound {
+	// Phaser keeps the map's last data when start gets none, so `{}` drops a `level` from the boot.
+	const home = () => scene.scene.start(SCENE_MAP, {});
+	if (isWelcome(level))
+		return ctx.begin({ play: () => scene.scene.restart({ level }), home, busy });
+	return ctx.begin({
+		level,
+		play: (next) =>
+			next === level
+				? scene.scene.restart({ level: next })
+				: scene.scene.start(SCENE_MAP, { playAfter: next }),
+		home,
+		busy,
+	});
+}
+
+/**
+ * The welcome is over: a win goes back to the map, whose marker walks from the welcome's node to level 1 the first
+ * time; a loss starts the welcome's board again.
+ */
+export async function endWelcome(
+	scene: Scene,
+	ctx: RoundContext,
+	round: BoardRound,
+	won: boolean,
+	celebration?: Promise<void>,
+): Promise<void> {
+	const walk = won && markerNode(ctx.progress.next, (id) => ctx.seen.has(id)) === WELCOME_NODE;
+	if (won) ctx.seen.mark(WELCOME_SEEN);
+	await celebration?.catch(() => undefined);
+	// Home during the celebration already left the board.
+	if (!scene.sys.isActive()) return;
+	round.leave();
+	if (!won) scene.scene.restart({ level: WELCOME_LEVEL.id });
+	else scene.scene.start(SCENE_MAP, walk ? { walkFrom: WELCOME_NODE } : {});
+}

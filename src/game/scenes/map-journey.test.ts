@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { cutsceneSeenId, lessonAfter, planJourney } from './map-journey';
-import { ENDLESS_NODE } from './map-layout';
+import { cutsceneSeenId, lessonAfter, markerNode, planJourney, WELCOME_SEEN } from './map-journey';
+import { ENDLESS_NODE, WELCOME_NODE } from './map-layout';
 
 const none = () => false;
 const seen10 = (id: string) => id === cutsceneSeenId(10);
@@ -38,4 +38,12 @@ it('shows the piece the next stage teaches, and the mate stage lines after level
 	expect(lessonAfter(30).kinds).toEqual(['soldier', 'elephant', 'advisor', 'general']);
 	expect(lessonAfter(40)).toEqual({ kinds: [], line: 'cutscene.mate1' });
 	expect(lessonAfter(50)).toEqual({ kinds: [], line: 'cutscene.mate23' });
+});
+
+it('starts a new player on the welcome node, and leaves it once the welcome or any level is cleared', () => {
+	expect(markerNode(1, none)).toBe(WELCOME_NODE);
+	expect(markerNode(1, (id) => id === WELCOME_SEEN)).toBe(1);
+	// A player from before the welcome existed stays where the saga left them.
+	expect(markerNode(7, none)).toBe(7);
+	expect(markerNode(ENDLESS_NODE + 5, none)).toBe(ENDLESS_NODE);
 });

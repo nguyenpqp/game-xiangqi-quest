@@ -8,11 +8,11 @@ import { isOpen, levelOfNode } from './level-route';
 import { drawButtons, type Pinned, placeButtons } from './map-buttons';
 import { BossCutscene } from './map-cutscene';
 import { type Block, drawBackground, drawNodes, drawPath, type MapNode } from './map-draw';
-import { cutsceneSeenId, planJourney } from './map-journey';
-import { clampOffset, focusOffset, SEGMENT_COUNT, segmentSpan } from './map-layout';
+import { cutsceneSeenId, type Journey, markerNode, planJourney } from './map-journey';
+import { clampOffset, focusOffset, SEGMENT_COUNT, segmentSpan, WELCOME_NODE } from './map-layout';
 import type { StoneTap } from './map-stone';
 import { MapMarker } from './map-walk';
-import { SCENE_BOARD, SCENE_MAP } from './scene-keys';
+import { SCENE_BOARD, SCENE_MAP, SCENE_OPENING } from './scene-keys';
 
 const THEN_DELAY_MS = 400;
 
@@ -46,8 +46,13 @@ export class MapScene extends Scene {
 		this.ctx = ctx;
 	}
 
-	/** Phaser reuses the scene on every return to the map, so every field is rebuilt here. */
-	create(data: { readonly level?: number; readonly playAfter?: number } = {}): void {
+	/**
+	 * Phaser reuses the scene on every return to the map, so every field is rebuilt here. `walkFrom` is the node the
+	 * marker walks from at once: the welcome's, after its first win.
+	 */
+	create(
+		data: { readonly level?: number; readonly playAfter?: number; readonly walkFrom?: number } = {},
+	): void {
 		this.playAfter = data.playAfter ?? null;
 		if (data.level !== undefined) {
 			this.shownNext = this.ctx.progress.next;
@@ -62,17 +67,18 @@ export class MapScene extends Scene {
 		this.dragged = false;
 
 		const progress = this.ctx.progress;
+		const here = markerNode(progress.next, (id) => this.ctx.seen.has(id));
 		this.blocks = drawBackground(this);
 		const nodes = new Map<number, MapNode>();
 		for (let segment = 0; segment < SEGMENT_COUNT; segment++) {
 			const { top, bottom } = segmentSpan(segment);
 			const path = drawPath(this, segment);
-			const drawn = drawNodes(this, segment, progress, (id, face) => this.tap(id, face));
+			const drawn = drawNodes(this, segment, progress, here, (id, face) => this.tap(id, face));
 			for (const [id, node] of drawn.nodes) nodes.set(id, node);
 			this.blocks.push({ top, bottom, object: path }, { top, bottom, object: drawn.box });
 		}
 		this.pinned = drawButtons(this, this.ctx, () => this.dragged || this.phase === 'leaving');
-		this.journey(nodes);
+		this.journey(nodes, here, data.walkFrom);
 		this.input.on('pointerdown', (p: Input.Pointer) => this.press(p));
 		this.input.on('pointermove', (p: Input.Pointer) => this.drag(p));
 		this.input.on('pointerup', () => {
@@ -91,11 +97,14 @@ export class MapScene extends Scene {
 	}
 
 	/** After a boss, its scene; after a win, the marker's walk to the node just opened; else the marker waits. */
-	private journey(nodes: ReadonlyMap<number, MapNode>): void {
+	private journey(nodes: ReadonlyMap<number, MapNode>, here: number, walkFrom?: number): void {
 		const { next } = this.ctx.progress;
-		const plan = planJourney(this.shownNext, next, (id) => this.ctx.seen.has(id));
+		const plan: Journey =
+			walkFrom === undefined
+				? planJourney(this.shownNext, next, (id) => this.ctx.seen.has(id))
+				: { cutscene: null, walkFrom };
 		this.shownNext = next;
-		const start = plan.walkFrom ?? next;
+		const start = plan.walkFrom ?? here;
 		const marker = new MapMarker(this, start, nodes);
 		this.marker = marker;
 		this.scrollTo(focusOffset(start));
@@ -155,7 +164,12 @@ export class MapScene extends Scene {
 		}
 		this.phase = 'leaving';
 		const level = levelOfNode(id, next);
-		this.time.delayedCall(TOUCH_FX.leaveMs, () => this.scene.start(SCENE_BOARD, { level }));
+		this.time.delayedCall(TOUCH_FX.leaveMs, () =>
+			// The welcome replays whole: the opening, then its board.
+			id === WELCOME_NODE
+				? this.scene.start(SCENE_OPENING, { welcome: true })
+				: this.scene.start(SCENE_BOARD, { level }),
+		);
 	}
 
 	private scrollTo(offset: number): void {

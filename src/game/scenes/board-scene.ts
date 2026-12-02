@@ -1,7 +1,7 @@
 import type { GameContext, LevelRound } from '@zp/nibble';
 import { applyHostCamera } from '@zp/nibble/library/platform';
 import { type GameObjects, Scene } from 'phaser';
-import { type Level, pieceStage, sagaLevels } from '../config';
+import { isWelcome, type Level, pieceStage, sagaLevels } from '../config';
 import { t } from '../i18n';
 import { tapTip } from '../logic/assist';
 import { type BotRun, createBot, stepFor } from '../logic/bot';
@@ -17,7 +17,7 @@ import { inCheck, legalMoves, type Move, type Square, toFen } from '../logic/xia
 import type { Profile } from '../persistence';
 import { bakePieces, hud, playSfx, RESTART_EVENT, SFX } from '../view';
 import { Assists } from './assists/assists';
-import type { AssistContext } from './assists/round-assists';
+import type { AssistContext, BoardRound } from './assists/round-assists';
 import { drawBackground, drawBoard, drawCells, drawInfo, drawSelection } from './board-draw';
 import { BoardFx } from './board-fx';
 import { PieceLayer } from './board-pieces';
@@ -26,8 +26,9 @@ import { installDebugHook } from './debug-hook';
 import { playableLevel } from './level-route';
 import { reportVerdict } from './round-report';
 import { RoundTips } from './round-tips';
-import { SCENE_BOARD, SCENE_MAP } from './scene-keys';
+import { SCENE_BOARD } from './scene-keys';
 import { ShowIcons } from './show-icons';
+import { beginRound, endWelcome } from './welcome-round';
 
 const INFO_HEIGHT = 110;
 
@@ -37,7 +38,7 @@ export class BoardScene extends Scene {
 	private readonly ctx: BoardContext;
 	private level: Level = sagaLevels[0] as Level;
 	private state: RoundState = startRound(this.level);
-	private round: LevelRound | null = null;
+	private round: BoardRound | null = null;
 	private bot: BotRun | null = null;
 	private assists: Assists | null = null;
 	private animating = false;
@@ -89,17 +90,7 @@ export class BoardScene extends Scene {
 		this.tips = new RoundTips(this, this.top);
 		this.checkCue = new CheckCue(this, this.top, (tip, urgent) => this.tips?.say(tip, urgent));
 		this.showMovesLeft();
-		this.round = this.ctx.begin({
-			level: this.level.id,
-			// Next goes through the map so the player sees the walk (and a boss scene) before the next level.
-			play: (level) =>
-				level === this.level.id
-					? this.scene.restart({ level })
-					: this.scene.start(SCENE_MAP, { playAfter: level }),
-			// Phaser keeps the map's last data when start gets none, so `{}` drops a `level` from the boot.
-			home: () => this.scene.start(SCENE_MAP, {}),
-			busy: () => this.busy(),
-		});
+		this.round = beginRound(this, this.ctx, this.level.id, () => this.busy());
 		const lostOnMoves = this.lostOnMoves === this.level.id;
 		this.lostOnMoves = null;
 		this.assists = new Assists(this, this.ctx, this.round, this.level, this.top, {
@@ -227,10 +218,21 @@ export class BoardScene extends Scene {
 	/** The win's beat runs while the kit already records it; a loss holds the fail screen, as busy, until its beat ends. */
 	private end(ended: NonNullable<Verdict>): void {
 		playSfx(ended === 'won' ? SFX.win : SFX.lose);
-		this.assists?.record.ended(this.state);
 		this.tips?.clear();
-		if (ended === 'outOfMoves') this.lostOnMoves = this.level.id;
 		this.over = true;
+		if (isWelcome(this.level.id)) {
+			const won = ended === 'won';
+			void endWelcome(
+				this,
+				this.ctx,
+				this.round as BoardRound,
+				won,
+				won ? this.fx?.win() : undefined,
+			);
+			return;
+		}
+		this.assists?.record.ended(this.state);
+		if (ended === 'outOfMoves') this.lostOnMoves = this.level.id;
 		const report = (celebration?: Promise<void>) =>
 			reportVerdict(this.round as LevelRound, this.state, () => this.revived(), celebration);
 		if (ended === 'won') {

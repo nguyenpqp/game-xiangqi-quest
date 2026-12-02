@@ -1,7 +1,7 @@
-import type { IdleHintHandle, LevelRound } from '@zp/nibble';
+import type { IdleHintHandle } from '@zp/nibble';
 import { TutorialHand } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
-import type { Level } from '../../config';
+import { isWelcome, type Level } from '../../config';
 import {
 	dangerTargets,
 	type Guidance,
@@ -21,10 +21,12 @@ import { teachBasics } from './basics';
 import type { BoosterId } from './booster-info';
 import { BoosterLessons } from './booster-lesson';
 import { boosterSlot, buttonRect } from './booster-slot';
+import { ownedGuidance } from './owned-guidance';
 import {
 	type AssistContext,
 	type AssistHost,
 	armIdleHint,
+	type BoardRound,
 	RoundRecord,
 	streakOf,
 } from './round-assists';
@@ -56,7 +58,7 @@ export class Assists {
 	constructor(
 		scene: Phaser.Scene,
 		ctx: AssistContext,
-		round: LevelRound,
+		round: BoardRound,
 		level: Level,
 		top: number,
 		host: AssistHost,
@@ -97,7 +99,8 @@ export class Assists {
 			},
 			level.bait,
 		);
-		if (level.id === 1)
+		for (const id of ownedGuidance(level)) ctx.seen.clear(id);
+		if (isWelcome(level.id))
 			this.lessons.queue(() => teachBasics(scene, round, host.state().position, top, host.info));
 		this.lessons.queue(() => this.teach.run(ctx, round, level, top));
 		if (this.boosterRow) this.lessons.start();

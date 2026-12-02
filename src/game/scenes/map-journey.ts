@@ -1,6 +1,6 @@
 import { levelById } from '../config';
 import type { Kind } from '../logic/xiangqi';
-import { ENDLESS_NODE, isBoss, SAGA_COUNT } from './map-layout';
+import { ENDLESS_NODE, isBoss, SAGA_COUNT, WELCOME_NODE } from './map-layout';
 
 /** What the map plays as it opens: the scene after a boss, then the marker's walk to the node just unlocked. */
 export interface Journey {
@@ -15,6 +15,14 @@ export interface Lesson {
 }
 
 const MATE_LINES: Record<number, Lesson['line']> = { 40: 'cutscene.mate1', 50: 'cutscene.mate23' };
+
+/** Marked at the first win of the welcome, level 0. */
+export const WELCOME_SEEN = 'welcome.cleared';
+
+/** The node the marker stands on: the welcome's until the player cleared it or any saga level, then the next level. */
+export function markerNode(next: number, seen: (id: string) => boolean): number {
+	return next > 1 || seen(WELCOME_SEEN) ? Math.min(next, ENDLESS_NODE) : WELCOME_NODE;
+}
 
 export function cutsceneSeenId(boss: number): string {
 	return `cutscene.boss.${boss}`;
