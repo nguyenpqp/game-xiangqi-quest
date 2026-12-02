@@ -12,6 +12,7 @@ import {
 	type Point,
 	segmentIds,
 	stonesAfter,
+	WELCOME_NODE,
 	WORLD_HEIGHT,
 } from './map-layout';
 import { pressableStone, type StoneTap } from './map-stone';
@@ -117,9 +118,11 @@ export function drawNodes(
 		if (id === here) root.add(glow(scene, width));
 		const faceY = -height * (big ? FACE_TOP.boss : FACE_TOP.stone);
 		const marks =
-			id <= SAGA_SIZE
-				? levelMarks(scene, id, faceY, height, width, open ? progress.stars(id) : -1)
-				: [];
+			id === WELCOME_NODE
+				? [welcomeScroll(scene, faceY, width)]
+				: id <= SAGA_SIZE
+					? levelMarks(scene, id, faceY, height, width, open ? progress.stars(id) : -1)
+					: [];
 		const name = id === ENDLESS_NODE ? 'map.endless' : `map.level.${id}`;
 		pressableStone(scene, root, [face, ...marks], height * GROUND, name, (tap) => onTap(id, tap));
 		box.add(root);
@@ -166,6 +169,22 @@ export function label(
 		color: '#fff4d6',
 		outline: { color: '#781e14', px: 4 },
 	});
+}
+
+/** The welcome's mark in place of a number: a small hanging scroll of red-framed paper between two wooden rods. */
+function welcomeScroll(scene: Scene, y: number, width: number): GameObjects.Graphics {
+	const w = width * 0.3;
+	const h = w * 1.15;
+	const rod = w * 0.14;
+	const g = scene.add.graphics({ x: 0, y });
+	g.fillStyle(0xfff4dc).fillRect(-w / 2, -h / 2, w, h);
+	g.lineStyle(3, 0xb2181e).strokeRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8);
+	g.lineStyle(3, 0x3b2614);
+	for (const line of [-0.2, 0, 0.2]) g.lineBetween(-w * 0.22, h * line, w * 0.22, h * line);
+	g.fillStyle(0x7a4a24);
+	for (const end of [-1, 1])
+		g.fillRoundedRect(-w * 0.62, (end * h) / 2 - rod / 2, w * 1.24, rod, rod / 2);
+	return g;
 }
 
 /** The number painted on the stone, and the stars under it; `stars` is -1 on a locked node. */
