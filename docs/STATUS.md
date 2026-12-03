@@ -32,6 +32,7 @@ Last update: 2026-12-03, `chore/package-id` merged.
 | L12 wins by quiet Cannon moves; `rowProblems` refuses a rule shown before its learn row (fix/l12-cannon-quiet) | §4.4 D28 | `row-checks.test.ts` 11/11; L12 not yet played in the browser |
 | Level 0 meets only Generals and Chariots (black Chariot target); the lit frame on levels 0–3 is gone (fix/welcome-basics) | §6 | Played in the browser 2026-12-03: level 0 cards and board, level 3 |
 | The first level 0 win starts level 1 after the map walk (fix/welcome-to-level1) | §6 | Played in the browser 2026-12-03: fresh player, level 0 won, level 1 opened by itself |
+| The opening scene always plays to its end, no tap-to-skip (fix/opening-no-skip-first) | §6 | Played in the browser 2026-12-03: no tap zone in the opening; it ran to its end and opened level 0 |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
