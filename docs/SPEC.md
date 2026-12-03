@@ -101,6 +101,8 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   still kind can capture on the line, except on its last position, or after a red first capture that does
   not end the round. Below the Check chapter, black cannot take the piece red just moved, except after
   red's last move. Past the last level with danger marks, black may take it when red can take back.
+  Off the line, the game's bot also moves only those kinds while one of them has a legal move
+  (`logic/bot`). Endgames and full games move every kind.
 - On a learn or familiar row of a refusal rule, the refused move aims at the goal square or the marked
   piece. That piece rule counts even when the line never moves the refused piece. A review's line shows at
   least 2 of its row's rules, each refusal rule in that goal form.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { WELCOME_LEVEL } from '../../config';
 import {
 	applyMove,
 	attackedBy,
@@ -73,6 +74,52 @@ describe('line', () => {
 		const move = moveKey(chooseMoveSync(level, pos, ['i0i1'], { seed: 1 }));
 		expect(legalMoves(pos).map(moveKey)).toContain(move);
 		expect(move).not.toBe('i9i8');
+	});
+});
+
+describe('black kinds the player has not learned', () => {
+	// Chapter 1: the player meets the black Soldier before its rules, so it must stand still while the General can step.
+	const CHAPTER_1 = 4;
+	// The Soldier on c6 can take the red Chariot on c5; the General can step to e8 or f9.
+	const SOLDIER_TAKES = '4k4/9/9/2p6/2R6/9/9/9/9/3K5 b - - 0 1';
+	// The General on e9 has no legal step: the Chariots hold rank 8 and file f, the red General holds file d.
+	const GENERAL_BOXED = '4k4/R8/9/2p6/9/9/9/9/5R3/3K5 b - - 0 1';
+	const seeds = Array.from({ length: 50 }, (_, i) => i + 1);
+
+	it.each(['line', 'flee'] as const)('%s: a Soldier never moves while the General can', (style) => {
+		const pos = parseFen(SOLDIER_TAKES);
+		const level = levelOf(style, [], CHAPTER_1);
+		for (const seed of seeds) {
+			const move = moveKey(chooseMoveSync(level, pos, [], { seed }));
+			expect(move, `seed ${seed}`).toMatch(/^e9/);
+		}
+	});
+
+	it.each(['line', 'flee', 'fight'] as const)(
+		'%s: the Soldier moves when the General cannot',
+		(style) => {
+			const move = chooseMoveSync(levelOf(style, [], CHAPTER_1), parseFen(GENERAL_BOXED), [], {
+				seed: 1,
+			});
+			expect(moveKey(move)).toBe('c6c5');
+		},
+	);
+
+	it('lets the same Soldier take once its chapter teaches it to move', () => {
+		const move = chooseMoveSync(levelOf('line'), parseFen(SOLDIER_TAKES), [], { seed: 1 });
+		expect(moveKey(move)).toBe('c6c5');
+	});
+
+	// An endgame or a full game plays every kind from its first move, whatever its id.
+	it.each(['endgame', 'match'] as const)('%s: the Chariot still takes on a low id', (kind) => {
+		const level = { ...levelOf(3, [], CHAPTER_1), kind };
+		expect(moveKey(chooseMoveSync(level, parseFen(HANGING_CHARIOT), [], { seed: 1 }))).toBe('a9a3');
+	});
+
+	it('keeps the black Chariot still on the welcome when red leaves its one move', () => {
+		const after = applyMove(parseFen(WELCOME_LEVEL.fen), parseMoveKey('a0a1')).position;
+		const move = chooseMoveSync(WELCOME_LEVEL, after, ['a0a1'], { seed: 1 });
+		expect(moveKey(move)).toMatch(/^d9/);
 	});
 });
 

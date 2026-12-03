@@ -1,8 +1,9 @@
-import type { BotStyle, Level } from '../../config';
+import { type BotStyle, type Level, SAGA_SIZE } from '../../config';
 import type { MoveKey } from '../xiangqi';
 
-export const levelOf = (bot: BotStyle, solution: MoveKey[] = []): Level => ({
-	id: 1,
+/** A boss at `id`; the default is the saga's last level, where black may move every kind. */
+export const levelOf = (bot: BotStyle, solution: MoveKey[] = [], id = SAGA_SIZE): Level => ({
+	id,
 	kind: 'boss',
 	fen: '',
 	goal: { type: 'mate' },

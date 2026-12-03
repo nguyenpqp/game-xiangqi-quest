@@ -1,6 +1,6 @@
-import { applyMove, attackedBy, legalMoves, type Move, opponent, type Position } from '../xiangqi';
+import { applyMove, attackedBy, type Kind, type Move, opponent, type Position } from '../xiangqi';
 import { pieceValue } from './eval';
-import type { BotRun } from './search';
+import { type BotRun, movesOf } from './search';
 
 /**
  * The value of the mover's pieces that the other side attacks once `move` is played, plus 1 for a
@@ -18,8 +18,8 @@ function danger(pos: Position, move: Move): number {
 }
 
 /**
- * Tries every legal move, one node each, and plays a random one of those that leave the least
- * value under attack. The root must have a legal move.
+ * Tries every move `movesOf` gives, one node each, and plays a random one of those that leave the
+ * least value under attack. The root must have a legal move.
  */
 export class Flee implements BotRun {
 	nodes = 0;
@@ -28,17 +28,19 @@ export class Flee implements BotRun {
 	private result: Move | null = null;
 	private readonly root: Position;
 	private readonly random: () => number;
+	private readonly movers: ReadonlySet<Kind> | undefined;
 
-	constructor(root: Position, random: () => number) {
+	constructor(root: Position, random: () => number, movers?: ReadonlySet<Kind>) {
 		this.root = root;
 		this.random = random;
+		this.movers = movers;
 	}
 
 	step(maxNodes: number): Move | null {
 		const stop = this.nodes + maxNodes;
 		while (!this.result && this.nodes < stop) {
 			this.nodes++;
-			if (this.nodes === 1) this.moves = legalMoves(this.root);
+			if (this.nodes === 1) this.moves = movesOf(this.root, this.movers);
 			else this.scores.push(danger(this.root, this.moves[this.scores.length] as Move));
 			if (this.scores.length === this.moves.length) this.result = this.pick();
 		}

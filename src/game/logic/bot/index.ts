@@ -1,4 +1,10 @@
-import { endgameStrength, type Level, matchStrength, type Strength } from '../../config';
+import {
+	blackMovesAt,
+	endgameStrength,
+	type Level,
+	matchStrength,
+	type Strength,
+} from '../../config';
 import {
 	legalMoves,
 	type Move,
@@ -7,7 +13,7 @@ import {
 	type Position,
 	parseMoveKey,
 } from '../xiangqi';
-import { evaluateEndgame } from './eval';
+import { evaluate, evaluateEndgame } from './eval';
 import { Flee } from './flee';
 import { seeded } from './rng';
 import { type BotRun, Search } from './search';
@@ -89,7 +95,8 @@ function storedReply(level: Level, history: readonly MoveKey[]): MoveKey | null 
 
 /**
  * Starts the choice of a move for the side to move in `position`: the stored reply while `history`
- * follows the solution, so a player who follows every hint wins; off it, the level's bot style.
+ * follows the solution, so a player who follows every hint wins; off it, the level's bot style. On a puzzle
+ * or boss, black moves only the kinds the player has learned (`blackMovesAt`) while one of them can.
  * `history` holds the moves played since the level's start, red first. Throws when the side to
  * move has no legal move: the round is already over.
  */
@@ -110,9 +117,11 @@ export function createBot(
 	const match = matchStrength(level);
 	if (match) return matchBot(position, match, options.seed);
 	const random = seeded(options.seed);
-	if (level.bot === 'flee') return new Flee(position, random);
+	const movers = blackMovesAt(level.id);
+	if (level.bot === 'flee') return new Flee(position, random, movers);
 	const limits = level.bot === 'fight' ? FIGHT : OFF_LINE;
-	return new Search(position, options.budget ?? limits.budget, limits.maxDepth, random);
+	const budget = options.budget ?? limits.budget;
+	return new Search(position, budget, limits.maxDepth, random, evaluate, movers);
 }
 
 /** Runs `run` to its move in one call: for tests and offline tools, never during play. */
