@@ -14,6 +14,7 @@ import {
 	SQUARES,
 	toFen,
 } from '../../src/game/logic/xiangqi/index.ts';
+import type { ReplyRank } from './cast.ts';
 
 export class BudgetExceeded extends Error {}
 
@@ -144,9 +145,9 @@ export class Solver {
 
 	/**
 	 * The main line of a win in exactly `d` red moves: red's first winning move in key order, black's
-	 * longest resistance (ties to the first in key order), until the goal holds.
+	 * longest resistance (ties to the lowest `rank`, then the first in key order), until the goal holds.
 	 */
-	line(pos: Position, d: number, firstMove?: MoveKey): MoveKey[] {
+	line(pos: Position, d: number, firstMove?: MoveKey, rank?: ReplyRank): MoveKey[] {
 		const out: MoveKey[] = [];
 		let p = pos;
 		let goal = this.goal;
@@ -163,15 +164,25 @@ export class Solver {
 			if (!red) throw new Error(`no red move wins in exactly ${left} from ${toFen(p)}`);
 			out.push(red.key);
 			if (left === 1) break;
-			let best: { key: MoveKey; position: Position; goal: Goal; dist: number } | null = null;
+			let best: {
+				key: MoveKey;
+				position: Position;
+				goal: Goal;
+				dist: number;
+				order: number;
+			} | null = null;
 			for (const move of legalMoves(red.position)) {
 				const position = applyMove(red.position, move).position;
 				const next = followTarget(red.goal, move);
 				const dist = this.distance(position, left - 1, next) ?? Number.POSITIVE_INFINITY;
 				const key = moveKey(move);
-				if (!best || dist > best.dist || (dist === best.dist && key < best.key)) {
-					best = { key, position, goal: next, dist };
-				}
+				const order: number = rank?.(red.position, move, red.goal) ?? 0;
+				if (
+					!best ||
+					dist > best.dist ||
+					(dist === best.dist && (order < best.order || (order === best.order && key < best.key)))
+				)
+					best = { key, position, goal: next, dist, order };
 			}
 			if (best?.dist !== left - 1) throw new Error(`black outlasts the proof at ${toFen(p)}`);
 			out.push(best.key);

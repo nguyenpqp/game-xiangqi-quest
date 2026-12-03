@@ -8,6 +8,7 @@ import {
 	type Square,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { ALL, type Placement } from './board.ts';
+import type { Cast, ReplyRank } from './cast.ts';
 import type { Rng } from './rng.ts';
 
 export interface Layout {
@@ -26,8 +27,12 @@ export interface Start {
 export interface Recipe {
 	kind: 'puzzle' | 'boss';
 	goal: Goal['type'];
-	/** Null when this draw cannot make a layout. */
-	layout(rng: Rng): Layout | null;
+	/** Draws only kinds the cast allows; null when this draw cannot make a layout. */
+	layout(rng: Rng, cast: Cast): Layout | null;
+	/** The kinds the level lets on its board. */
+	cast: Cast;
+	/** Breaks ties between black replies on the stored line; key order when unset. */
+	rankReply?: ReplyRank;
 	/** Accepted range of the fewest red moves that force the goal. */
 	moves: readonly [number, number];
 	/** moveLimit = minMoves + slack. */
@@ -58,7 +63,16 @@ export interface Recipe {
 
 export type Draft = Omit<
 	Recipe,
-	'slack' | 'unique' | 'checkFree' | 'startInCheck' | 'ends' | 'booster' | 'prove' | 'bot'
+	| 'slack'
+	| 'unique'
+	| 'checkFree'
+	| 'startInCheck'
+	| 'ends'
+	| 'booster'
+	| 'prove'
+	| 'bot'
+	| 'cast'
+	| 'rankReply'
 >;
 
 /** A saga puzzle or boss before its curriculum row gives it its move count. */

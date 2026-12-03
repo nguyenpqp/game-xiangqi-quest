@@ -5,7 +5,7 @@ import { MAX_ATTEMPTS } from './pool.ts';
 
 /**
  * Prints, for each saga row given (all when none), its role, rules and recipe, then how many attempts its first
- * level took and how long, so a recipe that rarely hits shows before a full run. Gives each row at most `seconds`
+ * level took, its board and how long, so a recipe that rarely hits shows before a full run. Gives each row at most `seconds`
  * and the pool's MAX_ATTEMPTS, with the pool's seeds: a hit here is the level the full run finds, and a miss at
  * MAX_ATTEMPTS fails it. Ends with the rows that name no recipe yet.
  * Run: node --import ./scripts/levels/hooks.ts scripts/levels/probe.ts [seconds] [id ...]
@@ -18,10 +18,13 @@ for (const id of ids.length ? ids : CURRICULUM.map((r) => r.id)) {
 	const started = performance.now();
 	const spent = () => (performance.now() - started) / 1000;
 	let hit = -1;
+	let fen = '';
 	let i = 0;
-	for (; hit < 0 && spent() < seconds && i < MAX_ATTEMPTS; i++)
-		if (attempt(recipe, `saga-${id}-${i}`)) hit = i;
-	const result = hit < 0 ? `MISS after ${i}` : `hit at ${hit}`;
+	for (; hit < 0 && spent() < seconds && i < MAX_ATTEMPTS; i++) {
+		const found = attempt(recipe, `saga-${id}-${i}`);
+		if (found) [hit, fen] = [i, found.level.fen];
+	}
+	const result = hit < 0 ? `MISS after ${i}` : `hit at ${hit} ${fen}`;
 	const moves = movesRange(row).join('–');
 	console.log(
 		`saga-${id} ${row.role} ${row.rules.join(',') || 'all'} ${moves} [${recipeKeyOf(row)}]: ${result} in ${spent().toFixed(1)} s`,

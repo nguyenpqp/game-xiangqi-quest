@@ -10,20 +10,20 @@ export const HORSE: Course = {
 	'learn:horse.leg': drill({
 		goal: 'capture',
 		mover: 'horse',
-		motif: (r) => twinMovers(r, 'horse'),
+		motif: (r, c) => twinMovers(r, c, 'horse'),
 	}),
 	'familiar:horse.leg': drill({
 		goal: 'capture',
 		mover: 'horse',
 		stuck: true,
 		walls: [0, 1],
-		motif: (r) => twinMovers(r, 'horse', true),
+		motif: (r, c) => twinMovers(r, c, 'horse', true),
 	}),
 	'horse.legFree': drill({
 		goal: 'capture',
 		mover: 'horse',
 		walls: [1, 1],
-		motif: (r) => horseLeg(r, 'other'),
+		motif: (r, c) => horseLeg(r, c, 'other'),
 	}),
 	'horse.avoidHobble': drill({
 		goal: 'capture',
@@ -37,14 +37,14 @@ export const HORSE: Course = {
 		uses: ['horse'],
 		extra: ['chariot'],
 		extraNear: 4,
-		motif: (r) => forkPair(r, 'horse'),
+		motif: (r, c) => forkPair(r, c, 'horse'),
 		accept: forkReady('horse'),
 	}),
 	'horse.unblock': drill({
 		goal: 'capture',
 		uses: ['horse', 'chariot'],
 		walls: [0, 2],
-		motif: (r) => horseLeg(r, 'red', ['chariot']),
+		motif: (r, c) => horseLeg(r, c, 'red', ['chariot']),
 		// The target can run, so stepping off the leg and taking at once is not the whole answer.
 		accept: (s) => !targetStuck(s),
 	}),

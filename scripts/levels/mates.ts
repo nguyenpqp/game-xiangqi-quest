@@ -1,6 +1,7 @@
 import type { Topic } from '../../src/game/config/index.ts';
 import { type Kind, type Square, square } from '../../src/game/logic/xiangqi/index.ts';
 import { BLACK_HALF, homeOf, type Placement, RED_HALF, rect } from './board.ts';
+import { allowed } from './cast.ts';
 import { type Draft, generals, type Layout, type Lessoned, near, piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
@@ -178,13 +179,19 @@ export function bossRecipe(topic: Topic): Lessoned {
 	return {
 		kind: 'boss',
 		goal: spec.goal,
-		layout: (rng) => ({
-			pieces: [
-				...generals(),
-				...spec.red.map((k) => piece('red', k, rng.int(2) && crosses(k) ? BLACK_HALF : undefined)),
-				...spec.black.map((k) => piece('black', k, spec.blackArea)),
-			],
-		}),
+		layout: (rng, cast) => {
+			const black = allowed(cast, 'black', spec.black);
+			if (!black.length) return null;
+			return {
+				pieces: [
+					...generals(),
+					...spec.red.map((k) =>
+						piece('red', k, rng.int(2) && crosses(k) ? BLACK_HALF : undefined),
+					),
+					...black.map((k) => piece('black', k, spec.blackArea)),
+				],
+			};
+		},
 		uses: spec.uses ?? spec.red,
 		budget: 600_000,
 	};

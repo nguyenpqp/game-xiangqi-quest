@@ -82,16 +82,17 @@ export interface Placement {
 	area?: readonly Square[];
 }
 
-/** Places the pieces in order on free squares, red to move; null when one has no square left. */
+/** Places the pieces in order on free squares of their `home`, red to move; null when one has no square left. */
 export function place(
 	rng: Rng,
 	placements: readonly Placement[],
+	home: (side: Side, kind: Kind) => readonly Square[] = homeOf,
 ): { position: Position; at: Square[] } | null {
 	const board: (Piece | null)[] = Array.from({ length: SQUARES }, () => null);
 	const at: Square[] = [];
 	for (const { side, kind, area } of placements) {
-		const home = homeOf(side, kind);
-		const free = (area ?? home).filter((sq) => !board[sq] && home.includes(sq));
+		const squares = home(side, kind);
+		const free = (area ?? squares).filter((sq) => !board[sq] && squares.includes(sq));
 		if (free.length === 0) return null;
 		const sq = rng.pick(free);
 		board[sq] = { side, kind };

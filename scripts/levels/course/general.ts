@@ -6,7 +6,12 @@ import { home, team } from './home.ts';
 
 /** The red General walks `steps` steps to the goal point, past a capture the facing Generals refuse. */
 const face = (steps: number) =>
-	drill({ goal: 'reach', mover: 'general', walls: [1, 1], motif: (r) => generalsFace(r, steps) });
+	drill({
+		goal: 'reach',
+		mover: 'general',
+		walls: [1, 1],
+		motif: (r, c) => generalsFace(r, c, steps),
+	});
 
 export const GENERAL: Course = {
 	'learn:general.move': drill({ ...home('general', 1), walls: [1, 0] }),

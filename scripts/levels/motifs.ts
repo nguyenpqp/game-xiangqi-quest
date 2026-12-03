@@ -11,7 +11,8 @@ import {
 } from '../../src/game/logic/xiangqi/index.ts';
 import type { Cells } from '../../src/game/logic/xiangqi/targets.ts';
 import { lineOf } from './beginner.ts';
-import { ALL, homeOf } from './board.ts';
+import { ALL } from './board.ts';
+import { type Cast, kindOn, pickKind } from './cast.ts';
 import { horseFrom, type Motif } from './drills.ts';
 import { attacksOf, between, legOf } from './geometry.ts';
 import { near, piece, type Start } from './recipe.ts';
@@ -22,12 +23,6 @@ const DEAR: readonly Kind[] = ['horse', 'cannon'];
 export const ANY: readonly Kind[] = ['soldier', 'advisor', 'elephant', 'horse', 'cannon'];
 export const INVADERS: readonly Kind[] = ['soldier', 'horse', 'cannon'];
 
-/** A kind of `kinds` that may stand on `sq` for `side`, or null. */
-export function kindOn(rng: Rng, side: Side, kinds: readonly Kind[], sq: Square): Kind | null {
-	const fits = kinds.filter((k) => homeOf(side, k).includes(sq));
-	return fits.length ? rng.pick(fits) : null;
-}
-
 /** A point on the file or rank of `sq`, at least two points from it. */
 const alongLine = (rng: Rng, sq: Square, byFile: boolean): Square => {
 	for (;;) {
@@ -37,14 +32,20 @@ const alongLine = (rng: Rng, sq: Square, byFile: boolean): Square => {
 };
 
 /** A red mover with a cheap black piece on its line, to take at once, and the target off its lines, further. */
-export function twoPrey(rng: Rng, mover: Kind, dear = DEAR, cheap = CHEAP): Motif | null {
+export function twoPrey(
+	rng: Rng,
+	cast: Cast,
+	mover: Kind,
+	dear = DEAR,
+	cheap = CHEAP,
+): Motif | null {
 	const c = rng.pick(ALL);
 	const x = alongLine(rng, c, rng.int(2) === 0);
 	const t = rng.pick(
 		near(c, 4).filter((sq) => fileOf(sq) !== fileOf(c) && rankOf(sq) !== rankOf(c)),
 	);
-	const tk = kindOn(rng, 'black', dear, t);
-	const xk = kindOn(rng, 'black', cheap, x);
+	const tk = kindOn(rng, cast, 'black', dear, t);
+	const xk = kindOn(rng, cast, 'black', cheap, x);
 	if (!tk || !xk) return null;
 	return {
 		pieces: [piece('black', tk, [t]), piece('black', xk, [x]), piece('red', mover, [c])],
@@ -53,12 +54,15 @@ export function twoPrey(rng: Rng, mover: Kind, dear = DEAR, cheap = CHEAP): Moti
 }
 
 /** Two slow black pieces close together and the mover nearby: the goal takes both. */
-export function forkPair(rng: Rng, mover: Kind): Motif {
+export function forkPair(rng: Rng, cast: Cast, mover: Kind): Motif | null {
 	const t = rng.pick(ALL);
+	const a = pickKind(rng, cast, 'black', CHEAP);
+	const b = pickKind(rng, cast, 'black', CHEAP);
+	if (!a || !b) return null;
 	return {
 		pieces: [
-			piece('black', rng.pick(CHEAP), near(t, 2)),
-			piece('black', rng.pick(CHEAP), near(t, 2)),
+			piece('black', a, near(t, 2)),
+			piece('black', b, near(t, 2)),
 			piece('red', mover, near(t, 3)),
 		],
 		t,
@@ -66,14 +70,14 @@ export function forkPair(rng: Rng, mover: Kind): Motif {
 }
 
 /** Two black pieces on one line, a red screen inside each, and a Cannon that can step between the screens. */
-export function cannonFork(rng: Rng): Motif | null {
+export function cannonFork(rng: Rng, cast: Cast): Motif | null {
 	const [a = 0, sa = 0, f = 0, sb = 0, b = 0] = lineOf(rng, 5, 1);
 	const byFile = fileOf(a) === fileOf(b);
 	const c = alongLine(rng, f, !byFile);
-	const ak = kindOn(rng, 'black', CHEAP, a);
-	const bk = kindOn(rng, 'black', CHEAP, b);
+	const ak = kindOn(rng, cast, 'black', CHEAP, a);
+	const bk = kindOn(rng, cast, 'black', CHEAP, b);
 	const screens = [sa, sb].map((sq) =>
-		kindOn(rng, 'red', ['soldier', 'advisor', 'elephant', 'horse'], sq),
+		kindOn(rng, cast, 'red', ['soldier', 'advisor', 'elephant', 'horse'], sq),
 	);
 	if (!ak || !bk || screens.some((k) => !k)) return null;
 	return {
@@ -107,12 +111,12 @@ export const forkReady =
 	};
 
 /** Target, two screens and a Cannon on one line; `redScreen` makes one screen red. */
-export function twoScreens(rng: Rng, redScreen: boolean): Motif | null {
+export function twoScreens(rng: Rng, cast: Cast, redScreen: boolean): Motif | null {
 	const [t = 0, a = 0, b = 0, c = 0] = lineOf(rng, 4, 1);
 	const red = redScreen ? rng.pick([a, b]) : -1;
-	const tk = kindOn(rng, 'black', CHEAP, t);
-	const ak = kindOn(rng, a === red ? 'red' : 'black', ANY, a);
-	const bk = kindOn(rng, b === red ? 'red' : 'black', ANY, b);
+	const tk = kindOn(rng, cast, 'black', CHEAP, t);
+	const ak = kindOn(rng, cast, a === red ? 'red' : 'black', ANY, a);
+	const bk = kindOn(rng, cast, b === red ? 'red' : 'black', ANY, b);
 	if (!tk || !ak || !bk) return null;
 	return {
 		pieces: [
@@ -126,9 +130,9 @@ export function twoScreens(rng: Rng, redScreen: boolean): Motif | null {
 }
 
 /** Target and Cannon on one open line, a second red Cannon across it that steps into the gap as the screen. */
-export function openLine(rng: Rng): Motif | null {
+export function openLine(rng: Rng, cast: Cast): Motif | null {
 	const [t = 0, c = 0] = lineOf(rng, 2, 3);
-	const tk = kindOn(rng, 'black', ANY, t);
+	const tk = kindOn(rng, cast, 'black', ANY, t);
 	const gap = between(t, c) ?? [];
 	if (!tk || gap.length === 0) return null;
 	const mid = gap[Math.floor(gap.length / 2)] as Square;
@@ -143,10 +147,10 @@ export function openLine(rng: Rng): Motif | null {
 }
 
 /** The goal point, a red piece and a Cannon on one line: the Cannon must go around. */
-export function blockedStar(rng: Rng): Motif | null {
+export function blockedStar(rng: Rng, cast: Cast): Motif | null {
 	const side = 'red';
 	const [g = 0, w = 0, c = 0] = lineOf(rng, 3, 2);
-	const wk = kindOn(rng, side, ANY, w);
+	const wk = kindOn(rng, cast, side, ANY, w);
 	if (!wk) return null;
 	return { pieces: [piece(side, wk, [w]), piece('red', 'cannon', [c])], t: g, star: [g] };
 }
@@ -157,12 +161,13 @@ export function blockedStar(rng: Rng): Motif | null {
  */
 export function horseLeg(
 	rng: Rng,
+	cast: Cast,
 	legSide: Side | 'other',
 	redLegs: readonly Kind[] = ['soldier', 'elephant', 'advisor', 'cannon'],
 ): Motif | null {
 	const t = rng.pick(ALL);
 	const h = rng.pick(horseFrom(t));
-	const tk = kindOn(rng, 'black', ANY, t);
+	const tk = kindOn(rng, cast, 'black', ANY, t);
 	const leg = legOf(h, t);
 	if (!tk || leg === null) return null;
 	const other = horseFrom(h)
@@ -170,7 +175,7 @@ export function horseLeg(
 		.filter((l): l is Square => l !== null && l !== leg);
 	const block = legSide === 'other' ? rng.pick(other) : leg;
 	const side = legSide === 'other' ? rng.pick(['red', 'black'] as const) : legSide;
-	const bk = kindOn(rng, side, side === 'red' ? redLegs : ANY, block);
+	const bk = kindOn(rng, cast, side, side === 'red' ? redLegs : ANY, block);
 	if (!bk) return null;
 	const from =
 		legSide === 'other' ? horseFrom(h).filter((s) => s !== t && s !== block && s !== leg) : [h];
@@ -181,9 +186,9 @@ export function horseLeg(
 }
 
 /** A Horse up to four points from the target, and a black Horse one jump from that Horse: the attack a beginner misses. */
-export function hiddenHorse(rng: Rng): Motif | null {
+export function hiddenHorse(rng: Rng, cast: Cast): Motif | null {
 	const t = rng.pick(ALL);
-	const tk = kindOn(rng, 'black', ['soldier', 'elephant', 'advisor', 'horse'], t);
+	const tk = kindOn(rng, cast, 'black', ['soldier', 'elephant', 'advisor', 'horse'], t);
 	const h = rng.pick(near(t, 4).filter((s) => s !== t));
 	const spots = horseFrom(h).filter((s) => s !== t);
 	if (!tk || !spots.length) return null;

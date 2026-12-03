@@ -10,6 +10,7 @@ import {
 	toFen,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { isFairStart, place } from './board.ts';
+import { homeIn } from './cast.ts';
 import { checkFree } from './early.ts';
 import type { Layout, Recipe } from './recipe.ts';
 import { type Rng, rngOf, seedOf } from './rng.ts';
@@ -75,8 +76,9 @@ function playLine(
 
 export function attempt(recipe: Recipe, seed: string): Candidate | null {
 	const rng = rngOf(seedOf(seed));
-	const layout = recipe.layout(rng);
-	const placed = layout && place(rng, layout.pieces);
+	const { cast } = recipe;
+	const layout = recipe.layout(rng, cast);
+	const placed = layout && place(rng, layout.pieces, (side, kind) => homeIn(cast, side, kind));
 	if (!placed) return null;
 	const { position, at } = placed;
 	if (!isFairStart(position, recipe.startInCheck)) return null;
@@ -107,7 +109,7 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 				? stars.winningMoves(position, minMoves)
 				: [undefined];
 		for (const first of firsts) {
-			const solution = stars.line(position, minMoves, first);
+			const solution = stars.line(position, minMoves, first, recipe.rankReply);
 			const { redKinds, end } = playLine(position, solution);
 			if (mover && redKinds.some((k) => k !== mover)) continue;
 			if (recipe.uses?.some((k) => !redKinds.includes(k))) continue;

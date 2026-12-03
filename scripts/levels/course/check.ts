@@ -21,13 +21,13 @@ export const CHECK: Course = {
 		goal: 'capture',
 		mover: 'chariot',
 		walls: [1, 1],
-		motif: (r) => generalInCheck(r, 'capture'),
+		motif: (r, c) => generalInCheck(r, c, 'capture'),
 	}),
 	'familiar:check.escape': drill({
 		goal: 'reach',
 		mover: 'general',
 		walls: [1, 1],
-		motif: (r) => generalInCheck(r, 'step'),
+		motif: (r, c) => generalInCheck(r, c, 'step'),
 	}),
 	'check.counter': drill({
 		goal: 'check',
@@ -35,7 +35,7 @@ export const CHECK: Course = {
 		extraNear: 4,
 		walls: [1, 1],
 		guards: 1,
-		motif: (r) => generalInCheck(r, 'any'),
+		motif: (r, c) => generalInCheck(r, c, 'any'),
 	}),
 	'check.review': drill({
 		goal: 'check',

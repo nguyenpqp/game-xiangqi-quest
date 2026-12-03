@@ -7,6 +7,7 @@ import {
 	type Square,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { homeOf, type Placement, rect } from './board.ts';
+import type { Cast } from './cast.ts';
 import { near, type Start } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
@@ -43,7 +44,7 @@ export interface Drill {
 	teach?: Kind;
 	accept?: (s: Start) => boolean;
 	/** Places the level's motif on purpose, in place of the random target, screen and mover. */
-	motif?: (rng: Rng) => Motif | null;
+	motif?: (rng: Rng, cast: Cast) => Motif | null;
 	/** Red kinds the solution must move. */
 	uses?: Kind[];
 }

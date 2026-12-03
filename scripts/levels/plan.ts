@@ -11,6 +11,7 @@ import {
 } from '../../src/game/config/index.ts';
 import type { Kind } from '../../src/game/logic/xiangqi/index.ts';
 import { boosterRuleOf } from './booster.ts';
+import { castAt, EVERY, replyRank } from './cast.ts';
 import { ADVISOR } from './course/advisor.ts';
 import { CANNON } from './course/cannon.ts';
 import { CHARIOT } from './course/chariot.ts';
@@ -23,7 +24,7 @@ import { MATE23 } from './course/mate23.ts';
 import { SOLDIER } from './course/soldier.ts';
 import { TAUGHT_AT } from './early.ts';
 import { bossRecipe, mateRecipe } from './mates.ts';
-import type { Draft, Lessoned, Recipe, RecipeKey } from './recipe.ts';
+import { type Draft, type Lessoned, piece, type Recipe, type RecipeKey } from './recipe.ts';
 import { needsUniqueKey, slackOf } from './roles.ts';
 import { fitsRow, mateEndOf, startsInCheck } from './row-checks.ts';
 
@@ -84,11 +85,28 @@ const teachOf = (row: LevelRow): Kind | undefined =>
 		? (row.topic as Kind)
 		: undefined;
 
+/** A meet row's layout holds a black piece of the kind it meets. */
+const withMeet =
+	(layout: Lessoned['layout'], kind: Kind): Lessoned['layout'] =>
+	(rng, cast) => {
+		const drawn = layout(rng, cast);
+		if (!drawn || drawn.pieces.some((p) => p.side === 'black' && p.kind === kind)) return drawn;
+		return { ...drawn, pieces: [...drawn.pieces, piece('black', kind)] };
+	};
+
+/** A saga row draws its kinds from the row and its stored line prefers replies of taught kinds; endless keeps every kind. */
 function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 	const rule = boosterRuleOf(id);
+	const cast = row ? castAt(id) : EVERY;
 	return {
 		...draft,
-		...(row ? { prove: (level: Omit<Level, 'id'>) => fitsRow({ id, ...level }) } : {}),
+		cast,
+		...(row
+			? {
+					prove: (level: Omit<Level, 'id'>) => fitsRow({ id, ...level }),
+					rankReply: replyRank(cast, row.bot === 'flee'),
+				}
+			: {}),
 		...(row?.bot ? { bot: row.bot } : {}),
 		slack: slackOf(id),
 		unique: needsUniqueKey(id, draft.kind, draft.goal),
@@ -105,7 +123,13 @@ export function sagaRecipe(id: number): Recipe | null {
 	const recipe = row && RECIPES.get(recipeKeyOf(row));
 	if (!row || !recipe) return null;
 	const teach = teachOf(row);
-	return finish(id, { ...recipe, moves: movesRange(row), ...(teach ? { teach } : {}) }, row);
+	const meets = row.role === 'familiar' ? row.meets : undefined;
+	const layout = meets ? withMeet(recipe.layout, meets) : recipe.layout;
+	return finish(
+		id,
+		{ ...recipe, layout, moves: movesRange(row), ...(teach ? { teach } : {}) },
+		row,
+	);
 }
 
 export const ENDLESS_POOLS: readonly { minMoves: number; count: number }[] = [

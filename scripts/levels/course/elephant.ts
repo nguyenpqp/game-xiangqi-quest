@@ -12,7 +12,7 @@ export const ELEPHANT: Course = {
 	'learn:elephant.eye': drill({
 		goal: 'capture',
 		mover: 'elephant',
-		motif: (r) => twinMovers(r, 'elephant'),
+		motif: (r, c) => twinMovers(r, c, 'elephant'),
 	}),
 	'familiar:elephant.eye': drill({
 		goal: 'reach',

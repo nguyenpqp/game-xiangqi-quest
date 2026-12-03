@@ -1,8 +1,9 @@
 import { fileOf, rankOf, type Square } from '../../../src/game/logic/xiangqi/index.ts';
 import { drill } from '../beginner.ts';
 import { ALL, homeOf, rect } from '../board.ts';
+import { type Cast, homeIn, kindOn, pickKind } from '../cast.ts';
 import { horseFrom, type Motif } from '../drills.ts';
-import { ANY, forkPair, forkReady, kindOn, twoPrey } from '../motifs.ts';
+import { ANY, forkPair, forkReady, twoPrey } from '../motifs.ts';
 import { blockedChariot, twinMovers } from '../motifs-shots.ts';
 import { type Course, generals, type Lessoned, near, piece } from '../recipe.ts';
 import type { Rng } from '../rng.ts';
@@ -16,16 +17,19 @@ function corner(goal: 'capture' | 'reach'): Lessoned {
 	return {
 		kind: 'puzzle',
 		goal,
-		layout: (rng) => ({
-			pieces: [
-				piece('red', 'chariot', cornerSquares),
-				...(goal === 'capture'
-					? [piece('black', rng.pick(['soldier', 'horse', 'cannon'] as const), cornerSquares)]
-					: []),
-				...generals(redPalace),
-			],
-			...(goal === 'capture' ? { target: 1 } : { star: cornerSquares }),
-		}),
+		layout: (rng, cast) => {
+			const prey =
+				goal === 'capture' && pickKind(rng, cast, 'black', ['soldier', 'horse', 'cannon']);
+			if (prey === null) return null;
+			return {
+				pieces: [
+					piece('red', 'chariot', cornerSquares),
+					...(prey ? [piece('black', prey, cornerSquares)] : []),
+					...generals(redPalace),
+				],
+				...(prey ? { target: 1 } : { star: cornerSquares }),
+			};
+		},
 		mover: 'chariot',
 		budget: 10_000,
 	};
@@ -35,29 +39,32 @@ function corner(goal: 'capture' | 'reach'): Lessoned {
 const longRank = (a: Square, b: Square): boolean =>
 	Math.abs(fileOf(a) - fileOf(b)) >= 2 && rankOf(a) === rankOf(b);
 
+/** The points on the file and rank of `sq`, but `sq`. */
+const linesOf = (sq: Square): Square[] =>
+	ALL.filter((s) => s !== sq && (fileOf(s) === fileOf(sq) || rankOf(s) === rankOf(sq)));
+
 const reach = corner('reach');
 const capture = corner('capture');
 
-/** A red Chariot with a cheap black piece on its line, guarded by a black Horse: the bait. */
-function guardedPrey(rng: Rng): Motif | null {
-	const motif = twoPrey(rng, 'chariot', ANY, ['soldier', 'advisor', 'elephant']);
+/** A red Chariot with a cheap black piece on its line, guarded by a black Chariot on the piece's lines: the bait. */
+function guardedPrey(rng: Rng, cast: Cast): Motif | null {
+	const motif = twoPrey(rng, cast, 'chariot', ANY, ['soldier', 'advisor', 'elephant']);
 	const bait = motif?.pieces[1]?.area?.[0];
 	if (!motif || bait === undefined) return null;
-	motif.pieces.push(piece('black', 'horse', horseFrom(bait)));
+	motif.pieces.push(piece('black', 'chariot', linesOf(bait)));
 	return motif;
 }
 
 /** A slow black target the Chariot must corner, off its lines, and a guarded bait on them. */
-function cornered(rng: Rng): Motif | null {
-	const tk = rng.pick(['elephant', 'advisor'] as const);
-	const t = rng.pick(homeOf('black', tk));
+function cornered(rng: Rng, cast: Cast): Motif | null {
+	const tk = pickKind(rng, cast, 'black', ['elephant', 'advisor']);
+	if (!tk) return null;
+	const t = rng.pick(homeIn(cast, 'black', tk));
 	const c = rng.pick(
 		near(t, 4).filter((sq) => fileOf(sq) !== fileOf(t) && rankOf(sq) !== rankOf(t)),
 	);
-	const x = rng.pick(
-		ALL.filter((sq) => sq !== c && (fileOf(sq) === fileOf(c) || rankOf(sq) === rankOf(c))),
-	);
-	const xk = kindOn(rng, 'black', ['soldier', 'advisor', 'elephant'], x);
+	const x = rng.pick(linesOf(c));
+	const xk = kindOn(rng, cast, 'black', ['soldier', 'advisor', 'elephant'], x);
 	if (!xk) return null;
 	return {
 		pieces: [
@@ -80,12 +87,12 @@ export const CHARIOT: Course = {
 	'familiar:chariot.capture': drill({
 		goal: 'capture',
 		mover: 'chariot',
-		motif: (r) => twoPrey(r, 'chariot'),
+		motif: (r, c) => twoPrey(r, c, 'chariot'),
 	}),
 	'learn:chariot.block': drill({
 		goal: 'capture',
 		mover: 'chariot',
-		motif: (r) => twinMovers(r, 'chariot'),
+		motif: (r, c) => twinMovers(r, c, 'chariot'),
 	}),
 	'familiar:chariot.block': drill({
 		goal: 'capture',
@@ -97,7 +104,6 @@ export const CHARIOT: Course = {
 	'chariot.unguarded': drill({
 		goal: 'capture',
 		mover: 'chariot',
-		walls: [1, 0],
 		motif: guardedPrey,
 	}),
 	'chariot.bait': drill({
@@ -111,7 +117,7 @@ export const CHARIOT: Course = {
 		goal: 'captureAll',
 		mover: 'chariot',
 		walls: [1, 0],
-		motif: (r) => forkPair(r, 'chariot'),
+		motif: (r, c) => forkPair(r, c, 'chariot'),
 		accept: forkReady('chariot'),
 	}),
 };

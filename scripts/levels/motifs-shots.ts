@@ -1,9 +1,10 @@
 import { fileOf, rankOf, type Square, square } from '../../src/game/logic/xiangqi/index.ts';
 import { lineOf } from './beginner.ts';
 import { ALL, homeOf } from './board.ts';
+import { type Cast, kindOn } from './cast.ts';
 import { horseFrom, type Motif } from './drills.ts';
 import { between, legOf } from './geometry.ts';
-import { ANY, INVADERS, kindOn, twoScreens } from './motifs.ts';
+import { ANY, INVADERS, twoScreens } from './motifs.ts';
 import { piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
@@ -41,6 +42,7 @@ function shotsAt(rng: Rng, kind: 'chariot' | 'horse' | 'elephant', t: Square): S
  */
 export function twinMovers(
 	rng: Rng,
+	cast: Cast,
 	kind: 'chariot' | 'horse' | 'elephant',
 	far = false,
 ): Motif | null {
@@ -52,8 +54,8 @@ export function twinMovers(
 	const crossed = free.block === stopped.block || between(free.from, t)?.includes(stopped.block);
 	if (free.from === stopped.block || crossed) return null;
 	const side = rng.pick(['red', 'black'] as const);
-	const tk = kindOn(rng, 'black', INVADERS, t);
-	const bk = kindOn(rng, side, ANY, stopped.block);
+	const tk = kindOn(rng, cast, 'black', INVADERS, t);
+	const bk = kindOn(rng, cast, side, ANY, stopped.block);
 	if (!tk || !bk) return null;
 	return {
 		pieces: [
@@ -67,11 +69,11 @@ export function twinMovers(
 }
 
 /** Target, screen and Cannon on one line: the Cannon takes over the screen at once. */
-export function cannonShot(rng: Rng): Motif | null {
+export function cannonShot(rng: Rng, cast: Cast): Motif | null {
 	const [t = 0, s = 0, c = 0] = lineOf(rng, 3, 2);
 	const side = rng.pick(['red', 'black'] as const);
-	const tk = kindOn(rng, 'black', ANY, t);
-	const sk = kindOn(rng, side, ANY, s);
+	const tk = kindOn(rng, cast, 'black', ANY, t);
+	const sk = kindOn(rng, cast, side, ANY, s);
 	if (!tk || !sk) return null;
 	return {
 		pieces: [piece('black', tk, [t]), piece(side, sk, [s]), piece('red', 'cannon', [c])],
@@ -84,7 +86,7 @@ export function cannonShot(rng: Rng): Motif | null {
  * one empty point and a red Chariot, which can never take. A Cannon waits across the empty point, to take over
  * the red piece.
  */
-export function cornerPocket(rng: Rng): Motif | null {
+export function cornerPocket(rng: Rng, cast: Cast): Motif | null {
 	const [f, r] = [rng.pick([0, 8]), rng.pick([0, 9])];
 	const t = square(f, r);
 	const df = f === 0 ? 1 : -1;
@@ -94,10 +96,10 @@ export function cornerPocket(rng: Rng): Motif | null {
 	const edge = (n: number) => (byFile ? square(f + n * df, r) : square(f, r + n * dr));
 	const d = 1 + rng.int(3);
 	const [s, chariot] = [along(d), along(d + 2)];
-	const tk = kindOn(rng, 'black', ['horse', 'cannon'], t);
+	const tk = kindOn(rng, cast, 'black', ['horse', 'cannon'], t);
 	// Not a Soldier: next to the target it would take it.
-	const sk = kindOn(rng, 'red', ['horse', 'advisor', 'elephant'], s);
-	const [ak, bk] = [edge(1), edge(2)].map((sq) => kindOn(rng, 'black', ANY, sq));
+	const sk = kindOn(rng, cast, 'red', ['horse', 'advisor', 'elephant'], s);
+	const [ak, bk] = [edge(1), edge(2)].map((sq) => kindOn(rng, cast, 'black', ANY, sq));
 	if (!tk || !sk || !ak || !bk) return null;
 	// A pick from one point still draws from `rng`, so each seed keeps the level it found.
 	const p = rng.pick([along(d + 1)]);
@@ -143,10 +145,10 @@ export function backRankPair(rng: Rng): Motif {
 }
 
 /** A Chariot on the target's line with one black piece between them: it takes that piece first, or goes round. */
-export function blockedChariot(rng: Rng): Motif | null {
+export function blockedChariot(rng: Rng, cast: Cast): Motif | null {
 	const [t = 0, w = 0, c = 0] = lineOf(rng, 3, 2);
-	const tk = kindOn(rng, 'black', ANY, t);
-	const wk = kindOn(rng, 'black', ANY, w);
+	const tk = kindOn(rng, cast, 'black', ANY, t);
+	const wk = kindOn(rng, cast, 'black', ANY, w);
 	if (!tk || !wk) return null;
 	return {
 		pieces: [piece('black', tk, [t]), piece('black', wk, [w]), piece('red', 'chariot', [c])],
@@ -158,8 +160,8 @@ export function blockedChariot(rng: Rng): Motif | null {
  * Target, two black screens and a Cannon on one line, and a third piece on the target's other line: the Cannon
  * cannot take over two screens, and goes round to take over the one.
  */
-export function screensAround(rng: Rng): Motif | null {
-	const motif = twoScreens(rng, false);
+export function screensAround(rng: Rng, cast: Cast): Motif | null {
+	const motif = twoScreens(rng, cast, false);
 	if (!motif) return null;
 	const { t } = motif;
 	const c = motif.pieces[3]?.area?.[0] as Square;
@@ -171,7 +173,7 @@ export function screensAround(rng: Rng): Motif | null {
 	);
 	const sq = rng.pick(between(t, rng.pick(far)) ?? []);
 	const side = rng.pick(['red', 'black'] as const);
-	const k = kindOn(rng, side, ANY, sq);
+	const k = kindOn(rng, cast, side, ANY, sq);
 	if (!k) return null;
 	motif.pieces.push(piece(side, k, [sq]));
 	return motif;

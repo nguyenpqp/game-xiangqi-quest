@@ -9,7 +9,12 @@ import type { Course } from '../recipe.ts';
 const acrossRiver = { kinds: ['soldier', 'horse', 'cannon'] as Kind[], area: BLACK_HALF };
 
 const forward = (ahead: number) =>
-	drill({ goal: 'capture', mover: 'soldier', walls: [0, 1], motif: (r) => soldierFront(r, ahead) });
+	drill({
+		goal: 'capture',
+		mover: 'soldier',
+		walls: [0, 1],
+		motif: (r, c) => soldierFront(r, c, ahead),
+	});
 const sideways = (from: (t: Square) => readonly Square[]) =>
 	drill({ goal: 'capture', mover: 'soldier', walls: [1, 1], target: acrossRiver, from });
 const noBack = drill({ goal: 'capture', mover: 'soldier', walls: [1, 1], motif: soldierBehind });
