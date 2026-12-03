@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://nibi.zingplay.dev/nibi.project.v1.json
 # nibi.project.v1
-packageId: "dev.nibi.xiangqi-quest"
+packageId: "zps.nguyenpqp.xiangqi-quest"
 runtime:
   # The oldest runtime the game runs on, and a fully bundled release for older apps: "Runtime" in
   # node_modules/@zp/nibble-build/docs/project.md.

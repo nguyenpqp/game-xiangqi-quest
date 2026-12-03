@@ -7,6 +7,7 @@ commit. What is built, in progress or open lives in [STATUS.md](STATUS.md).
 ## 1. Product
 
 - Nibble Idea `co-tuong-co-up`, Project #342, Game `zps.nguyenpqp.xiangqi-quest`, name Xiangqi Quest.
+- `packageId` in `nibi.yml` is `zps.nguyenpqp.xiangqi-quest`, the same as the Game id (the user's choice, 2026-12-03). Never rename it after the first deploy.
 - Purpose: a saga of Xiangqi (cờ tướng) puzzles that teaches the game to a person who knows nothing of it.
   The user: "tôi muốn làm game này như một app học chơi cờ luôn".
 - Priority: the friendliest possible game for beginners. Players who know Xiangqi may find early levels dull.

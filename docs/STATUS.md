@@ -3,7 +3,7 @@
 What is built, what is in progress, and what is open. The decisions behind each part live in
 [SPEC.md](SPEC.md). Update this file in the commit that merges a branch, and when an agent starts or stops.
 
-Last update: 2026-12-03, `docs/status-modes` merged.
+Last update: 2026-12-03, `chore/package-id` merged.
 
 ## On main
 
@@ -37,7 +37,7 @@ Last update: 2026-12-03, `docs/status-modes` merged.
 
 ## Next, in order
 
-1. Self-review done 2026-12-03 (only fail, tap size, fixed). Left for the user: confirm the `packageId` (`dev.nibi.xiangqi-quest`, written by `nibble create`; the Game repo is `zps.nguyenpqp.xiangqi-quest`), the ranks of modes `bot` and `welcome` on Portal dev after deploy, a phone check of CJK glyphs and sound. No submit without the user's go-ahead.
+1. Self-review done 2026-12-03 (only fail, tap size, fixed). `packageId` set to `zps.nguyenpqp.xiangqi-quest` (the user's choice, 2026-12-03). Left for the user: the ranks of modes `bot` and `welcome` on Portal dev after deploy, a phone check of CJK glyphs and sound. No submit without the user's go-ahead.
 
 ## Open items
 
@@ -52,7 +52,6 @@ Last update: 2026-12-03, `docs/status-modes` merged.
 - Not run: the headless sim (`nibble nibi-login` needed), speed and memory on a real phone. The 10 map region
   images take about 16 MB of GPU memory at boot.
 - `IDLE_HINT_UNTIL = 40` may need to become 66.
-- Confirm the `packageId` before the first deploy.
 - The bot seed formula `level.id + history.length` is copied in four places (board-scene, early.ts, booster.ts, hidden-rules.ts).
 - A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
 - Modes `bot` and `welcome`: the kit sends each as its exact string and the Server stores under it (kit

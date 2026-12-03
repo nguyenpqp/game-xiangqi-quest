@@ -1,6 +1,6 @@
 # Xiangqi Quest
 
-A Phaser 4 game for Nibi, in Framework mode on the `@zp/nibble` kit, with the presets, Vite plugins and `pnpm check` of `@zp/nibble-build`. packageId `dev.nibi.xiangqi-quest`, slug `xiangqiquest`, design frame 720x1280.
+A Phaser 4 game for Nibi, in Framework mode on the `@zp/nibble` kit, with the presets, Vite plugins and `pnpm check` of `@zp/nibble-build`. packageId `zps.nguyenpqp.xiangqi-quest`, slug `xiangqiquest`, design frame 720x1280.
 
 Play it: `pnpm install && pnpm dev`, then open http://127.0.0.1:5173. Agents start with `AGENTS.md`.
 
