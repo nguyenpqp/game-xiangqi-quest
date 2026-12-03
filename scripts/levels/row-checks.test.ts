@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { type Level, learnLevelOf } from '../../src/game/config/index.ts';
+import {
+	CURRICULUM,
+	endlessLevels,
+	type Level,
+	type LevelRow,
+	learnLevelOf,
+} from '../../src/game/config/index.ts';
 import { applyMove, parseFen, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
 import { isFairStart } from './board.ts';
 import { endsAsTaught } from './build.ts';
@@ -7,6 +13,13 @@ import { botChecksAfterFirstMove } from './early.ts';
 import { mateEndOf, rowProblems, startsInCheck } from './row-checks.ts';
 
 const problemsAt = (level: Level, id: number): string[] => [...rowProblems({ ...level, id })];
+
+/** The level of a chapter's row of one role, so a test names the row it needs and not its number. */
+const idOf = (role: LevelRow['role'], topic: LevelRow['topic']): number => {
+	const row = CURRICULUM.find((r) => r.role === role && r.topic === topic);
+	if (!row) throw new Error(`no ${role} row in the ${topic} chapter`);
+	return row.id;
+};
 
 /** v2 level 3: the Horse steps aside so the Chariot can take. */
 const CHARIOT_AND_HORSE: Level = {
@@ -60,7 +73,7 @@ const LATE_BOT_CHECK: Level = {
 describe('rowProblems: the gates of taught before met', () => {
 	it('refuses a red piece before the level that teaches its move', () => {
 		const early = 'red moves a horse before horse.move is taught';
-		expect(problemsAt(CHARIOT_AND_HORSE, 3)).toContain(early);
+		expect(problemsAt(CHARIOT_AND_HORSE, learnLevelOf('horse.move') - 1)).toContain(early);
 		expect(problemsAt(CHARIOT_AND_HORSE, learnLevelOf('horse.move'))).not.toContain(early);
 	});
 
@@ -79,11 +92,11 @@ describe('rowProblems: the gates of taught before met', () => {
 	it('refuses a bot check anywhere on the fastest play, not only after the first red move', () => {
 		const early = 'the bot checks red before check.escape is taught';
 		expect(botChecksAfterFirstMove(LATE_BOT_CHECK)).toBe(false);
-		expect(problemsAt(LATE_BOT_CHECK, 66)).toContain(early);
+		expect(problemsAt(LATE_BOT_CHECK, idOf('boss', 'general'))).toContain(early);
 	});
 
 	it('finds nothing to say about an endless level, which has no row', () => {
-		expect(problemsAt(BOT_CHECKS, 1000)).toEqual([]);
+		expect(problemsAt(BOT_CHECKS, (endlessLevels[0] as Level).id)).toEqual([]);
 	});
 });
 
@@ -105,12 +118,12 @@ describe('rowProblems: a line that goes somewhere', () => {
 	const retrace = "red's horse goes back to a square it left";
 
 	it('refuses a red piece that returns to a square it left, on a review row and a learn row alike', () => {
-		expect(problemsAt(HORSE_RETURNS, 33)).toContain(retrace);
+		expect(problemsAt(HORSE_RETURNS, idOf('review', 'horse'))).toContain(retrace);
 		expect(problemsAt(HORSE_RETURNS, learnLevelOf('horse.move'))).toContain(retrace);
 	});
 
 	it('leaves a boss out: it is a hunt against a bot that flees, not one stored plan', () => {
-		expect(problemsAt(HORSE_RETURNS, 34)).not.toContain(retrace);
+		expect(problemsAt(HORSE_RETURNS, idOf('boss', 'horse'))).not.toContain(retrace);
 	});
 });
 
@@ -137,9 +150,9 @@ describe('the starts and ends a row asks for', () => {
 	});
 });
 
-/** Level 12 of the first v3 bank: a familiar row of `cannon.move`, but the Cannon jumps its own Advisor to capture. */
+/** A familiar row of `cannon.move` of the first v3 bank, but the Cannon jumps its own Advisor to capture. */
 const CANNON_CAPTURES_EARLY: Level = {
-	id: 12,
+	id: learnLevelOf('cannon.move') + 1,
 	kind: 'puzzle',
 	fen: '3a5/5k3/9/9/9/9/9/1c1AB4/4K4/2BC5 w - - 0 1',
 	goal: { type: 'reach', square: 12 },

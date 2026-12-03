@@ -6,6 +6,10 @@ import { t } from '../../i18n';
 import { boosters, profile } from '../../persistence';
 import { BOOSTER_IDS, boosterCard, unlockedBoosters } from './booster-info';
 
+const HINT_AT = boosters.items.hint.unlockAt as number;
+const UNDO_AT = boosters.items.undo.unlockAt as number;
+const SCAN_AT = boosters.items.scan.unlockAt as number;
+
 const game = defineGame({
 	gameSlug: GAME_SLUG,
 	strings: t,
@@ -18,7 +22,7 @@ const game = defineGame({
 describe('booster info card', () => {
 	it('tells a beginner what each booster does, pauses the round, and costs nothing', async () => {
 		const run = await runGame(game);
-		run.ctx.begin({ level: 31, play: () => undefined });
+		run.ctx.begin({ level: SCAN_AT, play: () => undefined });
 		for (const id of BOOSTER_IDS) {
 			const before = run.ctx.boosters.state(id);
 			const shown = run.ctx.introduce(boosterCard(id, before));
@@ -53,16 +57,16 @@ describe('booster info card', () => {
 		await run.settle();
 		const text = run.ui.open('intro')?.host.text;
 		expect(text).toContain(t('booster.scan.info'));
-		expect(text).toContain('31');
+		expect(text).toContain(String(SCAN_AT));
 		run.ui.tap('intro', 'ok');
 		await shown;
 	});
 });
 
 it('draws a booster only from its unlock level, so a new player never sees a button they cannot use', () => {
-	expect(unlockedBoosters(6)).toEqual([]);
-	expect(unlockedBoosters(7)).toEqual(['hint']);
-	expect(unlockedBoosters(8)).toEqual(['hint', 'undo']);
-	expect(unlockedBoosters(30)).toEqual(['hint', 'undo']);
-	expect(unlockedBoosters(31)).toEqual(['hint', 'undo', 'scan']);
+	expect(unlockedBoosters(HINT_AT - 1)).toEqual([]);
+	expect(unlockedBoosters(HINT_AT)).toEqual(['hint']);
+	expect(unlockedBoosters(UNDO_AT)).toEqual(['hint', 'undo']);
+	expect(unlockedBoosters(SCAN_AT - 1)).toEqual(['hint', 'undo']);
+	expect(unlockedBoosters(SCAN_AT)).toEqual(['hint', 'undo', 'scan']);
 });

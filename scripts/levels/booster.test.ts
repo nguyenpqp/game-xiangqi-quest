@@ -9,9 +9,13 @@ import { hintRule, scanRule, undoRule } from './booster.ts';
 import { sagaRecipe } from './plan.ts';
 import { Solver } from './solver.ts';
 
-/** Level 5 before this rule: its natural first moves all win, so the Hint had nothing to show. */
-const OLD_FIVE: Level = {
-	id: 5,
+const HINT_AT = boosters.items.hint.unlockAt as number;
+const UNDO_AT = boosters.items.undo.unlockAt as number;
+const SCAN_AT = boosters.items.scan.unlockAt as number;
+
+/** The Hint level before this rule: its natural first moves all win, so the Hint had nothing to show. */
+const OLD_HINT_LEVEL: Level = {
+	id: HINT_AT,
 	kind: 'puzzle',
 	fen: '9/9/5k3/9/9/4P4/2p6/9/4K4/5A1R1 w - - 0 1',
 	goal: { type: 'reach', square: 4 },
@@ -21,9 +25,9 @@ const OLD_FIVE: Level = {
 	solution: ['h0h9', 'c3b3', 'h9e9'],
 };
 
-/** Level 8 before this rule: no Chariot capture loses the Chariot, so Undo had nothing to take back. */
-const OLD_EIGHT: Level = {
-	id: 8,
+/** The Undo level before this rule: no Chariot capture loses the Chariot, so Undo had nothing to take back. */
+const OLD_UNDO_LEVEL: Level = {
+	id: UNDO_AT,
 	kind: 'puzzle',
 	fen: '5k3/9/9/9/9/2Bp5/9/3A4p/4A4/4K3R w - - 0 1',
 	goal: { type: 'reach', square: 37 },
@@ -35,7 +39,7 @@ const OLD_EIGHT: Level = {
 
 /** The v2 bank's Hint level: its natural first moves lose. */
 const HINT_FIT: Level = {
-	id: 5,
+	id: HINT_AT,
 	kind: 'puzzle',
 	fen: '9/3P5/5k3/9/9/9/9/B8/Rp7/4K4 w - - 0 1',
 	goal: { type: 'reach', square: 53 },
@@ -47,7 +51,7 @@ const HINT_FIT: Level = {
 
 /** The v2 bank's Undo level. */
 const UNDO_FIT: Level = {
-	id: 8,
+	id: UNDO_AT,
 	kind: 'puzzle',
 	fen: '6b2/4aR3/4ka3/9/8n/6B2/9/3K5/9/9 w - - 0 1',
 	goal: { type: 'capture', square: 6 },
@@ -60,7 +64,7 @@ const UNDO_FIT: Level = {
 
 /** The v2 bank's Scan level. */
 const SCAN_FIT: Level = {
-	id: 31,
+	id: SCAN_AT,
 	kind: 'puzzle',
 	fen: '9/4k4/9/8N/6n1p/7pp/9/B2A5/9/5K3 w - - 0 1',
 	goal: { type: 'capture', square: 44 },
@@ -72,21 +76,21 @@ const SCAN_FIT: Level = {
 
 describe('the level each booster unlocks on', () => {
 	it('asks the Hint level for a position where a natural first move cannot win', () => {
-		expect(hintRule(OLD_FIVE)).toBeNull();
+		expect(hintRule(OLD_HINT_LEVEL)).toBeNull();
 		expect(hintRule(HINT_FIT)).toEqual({});
 	});
 
 	it('asks the Undo level for a bait that loses the Chariot and the round until it is undone', () => {
-		expect(undoRule(OLD_EIGHT)).toBeNull();
-		const eight = UNDO_FIT;
-		expect(undoRule(eight)).toEqual({ bait: eight.bait });
+		expect(undoRule(OLD_UNDO_LEVEL)).toBeNull();
+		const level = UNDO_FIT;
+		expect(undoRule(level)).toEqual({ bait: level.bait });
 
-		const bait = parseMoveKey(eight.bait ?? '');
-		const start = startRound(eight);
+		const bait = parseMoveKey(level.bait ?? '');
+		const start = startRound(level);
 		expect(start.position.board[bait.from]?.kind).toBe('chariot');
 		expect(start.position.board[bait.to]?.side).toBe('black');
 		const red = playMove(start, bait);
-		const reply = chooseMoveSync(eight, red.position, red.history, { seed: eight.id + 1 });
+		const reply = chooseMoveSync(level, red.position, red.history, { seed: level.id + 1 });
 		expect(reply.to).toBe(bait.to);
 		const lost = playMove(red, reply);
 		expect(new Solver(lost.goal).wins(lost.position, lost.movesLeft)).toBe(false);

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { BOOSTER_ROW_FROM_LEVEL, type Level, levelById } from '../../config';
+import {
+	BOOSTER_ROW_FROM_LEVEL,
+	CURRICULUM,
+	type Level,
+	learnLevelOf,
+	levelById,
+} from '../../config';
 import { chooseMoveSync } from '../bot';
 import { playMove, type RoundState, revive, startRound, verdict } from '../round-state';
 import { legalMoves, type Move, moveKey, parseFen, parseMoveKey } from '../xiangqi';
@@ -30,11 +36,13 @@ function runHint(state: RoundState): { move: Move; maxStep: number } {
 }
 
 describe('which levels get which free assist', () => {
-	it('shows danger squares up to level 30 and the idle hint up to level 40', () => {
-		expect(showsDanger(level(5))).toBe(true);
-		expect(showsDanger(level(31))).toBe(false);
+	it('shows danger squares until Scan unlocks and the idle hint until the Elephant chapter', () => {
+		const scanAt = CURRICULUM.find((r) => r.role === 'combine' && r.theme === 'horse.hidden')
+			?.id as number;
+		expect(showsDanger(level(scanAt - 1))).toBe(true);
+		expect(showsDanger(level(scanAt))).toBe(false);
 		expect(hasIdleHint(level(5))).toBe(true);
-		expect(hasIdleHint(level(41))).toBe(false);
+		expect(hasIdleHint(level(learnLevelOf('elephant.move')))).toBe(false);
 	});
 
 	it('shows the first move after 2 fails in a row and guides every move after 3', () => {
@@ -88,7 +96,7 @@ describe('undo', () => {
 		const start = startRound(level(5));
 		const red = playMove(
 			start,
-			legalMoves(start.position).find((m) => moveKey(m) !== 'h0h9') as Move,
+			legalMoves(start.position).find((m) => moveKey(m) !== level(5).solution[0]) as Move,
 		);
 		const replied = playMove(
 			red,

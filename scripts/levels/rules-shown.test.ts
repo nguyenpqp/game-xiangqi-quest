@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { type Goal, type Level, RULES, type RuleId } from '../../src/game/config/index.ts';
+import {
+	type Goal,
+	type Level,
+	learnLevelOf,
+	RULES,
+	type RuleId,
+} from '../../src/game/config/index.ts';
 import type { MoveKey } from '../../src/game/logic/xiangqi/index.ts';
 import { redPlies } from './geometry.ts';
 import { metRules } from './hidden-rules.ts';
 import { SHOWN } from './rules-shown.ts';
 
-/** A puzzle from its start and its line; the ids are the v2 bank's, which U6 regenerates. */
-const puzzle = (id: number, fen: string, goal: Goal, solution: MoveKey[]): Level => {
+/** A puzzle from its start and its line, on the row that teaches `rule`, so it sits on the same side of every gate. */
+const puzzle = (rule: RuleId, fen: string, goal: Goal, solution: MoveKey[]): Level => {
 	const minMoves = (solution.length + 1) / 2;
 	return {
-		id,
+		id: learnLevelOf(rule),
 		kind: 'puzzle',
 		fen,
 		goal,
@@ -22,79 +28,94 @@ const puzzle = (id: number, fen: string, goal: Goal, solution: MoveKey[]): Level
 const take = (square: number): Goal => ({ type: 'capture', square });
 const reach = (square: number): Goal => ({ type: 'reach', square });
 
-const CHARIOT_TAKES = puzzle(1, '9/4k4/9/9/9/9/9/9/c2R5/5K3 w - - 0 1', take(72), ['d1a1']);
-const BLOCKED_CHARIOT = puzzle(3, '9/9/3k5/9/9/R8/N8/p8/9/5K3 w - - 0 1', take(63), [
+const CHARIOT_TAKES = puzzle('chariot.capture', '9/4k4/9/9/9/9/9/9/c2R5/5K3 w - - 0 1', take(72), [
+	'd1a1',
+]);
+const BLOCKED_CHARIOT = puzzle('chariot.block', '9/9/3k5/9/9/R8/N8/p8/9/5K3 w - - 0 1', take(63), [
 	'a3c4',
 	'a2a1',
 	'a4a1',
 ]);
-const CANNON_SLIDES = puzzle(12, '9/5k3/9/9/9/9/9/7C1/3K5/1p1N5 w - - 0 1', take(82), [
+const CANNON_SLIDES = puzzle('cannon.move', '9/5k3/9/9/9/9/9/7C1/3K5/1p1N5 w - - 0 1', take(82), [
 	'h2h0',
 	'b0a0',
 	'h0a0',
 ]);
-const CANNON_ONLY_TAKES = puzzle(16, '4k4/9/5P3/9/9/9/9/3K5/2CcN2p1/p8 w - - 0 1', take(79), [
-	'e1g2',
-	'd1d0',
-	'd2d1',
-	'a0b0',
-	'c1h1',
-]);
-const HOBBLED_HORSE = puzzle(24, '5k3/1N7/1P1a5/2p6/6P2/9/9/9/4K4/9 w - - 0 1', take(29), [
+const CANNON_ONLY_TAKES = puzzle(
+	'cannon.screen',
+	'4k4/9/5P3/9/9/9/9/3K5/2CcN2p1/p8 w - - 0 1',
+	take(79),
+	['e1g2', 'd1d0', 'd2d1', 'a0b0', 'c1h1'],
+);
+const HOBBLED_HORSE = puzzle('horse.leg', '5k3/1N7/1P1a5/2p6/6P2/9/9/9/4K4/9 w - - 0 1', take(29), [
 	'b8d7',
 	'c6c5',
 	'd7c5',
 ]);
-const SOLDIER_TURNS = puzzle(39, '3a1P3/9/5k3/p8/2Pn5/P8/9/9/9/4K4 w - - 0 1', take(27), [
-	'c5b5',
-	'd5b4',
-	'a4a5',
-	'a6a5',
-	'b5a5',
-]);
-const ELEPHANT_EYE = puzzle(44, '9/3k5/4b4/9/9/9/5c3/4B4/9/4K1B2 w - - 0 1', reach(51), [
-	'g0i2',
-	'd8d7',
-	'i2g4',
-]);
-const ELEPHANT_RIVER = puzzle(45, '9/5k3/5a2P/p8/9/2B6/9/9/9/5K3 w - - 0 1', reach(83), [
-	'c4a2',
-	'a6a5',
-	'a2c0',
-]);
+const SOLDIER_TURNS = puzzle(
+	'soldier.noBack',
+	'3a1P3/9/5k3/p8/2Pn5/P8/9/9/9/4K4 w - - 0 1',
+	take(27),
+	['c5b5', 'd5b4', 'a4a5', 'a6a5', 'b5a5'],
+);
+const ELEPHANT_EYE = puzzle(
+	'elephant.eye',
+	'9/3k5/4b4/9/9/9/5c3/4B4/9/4K1B2 w - - 0 1',
+	reach(51),
+	['g0i2', 'd8d7', 'i2g4'],
+);
+const ELEPHANT_RIVER = puzzle(
+	'elephant.river',
+	'9/5k3/5a2P/p8/9/2B6/9/9/9/5K3 w - - 0 1',
+	reach(83),
+	['c4a2', 'a6a5', 'a2c0'],
+);
 /** Taking the Cannon beside it would put the red General on the black General's open file. */
-const GENERAL_FACES = puzzle(65, '3k5/9/9/9/9/9/9/9/3cK4/9 w - - 0 1', reach(67), ['e1e2']);
-const ADVISOR_TAKES = puzzle(51, '4k4/9/9/9/9/9/9/9/3KA4/2B2p3 w - - 0 1', take(86), ['e1f0']);
-const CHARIOT_CHECKS = puzzle(67, '9/3ka4/5R3/P8/6b2/9/9/5K1c1/9/9 w - - 0 1', { type: 'check' }, [
-	'f7d7',
+const GENERAL_FACES = puzzle('general.face', '3k5/9/9/9/9/9/9/9/3cK4/9 w - - 0 1', reach(67), [
+	'e1e2',
 ]);
+const ADVISOR_TAKES = puzzle('advisor.move', '4k4/9/9/9/9/9/9/9/3KA4/2B2p3 w - - 0 1', take(86), [
+	'e1f0',
+]);
+const CHARIOT_CHECKS = puzzle(
+	'check.give',
+	'9/3ka4/5R3/P8/6b2/9/9/5K1c1/9/9 w - - 0 1',
+	{ type: 'check' },
+	['f7d7'],
+);
 /** The black Horse checks red after its first move: red's captures are refused then, but nothing is pinned. */
-const HORSE_CHECKS = puzzle(73, '3ak3C/9/5a3/9/5P2R/5n3/9/9/5N3/5K3 w - - 0 1', { type: 'check' }, [
-	'i5g5',
-	'f4e2',
-	'f0e0',
-	'd9e8',
-	'g5g9',
-]);
+const HORSE_CHECKS = puzzle(
+	'check.escape',
+	'3ak3C/9/5a3/9/5P2R/5n3/9/9/5N3/5K3 w - - 0 1',
+	{ type: 'check' },
+	['i5g5', 'f4e2', 'f0e0', 'd9e8', 'g5g9'],
+);
 /** The black Chariot pins the red Horse to its General: the Horse may not take the Cannon, so the Chariot does. */
-const PINNED_HORSE = puzzle(73, '5k3/9/9/p2r5/9/4c4/9/3NR4/3KA4/9 w - - 0 1', take(49), ['e2e4']);
+const PINNED_HORSE = puzzle('check.pin', '5k3/9/9/p2r5/9/4c4/9/3NR4/3KA4/9 w - - 0 1', take(49), [
+	'e2e4',
+]);
 const HORSE_CANNON_MATE = puzzle(
-	78,
+	'mate.horseCannon',
 	'2P1k1N2/7C1/9/9/7n1/9/9/9/3K5/9 w - - 0 1',
 	{ type: 'mate' },
 	['h8h9'],
 );
 const DOUBLE_CHARIOT_MATE = puzzle(
-	79,
+	'mate.doubleChariot',
 	'5a3/4k1P2/b2R5/9/6R2/9/9/9/1c7/5K3 w - - 0 1',
 	{ type: 'mate' },
 	['g5e5'],
 );
-const DOUBLE_CANNON_MATE = puzzle(80, '9/3k5/9/9/5C3/3C5/9/3p5/9/4K4 w - - 0 1', { type: 'mate' }, [
-	'f5d5',
-]);
+const DOUBLE_CANNON_MATE = puzzle(
+	'mate.doubleCannon',
+	'9/3k5/9/9/5C3/3C5/9/3p5/9/4K4 w - - 0 1',
+	{ type: 'mate' },
+	['f5d5'],
+);
 /** No v2 level ends on a stalemate: the Chariot shuts the last square while the facing Generals hold the other. */
-const STALEMATE = puzzle(83, '3k5/9/9/9/9/9/9/9/R8/4K4 w - - 0 1', { type: 'mate' }, ['a1a8']);
+const STALEMATE = puzzle('mate.noMoves', '3k5/9/9/9/9/9/9/9/R8/4K4 w - - 0 1', { type: 'mate' }, [
+	'a1a8',
+]);
 
 /** For each rule: a level that shows it, and a level that does not, the closest miss where one exists. */
 const CASES: Readonly<Record<RuleId, readonly [shows: Level, not: Level]>> = {
@@ -106,7 +127,7 @@ const CASES: Readonly<Record<RuleId, readonly [shows: Level, not: Level]>> = {
 	'cannon.move': [CANNON_SLIDES, CANNON_ONLY_TAKES],
 	'cannon.screen': [CANNON_ONLY_TAKES, HORSE_CANNON_MATE],
 	'horse.move': [BLOCKED_CHARIOT, CHARIOT_TAKES],
-	// Level 3's Horse meets a blocked leg only where no capture lies: not the rule's tempting form.
+	// BLOCKED_CHARIOT's Horse meets a blocked leg only where no capture lies: not the rule's tempting form.
 	'horse.leg': [HOBBLED_HORSE, BLOCKED_CHARIOT],
 	'soldier.forward': [SOLDIER_TURNS, CHARIOT_TAKES],
 	'soldier.sideways': [SOLDIER_TURNS, CHARIOT_TAKES],
@@ -118,7 +139,7 @@ const CASES: Readonly<Record<RuleId, readonly [shows: Level, not: Level]>> = {
 	'general.move': [CANNON_ONLY_TAKES, CHARIOT_TAKES],
 	'general.face': [GENERAL_FACES, BLOCKED_CHARIOT],
 	'check.give': [CHARIOT_CHECKS, CHARIOT_TAKES],
-	// Level 16 meets self-check only on a move that takes nothing.
+	// CANNON_ONLY_TAKES meets self-check only on a move that takes nothing.
 	'check.pin': [PINNED_HORSE, CANNON_ONLY_TAKES],
 	'check.escape': [HORSE_CHECKS, CHARIOT_CHECKS],
 	'mate.one': [DOUBLE_CHARIOT_MATE, STALEMATE],

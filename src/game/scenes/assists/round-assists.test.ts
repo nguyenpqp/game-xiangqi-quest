@@ -1,7 +1,13 @@
 import { defineGame } from '@zp/nibble';
 import { fakeUi, runGame } from '@zp/nibble/testing';
 import { describe, expect, it } from 'vitest';
-import { BOOSTER_ROW_FROM_LEVEL, GAME_SLUG, type Level, levelById } from '../../config';
+import {
+	BOOSTER_ROW_FROM_LEVEL,
+	GAME_SLUG,
+	type Level,
+	learnLevelOf,
+	levelById,
+} from '../../config';
 import { t } from '../../i18n';
 import { playMove, type RoundState, startRound } from '../../logic/round-state';
 import { parseMoveKey } from '../../logic/xiangqi';
@@ -17,6 +23,9 @@ const game = defineGame({
 	boosters,
 });
 const level = (id: number): Level => levelById(id) as Level;
+const HINT_AT = boosters.items.hint.unlockAt as number;
+const UNDO_AT = boosters.items.undo.unlockAt as number;
+const SCAN_AT = boosters.items.scan.unlockAt as number;
 
 function won(id: number, stars: 2 | 3): RoundState {
 	const state = level(id).solution.reduce(
@@ -46,18 +55,18 @@ describe('boosters', () => {
 		}
 	});
 
-	it('unlock Hint at 7, Undo at 8 and Scan at 31, each with 3 free', async () => {
+	it('unlock each booster on its own level, each with 3 free', async () => {
 		const { run, begin } = await boot();
 		const state = (id: string) => run.ctx.boosters.state(id);
 		begin(1);
-		expect(state('hint')).toEqual({ kind: 'locked', level: 7 });
-		begin(7);
+		expect(state('hint')).toEqual({ kind: 'locked', level: HINT_AT });
+		begin(HINT_AT);
 		expect(state('hint')).toEqual({ kind: 'owned', count: 3 });
-		expect(state('undo')).toEqual({ kind: 'locked', level: 8 });
-		begin(8);
+		expect(state('undo')).toEqual({ kind: 'locked', level: UNDO_AT });
+		begin(UNDO_AT);
 		expect(state('undo')).toEqual({ kind: 'owned', count: 3 });
-		expect(state('scan')).toEqual({ kind: 'locked', level: 31 });
-		begin(31);
+		expect(state('scan')).toEqual({ kind: 'locked', level: SCAN_AT });
+		begin(SCAN_AT);
 		expect(state('scan')).toEqual({ kind: 'owned', count: 3 });
 	});
 
@@ -68,17 +77,17 @@ describe('boosters', () => {
 			const record = new RoundRecord(run.ctx, level(id));
 			record.ended(won(id, stars));
 		};
-		win(7, 3);
+		win(HINT_AT, 3);
 		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 4 });
-		run.ctx.begin({ level: 7, play: () => undefined }).win({ stars: 3 });
-		win(7, 3);
-		win(8, 2);
+		run.ctx.begin({ level: HINT_AT, play: () => undefined }).win({ stars: 3 });
+		win(HINT_AT, 3);
+		win(UNDO_AT, 2);
 		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 4 });
 	});
 
 	it('let a shake give 1 Hint once none is left', async () => {
 		const { run, begin } = await boot();
-		begin(7);
+		begin(HINT_AT);
 		for (let i = 0; i < 3; i++) await run.ctx.boosters.tap('hint', () => undefined);
 		expect(run.ctx.boosters.state('hint').kind).toBe('shake');
 		const used: number[] = [];
@@ -113,19 +122,20 @@ describe('the fail streak', () => {
 });
 
 describe('the idle hint', () => {
-	it('shows after 8 s with no input on level 5, and never on level 41', async () => {
+	it('shows after 8 s with no input on an early level, and never once the Elephant chapter starts', async () => {
 		const { run, begin } = await boot();
 		const shown: number[] = [];
 		const show = (id: number) => () => void shown.push(id);
-		const five = armIdleHint(begin(5), level(5), show(5), () => undefined);
+		const early = armIdleHint(begin(5), level(5), show(5), () => undefined);
 		run.advance(7_000);
-		five?.input();
+		early?.input();
 		run.advance(7_000);
 		expect(shown).toEqual([]);
 		run.advance(1_000);
 		expect(shown).toEqual([5]);
 
-		expect(armIdleHint(begin(41), level(41), show(41), () => undefined)).toBeNull();
+		const late = learnLevelOf('elephant.move');
+		expect(armIdleHint(begin(late), level(late), show(late), () => undefined)).toBeNull();
 		run.advance(30_000);
 		expect(shown).toEqual([5]);
 	});

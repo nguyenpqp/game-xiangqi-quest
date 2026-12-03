@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { CURRICULUM, type Level, levelById } from '../../src/game/config/index.ts';
+import { CURRICULUM, type Level, learnLevelOf, levelById } from '../../src/game/config/index.ts';
 import { parseFen } from '../../src/game/logic/xiangqi/index.ts';
 import { botChecksAfterFirstMove, checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
 import { sagaRecipe } from './plan.ts';
 import { Solver } from './solver.ts';
 import { problemsOf } from './verify.ts';
 
-/** Level 7 before this rule: its only fast win checks, and the bot checks after c3c9. */
-const OLD_SEVEN: Level = {
-	id: 7,
+/** A Chariot level before this rule: its only fast win checks, and the bot checks after c3c9. */
+const OLD_CHECKING_LEVEL: Level = {
+	id: learnLevelOf('chariot.move') + 1,
 	kind: 'puzzle',
 	fen: '9/4a4/3k5/9/9/5r3/2R6/9/4K4/6B2 w - - 0 1',
 	goal: { type: 'reach', square: 23 },
@@ -26,9 +26,9 @@ const fewestMoves = (level: Level, filter?: typeof checkFree): number | null =>
 
 describe('levels before check is taught', () => {
 	it('rejects a level whose fastest win or bot reply needs a check', () => {
-		expect(solutionChecks(OLD_SEVEN)).toBe(true);
-		expect(fewestMoves(OLD_SEVEN, checkFree)).not.toBe(fewestMoves(OLD_SEVEN));
-		expect(botChecksAfterFirstMove(OLD_SEVEN)).toBe(true);
+		expect(solutionChecks(OLD_CHECKING_LEVEL)).toBe(true);
+		expect(fewestMoves(OLD_CHECKING_LEVEL, checkFree)).not.toBe(fewestMoves(OLD_CHECKING_LEVEL));
+		expect(botChecksAfterFirstMove(OLD_CHECKING_LEVEL)).toBe(true);
 	});
 
 	// Combine and review levels have the longest lines and the most bot replies before check is taught.
@@ -45,9 +45,9 @@ describe('levels before check is taught', () => {
 		}
 	});
 
-	it('makes verify reject old level 7, whose only fast win checks', () => {
-		expect(problemsOf(OLD_SEVEN)).toContain(
-			'level 7: the solution gives check before check is taught',
+	it('makes verify reject the old level whose only fast win checks', () => {
+		expect(problemsOf(OLD_CHECKING_LEVEL)).toContain(
+			`level ${OLD_CHECKING_LEVEL.id}: the solution gives check before check is taught`,
 		);
 	});
 
