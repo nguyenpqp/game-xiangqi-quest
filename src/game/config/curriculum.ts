@@ -114,7 +114,7 @@ export type Row =
 	  })
 	| (Shape & { readonly role: 'combine'; readonly theme: CombineTheme; readonly bot?: RowBot })
 	| (Shape & { readonly role: 'review'; readonly theme: ReviewTheme; readonly bot?: never })
-	| (Shape & { readonly role: 'boss'; readonly bot: RowBot });
+	| (Shape & { readonly role: 'boss'; readonly bot?: RowBot });
 
 export type Role = Row['role'];
 

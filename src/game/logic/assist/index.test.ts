@@ -124,3 +124,11 @@ describe('the booster row', () => {
 		]);
 	});
 });
+
+// The free danger marks hand over to the Scan booster: they stop on the level before Scan's lesson.
+describe('danger marks end where Scan starts', () => {
+	it('shows them on level 30 and not on 31, the Scan lesson', () => {
+		expect(showsDanger(level(30))).toBe(true);
+		expect(showsDanger(level(31))).toBe(false);
+	});
+});

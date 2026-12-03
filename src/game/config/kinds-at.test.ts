@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LevelRow } from './curriculum';
-import { captureLevelOf, kindsAt, redKindsAt } from './kinds-at';
+import { CURRICULUM } from './curriculum';
+import { blackKindsAt, blackMovesAt, captureLevelOf, kindsAt, redKindsAt } from './kinds-at';
 import { learnLevelOf } from './rules';
 
 const sorted = (kinds: ReadonlySet<string>): string[] => [...kinds].sort();
@@ -76,5 +77,18 @@ describe('the kinds a level lets on the board', () => {
 		expect(captureLevelOf('chariot')).toBe(learnLevelOf('chariot.capture'));
 		expect(captureLevelOf('cannon')).toBe(learnLevelOf('cannon.screen'));
 		expect(sorted(redKindsAt(1))).toEqual(['chariot', 'general']);
+	});
+
+	it('reads the real curriculum: a black Chariot moves from the first Chariot combine row on', () => {
+		const first = CURRICULUM.find((r) => r.role === 'combine' && r.topic === 'chariot')?.id ?? 0;
+		expect(blackMovesAt(first).has('chariot')).toBe(true);
+		expect(blackMovesAt(first - 1).has('chariot')).toBe(false);
+	});
+
+	it('reads the real curriculum: with no meet row, the kinds on the board are the kinds that move', () => {
+		const apart = CURRICULUM.filter(
+			(r) => sorted(blackKindsAt(r.id)).join() !== sorted(blackMovesAt(r.id)).join(),
+		);
+		expect(apart.map((r) => r.id)).toEqual([]);
 	});
 });
