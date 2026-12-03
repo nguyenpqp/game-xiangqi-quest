@@ -1,6 +1,4 @@
 import { type GameObjects, Math as PMath, type Scene } from 'phaser';
-import type { Square } from '../logic/xiangqi';
-import { GRID, pointOf } from '../view';
 
 const POLE = {
 	length: 0.78,
@@ -21,30 +19,9 @@ const CLOTH = {
 	trim: 0xe8b23a,
 };
 const WAVE = { scaleX: 0.84, scaleY: 1.08, duration: 760 };
-/**
- * In grid steps. A piece fills its whole cell, so on a piece the pole's foot stands on its upper-right rim and the
- * flag rises into the free gap between the diagonal points: it covers no character, neither the target's nor a
- * neighbour's.
- */
-const ON_BOARD = { size: 0.45, rim: { x: 0.42, y: -0.22 }, point: { x: 0, y: 0.1 } };
 const SAMPLES = 8;
 /** The cloth's notch sits here along its length; the folds stay left of it. */
 const NOTCH = 0.62;
-
-/**
- * A red swallowtail pennant on a wooden pole with a gold ball, planted on the rim of the piece on `sq`, or on the point
- * itself when `onPiece` is false. It marks the goal; it is no ring, so it never reads as "tap here".
- */
-export function drawFlag(
-	scene: Scene,
-	sq: Square,
-	top: number,
-	onPiece: boolean,
-): GameObjects.Container {
-	const flag = pennant(scene, GRID * ON_BOARD.size);
-	placeFlag(flag, sq, top, onPiece);
-	return flag;
-}
 
 /** The waving pennant on its pole, `size` setting its scale (the board's grid step); its origin is the pole's foot. */
 export function pennant(scene: Scene, size: number): GameObjects.Container {
@@ -118,15 +95,4 @@ function drawCloth(scene: Scene, w: number, h: number): GameObjects.Graphics {
 	g.fillStyle(CLOTH.trim).fillRect(0, upper(0), w * 0.05, lower(0) - upper(0));
 	g.lineStyle(2, CLOTH.edge).strokePoints(outline, true, true);
 	return g;
-}
-
-export function placeFlag(
-	flag: GameObjects.Container,
-	sq: Square,
-	top: number,
-	onPiece: boolean,
-): void {
-	const { x, y } = pointOf(sq, top);
-	const at = onPiece ? ON_BOARD.rim : ON_BOARD.point;
-	flag.setPosition(x + at.x * GRID, y + at.y * GRID);
 }

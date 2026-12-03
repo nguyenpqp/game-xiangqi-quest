@@ -146,9 +146,9 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
 - Goal types: capture the marked piece, capture every black piece but the General, reach the marked square,
   give check, checkmate in N.
 - Each level opens with a goal card: the goal in one line, the lesson line, the move count, tap to start.
-- The target carries a small waving red pennant with a pole (not a ring: a ring read as "tap this"). The pole's
-  foot stands on the target's upper-right rim and the flag rises into the gap between the diagonal points, so it
-  covers no character ("lá cờ mục tiêu che mất quân cờ") and never seems to mark a neighbour.
+- The target carries a red ring with a gold edge just outside its rim, so it covers no character. The user chose
+  it over the pennant ("bỏ lá cờ, dùng khung tròn đi, lá cờ không hay", 2026-12-03). It breathes slowly and
+  never pulses like the Hint ring, so it does not read as "tap here".
 - Tapping a red piece shows its legal targets. Only legal moves are possible.
 - Fail: the move limit runs out. Move limit = shortest solution + the spare moves of the level's role:
   2 on learn, familiar and boss levels, 1 on combine and review levels and in endless. An easy level must

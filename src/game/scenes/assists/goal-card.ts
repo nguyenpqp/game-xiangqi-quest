@@ -5,18 +5,17 @@ import { t } from '../../i18n';
 import { cardTopic, goalBrief, goalSquares, TOPIC_SEP } from '../../logic/goal';
 import type { Position } from '../../logic/xiangqi';
 import { BOARD_HEIGHT, pieceFrame, pointOf } from '../../view';
-import { drawFlag } from '../goal-flag';
+import { drawGoalRing } from '../goal-ring';
 
 /** Above the board, its marks and the booster row. */
-const DEPTH = { dim: 900, flag: 901, card: 902 };
+const DEPTH = { dim: 900, ring: 901, card: 902 };
 const DIM_OPACITY = 128;
 const CARD = { width: 620, fill: 0xf6e7c8, edge: 0x8a5a2b, radius: 28, pad: 28, gap: 14 };
 const ART_SIZE = 120;
-const BOUNCE = { lift: 16, duration: 380 };
 
 /**
  * The goal card: over a light dim, the target's art, the level's lesson or an endgame's bot level on one small line,
- * the goal in one big line with its move limit, and red flags that bounce on the squares the goal points at. It sits
+ * the goal in one big line with its move limit, and red rings on the squares the goal points at. It sits
  * in the board's half away from them. A tap anywhere closes it and resolves; a tap's release from the screen before
  * (the map's node, Replay) does not.
  */
@@ -27,18 +26,7 @@ export function showGoalCard(
 	top: number,
 ): Promise<void> {
 	const squares = goalSquares(level.goal, position);
-	const flags = squares.map((sq) => {
-		const flag = drawFlag(scene, sq, top, position.board[sq] !== null).setDepth(DEPTH.flag);
-		scene.tweens.add({
-			targets: flag,
-			y: flag.y - BOUNCE.lift,
-			duration: BOUNCE.duration,
-			yoyo: true,
-			repeat: -1,
-			ease: 'Quad.Out',
-		});
-		return flag;
-	});
+	const rings = squares.map((sq) => drawGoalRing(scene, sq, top).setDepth(DEPTH.ring));
 	const meanY = squares.reduce((sum, sq) => sum + pointOf(sq, top).y, 0) / squares.length;
 	const upper = meanY < top + BOARD_HEIGHT / 2;
 	const cardY = top + BOARD_HEIGHT * (upper ? 0.7 : 0.3);
@@ -89,8 +77,8 @@ export function showGoalCard(
 		const dim = createTutorialDim(scene, 'board.goal-card', DIM_OPACITY, () => {
 			if (!pressed) return;
 			dim.destroy();
-			scene.tweens.killTweensOf([card, start, ...flags]);
-			for (const part of [card, ...flags]) part.destroy();
+			scene.tweens.killTweensOf([card, start]);
+			for (const part of [card, ...rings]) part.destroy();
 			resolve();
 		});
 		dim.setDepth(DEPTH.dim).on('pointerdown', () => {
