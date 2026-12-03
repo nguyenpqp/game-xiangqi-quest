@@ -1,7 +1,7 @@
 import { fileOf, type Kind, rankOf, type Square } from '../../../src/game/logic/xiangqi/index.ts';
 import { drill } from '../beginner.ts';
 import { BLACK_HALF } from '../board.ts';
-import { around, beside } from '../drills.ts';
+import { around, beside, type Drill } from '../drills.ts';
 import { rankRunner, soldierAhead, soldierBehind, soldierFront } from '../motifs-field.ts';
 import { type Course, near } from '../recipe.ts';
 
@@ -14,12 +14,7 @@ const twoAside = (t: Square) =>
 
 const ahead = (n: number) =>
 	drill({ goal: 'reach', mover: 'soldier', motif: (r) => soldierAhead(r, n) });
-const forward = (n: number) =>
-	drill({
-		goal: 'capture',
-		mover: 'soldier',
-		motif: (r, c) => soldierFront(r, c, n, ['chariot']),
-	});
+const chariotFront: NonNullable<Drill['motif']> = (r, c) => soldierFront(r, c, 1, ['chariot']);
 const sideways = (from: (t: Square) => readonly Square[]) =>
 	drill({ goal: 'capture', mover: 'soldier', walls: [1, 1], target: acrossRiver, from });
 const noBack = (from: (t: Square) => readonly Square[], below: boolean) =>
@@ -32,12 +27,23 @@ const noBack = (from: (t: Square) => readonly Square[], below: boolean) =>
 export const SOLDIER: Course = {
 	'learn:soldier.forward': ahead(1),
 	'familiar:soldier.forward': ahead(2),
-	'learn:soldier.forward:capture': forward(1),
-	'familiar:soldier.forward:capture': forward(2),
+	'learn:soldier.forward:capture': drill({
+		goal: 'capture',
+		mover: 'soldier',
+		motif: chariotFront,
+	}),
+	'familiar:soldier.forward:capture': drill({
+		goal: 'reach',
+		mover: 'soldier',
+		motif: (r, c) => {
+			const m = chariotFront(r, c);
+			return m && { ...m, t: m.t - 9, star: [m.t - 9] };
+		},
+	}),
 	'learn:soldier.sideways': sideways(beside),
 	'familiar:soldier.sideways': sideways(around(2)),
 	'learn:soldier.noBack': noBack(beside, false),
-	'familiar:soldier.noBack': noBack(twoAside, true),
+	'familiar:soldier.noBack': noBack(twoAside, false),
 	'soldier.withChariot': drill({
 		goal: 'capture',
 		uses: ['soldier', 'chariot'],
