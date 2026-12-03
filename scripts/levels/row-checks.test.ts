@@ -171,7 +171,7 @@ describe('rowProblems: a rule the stored line shows before its learn row', () =>
 		expect(problemsAt(CANNON_CAPTURES_EARLY, learnLevelOf('cannon.screen'))).not.toContain(early);
 	});
 
-	it('accepts the level whose Cannon goes around the wall by quiet moves', () => {
+	it('accepts the level whose Cannon wins by quiet moves', () => {
 		const quiet: Level = {
 			...CANNON_CAPTURES_EARLY,
 			fen: '9/5k3/9/9/9/9/9/6C2/4K4/9 w - - 0 1',
