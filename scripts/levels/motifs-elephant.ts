@@ -9,16 +9,18 @@ import { ALL, homeOf } from './board.ts';
 import { type Cast, kindOn } from './cast.ts';
 import type { Motif } from './drills.ts';
 import { INVADERS } from './motifs.ts';
-import { generals, mirror, ringOf, soldierReach, soldierWalls, walkOf } from './motifs-home.ts';
-import { homeInvaders } from './motifs-palace.ts';
+import { blackSoldiers, generals, mirrorAt, ringOf, soldierReach, walkOf } from './motifs-home.ts';
+import { homeInvaders, lineThrough } from './motifs-palace.ts';
 import { piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
 const POINTS = homeOf('red', 'elephant');
 const onBank = (sq: Square): boolean => rankOf(sq) === 5;
+const BANK = POINTS.filter(onBank);
+const OFF_BANK = POINTS.filter((sq) => !onBank(sq));
 
 /** The red Elephant points one jump from `sq`. */
-export const jumpsOf = (sq: Square): Square[] =>
+const jumpsOf = (sq: Square): Square[] =>
 	POINTS.filter(
 		(to) => Math.abs(fileOf(to) - fileOf(sq)) === 2 && Math.abs(rankOf(to) - rankOf(sq)) === 2,
 	);
@@ -32,7 +34,7 @@ const eyesOf = (points: readonly Square[]): Square[] =>
 
 /** An Elephant off the river bank and the goal point `n` jumps away, every walk to it off the bank too. */
 export function elephantStar(rng: Rng, n: number): Motif | null {
-	const e = rng.pick(POINTS.filter((sq) => !onBank(sq)));
+	const e = rng.pick(OFF_BANK);
 	const t = rng.pick([null, ...ringOf(jumpsOf, e, n)]);
 	if (t === null) return null;
 	const walk = walkOf(jumpsOf, e, t, n);
@@ -47,8 +49,7 @@ export function elephantStar(rng: Rng, n: number): Motif | null {
  */
 export function elephantPrey(rng: Rng, cast: Cast, n: number, blocked = false): Motif | null {
 	const t = rng.pick(POINTS);
-	const near = jumpsOf(t).filter((sq) => !onBank(sq));
-	const twin = blocked ? rng.pick([null, ...near]) : undefined;
+	const twin = blocked ? rng.pick([null, ...jumpsOf(t).filter((sq) => !onBank(sq))]) : undefined;
 	if (twin === null) return null;
 	const skip = twin === undefined ? [] : [twin];
 	const e = rng.pick([null, ...ringOf(jumpsOf, t, n, skip).filter((sq) => !onBank(sq))]);
@@ -58,7 +59,7 @@ export function elephantPrey(rng: Rng, cast: Cast, n: number, blocked = false): 
 	const kind: Kind | null = n === 1 ? kindOn(rng, cast, 'black', INVADERS, t) : 'soldier';
 	if (!kind || !cast.blackMoves.has(kind)) return null;
 	const pieces = [piece('black', kind, [t]), piece('red', 'elephant', [e])];
-	if (n > 1) pieces.push(...soldierWalls(t));
+	if (n > 1) pieces.push(...blackSoldiers(soldierReach(t)));
 	const busy = eyesOf(walk);
 	if (twin !== undefined) {
 		const eye = eyeOf(twin, t);
@@ -76,14 +77,12 @@ export function elephantPrey(rng: Rng, cast: Cast, n: number, blocked = false): 
  * it in `n`. Taken in 2, the target is a black Soldier with a black piece on its forward point.
  */
 export function acrossRiver(rng: Rng, cast: Cast, n: number): Motif | null {
-	const e = rng.pick(POINTS.filter(onBank));
+	const e = rng.pick(BANK);
 	const t = square(fileOf(e) + rng.pick([-2, 2]), 3);
 	const kind = n === 1 ? kindOn(rng, cast, 'black', INVADERS, t) : 'soldier';
 	const front = n === 1 ? null : kindOn(rng, cast, 'black', ['horse', 'cannon', 'chariot'], t + 9);
 	if (!kind || (n > 1 && !front)) return null;
-	const lines = ALL.filter(
-		(sq) => sq !== t && (fileOf(sq) === fileOf(t) || rankOf(sq) === rankOf(t)),
-	);
+	const lines = lineThrough(t);
 	const chariot = n === 1 ? lines : ALL.filter((sq) => !lines.includes(sq));
 	const pieces = [
 		piece('black', kind, [t]),
@@ -106,26 +105,23 @@ export function acrossRiver(rng: Rng, cast: Cast, n: number): Motif | null {
  * black Soldier blocks one more eye of that jump.
  */
 export function elephantGuard(rng: Rng): Motif | null {
-	const flip = mirror(rng);
-	const at = (f: number, r: number) => flip(square(f, r));
+	const at = mirrorAt(rng);
 	const along = rng.int(2) === 0;
 	const [t, m, above] = [at(2, 9), at(4, 7), at(2, 8)];
 	// Along the back rank a black Soldier is the screen; up the file the red Cannon is.
-	const [prey, blacks, path] = along
-		? [at(6, 9), [at(1, 9), at(3, 9)], [at(4, 9), at(5, 9)]]
-		: [at(2, 5), [at(1, 9), at(3, 9)], [at(2, 7), at(2, 6)]];
+	const [prey, path] = along ? [at(6, 9), [at(4, 9), at(5, 9)]] : [at(2, 5), [at(2, 7), at(2, 6)]];
 	// A start on the Cannon's file is shot over the red Cannon.
 	const e = rng.pick(along ? [at(6, 5)] : [at(6, 9), at(6, 5)]);
 	const eyes = [at(3, 6), at(5, 6)].filter((sq) => sq !== eyeOf(m, e) && sq !== eyeOf(m, prey));
 	const eye = rng.pick([null, ...eyes]);
 	if (eye === null) return null;
-	const soldiers = [...blacks, eye];
+	const soldiers = [at(1, 9), at(3, 9), eye];
 	const pieces = [
 		piece('black', 'cannon', [t]),
 		piece('red', 'elephant', [e]),
 		piece('red', 'horse', [prey]),
 		piece('red', 'cannon', [above]),
-		...soldiers.map((sq) => piece('black', 'soldier', [sq])),
+		...blackSoldiers(soldiers),
 	];
 	const busy = [m, eyeOf(m, t), eyeOf(m, prey), ...path, ...soldiers.flatMap(soldierReach)];
 	const g = generals(rng, busy);

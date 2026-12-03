@@ -1,23 +1,30 @@
 import { drill } from '../beginner.ts';
 import { pinned, pinnedByGeneral } from '../drills.ts';
-import { generalsFace } from '../motifs-palace.ts';
+import {
+	facingBlock,
+	facingPin,
+	facingPrey,
+	generalPen,
+	generalPrey,
+	generalStar,
+} from '../motifs-general.ts';
 import type { Course } from '../recipe.ts';
-import { home, team } from './home.ts';
+import { team } from './home.ts';
 
-/** The red General walks `steps` steps to the goal point, past a capture the facing Generals refuse. */
-const face = (steps: number) =>
-	drill({
-		goal: 'reach',
-		mover: 'general',
-		walls: [1, 1],
-		motif: (r, c) => generalsFace(r, c, steps),
-	});
+const star = (n: number) =>
+	drill({ goal: 'reach', mover: 'general', motif: (r) => generalStar(r, n) });
 
 export const GENERAL: Course = {
-	'learn:general.move': drill({ ...home('general', 1), walls: [1, 0] }),
-	'familiar:general.move': drill({ ...home('general', 2), walls: [2, 1] }),
-	'learn:general.face': face(1),
-	'familiar:general.face': face(2),
+	'learn:general.move': star(1),
+	'familiar:general.move': star(2),
+	'learn:general.move:capture': drill({
+		goal: 'capture',
+		mover: 'general',
+		motif: (r, c) => generalPrey(r, c, 1),
+	}),
+	'familiar:general.move:capture': drill({ goal: 'capture', mover: 'general', motif: generalPen }),
+	'learn:general.face': drill({ goal: 'capture', motif: (r, c) => facingPrey(r, c, 1) }),
+	'familiar:general.face': drill({ goal: 'capture', walls: [0, 1], motif: facingPin }),
 	'general.pin': drill({
 		goal: 'capture',
 		mover: 'chariot',
@@ -25,5 +32,5 @@ export const GENERAL: Course = {
 		accept: pinnedByGeneral,
 	}),
 	'general.combine': drill(team('general')),
-	'general.review': face(3),
+	'general.review': drill({ goal: 'capture', uses: ['general'], motif: facingBlock }),
 };

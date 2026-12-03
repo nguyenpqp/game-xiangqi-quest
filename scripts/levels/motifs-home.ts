@@ -13,20 +13,20 @@ import { piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
 /** A piece's moves on an empty board, from one point to the next. */
-export type Steps = (sq: Square) => Square[];
+type Steps = (sq: Square) => Square[];
 
 const PALACE = homeOf('red', 'general');
 const ADVISOR = homeOf('red', 'advisor');
-const apart = (a: Square, b: Square) => [
+const gapOf = (a: Square, b: Square): [number, number] => [
 	Math.abs(fileOf(a) - fileOf(b)),
 	Math.abs(rankOf(a) - rankOf(b)),
 ];
 
 export const advisorSteps: Steps = (sq) =>
-	ADVISOR.filter((to) => apart(sq, to).every((d) => d === 1));
+	ADVISOR.filter((to) => gapOf(sq, to).every((d) => d === 1));
 export const generalSteps: Steps = (sq) =>
 	PALACE.filter((to) => {
-		const [df = 0, dr = 0] = apart(sq, to);
+		const [df, dr] = gapOf(sq, to);
 		return df + dr === 1;
 	});
 
@@ -66,7 +66,7 @@ export function walkOf(
 }
 
 /** The black General on a palace file other than `file`'s. */
-export const blackGeneralOff = (file: number): Square[] =>
+const blackGeneralOff = (file: number): Square[] =>
 	homeOf('black', 'general').filter((sq) => fileOf(sq) !== file);
 
 /** The red General off `busy`, and the black General on another file. */
@@ -80,19 +80,19 @@ export function generals(
 	return { redGeneral: [g], blackGeneral: blackGeneralOff(fileOf(g)) };
 }
 
-/** The points a black Soldier on `sq`, across the river, steps to or attacks. */
+/** The points a black Soldier on `sq`, on red's half, steps to or attacks. */
 export const soldierReach = (sq: Square): Square[] =>
 	[sq + 9, sq - 1, sq + 1].filter(
-		(to) => ALL.includes(to) && apart(sq, to).reduce((a, b) => a + b) === 1,
+		(to) => ALL.includes(to) && gapOf(sq, to)[0] + gapOf(sq, to)[1] === 1,
 	);
 
-/** Black Soldiers on every point a black Soldier on `t` could step to: it cannot move. */
-export const soldierWalls = (t: Square): Placement[] =>
-	soldierReach(t).map((sq) => piece('black', 'soldier', [sq]));
+/** Black Soldiers on `squares`. */
+export const blackSoldiers = (squares: readonly Square[]): Placement[] =>
+	squares.map((sq) => piece('black', 'soldier', [sq]));
 
-/** The identity or the mirror across the middle file, at random. */
-export const mirror = (rng: Rng): ((sq: Square) => Square) =>
-	rng.int(2) === 0 ? (sq) => sq : (sq) => square(8 - fileOf(sq), rankOf(sq));
+/** The point on file `f` and rank `r`, or its mirror across the middle file, at random. */
+export const mirrorAt = (rng: Rng): ((f: number, r: number) => Square) =>
+	rng.int(2) === 0 ? (f, r) => square(f, r) : (f, r) => square(8 - f, r);
 
 /** A red Advisor and the goal point `n` steps off. */
 export function advisorStar(rng: Rng, n: number): Motif | null {
@@ -113,17 +113,16 @@ export function advisorPrey(rng: Rng, cast: Cast, n: number): Motif | null {
 	if (a === null) return null;
 	const kind: Kind | null = n === 1 ? kindOn(rng, cast, 'black', INVADERS, t) : 'soldier';
 	if (!kind) return null;
-	const walls = n === 1 ? [] : soldierWalls(t);
+	const walls = n === 1 ? [] : soldierReach(t);
 	const busy = [
 		...walkOf(advisorSteps, a, t, n),
 		...generalSteps(t),
-		...(n === 1 ? [] : soldierReach(t)),
+		...walls,
+		...walls.flatMap(soldierReach),
 	];
-	busy.push(...walls.flatMap((w) => soldierReach(w.area?.[0] ?? -1)));
 	const g = generals(rng, busy);
-	return (
-		g && { pieces: [piece('black', kind, [t]), piece('red', 'advisor', [a]), ...walls], t, ...g }
-	);
+	const pieces = [piece('black', kind, [t]), piece('red', 'advisor', [a]), ...blackSoldiers(walls)];
+	return g && { pieces, t, ...g };
 }
 
 /**
@@ -132,8 +131,7 @@ export function advisorPrey(rng: Rng, cast: Cast, n: number): Motif | null {
  * steps aside, the Chariot runs, then takes. The red General shuts the next rank, a red Soldier the file above.
  */
 export function advisorDoor(rng: Rng): Motif {
-	const flip = mirror(rng);
-	const at = (f: number, r: number) => flip(square(f, r));
+	const at = mirrorAt(rng);
 	const pieces = [
 		piece('black', 'soldier', [at(8, 9)]),
 		piece('black', 'soldier', [at(7, 9)]),
