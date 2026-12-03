@@ -131,7 +131,7 @@ const BOSSES: Record<Topic, BossSpec> = {
 	horse: {
 		goal: 'captureAll',
 		red: ['horse', 'chariot'],
-		black: ['soldier', 'advisor'],
+		black: ['soldier', 'soldier'],
 	},
 	soldier: {
 		goal: 'captureAll',
