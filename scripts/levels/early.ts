@@ -5,10 +5,12 @@ import {
 	applyMove,
 	inCheck,
 	legalMoves,
+	type MoveKey,
+	type Position,
 	parseFen,
 	parseMoveKey,
 } from '../../src/game/logic/xiangqi/index.ts';
-import type { RedFilter } from './solver.ts';
+import type { RedFilter, Solver } from './solver.ts';
 
 /** Check is taught at this saga level: before it, three stars never need a red check. */
 export const TAUGHT_AT = learnLevelOf('check.give');
@@ -17,6 +19,26 @@ export const TAUGHT_AT = learnLevelOf('check.give');
 export const BOT_QUIET_UNTIL = learnLevelOf('check.escape');
 
 export const checkFree: RedFilter = (_, __, after) => !inCheck(after, 'black');
+
+const givesCheck = (start: Position, key: MoveKey): boolean =>
+	inCheck(applyMove(start, parseMoveKey(key)).position, 'black');
+
+/**
+ * Red's first moves that win within the move limit, up to two from check on. Before check is taught, a check counts
+ * only when it wins in the fewest moves. Counted with the full solver: the check-free one also drops quiet keys whose
+ * line needs a check.
+ */
+export function keyMoves(
+	solver: Solver,
+	start: Position,
+	{ minMoves, moveLimit }: Pick<Level, 'minMoves' | 'moveLimit'>,
+	early: boolean,
+): MoveKey[] {
+	if (!early) return solver.winningMoves(start, moveLimit, 2);
+	const keys = solver.winningMoves(start, moveLimit);
+	const fastest = new Set(solver.winningMoves(start, minMoves));
+	return keys.filter((k) => fastest.has(k) || !givesCheck(start, k));
+}
 
 export const solutionChecks = (level: Pick<Level, 'fen' | 'solution'>): boolean => {
 	let pos = parseFen(level.fen);

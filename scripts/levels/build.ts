@@ -11,7 +11,7 @@ import {
 } from '../../src/game/logic/xiangqi/index.ts';
 import { isFairStart, place } from './board.ts';
 import { homeIn } from './cast.ts';
-import { checkFree } from './early.ts';
+import { checkFree, keyMoves } from './early.ts';
 import type { Layout, Recipe } from './recipe.ts';
 import { type Rng, rngOf, seedOf } from './rng.ts';
 import { afterRed, BudgetExceeded, Solver } from './solver.ts';
@@ -100,7 +100,9 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 			: solver;
 		if (!stars.wins(position, minMoves)) return null;
 		const moveLimit = minMoves + recipe.slack;
-		const keys = recipe.unique ? solver.winningMoves(position, moveLimit, 2) : [];
+		const keys = recipe.unique
+			? keyMoves(solver, position, { minMoves, moveLimit }, !!recipe.checkFree)
+			: [];
 		if (recipe.unique && keys.length !== 1) return null;
 		const fastest = mover ? solver.winningMoves(position, minMoves) : [];
 		if (fastest.some((k) => position.board[parseMoveKey(k).from]?.kind !== mover)) return null;

@@ -13,7 +13,7 @@ import {
 import { isFairStart } from './board.ts';
 import { boosterRuleOf } from './booster.ts';
 import { canStallBlack, endsAsTaught } from './build.ts';
-import { checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
+import { checkFree, keyMoves, solutionChecks, TAUGHT_AT } from './early.ts';
 import { needsUniqueKey, slackOf } from './roles.ts';
 import { mateEndOf, rowProblems, startsInCheck } from './row-checks.ts';
 import { Solver } from './solver.ts';
@@ -67,7 +67,7 @@ export function problemsOf(level: Level): string[] {
 		: solver;
 	if (fastest.wins(start, level.minMoves - 1)) out.push('the solver finds a faster win');
 	if (needsUniqueKey(level.id, level.kind, level.goal.type)) {
-		const keys = solver.winningMoves(start, level.moveLimit, 2);
+		const keys = keyMoves(solver, start, level, early);
 		if (keys.length !== 1 || keys[0] !== level.solution[0])
 			out.push(`key moves within the limit: ${keys.join(' ')}`);
 	}

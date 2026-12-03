@@ -136,7 +136,8 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
 - D8 The General's own refused step onto an attacked point is not gated. `general.face` is one rule, taught at L65.
 - D9 Spare moves by role: learn 2, familiar 2, combine 1, review 1, boss 2, endless 1 (§5).
 - D10 Combine and review rows have one key move. Fork themes, team themes, and themes where the target cannot
-  run on 3 moves or more (`cannon.twoScreens`) keep several (`MANY_KEYS` in `scripts/levels/roles.ts`).
+  run on 3 moves or more (`cannon.twoScreens`) keep several (`MANY_KEYS` in `scripts/levels/roles.ts`). Before the
+  Check chapter, a first move that gives check counts as a key only when it wins in the fewest moves (`keyMoves`).
 - D11 A learn row for a "cannot" rule is 1 move: two pieces seem to reach the target, and the rule refuses one.
 - D12 A familiar row is one level of 1–2 moves.
 - D13 `soldier.sideways` and `soldier.noBack` gate on `soldier.forward`.

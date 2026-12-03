@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { CURRICULUM, type Level, learnLevelOf, levelById } from '../../src/game/config/index.ts';
 import { repliesAt } from '../../src/game/logic/bot/index.ts';
-import { parseFen } from '../../src/game/logic/xiangqi/index.ts';
-import { botChecksAfterFirstMove, checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
+import { parseFen, square } from '../../src/game/logic/xiangqi/index.ts';
+import {
+	botChecksAfterFirstMove,
+	checkFree,
+	keyMoves,
+	solutionChecks,
+	TAUGHT_AT,
+} from './early.ts';
 import { sagaRecipe } from './plan.ts';
 import { Solver } from './solver.ts';
 import { problemsOf } from './verify.ts';
@@ -57,5 +63,27 @@ describe('levels before check is taught', () => {
 		const planned = CURRICULUM.filter((r) => sagaRecipe(r.id)).map((r) => r.id);
 		const ruled = planned.filter((id) => sagaRecipe(id)?.checkFree);
 		expect(ruled).toEqual(planned.filter((id) => id < TAUGHT_AT));
+	});
+});
+
+describe('key moves before check is taught', () => {
+	const keysOf = (id: number, fen: string, target: number) => {
+		const solver = new Solver({ type: 'capture', square: target }, repliesAt(id));
+		const start = parseFen(fen);
+		const limits = { minMoves: 2, moveLimit: 3 };
+		return { all: solver.winningMoves(start, 3), keys: keyMoves(solver, start, limits, true) };
+	};
+
+	// The player who has not met check finds the quiet key; a check that needs the spare move is no second answer.
+	it('counts a check only when it wins in the fewest moves', () => {
+		const { all, keys } = keysOf(22, '3k5/5R3/9/9/9/9/9/7p1/7p1/4K4 w - - 0 1', square(7, 7));
+		expect(all).toContain('f8f9');
+		expect(keys).toEqual(['f8f2']);
+	});
+
+	// The check-free solver finds only d6e6 here: d6d5 wins in 2 too, so the level has two answers.
+	it('counts every quiet first move that wins, even one whose line needs a check', () => {
+		const { keys } = keysOf(7, '9/5kr2/9/3R2p2/4p4/9/9/9/9/4K4 w - - 0 1', square(4, 4));
+		expect(keys).toEqual(['d6d5', 'd6e6']);
 	});
 });
