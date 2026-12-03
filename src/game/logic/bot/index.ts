@@ -1,5 +1,6 @@
 import {
 	blackMovesAt,
+	captureLevelOf,
 	endgameStrength,
 	type Level,
 	matchStrength,
@@ -10,13 +11,14 @@ import {
 	type Move,
 	type MoveKey,
 	outcome,
+	type Piece,
 	type Position,
 	parseMoveKey,
 } from '../xiangqi';
 import { evaluate, evaluateEndgame } from './eval';
 import { Flee } from './flee';
 import { seeded } from './rng';
-import { type BotRun, Search } from './search';
+import { type BotRun, type Keep, Search } from './search';
 
 export { stepFor } from './frame';
 export type { BotRun } from './search';
@@ -94,9 +96,23 @@ function storedReply(level: Level, history: readonly MoveKey[]): MoveKey | null 
 }
 
 /**
+ * What the root of a saga level's bot keeps, strongest first: no General capture until the level that teaches it,
+ * then only the kinds the player has learned (`blackMovesAt`). Each yields when it would leave no move.
+ */
+function untaughtKeeps(level: Level): Keep[] {
+	const movers = blackMovesAt(level.id);
+	const keeps: Keep[] = [(pos, m) => movers.has((pos.board[m.from] as Piece).kind)];
+	if (level.id < (captureLevelOf('general') ?? 0)) {
+		keeps.unshift((pos, m) => pos.board[m.from]?.kind !== 'general' || !pos.board[m.to]);
+	}
+	return keeps;
+}
+
+/**
  * Starts the choice of a move for the side to move in `position`: the stored reply while `history`
  * follows the solution, so a player who follows every hint wins; off it, the level's bot style. On a puzzle
- * or boss, black moves only the kinds the player has learned (`blackMovesAt`) while one of them can.
+ * or boss, black moves only the kinds the player has learned (`blackMovesAt`), and its General captures nothing
+ * before the level that teaches it, while it has another move.
  * `history` holds the moves played since the level's start, red first. Throws when the side to
  * move has no legal move: the round is already over.
  */
@@ -117,11 +133,11 @@ export function createBot(
 	const match = matchStrength(level);
 	if (match) return matchBot(position, match, options.seed);
 	const random = seeded(options.seed);
-	const movers = blackMovesAt(level.id);
-	if (level.bot === 'flee') return new Flee(position, random, movers);
+	const keeps = untaughtKeeps(level);
+	if (level.bot === 'flee') return new Flee(position, random, keeps);
 	const limits = level.bot === 'fight' ? FIGHT : OFF_LINE;
 	const budget = options.budget ?? limits.budget;
-	return new Search(position, budget, limits.maxDepth, random, evaluate, movers);
+	return new Search(position, budget, limits.maxDepth, random, evaluate, keeps);
 }
 
 /** Runs `run` to its move in one call: for tests and offline tools, never during play. */

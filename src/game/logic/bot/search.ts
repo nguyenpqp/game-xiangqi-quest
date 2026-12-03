@@ -1,12 +1,4 @@
-import {
-	applyMove,
-	type Kind,
-	legalMoves,
-	type Move,
-	outcome,
-	type Piece,
-	type Position,
-} from '../xiangqi';
+import { applyMove, legalMoves, type Move, outcome, type Position } from '../xiangqi';
 import { evaluate, orderMoves } from './eval';
 import { shuffle } from './rng';
 
@@ -17,11 +9,20 @@ export interface BotRun {
 	step(maxNodes: number): Move | null;
 }
 
-/** The legal moves of the pieces whose kind is in `movers`, or every legal move when none of them has one. */
-export function movesOf(pos: Position, movers?: ReadonlySet<Kind>): Move[] {
-	const moves = legalMoves(pos);
-	const kept = movers ? moves.filter((m) => movers.has((pos.board[m.from] as Piece).kind)) : moves;
-	return kept.length > 0 ? kept : moves;
+/** Whether the root may play `move`. */
+export type Keep = (pos: Position, move: Move) => boolean;
+
+/**
+ * The legal moves that pass each of `keeps`, in order. A `keep` that would leave no move is skipped, so a
+ * position with only unwanted moves still has a move.
+ */
+export function movesOf(pos: Position, keeps: readonly Keep[] = []): Move[] {
+	let moves = legalMoves(pos);
+	for (const keep of keeps) {
+		const kept = moves.filter((m) => keep(pos, m));
+		if (kept.length > 0) moves = kept;
+	}
+	return moves;
 }
 
 /** The score of a side mated at ply 0; a mate at ply p scores MATE - p, so a quicker mate wins. */
@@ -61,7 +62,7 @@ export class Search implements BotRun {
 	/** Scores a position from the view of the side to move. */
 	private readonly score: (pos: Position) => number;
 	/** Filters the root's moves only: deeper plies move every kind. */
-	private readonly movers: ReadonlySet<Kind> | undefined;
+	private readonly keeps: readonly Keep[];
 
 	constructor(
 		root: Position,
@@ -69,14 +70,14 @@ export class Search implements BotRun {
 		maxDepth: number,
 		random: () => number,
 		score: (pos: Position) => number = evaluate,
-		movers?: ReadonlySet<Kind>,
+		keeps: readonly Keep[] = [],
 	) {
 		this.root = root;
 		this.budget = budget;
 		this.maxDepth = maxDepth;
 		this.random = random;
 		this.score = score;
-		this.movers = movers;
+		this.keeps = keeps;
 	}
 
 	step(maxNodes: number): Move | null {
@@ -93,7 +94,7 @@ export class Search implements BotRun {
 
 	private expandRoot(): void {
 		this.nodes++;
-		this.rootMoves = orderMoves(this.root, shuffle(movesOf(this.root, this.movers), this.random));
+		this.rootMoves = orderMoves(this.root, shuffle(movesOf(this.root, this.keeps), this.random));
 		if (this.rootMoves.length === 1) this.result = this.rootMoves[0] as Move;
 	}
 
