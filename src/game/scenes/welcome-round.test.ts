@@ -20,7 +20,7 @@ function fakeBoard() {
 	return { scene, went };
 }
 
-it('plays the welcome without touching Progress or the best, and walks the marker off node 0 only the first time', async () => {
+it('plays the welcome without touching Progress or the best; only the first win walks to level 1 and starts it', async () => {
 	const run = await runGame(
 		defineGame({
 			gameSlug: GAME_SLUG,
@@ -36,7 +36,7 @@ it('plays the welcome without touching Progress or the best, and walks the marke
 		await endWelcome(scene, run.ctx, round, true);
 	}
 	expect(went).toEqual([
-		[SCENE_MAP, { walkFrom: 0 }],
+		[SCENE_MAP, { walkFrom: 0, playAfter: 1 }],
 		[SCENE_MAP, {}],
 	]);
 	expect(run.ctx.progress.next).toBe(1);

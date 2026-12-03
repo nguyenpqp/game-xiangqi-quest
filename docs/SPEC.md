@@ -178,6 +178,8 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
   The player can replay it at any time. It gives no stars.
 - Level 0 introduces only the General and the Chariot ("màn 0 chỉ giới thiệu tướng và xe", "màn 0 bỏ quân mã
   đi"): the red Chariot takes an unguarded black Chariot.
+- The first win of level 0 walks the map's marker to level 1, which then starts by itself ("màn 0 sang màn 1 tự
+  nhảy luôn"). A replayed level 0 goes back to the map.
 - No level dims the board around a lit area ("bỏ hẳn khung sáng luôn").
 - Piece intros: every piece kind gets a card the first time it appears on any board. Two kinds of card: name
   only (e.g. "傌 / 馬 = Mã") when the piece only appears, a full guide in its own chapter.

@@ -43,8 +43,8 @@ export function beginRound(
 }
 
 /**
- * The welcome is over: a win goes back to the map, whose marker walks from the welcome's node to level 1 the first
- * time; a loss starts the welcome's board again.
+ * The welcome is over. The first win walks the map's marker from the welcome's node to level 1, which then starts by
+ * itself ("màn 0 sang màn 1 tự nhảy luôn"); a later win goes back to the map; a loss starts the welcome's board again.
  */
 export async function endWelcome(
 	scene: Scene,
@@ -53,12 +53,13 @@ export async function endWelcome(
 	won: boolean,
 	celebration?: Promise<void>,
 ): Promise<void> {
-	const walk = won && markerNode(sagaProgress(ctx).next, (id) => ctx.seen.has(id)) === WELCOME_NODE;
+	const { next } = sagaProgress(ctx);
+	const walk = won && markerNode(next, (id) => ctx.seen.has(id)) === WELCOME_NODE;
 	if (won) ctx.seen.mark(WELCOME_SEEN);
 	await celebration?.catch(() => undefined);
 	// Home during the celebration already left the board.
 	if (!scene.sys.isActive()) return;
 	round.leave();
 	if (!won) scene.scene.restart({ level: WELCOME_LEVEL.id });
-	else scene.scene.start(SCENE_MAP, walk ? { walkFrom: WELCOME_NODE } : {});
+	else scene.scene.start(SCENE_MAP, walk ? { walkFrom: WELCOME_NODE, playAfter: next } : {});
 }
