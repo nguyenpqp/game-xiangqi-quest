@@ -95,14 +95,20 @@ it('opens the map on the next level, kept inside the world', () => {
 	}
 });
 
-it('frames every level of the chapter a boss opens', () => {
+it('frames the chapter a boss opens: every level when it fits, else an unbroken run from its first level', () => {
 	for (const chapter of CHAPTERS.slice(1)) {
 		const offset = chapterOffset(chapter);
-		for (let id = chapter.first; id <= chapter.last; id++) {
+		const ids = Array.from(
+			{ length: chapter.last - chapter.first + 1 },
+			(_, i) => chapter.first + i,
+		);
+		const shown = ids.filter((id) => {
 			const onScreen = nodePoint(id).y - offset;
-			expect(onScreen, `level ${id}`).toBeGreaterThan(0);
-			expect(onScreen, `level ${id}`).toBeLessThan(1280);
-		}
+			return onScreen > 0 && onScreen < 1280;
+		});
+		const fits = nodePoint(chapter.first).y - nodePoint(chapter.last).y < 1280;
+		expect(shown, `chapter from ${chapter.first}`).toEqual(fits ? ids : ids.slice(0, shown.length));
+		expect(shown.length, `chapter from ${chapter.first}`).toBeGreaterThan(ids.length / 2);
 	}
 });
 

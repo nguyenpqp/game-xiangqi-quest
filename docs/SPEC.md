@@ -312,7 +312,9 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
   gate with a waving flag.
 - A top progress scroll: chapter and place, total stars, levels left to the Boss.
 - After a win the marker walks to the next node; after each boss a short cutscene plays. Its camera pans up to
-  frame every level of the chapter the boss opens, with the "Next to learn" card over it, then pans back.
+  frame every level of the chapter the boss opens, with the "Next to learn" card over it, then pans back. The
+  Horse chapter (14 levels) is taller than the frame: the camera shows its first level at the bottom and the
+  levels that fit above it.
 - After Next on a replayed older level, the map opens on the level about to start.
 - A Rulebook ("Sổ tay luật") button. It lists every rule learned with a mini
   diagram and one line; locked rules show their chapter; a tap replays the rule's learn level. The rule

@@ -106,9 +106,14 @@ export function focusOffset(id: number): number {
 	return clampOffset(nodePoint(Math.min(id, ENDLESS_NODE)).y - FOCUS_Y);
 }
 
-/** The boss scene's view of `chapter`, the chapter its boss opens: its levels centred in the frame. */
+/**
+ * The boss scene's view of `chapter`, the chapter its boss opens: its levels centred in the frame, but the first level
+ * no lower than half a step from the bottom, so a chapter taller than the frame shows its start.
+ */
 export function chapterOffset(chapter: Chapter): number {
-	return clampOffset((nodePoint(chapter.first).y + nodePoint(chapter.last).y - DESIGN_HEIGHT) / 2);
+	const first = nodePoint(chapter.first).y;
+	const centred = (first + nodePoint(chapter.last).y - DESIGN_HEIGHT) / 2;
+	return clampOffset(Math.max(centred, first - (DESIGN_HEIGHT - STEP / 2)));
 }
 
 /** The world rows of chapter `index`'s region: from halfway below its first level to halfway above its boss. */
