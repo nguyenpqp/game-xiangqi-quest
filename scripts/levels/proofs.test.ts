@@ -76,3 +76,36 @@ describe('the Horse row where a Chariot clears the leg', () => {
 		expect(unblock?.(level)).toBe(false);
 	});
 });
+
+/** A captureAll puzzle at `id` from a FEN and a line. */
+const captureAll = (id: number, fen: string, solution: string[]): Level => ({
+	...capture(id, fen, 0, solution),
+	goal: { type: 'captureAll' },
+});
+
+// L34 teaches the Cannon's fork: a first move that wins as fast without it skips the lesson.
+describe('the Cannon fork row', () => {
+	const fork = PROOFS['cannon.fork'];
+
+	it('passes a level whose one fastest first move is the fork', () => {
+		const level = captureAll(34, '3k5/4P4/9/2p1P1P1p/9/5C2R/9/5K3/9/9', [
+			'f4f6',
+			'c6c5',
+			'f6i6',
+			'c5c4',
+			'i4c4',
+		]);
+		expect(fork?.(level)).toBe(true);
+	});
+
+	it('refuses a fork when the Chariot alone also wins in 3, by c4c5', () => {
+		const level = captureAll(34, '5k3/3CP4/9/p1P2P2p/9/2R6/9/9/3K5/9', [
+			'd8d6',
+			'a6a5',
+			'd6i6',
+			'a5a4',
+			'c4a4',
+		]);
+		expect(fork?.(level)).toBe(false);
+	});
+});

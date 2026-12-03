@@ -1,7 +1,15 @@
 import type { Level } from '../../src/game/config/index.ts';
 import { repliesAt } from '../../src/game/logic/bot/index.ts';
-import { type Kind, parseFen, type Square } from '../../src/game/logic/xiangqi/index.ts';
-import { redKinds, redPlies } from './geometry.ts';
+import {
+	applyMove,
+	type Kind,
+	type Move,
+	type Position,
+	parseFen,
+	parseMoveKey,
+	type Square,
+} from '../../src/game/logic/xiangqi/index.ts';
+import { attacksOf, redKinds, redPlies } from './geometry.ts';
 import { BudgetExceeded, Solver } from './solver.ts';
 
 /** True when the stored level shows its theme: the position holds the motif and the solution uses it. */
@@ -53,6 +61,47 @@ export const needs =
 		);
 		try {
 			return !without.wins(startOf(level), level.moveLimit);
+		} catch (err) {
+			if (err instanceof BudgetExceeded) return false;
+			throw err;
+		}
+	};
+
+/**
+ * Red's `move` of a `kind` piece captures nothing, and the piece then attacks two black pieces it did not attack
+ * before.
+ */
+const forkMove = (kind: Kind, before: Position, move: Move): boolean => {
+	if (before.board[move.from]?.kind !== kind || before.board[move.to]) return false;
+	const after = applyMove(before, move).position.board;
+	const was = new Set(attacksOf(before.board, move.from));
+	const hit = attacksOf(after, move.to).filter((sq) => {
+		const p = after[sq];
+		return p?.side === 'black' && p.kind !== 'general' && !was.has(sq);
+	});
+	return hit.length >= 2;
+};
+
+/** A `captureAll` level whose solution forks with a `kind` piece. */
+export const forks =
+	(kind: Kind): Proof =>
+	(level) =>
+		level.goal.type === 'captureAll' &&
+		redPlies(level).some((ply) => forkMove(kind, ply.before, ply.move));
+
+/**
+ * Every red first move that wins in `minMoves` against the level's bot is a fork by `kind`. Past the solver budget it
+ * is not.
+ */
+export const forksFirst =
+	(kind: Kind): Proof =>
+	(level) => {
+		const start = startOf(level);
+		const solver = new Solver(level.goal, repliesAt(level.id), 200_000);
+		try {
+			return solver
+				.winningMoves(start, level.minMoves)
+				.every((key) => forkMove(kind, start, parseMoveKey(key)));
 		} catch (err) {
 			if (err instanceof BudgetExceeded) return false;
 			throw err;

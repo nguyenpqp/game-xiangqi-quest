@@ -3,7 +3,6 @@ import {
 	applyMove,
 	attackedBy,
 	fileOf,
-	type Kind,
 	legalMoves,
 	type Move,
 	moveKey,
@@ -13,9 +12,11 @@ import {
 	type Square,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { scanRule, undoRule } from './booster.ts';
-import { attacksOf, between, legOf, piecesBetween, redPlies, squaresOf } from './geometry.ts';
+import { between, legOf, piecesBetween, redPlies, squaresOf } from './geometry.ts';
 import {
 	capturesWith,
+	forks,
+	forksFirst,
 	lastPly,
 	needs,
 	only,
@@ -24,21 +25,6 @@ import {
 	targetOf,
 	uses,
 } from './proof-kit.ts';
-
-/** A red move of `kind` captures nothing, and the piece then attacks two black pieces it did not attack before. */
-const forks =
-	(kind: Kind): Proof =>
-	(level) =>
-		level.goal.type === 'captureAll' &&
-		redPlies(level).some((ply) => {
-			if (ply.captured || ply.piece.kind !== kind) return false;
-			const before = new Set(attacksOf(ply.before.board, ply.move.from));
-			const hit = attacksOf(ply.after.board, ply.move.to).filter((sq) => {
-				const p = ply.after.board[sq];
-				return p?.side === 'black' && p.kind !== 'general' && !before.has(sq);
-			});
-			return hit.length >= 2;
-		});
 
 /** The last red move: a capture by a Cannon, with its one screen of `side`. */
 const screenSide = (level: Level): 'red' | 'black' | null => {
@@ -147,7 +133,8 @@ export const EARLY_PROOFS: Partial<Record<Theme, Proof>> = {
 		return blocks && needs('cannon')(l);
 	},
 	'cannon.withChariot': uses('cannon', 'chariot'),
-	'cannon.fork': forks('cannon'),
+	// A first move that wins as fast without the fork skips the lesson.
+	'cannon.fork': (l) => forks('cannon')(l) && forksFirst('cannon')(l),
 	// The capture's leg is free while another jump of the same Horse is blocked.
 	'horse.legFree': (l) => {
 		const last = lastPly(l);
