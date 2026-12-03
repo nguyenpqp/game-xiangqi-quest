@@ -196,8 +196,13 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 - D28 A level's stored line shows no rule before its learn row. `rowProblems` refuses it (`it shows <rule> before it is taught`). L25 and L26 so win by quiet Cannon moves; the first Cannon capture is L27. `general.face` is the exception (D8).
 - Row 30 `cannon.makeScreen`: the screen is a second red Cannon, 2 moves, one key move.
 - Row 33 `cannon.moveScreen`: two black Soldiers on red's back rank (`backRankPair`).
+- Row 34 `cannon.fork`: every red first move that wins in the fewest moves is the Cannon's fork.
 - Row 35 `cannon.twoScreens`: several key moves.
 - Row 44 `horse.avoidHobble`: 2 moves, the v2 drill.
+- Row 46 `horse.unblock`: black Soldiers on a0 and c0, a red Chariot on b1, a red Horse on b3, mirrored. The
+  Horse's capture crosses the point the Chariot left. Several key moves, as a team theme.
+- Row 50, the Horse boss: the prey are two black Soldiers.
+- Row 58 `elephant.river` familiar: black can take nothing at the start or after red's first move.
 - Row 80 `general.combine`: several key moves, as a team theme.
 - Row 90 `check.safe`: no `check.pin`. L85, L86 and the review L91 teach and review it.
 - Row 110 `mate.trough` at 3 moves stays, a slow row: about 70 s of a full run.
