@@ -80,7 +80,8 @@ export function acrossRiver(rng: Rng, cast: Cast, n: number): Motif | null {
 	const e = rng.pick(BANK);
 	const t = square(fileOf(e) + rng.pick([-2, 2]), 3);
 	const kind = n === 1 ? kindOn(rng, cast, 'black', INVADERS, t) : 'soldier';
-	const front = n === 1 ? null : kindOn(rng, cast, 'black', ['horse', 'cannon', 'chariot'], t + 9);
+	// No Horse in front: from there it takes an Elephant on the bank.
+	const front = n === 1 ? null : kindOn(rng, cast, 'black', ['cannon', 'chariot'], t + 9);
 	if (!kind || (n > 1 && !front)) return null;
 	const lines = lineThrough(t);
 	const chariot = n === 1 ? lines : ALL.filter((sq) => !lines.includes(sq));
