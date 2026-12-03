@@ -12,6 +12,13 @@ describe('the rule registry behind the Rulebook', () => {
 		const empty = CHAPTERS.filter((c) => !RULES.some((r) => r.topic === c.topic));
 		expect(empty.map((c) => c.topic)).toEqual([]);
 	});
+
+	// The Rulebook pages follow the map: a player meets each rule on the page after the ones already learned.
+	test('lists the rules in the order the saga teaches them, the Soldier second', () => {
+		const levels = RULES.map((r) => learnLevelOf(r.id));
+		expect(levels).toEqual([...levels].sort((a, b) => a - b));
+		expect(CHAPTERS.map((c) => c.topic).slice(0, 3)).toEqual(['chariot', 'soldier', 'cannon']);
+	});
 });
 
 describe('a rule is learned by clearing the level that teaches it', () => {

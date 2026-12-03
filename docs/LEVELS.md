@@ -22,16 +22,27 @@ curriculum live in [SPEC.md](SPEC.md) §3 and §4. All commands run from the rep
 `build.ts` (`attempt`) makes one candidate from a recipe and a seed. A candidate is kept only when it passes
 the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole bank before a write.
 
-- The solver proves the fewest moves. The move limit is the fewest moves plus the spare moves of the role.
-- Combine and review rows have one key move, except the `MANY_KEYS` themes.
+- The solver proves the fewest moves against black's replies at the level (`repliesAt` in `logic/bot`), the
+  replies the game's bot can play. The move limit is the fewest moves plus the spare moves of the role.
+- Combine and review rows have one key move, except the `MANY_KEYS` themes. Before the Check chapter, a first
+  move that gives check is a key only when it wins in the fewest moves (`keyMoves` in `early.ts`).
 - `row-checks.ts` (`rowProblems`), cheapest first:
+  - The start board holds only the kinds the level allows (`boardProblems` in `board-checks.ts`): red's
+    `redKindsAt`, black's `blackKindsAt`, the meet row's kind, and the row's bot.
   - Red moves only piece kinds already taught, and meets a check or mate goal only after its rule.
-  - The bot gives red no check before `check.escape` (L75).
+  - The bot gives red no check before `check.escape` (L87).
+  - A kind captures only from its capture row on. Its move row has a quiet move by it and no capture; its
+    capture row (`shows: 'capture'`) has a capture by it (`captureRowProblems` in `line-checks.ts`).
+  - Black shows no rule early (`blackLineProblems`, `blackWalkProblems`): only the General and the kinds of
+    `blackMovesAt` move, and below the Check chapter black captures nothing on the line. SPEC §4.3 has the
+    exact rules.
   - The theme's proof holds.
   - Below the boss, no red piece of the stored line goes back to a square it left (`returnOf`).
   - Each rule of the row is shown: `rules-shown.ts` has one predicate per rule (`SHOWN`).
   - Taught before met: on red's fastest play and every bot reply, no move is refused by a rule that is not
     taught yet (`earlyRules`, `REFUSAL_RULE` in `hidden-rules.ts`).
+- Over the whole bank, `rules-audit.ts` runs `ledgerProblems` (at most one new thing per level) and
+  `chapterMoveProblems` (each boss in its move range, no row below it longer).
 - Seeds are `saga-<id>-<i>`, tried in order. The same table and recipes give the same bank on every run.
 
 ## Commands
@@ -39,11 +50,11 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
 | Task | Command | Time on this PC |
 |---|---|---|
 | Typecheck and test the scripts | `pnpm exec tsc -p scripts/levels`, then `pnpm exec vitest run --config scripts/levels/vitest.config.ts` | |
-| Regenerate all saga and endless levels | `pnpm levels` | 949 s on 1 thread (`main.ts 1`) |
+| Regenerate all saga and endless levels | `pnpm levels` | 949 s on 1 thread (`main.ts 1`) for the 100-row bank; 112 rows not measured |
 | Regenerate the endgame bank only | `pnpm endgames [threads]` | not measured |
 | Try rows before a full run | `node --import ./scripts/levels/hooks.ts scripts/levels/probe.ts [seconds] [id ...]` | up to `seconds` a row (default 60) |
 | Redo some saga levels | `node --import ./scripts/levels/hooks.ts scripts/levels/redo.ts 7 8 21`, then `pnpm exec biome format --write src/game/config/levels` | |
-| List rules met before their learn level | `node --import ./scripts/levels/hooks.ts scripts/levels/rules-audit.ts` | |
+| List rules met before their learn level, and levels with two new things | `node --import ./scripts/levels/hooks.ts scripts/levels/rules-audit.ts` | |
 | Tune the "Play the bot" levels | `node --import ./scripts/levels/hooks.ts scripts/levels/match-ladder.ts [games per pair]` | |
 
 - `pnpm levels` runs the scripts' typecheck and tests first, then `main.ts`, then `biome format`. It uses half the

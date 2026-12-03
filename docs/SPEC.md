@@ -37,47 +37,72 @@ commit. What is built, in progress or open lives in [STATUS.md](STATUS.md).
   2. Recipes and proofs in `scripts/levels/` (`course/<topic>.ts`, `motifs*.ts`, `proofs*.ts`). Each row has
      a recipe. `verify.ts` proves that the level shows the row's rules in the row's move range.
   3. Generated data: `pnpm levels` writes `src/game/config/levels/saga.ts` and `endless.ts`. Never edit these.
-- `verify.ts` (`problemsOf`) rejects any level that breaks a rule below. A full run takes about 16 min on one
-  worker. `pnpm check` lints `scripts/` but does not typecheck or test it: run `tsc -p scripts/levels` and the
+- `verify.ts` (`problemsOf`) rejects any level that breaks a rule below. A full run of the 100-row bank took about 16 min on
+  one worker. `pnpm check` lints `scripts/` but does not typecheck or test it: run `tsc -p scripts/levels` and the
   scripts vitest config. [LEVELS.md](LEVELS.md) describes the pipeline and its commands.
 
 ## 4. Curriculum
 
-### 4.1 Curriculum v2 (replaced by v3)
+### 4.1 Earlier curricula (replaced)
 
 - v2 had 100 saga levels in 10 chapters: Chariot 1–10, Cannon 11–22, Horse 23–34, Soldier 35–42, Elephant
   43–50, Advisor 51–58, General 59–66, Check 67–76, Mate in 1 77–88, Mate in 2–3 89–100.
-- Each level named one lesson on the goal card, and the shortest win grew inside a chapter.
-- Curriculum v3 (§4.2) replaced it. The v3 bank was generated on `feat/curriculum-v3`.
+- v3 kept 100 levels and the v2 anchors. The user: "người học được 1 luật mới sẽ chơi được 1 đến 2 màn làm quen,
+  rồi kết hợp các luật cũ, số lượng kết hợp tăng dần". Its bounds: Chariot 1–10, Cannon 11–22, Horse 23–34,
+  Soldier 35–44, Elephant 45–54, Advisor 55–62, General 63–70, Check 71–80, Mate in 1 81–88, Mate in 2–3 89–100.
+- Fable's review of v3 (`.nstack/notes/level-review.md`) found levels that taught two or three things at once.
+  The level pattern (§4.2) replaced v3. The plan is `.nstack/plans/level-pattern.md`.
 
-### 4.2 Curriculum v3 (current levels)
+### 4.2 The level pattern (current levels)
 
-The user: "người học được 1 luật mới sẽ chơi được 1 đến 2 màn làm quen, rồi kết hợp các luật cũ, số lượng kết
-hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bosses stay).
+The user: "mỗi màn chỉ tập trung 1 thứ duy nhất: 1 quân mới, 1 luật mới", and "màn 1 giới thiệu cách di chuyển
+quân mới học, màn 2 mục tiêu di chuyển mất 2 bước, màn 3 chỉ cách ăn quân, màn 4 kết hợp, màn tiếp kết hợp nhiều
+thứ hơn. nếu quân mới có nhiều rule thì trải đều ra thêm màn chơi, mỗi rule mới có 1 màn riêng, màn kế thì kết
+hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 levels, not 100.
 
 - `src/game/config/curriculum.ts` holds one row per level. `chapters.ts` derives the chapter bounds from it:
-  Chariot 1–10, Cannon 11–22, Horse 23–34, Soldier 35–44, Elephant 45–54, Advisor 55–62, General 63–70,
-  Check 71–80, Mate in 1 81–88, Mate in 2–3 89–100. Endless starts at 101.
-- Chapter template:
-  1. For each new rule: a **learn** level (1 move, only that rule, few pieces), then a **familiar** level
-     (1–2 moves, same rule, one distractor).
-  2. **Combine** levels: the new rules mixed with older ones. The number of rules combined (2, 3, 4) and the
-     move count grow.
-  3. A **review** level before the boss, mixing the chapter's rules.
-  4. The **boss**: every rule learned so far, the hardest level of the chapter.
-- One rule per learn level. A level that introduces a rule is easy. The user: "luật mới thì màn chơi phải dễ,
-  tránh tình trạng khó cả 2".
+  Chariot 1–12, Soldier 13–24, Cannon 25–36, Horse 37–50, Elephant 51–62, Advisor 63–72, General 73–82,
+  Check 83–92, Mate in 1 93–100, Mate in 2–3 101–112. Endless starts at 113.
+- Bosses: 12, 24, 36, 50, 62, 72, 82, 92, 100, 112. The Soldier chapter is second ("Soldier chapter second").
+- Each level brings at most one new thing: a piece with its move, a rule, a goal type, a bot style, a booster,
+  the Pictures card, the step to character only, or a meet card. An Intro card tells only the thing its level
+  teaches.
+- Chapter pattern for a piece:
+  1. **learn** the move: 1 move to a marked point (`reach`).
+  2. **familiar**: reach in 2 moves.
+  3. The capture: a 1-move capture row (`shows: 'capture'`). The Chariot and the Cannon have a capture rule of
+     their own, so their capture row is the rule's learn row.
+  4. **familiar**: move, then capture, in 2 moves.
+  5. One **learn** level per further rule, each followed by a **familiar** level that combines 2 things or needs
+     2 moves.
+  6. **Combine** levels, then a **review** level, then the **boss**.
+- A learn level of a "cannot" rule is 1 move. The refused move aims at the goal: two pieces seem to reach the
+  target, and the rule refuses one.
+- The goal types `reach`, `capture`, `check` and `mate` come with the rule that needs them (L1, L3, L83, L93).
+  `captureAll` has its own row (L9). The bot style `flee` first plays on L22, where a black Soldier across the
+  river runs along its rank. `fight` first plays on L95. Chapter 1 has no fleeing piece: its boss L12 hunts
+  Soldiers that stand still. The L24 boss is the first boss whose prey runs.
+- Meet cards: one, the Soldier on L2. Every other kind is first seen on the first level of its own chapter,
+  with its full Intro card. Level 0 meets only the Generals and the Chariot.
+- The Pictures card falls on L4. The step to character only lands on the next row of its chapter that brings
+  nothing else new (L10, L23, L34, L46, L60, L69, L79, L89, L99, L110).
+- Anchors: Hint L7, Undo L8, Scan L45 (`horse.hidden`). Free danger marks end at L44 (`DANGER_UNTIL`, derived
+  from Scan). The idle hint ends at L50, the Horse boss (`IDLE_HINT_UNTIL`, derived from the Horse chapter).
+  "Play the bot" opens after the Mate-in-1 boss, L100.
+- Boss moves: 4 to 5 in chapters 1 to 8, mate in 2 on L100, mate in 3 on L112. No row below a boss needs more
+  moves than the boss's fewest.
 - The goal card's lesson line follows the role: learn "New rule", familiar "Practice", combine the theme's
   lesson text, review "Review: " and the Rulebook names of the row's first two rules, boss "Boss: use all you
   learned". A chapter's place name does not tell a beginner what to use.
-- Rule table. The 24 rules are the Rulebook's (`src/game/config/rules.ts`):
+- Rule table. The 24 rules are the Rulebook's (`src/game/config/rules.ts`). The Rulebook lists them by chapter,
+  in map order:
 
 | Chapter | Rules |
 |---|---|
 | 1 Chariot | moves straight · captures · blocked by pieces |
-| 2 Cannon | moves like a Chariot (never jumps to an empty square) · captures by jumping exactly one screen |
-| 3 Horse | moves in an L · leg blocked |
-| 4 Soldier | forward · sideways after the river · never back |
+| 2 Soldier | forward · sideways after the river · never back |
+| 3 Cannon | moves like a Chariot (never jumps to an empty square) · captures by jumping exactly one screen |
+| 4 Horse | moves in an L · leg blocked |
 | 5 Elephant | two diagonal steps · eye blocked · cannot cross the river |
 | 6 Advisor | one diagonal step in the palace |
 | 7 General | one step in the palace · facing Generals |
@@ -90,8 +115,8 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
 - No level may need a rule before the level that teaches it. "Need" means: along the stored line or any
   defence the bot can play, a red move that would be legal without the rule is refused by it.
 - This generalises the earlier rules: no red check before the Check chapter (`TAUGHT_AT`), and no
-  facing-Generals pin before the General chapter. Cause found on L17: the red Cannon was pinned by the
-  facing Generals at L17, 40 levels before that rule is taught.
+  facing-Generals pin before the General chapter. Cause found on v2's L17: the red Cannon was pinned by the
+  facing Generals, 40 levels before that rule is taught.
 - A refused step of the red General itself gets the in-game tip only. The generator does not block it.
   Exception: before `general.face`'s learn row, the generator refuses a red General capture that the facing
   rule refuses, and a black piece pinned by facing while it attacks a red piece, on the line or on red's
@@ -105,6 +130,11 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   (`logic/bot`), and its General captures nothing before the level that teaches the General's capture, unless it
   has no other legal move. Endgames and full games move every kind. The level solver, the Hint and the
   off-track check prove a saga win against these bot replies only (`repliesAt`), not every legal move.
+- The black kinds that move, by level (`blackMovesAt`): each kind from the first combine row of its chapter,
+  after every rule of that kind is taught. Chariot L7, Soldier L21, Cannon L29, Horse L43, Elephant L59,
+  Advisor L67. The black General's quiet step is the neutral reply; it captures nothing before L75, the
+  General's capture row. A kind held early through a meet card (the Soldier, L2 to L20) stands on black's
+  half and does not move.
 - On a learn or familiar row of a refusal rule, the refused move aims at the goal square or the marked
   piece. That piece rule counts even when the line never moves the refused piece. A review's line shows at
   least 2 of its row's rules, each refusal rule in that goal form.
@@ -114,57 +144,63 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   of a kind in `redKindsAt`. A black piece is of a kind in `blackKindsAt`. A meet row holds its kind, and a
   level's bot is its row's.
 - Over a bank, a level brings at most one new thing (`ledger`): a learn rule, a kind first seen, a booster
-  lesson, the Pictures card, a goal type or a bot style used first. A goal type that comes with its rule is
+  lesson, the Pictures card, the step to character only, a goal type or a bot style used first. A goal type that comes with its rule is
   one thing with it. No review or boss row uses a goal type or bot style first. A chapter's boss stays in
   its move range, and no row below it needs more than the chapter's cap (`chapterMoveProblems`).
 - The rule is wired: `scripts/levels/row-checks.ts` runs it (`REFUSAL_RULE`, `earlyRules`) in the generator
-  and in `verify.ts`. Every level of the v3 bank passes it. The cancelled 15-level partial regeneration is
-  not needed.
+  and in `verify.ts`. `scripts/levels/rules-audit.ts` runs the bank checks (`ledgerProblems`,
+  `chapterMoveProblems`).
 
-### 4.4 Curriculum v3 decisions (decided with Fable)
+### 4.4 Curriculum decisions (decided with Fable)
 
-The plan's design owner, Fable, decided these. The user approved the table ("ok", §3).
+The plan's design owner, Fable, decided these for v3. The user approved the table ("ok", §3). The level
+pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the level numbers below to the 112-level table.
 
-- D1 Chapter lengths 10, 12, 12, 10, 10, 8, 8, 10, 8, 12.
+- D1 Chapter lengths 12, 12, 12, 14, 12, 10, 10, 10, 8, 12.
 - D2 No chapter has fewer than 8 levels, so map bands do not overlap more than in v2.
-- D3 Chapters 1–3 keep their v2 bounds: bosses 10, 22, 34, Undo L8, Scan L31 and `DANGER_UNTIL = 30` stay.
+- D3 Hint L7 and Undo L8 stay. The bosses move to 12, 24, 36, 50, 62, 72, 82, 92, 100, 112. Scan moves to L45 and
+  `DANGER_UNTIL` to 44, both derived from the `horse.hidden` row.
 - D4 The rule ids are the Rulebook's 24. No rule is added.
-- D5 Hint unlocks at L7, the first combine row. L5 is the learn row of `chariot.block`.
-- D6 A booster lesson sits on a combine row with few rules (L7, L8, L31): a new booster and a hard level never
+- D5 Hint unlocks at L7, the first combine row, and L7 brings the Hint only: a black Chariot guards one of two
+  Soldiers. L5 is the learn row of `chariot.block`.
+- D6 A booster lesson sits on a combine row with few rules (L7, L8, L45): a new booster and a hard level never
   come together.
-- D7 `check.pin` is taught in the Check chapter (L73).
-- D8 The General's own refused step onto an attacked point is not gated. `general.face` is one rule, taught at L65.
+- D7 `check.pin` is taught in the Check chapter (L85).
+- D8 The General's own refused step onto an attacked point is not gated. `general.face` is one rule, taught at L77.
+  Before L77, a red General capture that the facing rule refuses is gated (§4.3).
 - D9 Spare moves by role: learn 2, familiar 2, combine 1, review 1, boss 2, endless 1 (§5).
 - D10 Combine and review rows have one key move. Fork themes, team themes, and themes where the target cannot
   run on 3 moves or more (`cannon.twoScreens`) keep several (`MANY_KEYS` in `scripts/levels/roles.ts`). Before the
   Check chapter, a first move that gives check counts as a key only when it wins in the fewest moves (`keyMoves`).
 - D11 A learn row for a "cannot" rule is 1 move: two pieces seem to reach the target, and the rule refuses one.
-- D12 A familiar row is one level of 1–2 moves.
+- D12 A familiar row is one level of 2 moves: it combines 2 things or needs 2 moves.
 - D13 `soldier.sideways` and `soldier.noBack` gate on `soldier.forward`.
 - D14 `chariot.block` is gated only when the blocked square holds a capture or the goal.
 - D15 Red moves only piece kinds already taught.
-- D16 The Check boss (L80) is `captureAll`: a mate goal before `mate.one` (L81) breaks taught before met.
-- D17 The bot gives red no check before `check.escape` (L75).
-- D18 `check.escape` is one rule: learn by a capture of the checker (L75), familiar by a block or a step (L76),
-  then L77 and the review L79.
-- D19 `mate.noMoves` (L83) uses the `mate` goal with a stalemate end and its own goal text.
+- D16 The Check boss (L92) is `captureAll`: a mate goal before `mate.one` (L93) breaks taught before met.
+- D17 The bot gives red no check before `check.escape` (L87).
+- D18 `check.escape` is one rule: learn by a capture of the checker (L87), familiar by a block or a step (L88),
+  then L89 and the review L91.
+- D19 `mate.noMoves` (L96) uses the `mate` goal with a stalemate end and its own goal text.
 - D20 `Level.lesson` is gone. The level id finds the row, so the table is the one source.
 - D21 `theme` stays on combine and review rows. It names the recipe and reuses 31 translated v2 lesson lines.
 - D22 The Horse and Cannon mate comes after the Double Chariot mate.
-- D23 The mate reviews do not hold every chapter rule. L87 is a mate in 2, L99 the Horse and Cannon mate in 3.
+- D23 The mate reviews do not hold every chapter rule. L99 is a mate in 2, L111 the Horse and Cannon mate in 3.
 - D24 The v2 mate shapes with no rule (iron bolt, trough, soldier, bottom Chariot, face General) stay as combine
   themes. Smothered, fishing and corner Horse mates leave the saga.
 - D25 Advisor combine rows are teams with older pieces. The Advisor alone holds at 2 moves.
-- D26 `IDLE_HINT_UNTIL = 40` does not change.
+- D26 `IDLE_HINT_UNTIL` is the Horse chapter's last level (L50).
 - D27 `chariot.move` is shown by any Chariot move, a capture too. `cannon.move` needs a move that does not capture.
-- D28 A level's stored line shows no rule before its learn row. `rowProblems` refuses it (`it shows <rule> before it is taught`). L12 so wins by quiet Cannon moves; the first Cannon capture is L13. `general.face` is the exception (D8).
-- Row 16 `cannon.makeScreen`: the screen is a second red Cannon, 2 moves, one key move.
-- Row 18 `cannon.moveScreen`: two black Soldiers on red's back rank (`backRankPair`).
-- Row 21 `cannon.twoScreens`: several key moves.
-- Row 28 `horse.avoidHobble`: 2 moves, the v2 drill.
-- Row 68 `general.combine`: several key moves, as a team theme.
-- Row 78 `check.safe`: no `check.pin`. L73, L74 and the review L79 teach and review it.
-- Row 98 `mate.trough` at 3 moves stays, a slow row: about 70 s of a full run.
+  For a kind with no capture rule of its own, the move row has a quiet move by the kind and no capture by it,
+  and its capture row (`shows: 'capture'`) has a capture by it (`captureRowProblems`).
+- D28 A level's stored line shows no rule before its learn row. `rowProblems` refuses it (`it shows <rule> before it is taught`). L25 and L26 so win by quiet Cannon moves; the first Cannon capture is L27. `general.face` is the exception (D8).
+- Row 30 `cannon.makeScreen`: the screen is a second red Cannon, 2 moves, one key move.
+- Row 33 `cannon.moveScreen`: two black Soldiers on red's back rank (`backRankPair`).
+- Row 35 `cannon.twoScreens`: several key moves.
+- Row 44 `horse.avoidHobble`: 2 moves, the v2 drill.
+- Row 80 `general.combine`: several key moves, as a team theme.
+- Row 90 `check.safe`: no `check.pin`. L85, L86 and the review L91 teach and review it.
+- Row 110 `mate.trough` at 3 moves stays, a slow row: about 70 s of a full run.
 
 ## 5. Board and round
 
@@ -187,7 +223,7 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
   own General in check, Horse leg, Elephant eye, Elephant river, palace, Soldier sideways or back, Cannon
   screen, own piece. The tip appears on the tap, not when the position appears. A warning before the tap
   (a mark on a pinned piece) is an open option; the chat advised waiting until the user plays.
-- Free danger squares L1–30. Idle hint up to L40 (`IDLE_HINT_UNTIL`). After 2 fails the first move is shown;
+- Free danger squares L1–44, up to the Scan lesson. Idle hint up to L50, the Horse boss (`IDLE_HINT_UNTIL`). After 2 fails the first move is shown;
   after 3 the game guides each move.
 - Pieces: a disc with an illustration and a Hán character, red pieces with red art. One look per level by
   levels since the latest teach level: 70/30, 50/50, 30/70, then character only. Endless is character only.
@@ -209,7 +245,9 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
   nhảy luôn"). A replayed level 0 goes back to the map.
 - No level dims the board around a lit area ("bỏ hẳn khung sáng luôn").
 - Piece intros: every piece kind gets a card the first time it appears on any board. Two kinds of card: name
-  only (e.g. "傌 / 馬 = Mã") when the piece only appears, a full guide in its own chapter.
+  only (e.g. "傌 / 馬 = Mã") when the piece only appears, a full guide in its own chapter. The full guide tells the
+  piece's move only. A rule it leaves out has its own learn row, and that row's goal card names it: the
+  Soldier's sideways step L17, the Cannon's screen L27, the Elephant's river L57.
 - Opening scene: remove the grey circle at the Generals' clash and make it more impressive.
 - The opening scene always plays to its end; no tap skips it ("màn 0 không cho skip ở lần đầu tiên", then "tắt luôn
   không cho skip").
@@ -218,10 +256,10 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
 
 - Hint (arrow to the right move), Undo (one move back, no move cost), Scan (pieces under attack and checking).
 - Unlocks with a forced lesson and one free trial use: Hint L7, Undo L8 (a bait capture loses the Chariot),
-  Scan L31 (a hidden Horse or Cannon attack). A locked booster is not drawn. No booster row on L1–3.
+  Scan L45 (a hidden Horse or Cannon attack). A locked booster is not drawn. No booster row on L1–3.
 - Each booster shows its name and has an info view.
 
-## 8. Endless (L101+)
+## 8. Endless (L113+)
 
 - A pregenerated, verified bank shipped in the build.
 - Background: a random chapter scene per level, never the same as the level before; stable for a given level.
@@ -234,7 +272,7 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
   was rejected: rounds too long for a casual portal, and few players reach it.
 - "Play the bot" details, decided with Fable (the user gave these decisions to Fable; the plan is
   `.nstack/plans/play-the-bot.md`):
-  - Gate: the button shows once the boss of the `mate1` chapter is cleared (L88 in v2), keyed on the chapter,
+  - Gate: the button shows once the boss of the `mate1` chapter is cleared (L100), keyed on the chapter,
     not a level number (`MATCH_OPENS_AFTER`). This replaces "open from L100": check, mate and "no legal move
     loses" are all taught by then. Before the gate the button is not drawn. It sits under Settings and pulses
     until the first tap.
@@ -273,7 +311,9 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
 - After Next on a replayed older level, the map opens on the level about to start.
 - A Rulebook ("Sổ tay luật") button. It lists every rule learned with a mini
   diagram and one line; locked rules show their chapter; a tap replays the rule's learn level. The rule
-  registry lives in `src/game/config/rules.ts`; v3 fills each rule's learn level.
+  registry lives in `src/game/config/rules.ts`; the curriculum fills each rule's learn level. The Rulebook lists
+  the chapters in map order, so the Soldier's rules come second.
+- The map has 112 level nodes, then the Endless node. Its 10 regions follow the chapter order of §4.2.
 
 ## 10. Effects, scenes and sound
 

@@ -121,7 +121,7 @@ describe('pieceStage', () => {
 	});
 
 	it('ends the saga and the endless tail on the character alone', () => {
-		expect([100, 101, 500].map(shareOf)).toEqual([0, 0, 0]);
+		expect([112, 113, 500].map(shareOf)).toEqual([0, 0, 0]);
 	});
 });
 

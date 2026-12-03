@@ -42,6 +42,7 @@ describe('which levels get which free assist', () => {
 		expect(showsDanger(level(scanAt - 1))).toBe(true);
 		expect(showsDanger(level(scanAt))).toBe(false);
 		expect(hasIdleHint(level(5))).toBe(true);
+		expect(hasIdleHint(level(50))).toBe(true);
 		expect(hasIdleHint(level(learnLevelOf('elephant.move')))).toBe(false);
 	});
 
@@ -127,8 +128,8 @@ describe('the booster row', () => {
 
 // The free danger marks hand over to the Scan booster: they stop on the level before Scan's lesson.
 describe('danger marks end where Scan starts', () => {
-	it('shows them on level 30 and not on 31, the Scan lesson', () => {
-		expect(showsDanger(level(30))).toBe(true);
-		expect(showsDanger(level(31))).toBe(false);
+	it('shows them on level 44 and not on 45, the Scan lesson', () => {
+		expect(showsDanger(level(44))).toBe(true);
+		expect(showsDanger(level(45))).toBe(false);
 	});
 });

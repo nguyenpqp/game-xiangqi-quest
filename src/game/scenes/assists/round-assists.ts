@@ -81,7 +81,7 @@ export class RoundRecord {
 export const roundRecord = (ctx: AssistContext, level: Level): RoundRecord | null =>
 	matchStrength(level) ? null : new RoundRecord(ctx, level);
 
-/** The idle hint of levels 1–40; null on later levels. */
+/** The idle hint of the early levels; null on later levels. */
 export function armIdleHint(
 	round: BoardRound,
 	level: Level,

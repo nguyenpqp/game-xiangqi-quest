@@ -3,7 +3,7 @@ import { cutsceneSeenId, markerNode, openingFocus, planJourney, WELCOME_SEEN } f
 import { ENDLESS_NODE, WELCOME_NODE } from './map-layout';
 
 const none = () => false;
-const seen10 = (id: string) => id === cutsceneSeenId(10);
+const seen12 = (id: string) => id === cutsceneSeenId(12);
 
 it('walks only when a level opened since the map last showed, never on the first showing', () => {
 	expect(planJourney(null, 5, none).walkFrom).toBeNull();
@@ -13,26 +13,26 @@ it('walks only when a level opened since the map last showed, never on the first
 	expect(planJourney(5, 8, none).walkFrom).toBe(7);
 });
 
-it('walks onto the Endless node once level 100 is cleared, and no further along the endless tail', () => {
-	expect(planJourney(100, ENDLESS_NODE, none).walkFrom).toBe(100);
+it('walks onto the Endless node once level 112 is cleared, and no further along the endless tail', () => {
+	expect(planJourney(112, ENDLESS_NODE, none).walkFrom).toBe(112);
 	expect(planJourney(ENDLESS_NODE, ENDLESS_NODE + 1, none).walkFrom).toBeNull();
 });
 
 it('plays the boss scene once per boss, only while that boss is the level just cleared', () => {
-	expect(planJourney(10, 11, none).cutscene).toBe(10);
+	expect(planJourney(12, 13, none).cutscene).toBe(12);
 	// A fresh session still owes the scene the player has not seen.
-	expect(planJourney(null, 11, none).cutscene).toBe(10);
-	expect(planJourney(10, 11, seen10).cutscene).toBeNull();
+	expect(planJourney(null, 13, none).cutscene).toBe(12);
+	expect(planJourney(12, 13, seen12).cutscene).toBeNull();
 	// Past the level after the boss, the next piece is no news any more.
+	expect(planJourney(13, 14, none).cutscene).toBeNull();
 	expect(planJourney(11, 12, none).cutscene).toBeNull();
-	expect(planJourney(9, 10, none).cutscene).toBeNull();
-	// A new player has cleared nothing, though 0 is a multiple of 10.
+	// A new player has cleared nothing, though 0 is a multiple of 12.
 	expect(planJourney(null, 1, none).cutscene).toBeNull();
-	// Bosses close chapters of 8 to 12 levels, not every tenth level.
-	expect(planJourney(22, 23, none).cutscene).toBe(22);
-	expect(planJourney(20, 21, none).cutscene).toBeNull();
-	// After level 100 the endless tail teaches nothing new.
-	expect(planJourney(100, ENDLESS_NODE, none).cutscene).toBeNull();
+	// Bosses close chapters of 8 to 14 levels, not every twelfth level.
+	expect(planJourney(50, 51, none).cutscene).toBe(50);
+	expect(planJourney(48, 49, none).cutscene).toBeNull();
+	// After level 112 the endless tail teaches nothing new.
+	expect(planJourney(112, ENDLESS_NODE, none).cutscene).toBeNull();
 });
 
 it('starts a new player on the welcome node, and leaves it once the welcome or any level is cleared', () => {
