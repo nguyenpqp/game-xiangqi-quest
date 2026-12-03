@@ -25,6 +25,7 @@ const MANY_KEYS: ReadonlySet<Theme> = new Set<Theme>([
 	'chariot.review',
 	'cannon.fork',
 	'horse.fork',
+	'horse.unblock',
 	'cannon.withChariot',
 	'cannon.overWall',
 	'cannon.moveScreen',

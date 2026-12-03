@@ -174,15 +174,13 @@ export const EARLY_PROOFS: Partial<Record<Theme, Proof>> = {
 		);
 		return trap && l.minMoves >= 2 && only(l, 'horse');
 	},
-	// A red piece holds the leg of a red Horse's jump onto the target; it steps away, and a Horse takes.
+	// The Horse's capture crosses a leg point that a red Chariot left earlier in the line.
 	'horse.unblock': (l) => {
-		const board = startOf(l).board;
-		const moved = new Set(redPlies(l).map((p) => p.move.from));
-		const freed = squaresOf(board, 'red', 'horse').some((h) => {
-			const leg = legOf(h, targetOf(l));
-			return leg !== null && board[leg]?.side === 'red' && moved.has(leg);
-		});
-		return freed && capturesWith(l, 'horse');
+		const plies = redPlies(l);
+		const last = plies.at(-1);
+		if (!last || !capturesWith(l, 'horse')) return false;
+		const leg = legOf(last.move.from, last.move.to);
+		return plies.some((p) => p.piece.kind === 'chariot' && p.move.from === leg);
 	},
 	'horse.hidden': (l) => scanRule(l) !== null,
 	'horse.journey': (l) => l.minMoves >= 3 && only(l, 'horse'),

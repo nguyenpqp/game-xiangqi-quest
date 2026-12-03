@@ -5,7 +5,6 @@ import {
 	type Kind,
 	legalMoves,
 	rankOf,
-	type Side,
 	type Square,
 	square,
 } from '../../src/game/logic/xiangqi/index.ts';
@@ -123,16 +122,13 @@ export function openLine(rng: Rng, cast: Cast): Motif | null {
 	};
 }
 
+const RED_LEGS: readonly Kind[] = ['soldier', 'elephant', 'advisor', 'cannon'];
+
 /**
- * A Horse one jump from the target with its leg holding a piece of `legSide`; or, for 'other', a jump short of
- * that point, where the capture's leg is free and another leg is not.
+ * A Horse a jump short of a point one jump from the target: on that point the capture's leg is free and another leg
+ * holds a piece.
  */
-export function horseLeg(
-	rng: Rng,
-	cast: Cast,
-	legSide: Side | 'other',
-	redLegs: readonly Kind[] = ['soldier', 'elephant', 'advisor', 'cannon'],
-): Motif | null {
+export function horseLeg(rng: Rng, cast: Cast): Motif | null {
 	const t = rng.pick(ALL);
 	const h = rng.pick(horseFrom(t));
 	const tk = kindOn(rng, cast, 'black', ANY, t);
@@ -141,12 +137,11 @@ export function horseLeg(
 	const other = horseFrom(h)
 		.map((to) => legOf(h, to))
 		.filter((l): l is Square => l !== null && l !== leg);
-	const block = legSide === 'other' ? rng.pick(other) : leg;
-	const side = legSide === 'other' ? rng.pick(['red', 'black'] as const) : legSide;
-	const bk = kindOn(rng, cast, side, side === 'red' ? redLegs : ANY, block);
+	const block = rng.pick(other);
+	const side = rng.pick(['red', 'black'] as const);
+	const bk = kindOn(rng, cast, side, side === 'red' ? RED_LEGS : ANY, block);
 	if (!bk) return null;
-	const from =
-		legSide === 'other' ? horseFrom(h).filter((s) => s !== t && s !== block && s !== leg) : [h];
+	const from = horseFrom(h).filter((s) => s !== t && s !== block && s !== leg);
 	return {
 		pieces: [piece('black', tk, [t]), piece('red', 'horse', from), piece(side, bk, [block])],
 		t,

@@ -1,8 +1,8 @@
-import { drill, targetStuck } from '../beginner.ts';
+import { drill } from '../beginner.ts';
 import { ALL } from '../board.ts';
 import { around, horseFrom, type Motif } from '../drills.ts';
 import { forkPair, forkReady, hiddenHorse, horseLeg } from '../motifs.ts';
-import { legJourney } from '../motifs-horse.ts';
+import { chariotOnLeg, legJourney } from '../motifs-horse.ts';
 import { twinMovers } from '../motifs-shots.ts';
 import { type Course, piece } from '../recipe.ts';
 import type { Rng } from '../rng.ts';
@@ -34,7 +34,7 @@ export const HORSE: Course = {
 		goal: 'capture',
 		mover: 'horse',
 		walls: [1, 1],
-		motif: (r, c) => horseLeg(r, c, 'other'),
+		motif: horseLeg,
 	}),
 	'horse.avoidHobble': drill({
 		goal: 'capture',
@@ -51,14 +51,7 @@ export const HORSE: Course = {
 		motif: (r, c) => forkPair(r, c, 'horse'),
 		accept: forkReady('horse'),
 	}),
-	'horse.unblock': drill({
-		goal: 'capture',
-		uses: ['horse', 'chariot'],
-		walls: [0, 3],
-		motif: (r, c) => horseLeg(r, c, 'red', ['chariot']),
-		// The target can run, so stepping off the leg and taking at once is not the whole answer.
-		accept: (s) => !targetStuck(s),
-	}),
+	'horse.unblock': drill({ goal: 'capture', uses: ['horse', 'chariot'], motif: chariotOnLeg }),
 	// Scan unlocks on this theme: a black Horse or Cannon lies in wait.
 	'horse.hidden': drill({
 		goal: 'capture',

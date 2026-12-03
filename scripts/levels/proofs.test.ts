@@ -48,3 +48,31 @@ describe('the river row after the learn row', () => {
 		expect(river?.(level)).toBe(false);
 	});
 });
+
+// L46 teaches clearing the leg: the Horse's jump crosses the point a red Chariot stood on.
+describe('the Horse row where a Chariot clears the leg', () => {
+	const unblock = PROOFS['horse.unblock'];
+	const A0 = 81;
+	const line = ['b3c1', 'd9d8', 'b1b2', 'd8d7', 'c1a0'];
+
+	it('passes the Chariot stepping off the leg of the Horse capture', () => {
+		const level = capture(46, '3k5/9/9/9/9/9/1N7/9/1R3K3/p1p6', A0, line);
+		expect(unblock?.(level)).toBe(true);
+	});
+
+	it('refuses a leg that a Cannon left', () => {
+		const level = capture(46, '3k5/9/9/9/9/9/1N7/9/1C3K3/p1p6', A0, line);
+		expect(unblock?.(level)).toBe(false);
+	});
+
+	it('refuses a Chariot move off another point', () => {
+		const level = capture(46, '3k5/9/9/9/7R1/9/1N7/9/5K3/p1p6', A0, [
+			'b3c1',
+			'd9d8',
+			'h5h6',
+			'd8d7',
+			'c1a0',
+		]);
+		expect(unblock?.(level)).toBe(false);
+	});
+});

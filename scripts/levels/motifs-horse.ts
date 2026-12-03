@@ -1,6 +1,7 @@
 import { square } from '../../src/game/logic/xiangqi/index.ts';
 import { type Cast, kindOn } from './cast.ts';
 import type { Motif } from './drills.ts';
+import { mirrorAt } from './motifs-home.ts';
 import { piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
@@ -23,5 +24,23 @@ export function legJourney(rng: Rng, cast: Cast): Motif | null {
 			piece('red', 'horse', [at(2, 7)]),
 		],
 		t: at(0, 8),
+	};
+}
+
+/**
+ * Two black Soldiers on red's back rank, two files apart: the target in the corner. A red Chariot stands between
+ * them one rank up, a red Horse two ranks above the Chariot. The Horse comes round beside the Chariot, the Chariot
+ * steps off the leg of the Horse's jump onto the target, and the Horse takes.
+ */
+export function chariotOnLeg(rng: Rng): Motif {
+	const at = mirrorAt(rng);
+	return {
+		pieces: [
+			piece('black', 'soldier', [at(0, 9)]),
+			piece('black', 'soldier', [at(2, 9)]),
+			piece('red', 'chariot', [at(1, 8)]),
+			piece('red', 'horse', [at(1, 6)]),
+		],
+		t: at(0, 9),
 	};
 }
