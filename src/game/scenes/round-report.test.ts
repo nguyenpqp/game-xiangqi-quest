@@ -4,7 +4,14 @@ import { expect, it } from 'vitest';
 import { endgameLevels, GAME_SLUG, type Level, levelById } from '../config';
 import { t } from '../i18n';
 import { chooseMoveSync } from '../logic/bot';
-import { playMove, type RoundState, revive, startRound, verdict } from '../logic/round-state';
+import {
+	playMove,
+	type RoundState,
+	revive,
+	startRound,
+	stuck,
+	verdict,
+} from '../logic/round-state';
 import { legalMoves, parseMoveKey } from '../logic/xiangqi';
 import { reportVerdict } from './round-report';
 
@@ -101,6 +108,20 @@ it('names the rule when a round ends with a side out of legal moves, in check or
 	expect(await notesWhenStuck('4k4/9/9/9/9/9/9/9/r8/3K5 w - - 0 1')).toEqual([
 		t('round.stalemateLoss'),
 	]);
+});
+
+// The player won by the capture; a note that the bot ran out of moves would credit the wrong thing.
+it('adds no stuck note to a capture win that also leaves black no legal move (level 23)', async () => {
+	const { run, round } = await boot();
+	const level = levelById(23) as Level;
+	const state = level.solution.reduce(
+		(s, key) => playMove(s, parseMoveKey(key)),
+		startRound(level),
+	);
+	expect(stuck(state)).toBe('stalemate');
+	reportVerdict(round, state, () => undefined);
+	expect(run.ui.open('result')?.host.outcome).toBe('cleared');
+	expect(run.ui.open('result')?.host.notes).toEqual([]);
 });
 
 // An endgame has no draw: the move limit ends it, and the note tells a beginner that only mate in time wins.

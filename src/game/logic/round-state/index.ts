@@ -121,6 +121,13 @@ export function stuck({
 	return allowedMoves(trail, position).length === 0 ? 'banned' : null;
 }
 
+/** On a win, `stuck` unless a goal other than mate was met on the board: then the goal, not black's lack of moves, won. */
+export function stuckWin(state: RoundState): Outcome | 'banned' | null {
+	const { goal, position, lastMove, captures } = state;
+	if (goal.type !== 'mate' && goalMet(goal, position, lastMove, captures)) return null;
+	return stuck(state);
+}
+
 export function revive(state: RoundState): RoundState {
 	return { ...state, movesLeft: state.movesLeft + REVIVE_MOVES };
 }

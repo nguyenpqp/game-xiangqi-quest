@@ -58,8 +58,6 @@ Last update: 2026-12-03, `feat/level-pattern` ready to merge (112 levels, one ne
 - Not run: the headless sim (`nibble nibi-login` needed), speed and memory on a real phone. The 10 map region
   images take about 16 MB of GPU memory at boot.
 - The bot seed formula `level.id + history.length` is copied in four places (board-scene, early.ts, booster.ts, hidden-rules.ts).
-- A capture win that also leaves black with no legal move shows "The bot had no legal move left" on the result
-  (L23, L24, L34): `reportVerdict` adds the note to any win where black is stuck, as main did before.
 - In the boss cutscene the opened chapter's own boss gate sits under the top progress scroll (seen after L12, L24, L36).
 - A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
 - Modes `bot` and `welcome`: the kit sends each as its exact string and the Server stores under it (kit

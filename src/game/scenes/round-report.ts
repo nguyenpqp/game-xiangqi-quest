@@ -1,6 +1,6 @@
 import type { LevelRound } from '@zp/nibble';
 import { endgameStrength, matchStrength } from '../config';
-import { type RoundState, stars, stuck, verdict } from '../logic/round-state';
+import { type RoundState, stars, stuck, stuckWin, verdict } from '../logic/round-state';
 
 function outOfMovesNote({ level }: RoundState): string {
 	if (matchStrength(level)) return 'match.draw';
@@ -32,7 +32,7 @@ export function reportVerdict(
 ): boolean {
 	switch (verdict(state)) {
 		case 'won': {
-			const why = stuck(state);
+			const why = stuckWin(state);
 			const note = why && WIN_NOTE[why];
 			round.win({
 				stars: stars(state),

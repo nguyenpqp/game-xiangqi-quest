@@ -9,6 +9,7 @@ import {
 	revive,
 	stars,
 	startRound,
+	stuckWin,
 	undo,
 	verdict,
 } from './index';
@@ -93,6 +94,22 @@ describe('the end of the game by Xiangqi rules', () => {
 		expect(verdict(blackStuck)).toBe('won');
 		const redStuck = { ...base, position: positionOf('3k5/9/9/9/9/9/9/9/r8/4K1r2 w') };
 		expect(verdict(redStuck)).toBe('mated');
+	});
+
+	// The result names black's lack of moves only when that, not the goal, won: a capture win credits the capture.
+	it('credits a win to black being stuck only when no goal other than mate was met', () => {
+		const captured = play(startRound(level(23)), level(23).solution);
+		expect(verdict(captured)).toBe('won');
+		expect(stuckWin(captured)).toBeNull();
+		const stalemated = play(
+			startRound({
+				...level(1),
+				fen: '3k5/9/R8/9/9/9/9/9/9/4K4 w - - 0 1',
+				goal: { type: 'mate' },
+			}),
+			['a7a8'],
+		);
+		expect(stuckWin(stalemated)).toBe('stalemate');
 	});
 });
 
