@@ -3,18 +3,18 @@
 What is built, what is in progress, and what is open. The decisions behind each part live in
 [SPEC.md](SPEC.md). Update this file in the commit that merges a branch, and when an agent starts or stops.
 
-Last update: 2026-12-03, `fix/cutscene-pan` committed.
+Last update: 2026-12-03, `feat/level-pattern` ready to merge (112 levels, one new thing per level).
 
 ## On main
 
 | Part | SPEC | Notes |
 |---|---|---|
 | Rules engine, bot, solver, level generator | §3 | |
-| Curriculum v3: table of 100 rows (`curriculum.ts`), recipes by row, the v3 bank, a review level before each boss; level pipeline in [LEVELS.md](LEVELS.md) | §3, §4.2, §4.4 | The Advisor alone holds at 2 moves (D25); classic mate shapes not checked against a Xiangqi reference |
+| Curriculum v3: table of 112 rows (`curriculum.ts`), recipes by row, the v3 bank, a review level before each boss; level pipeline in [LEVELS.md](LEVELS.md) | §3, §4.2, §4.4 | The Advisor alone holds at 2 moves (D25); classic mate shapes not checked against a Xiangqi reference |
 | Goal card, goal pennant, tips, danger tips, check cue | §5 | |
 | Piece look per level, Show icons, restart key | §5 | |
 | Level 0, basics, piece intro cards | §6 | |
-| Boosters with lessons at L7, L8, L31; locked ones hidden | §7 | |
+| Boosters with lessons at L7 (Hint), L8 (Undo), L45 (Scan); locked ones hidden | §7 | |
 | Endless bank; random scene per endless level | §8 | |
 | Saga map: living scene, node states, chapter regions, gate bosses, progress scroll, walk, cutscenes | §9 | Walk onto and off a gate node not seen in motion |
 | Map opens on the level Next starts | §9 | |
@@ -34,13 +34,14 @@ Last update: 2026-12-03, `fix/cutscene-pan` committed.
 | The first level 0 win starts level 1 after the map walk (fix/welcome-to-level1) | §6 | Played in the browser 2026-12-03: fresh player, level 0 won, level 1 opened by itself |
 | The opening scene always plays to its end, no tap-to-skip (fix/opening-no-skip-first) | §6 | Played in the browser 2026-12-03: no tap zone in the opening; it ran to its end and opened level 0 |
 | The boss cutscene frames the chapter the boss opens, not the chapter after it (`chapterOffset`, fix/cutscene-pan) | §9 | Played in the browser 2026-12-03 at 540x960: bosses L10, L22, L88 (card frame), Next and Home after L10, skip on L22; the new frame is an inferred reading of the user's report |
+| 112 levels in 10 chapters, one new thing per level: Chariot 1–12, Soldier 13–24, Cannon 25–36, Horse 37–50, Elephant 51–62, Advisor 63–72, General 73–82, Check 83–92, Mate in 1 93–100, Mates in 2–3 101–112; Endless from L113; checks in `scripts/levels` refuse a rule shown early and two new things on one level; the bot keeps untaught kinds still; fail streaks start again (save v2); the Horse cutscene shows its first 12 levels (feat/level-pattern) | §4, §7, §9 | Played in the browser 2026-12-03 at 540x960 on a fresh profile: level 0 and L1–L37 in order, then L44, L45, L50, L62, L72, L82, L92, L100, L112, L113 by `?level=`. Each won with 3 stars in `minMoves` on its stored line; cutscenes after L12, L24, L36. The old save on 127.0.0.1:5173 is not cleared |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
 
 | Branch | Worktree | Part | SPEC |
 |---|---|---|---|
-| (none) | | Fable review of every saga level, one new thing per level (user, 2026-12-03) | §4 |
+| (none) | | | |
 
 ## Next, in order
 
@@ -52,14 +53,14 @@ Last update: 2026-12-03, `fix/cutscene-pan` committed.
   system font (nibi docs `authoring.md` "Fonts fall back per character"), so they draw, in a face that differs by phone.
   Not seen on a real phone. Sound goes quiet in the background by the runtime (`web-compatibility.md` audio).
 - The kit HUD shows "SCORE 0" on level 0.
-- L5, a learn level, opens with two cards before its goal card (Meet the Cannon, Smaller pictures) for a player
-  who has not met the Cannon.
 - `git stash` holds "general.safe intro at L62" from before v3. v3 teaches the pin at L73 (D7): drop it or keep
   it, the user's choice.
 - Not run: the headless sim (`nibble nibi-login` needed), speed and memory on a real phone. The 10 map region
   images take about 16 MB of GPU memory at boot.
-- `IDLE_HINT_UNTIL = 40` may need to become 66.
 - The bot seed formula `level.id + history.length` is copied in four places (board-scene, early.ts, booster.ts, hidden-rules.ts).
+- A capture win that also leaves black with no legal move shows "The bot had no legal move left" on the result
+  (L23, L24, L34): `reportVerdict` adds the note to any win where black is stuck, as main did before.
+- In the boss cutscene the opened chapter's own boss gate sits under the top progress scroll (seen after L12, L24, L36).
 - A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
 - Modes `bot` and `welcome`: the kit sends each as its exact string and the Server stores under it (kit
   `define-game.md` "Mode"); no Console doc has a step to register a mode. Check their ranks on Portal dev after the first deploy.
