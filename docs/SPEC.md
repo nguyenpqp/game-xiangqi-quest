@@ -224,7 +224,7 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
   2 on learn, familiar and boss levels, 1 on combine and review levels and in endless. An easy level must
   not fail on one slip. One free revive adds 2 moves.
 - Stars: 3 = minimum moves and no Hint, 2 = no Hint, 1 = solved.
-- Tips: check cue (in check, red pieces with a legal move get a green ring); off-track warning; piece
+- Tips: check cue (in check, red pieces with a move the repeat rules allow get a green ring); off-track warning; piece
   lost; wrong tap; "1 move left!"; loss reason plus the first right move. Danger tips hold about 6 s with a
   pulsing red glow.
 - One "why can't this move" tip, in every level and mode, shown when the

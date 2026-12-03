@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { checkAnswers, type Tip } from '../logic/assist';
-import type { Position, Square } from '../logic/xiangqi';
+import type { Position, Square, Trail } from '../logic/xiangqi';
 import { pulseRing } from './assists/assist-draw';
 import { MARK_COLOR } from './board-draw';
 
@@ -10,7 +10,7 @@ type Say = (tip: Tip, urgent?: boolean) => void;
 
 /**
  * While red is to move in check: rings that pulse on the red pieces able to answer it, and a tip. A tap on a red
- * piece with no legal move says that piece cannot help and pulses the rings again.
+ * piece with no allowed move says that piece cannot help and pulses the rings again.
  */
 export class CheckCue {
 	private readonly scene: Phaser.Scene;
@@ -27,17 +27,17 @@ export class CheckCue {
 	}
 
 	/** Red is to move in `position`; a Hint or a no-op restore keeps the same position and shows nothing new. */
-	show(position: Position): void {
+	show(position: Position, trail: Trail): void {
 		if (position === this.shownFor) return;
 		this.clear();
 		this.shownFor = position;
-		this.answers = checkAnswers(position);
+		this.answers = checkAnswers(position, trail);
 		if (this.answers.length === 0) return;
 		this.pulse();
 		this.say({ key: 'assist.checkTip' });
 	}
 
-	/** The player selected a red piece that has no legal move. */
+	/** The player selected a red piece that has no allowed move. */
 	locked(): void {
 		if (this.answers.length === 0) return;
 		this.pulse();
