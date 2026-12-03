@@ -13,7 +13,7 @@ import { boardProblems } from './board-checks.ts';
 import type { MateEnd } from './build.ts';
 import { BOT_QUIET_UNTIL, botChecksAfterFirstMove } from './early.ts';
 import { type Ply, redPlies } from './geometry.ts';
-import { earlyRules, metRules, REFUSAL_RULE, type Rule, redTurns } from './hidden-rules.ts';
+import { earlyRules, metRules, type Rule, redTurns } from './hidden-rules.ts';
 import {
 	blackLineProblems,
 	blackWalkProblems,
@@ -112,10 +112,8 @@ export function* rowProblems(level: Level): Generator<string> {
 	// Every bot reply on red's fastest play, from the walk that earlyRules needs too.
 	if (quiet && !checkedEarly && turnsOf().some((s) => inCheck(s.position, 'red'))) yield botCheck;
 	yield* blackWalkProblems(level, turnsOf);
-	for (const rule of earlyRules(level, showing.met)) {
-		const gate = REFUSAL_RULE[rule] as RuleId;
+	for (const [rule, gate] of earlyRules(level, showing.met))
 		yield `its fastest play meets the ${rule} rule before ${gate} is taught at L${learnLevelOf(gate)}`;
-	}
 }
 
 /** True when `level` falls short of its row in no way. */

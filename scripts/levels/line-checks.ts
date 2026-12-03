@@ -8,7 +8,13 @@ import {
 	type RuleId,
 } from '../../src/game/config/index.ts';
 import type { kindsAt } from '../../src/game/config/kinds-at.ts';
-import type { RoundState } from '../../src/game/logic/round-state/index.ts';
+import { showsDanger } from '../../src/game/logic/assist/index.ts';
+import {
+	playMove,
+	type RoundState,
+	startRound,
+	verdict,
+} from '../../src/game/logic/round-state/index.ts';
 import {
 	applyMove,
 	fileOf,
@@ -83,12 +89,25 @@ const stillTakes = (pos: Position, moving: ReadonlySet<Kind>): Move[] =>
 const stillTake = (pos: Position, m: Move): string =>
 	`a black ${kindAt(pos, m.from)} that may not move yet can take a red ${kindAt(pos, m.to)}`;
 
+/** Black's pieces that attack a red piece and that only the facing rule stops, as if black were to move. */
+const facingPinned = (pos: Position): Kind[] =>
+	safetyRefusals({ ...pos, turn: 'black' })
+		.filter(({ move, why }) => why === 'facing' && pos.board[move.to]?.side === 'red')
+		.map(({ move }) => kindAt(pos, move.from));
+
+/** Black can take on `to` and red cannot take back; `pos` has black to move. */
+const takesFree = (pos: Position, to: number): boolean =>
+	legalMoves({ ...pos, turn: 'black' }).some(
+		(m) => m.to === to && !legalMoves(applyMove(pos, m).position).some((r) => r.to === to),
+	);
+
 /**
  * What black does on the stored line that the player has not learned (SPEC §4.3):
  * a kind that may not move yet moves, or starts on red's half while held early; below the Check chapter a black
- * reply captures, a still kind could capture on any position but the last or after any red first capture, or
- * black can take the piece red just moved and the reply does not; before `general.face` a black piece attacks
- * red only the facing rule stops.
+ * reply captures, a still kind could capture on any position but the last or after a red first capture that
+ * does not end the round, or black can take the piece red just moved and the reply does not (past the danger
+ * marks, only when red cannot take back); before `general.face` a black piece attacks red only the facing rule
+ * stops.
  */
 export function* blackLineProblems(level: Level, gates: Gates = GATES): Generator<string> {
 	const { id } = level;
@@ -120,7 +139,10 @@ export function* blackLineProblems(level: Level, gates: Gates = GATES): Generato
 		const reply = level.solution[i + 1];
 		if (!early || reply === undefined || parseMoveKey(reply).to === move.to) continue;
 		const after = positions[i + 1] as Position;
-		if (legalMoves({ ...after, turn: 'black' }).some((m) => m.to === move.to))
+		const takes = showsDanger(level)
+			? legalMoves({ ...after, turn: 'black' }).some((m) => m.to === move.to)
+			: takesFree(after, move.to);
+		if (takes)
 			out.add(
 				`black can take the ${kindAt(after, move.to)} red just moved and the stored reply does not`,
 			);
@@ -129,7 +151,9 @@ export function* blackLineProblems(level: Level, gates: Gates = GATES): Generato
 		for (const pos of positions.slice(0, -1))
 			for (const m of stillTakes(pos, moving)) out.add(stillTake(pos, m));
 		// A beginner's likely first try: a capture off the line that a still kind punishes.
+		const round = startRound(level);
 		for (const first of legalMoves(start).filter((m) => start.board[m.to])) {
+			if (verdict(playMove(round, first)) !== null) continue;
 			const after = applyMove(start, first).position;
 			for (const m of stillTakes(after, moving))
 				if (m.to === first.to)
@@ -138,9 +162,8 @@ export function* blackLineProblems(level: Level, gates: Gates = GATES): Generato
 	}
 	if (id < learnLevelOf('general.face'))
 		for (const pos of positions.slice(0, -1))
-			for (const { move, why } of safetyRefusals({ ...pos, turn: 'black' }))
-				if (why === 'facing' && pos.board[move.to]?.side === 'red')
-					out.add(`a black ${kindAt(pos, move.from)} attacks red only the facing rule stops`);
+			for (const kind of facingPinned(pos))
+				out.add(`a black ${kind} attacks red only the facing rule stops`);
 	yield* out;
 }
 
@@ -149,7 +172,7 @@ const KIND_COUNT = Object.keys(FIRST_RULE).length;
 /**
  * The same rules on red's fastest play (`redTurns`, asked for only while a gate is open): the bot moves a kind
  * that may not move yet, or its General captures before its capture row; before `general.face` red's General is
- * refused a capture by the facing rule.
+ * refused a capture by the facing rule, or a black piece attacks red only the facing rule stops.
  */
 export function* blackWalkProblems(
 	level: Level,
@@ -176,6 +199,8 @@ export function* blackWalkProblems(
 			}
 		}
 		if (!facingEarly) continue;
+		for (const kind of facingPinned(position))
+			out.add(`on red's fastest play, a black ${kind} attacks red only the facing rule stops`);
 		const general = generalOf(position.board, 'red');
 		const besides = squaresOf(position.board, 'black').filter(
 			(sq) => Math.abs(fileOf(sq) - fileOf(general)) + Math.abs(rankOf(sq) - rankOf(general)) === 1,

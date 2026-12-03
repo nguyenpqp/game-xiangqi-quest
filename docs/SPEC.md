@@ -94,13 +94,18 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   facing Generals at L17, 40 levels before that rule is taught.
 - A refused step of the red General itself gets the in-game tip only. The generator does not block it.
   Exception: before `general.face`'s learn row, the generator refuses a red General capture that the facing
-  rule refuses, and a black piece pinned by facing while it attacks a red piece.
+  rule refuses, and a black piece pinned by facing while it attacks a red piece, on the line or on red's
+  fastest play.
 - Black shows no rule early either (`scripts/levels/line-checks.ts`). A black piece moves only if it is the
   General or its kind is in `blackMovesAt`. Below the Check chapter, no stored black reply captures. No
-  still kind can capture on the line, except on its last position, or after a red first capture. If black
-  can take the piece red just moved, the stored reply takes it.
+  still kind can capture on the line, except on its last position, or after a red first capture that does
+  not end the round. Below the Check chapter, black cannot take the piece red just moved, except after
+  red's last move. Past the last level with danger marks, black may take it when red can take back.
 - On a learn or familiar row of a refusal rule, the refused move aims at the goal square or the marked
-  piece. A review's line shows at least 2 of its row's rules, each refusal rule in that goal form.
+  piece. That piece rule counts even when the line never moves the refused piece. A review's line shows at
+  least 2 of its row's rules, each refusal rule in that goal form.
+- A Soldier step aimed at the goal and refused (sideways before the river, or back) is early before the
+  learn row of `soldier.sideways` or `soldier.noBack`. Off the goal, both count from the Soldier's first row.
 - The start board holds only allowed kinds (`scripts/levels/board-checks.ts`). A red piece is the General or
   of a kind in `redKindsAt`. A black piece is of a kind in `blackKindsAt`. A meet row holds its kind, and a
   level's bot is its row's.

@@ -36,7 +36,7 @@ export const REFUSAL_RULE = {
 	river: 'elephant.river',
 	'palace:advisor': 'advisor.move',
 	'palace:general': 'general.move',
-	// Each Soldier meets both on its first level: no later gate could hold.
+	// Each Soldier meets both on its first level; only a step aimed at the goal waits for its own row (AIMED_RULE).
 	soldierSideways: 'soldier.forward',
 	soldierBack: 'soldier.forward',
 	cannonScreen: 'cannon.screen',
@@ -46,14 +46,18 @@ export const REFUSAL_RULE = {
 
 export type Rule = keyof typeof REFUSAL_RULE;
 
-/** The level that teaches a refusal's rule; 0 for one with no gate. */
-export const gateOf = (rule: Rule): number => {
-	const taught = REFUSAL_RULE[rule];
-	return taught ? learnLevelOf(taught) : 0;
+/** A Soldier step refused while it aims at the goal tempts the player until the row that teaches that step. */
+const AIMED_RULE: Readonly<Partial<Record<Rule, RuleId>>> = {
+	soldierSideways: 'soldier.sideways',
+	soldierBack: 'soldier.noBack',
 };
 
 /** No refusal is early from this level on. */
-export const LAST_GATE = Math.max(...(Object.keys(REFUSAL_RULE) as Rule[]).map(gateOf));
+export const LAST_GATE = Math.max(
+	...[...Object.values(REFUSAL_RULE), ...Object.values(AIMED_RULE)]
+		.filter((rule) => rule !== null)
+		.map(learnLevelOf),
+);
 
 /**
  * Every red-to-move state of a round where red plays a fastest win, as three stars count it (with
@@ -91,17 +95,11 @@ export function redTurns(level: Level): RoundState[] {
 	return out;
 }
 
-/**
- * The rule a red piece of `kind` meets when `refusal` stops it, or null when the board shows it,
- * or when it is a piece rule or a General's step and the line moves no piece of that kind.
- */
-function ruleOf(refusal: Refusal, kind: Kind, moved: ReadonlySet<Kind>): Rule | null {
+/** The rule a red piece of `kind` meets when `refusal` stops it, or null when the board shows it. */
+function ruleOf(refusal: Refusal, kind: Kind): Rule | null {
 	if (refusal === 'shape' || refusal === 'ownPiece') return null;
-	if (refusal === 'facing' || refusal === 'selfCheck') {
-		if (kind !== 'general') return refusal;
-		return moved.has(kind) ? `${refusal}:general` : null;
-	}
-	if (!moved.has(kind)) return null;
+	if (refusal === 'facing' || refusal === 'selfCheck')
+		return kind === 'general' ? `${refusal}:general` : refusal;
 	if (refusal === 'palace') return kind === 'advisor' ? 'palace:advisor' : 'palace:general';
 	return refusal;
 }
@@ -109,6 +107,7 @@ function ruleOf(refusal: Refusal, kind: Kind, moved: ReadonlySet<Kind>): Rule | 
 /**
  * The rules `level`'s fastest play (`redTurns`) meets, each with whether a refused move aims at the goal: the
  * goal square, or the marked piece, or any black piece when the goal marks none. A beginner tries that move.
+ * A piece rule or a General's step counts off the goal only for a kind the line moves.
  */
 export function metRules(
 	level: Level,
@@ -125,12 +124,13 @@ export function metRules(
 			for (let to = 0; to < SQUARES; to++) {
 				if (to === from) continue;
 				const why = refusalOf(position, { from, to });
-				const rule = why && ruleOf(why, kind, moved);
+				const rule = why && ruleOf(why, kind);
 				if (!rule || (rule === 'selfCheck' && checked)) continue;
 				const takes = position.board[to]?.side === 'black';
 				// Every square past a piece is refused: only a blocked capture or goal is the rule met.
 				if (rule === 'blocked' && !takes && to !== star) continue;
 				const aims = star < 0 ? takes : to === star;
+				if (!aims && !moved.has(kind) && rule !== 'facing' && rule !== 'selfCheck') continue;
 				met.set(rule, (met.get(rule) ?? false) || aims);
 			}
 		}
@@ -138,11 +138,19 @@ export function metRules(
 	return met;
 }
 
-/** The rules `level`'s fastest play meets before the level that teaches them; `met` is `metRules(level)`. */
+/**
+ * The rules `level`'s fastest play meets before the level that teaches them, each with that level's rule;
+ * `met` is `metRules(level)`.
+ */
 export function earlyRules(
 	level: Level,
 	met: () => ReadonlyMap<Rule, boolean> = () => metRules(level),
-): Rule[] {
-	if (level.id >= LAST_GATE) return [];
-	return [...met().keys()].filter((r) => level.id < gateOf(r));
+): Map<Rule, RuleId> {
+	const early = new Map<Rule, RuleId>();
+	if (level.id >= LAST_GATE) return early;
+	for (const [rule, aims] of met()) {
+		const gate = (aims && AIMED_RULE[rule]) || REFUSAL_RULE[rule];
+		if (gate && level.id < learnLevelOf(gate)) early.set(rule, gate);
+	}
+	return early;
 }

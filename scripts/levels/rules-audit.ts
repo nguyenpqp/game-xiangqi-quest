@@ -30,6 +30,7 @@ const CHECKS: readonly [string, RegExp][] = [
 	['line: red first capture punished by a still kind', /^after red's first capture/],
 	['line: untaught black capture', /may not move yet can take/],
 	['line: free capture ignored', /red just moved and the stored reply does not/],
+	['walk: black pinned by facing (R6)', /^on red's fastest play, a black/],
 	['line: black pinned by facing (R6)', /only the facing rule stops/],
 	['walk: red General capture refused by facing (R6)', /the facing rule refuses it/],
 	['line: black kind moves before it may', /^black's stored line moves /],
