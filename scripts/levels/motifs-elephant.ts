@@ -5,15 +5,16 @@ import {
 	type Square,
 	square,
 } from '../../src/game/logic/xiangqi/index.ts';
-import { ALL, homeOf, type Placement } from './board.ts';
+import { ALL, homeOf } from './board.ts';
 import { type Cast, kindOn } from './cast.ts';
 import type { Motif } from './drills.ts';
 import { INVADERS } from './motifs.ts';
+import { generals, mirror, ringOf, soldierReach, soldierWalls, walkOf } from './motifs-home.ts';
+import { homeInvaders } from './motifs-palace.ts';
 import { piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
 const POINTS = homeOf('red', 'elephant');
-const PALACE = homeOf('red', 'general');
 const onBank = (sq: Square): boolean => rankOf(sq) === 5;
 
 /** The red Elephant points one jump from `sq`. */
@@ -25,62 +26,16 @@ export const jumpsOf = (sq: Square): Square[] =>
 const eyeOf = (a: Square, b: Square): Square =>
 	square((fileOf(a) + fileOf(b)) / 2, (rankOf(a) + rankOf(b)) / 2);
 
-/** Each point's jumps from `from`, without `skip`: the points `n` jumps away and no fewer. */
-function ring(from: Square, n: number, skip: readonly Square[] = []): Square[] {
-	let seen = new Set([from, ...skip]);
-	let edge = [from];
-	for (let i = 0; i < n; i++) {
-		edge = [...new Set(edge.flatMap(jumpsOf))].filter((sq) => !seen.has(sq));
-		seen = new Set([...seen, ...edge]);
-	}
-	return edge;
-}
-
-/** The points an Elephant on `e` stands on, at red's turn, on its fastest walks of `n` jumps to `t`. */
-function walkOf(e: Square, t: Square, n: number, skip: readonly Square[] = []): Square[] {
-	const out = [e];
-	let edge = [e];
-	for (let i = 1; i < n; i++) {
-		edge = [...new Set(edge.flatMap(jumpsOf))].filter(
-			(sq) => !skip.includes(sq) && ring(sq, n - i, skip).includes(t),
-		);
-		out.push(...edge);
-	}
-	return out;
-}
-
 /** Every eye of the points an Elephant may stand on: kept free, so no jump of it meets the eye rule. */
 const eyesOf = (points: readonly Square[]): Square[] =>
 	points.flatMap((p) => jumpsOf(p).map((to) => eyeOf(p, to)));
 
-/** The red General off `busy`, and the black General on another file. */
-function generals(
-	rng: Rng,
-	busy: readonly Square[],
-): Pick<Motif, 'redGeneral' | 'blackGeneral'> | null {
-	const free = PALACE.filter((sq) => !busy.includes(sq));
-	if (!free.length) return null;
-	const g = rng.pick(free);
-	return {
-		redGeneral: [g],
-		blackGeneral: homeOf('black', 'general').filter((sq) => fileOf(sq) !== fileOf(g)),
-	};
-}
-
-/** Black Soldiers on every point a black Soldier on `t` could step to: it cannot move. */
-const soldierWalls = (t: Square): Placement[] =>
-	[t + 9, t - 1, t + 1]
-		.filter(
-			(sq) => sq < 90 && Math.abs(fileOf(sq) - fileOf(t)) + Math.abs(rankOf(sq) - rankOf(t)) === 1,
-		)
-		.map((sq) => piece('black', 'soldier', [sq]));
-
 /** An Elephant off the river bank and the goal point `n` jumps away, every walk to it off the bank too. */
 export function elephantStar(rng: Rng, n: number): Motif | null {
 	const e = rng.pick(POINTS.filter((sq) => !onBank(sq)));
-	const t = rng.pick([null, ...ring(e, n)]);
+	const t = rng.pick([null, ...ringOf(jumpsOf, e, n)]);
 	if (t === null) return null;
-	const walk = walkOf(e, t, n);
+	const walk = walkOf(jumpsOf, e, t, n);
 	if (walk.some(onBank)) return null;
 	const g = generals(rng, eyesOf(walk));
 	return g && { pieces: [piece('red', 'elephant', [e])], t, star: [t], ...g };
@@ -96,9 +51,9 @@ export function elephantPrey(rng: Rng, cast: Cast, n: number, blocked = false): 
 	const twin = blocked ? rng.pick([null, ...near]) : undefined;
 	if (twin === null) return null;
 	const skip = twin === undefined ? [] : [twin];
-	const e = rng.pick([null, ...ring(t, n, skip).filter((sq) => !onBank(sq))]);
+	const e = rng.pick([null, ...ringOf(jumpsOf, t, n, skip).filter((sq) => !onBank(sq))]);
 	if (e === null) return null;
-	const walk = walkOf(e, t, n, skip);
+	const walk = walkOf(jumpsOf, e, t, n, skip);
 	if (walk.some(onBank)) return null;
 	const kind: Kind | null = n === 1 ? kindOn(rng, cast, 'black', INVADERS, t) : 'soldier';
 	if (!kind || !cast.blackMoves.has(kind)) return null;
@@ -151,8 +106,7 @@ export function acrossRiver(rng: Rng, cast: Cast, n: number): Motif | null {
  * black Soldier blocks one more eye of that jump.
  */
 export function elephantGuard(rng: Rng): Motif | null {
-	const flip =
-		rng.int(2) === 0 ? (sq: Square) => sq : (sq: Square) => square(8 - fileOf(sq), rankOf(sq));
+	const flip = mirror(rng);
 	const at = (f: number, r: number) => flip(square(f, r));
 	const along = rng.int(2) === 0;
 	const [t, m, above] = [at(2, 9), at(4, 7), at(2, 8)];
@@ -173,13 +127,7 @@ export function elephantGuard(rng: Rng): Motif | null {
 		piece('red', 'cannon', [above]),
 		...soldiers.map((sq) => piece('black', 'soldier', [sq])),
 	];
-	const busy = [
-		m,
-		eyeOf(m, t),
-		eyeOf(m, prey),
-		...path,
-		...soldiers.flatMap((sq) => [sq + 9, sq - 1, sq + 1]),
-	];
+	const busy = [m, eyeOf(m, t), eyeOf(m, prey), ...path, ...soldiers.flatMap(soldierReach)];
 	const g = generals(rng, busy);
 	return g && { pieces, t, ...g };
 }
@@ -196,4 +144,28 @@ export function blockedPrey(rng: Rng, cast: Cast): Motif | null {
 	const pieces = [piece('black', kind, [t]), piece('red', 'elephant', [e]), piece(side, ek, [eye])];
 	const g = generals(rng, []);
 	return g && { pieces, t, ...g };
+}
+
+/**
+ * Two black invaders at home, one an Advisor step and one an Elephant jump from red's (`homeInvaders`), and a piece
+ * on another eye of the red Elephant, so its walk meets the eye rule.
+ */
+export function homeGuards(rng: Rng, cast: Cast): Motif | null {
+	const home = homeInvaders(rng, cast);
+	const [, prey, , elephant] = home?.pieces ?? [];
+	const e = elephant?.area?.[0];
+	const te = prey?.area?.[0];
+	if (!home || e === undefined || te === undefined) return null;
+	const eye = rng.pick([
+		null,
+		...jumpsOf(e)
+			.filter((to) => to !== te)
+			.map((to) => eyeOf(e, to)),
+	]);
+	const side = rng.pick(['red', 'black'] as const);
+	const kind = eye === null ? null : kindOn(rng, cast, side, ['soldier', 'horse', 'cannon'], eye);
+	if (eye === null || !kind) return null;
+	const busy = [eye, ...home.pieces.flatMap((p) => p.area ?? []), ...eyesOf([e])];
+	const g = generals(rng, busy);
+	return g && { ...home, pieces: [...home.pieces, piece(side, kind, [eye])], ...g };
 }
