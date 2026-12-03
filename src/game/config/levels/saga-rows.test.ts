@@ -9,8 +9,9 @@ import {
 	parseMoveKey,
 } from '../../logic/xiangqi';
 import { CHAPTERS, chapterOn } from '../chapters';
-import { type LevelRow, learnLevelOf, movesRange, rowOf } from '../curriculum';
+import { CURRICULUM, type LevelRow, learnLevelOf, movesRange, rowOf } from '../curriculum';
 import type { Level } from '../level-types';
+import { kindsOn } from '../piece-meetings';
 import { endlessLevels, sagaLevels } from './index';
 
 const PIECES: readonly Kind[] = [
@@ -59,16 +60,23 @@ describe('each saga level against its curriculum row', () => {
 	});
 
 	it('chases every piece on a boss before mate is taught, then asks for a real mate', () => {
-		const bosses = sagaLevels
-			.filter((l) => l.kind === 'boss')
-			.map((l) => [l.id, l.goal.type, l.bot]);
+		const bosses = sagaLevels.filter((l) => l.kind === 'boss').map((l) => [l.id, l.goal.type]);
 		const mate = learnLevelOf('mate.one');
-		expect(bosses).toEqual(
-			CHAPTERS.map((c) =>
-				c.last < mate ? [c.last, 'captureAll', 'flee'] : [c.last, 'mate', 'fight'],
-			),
-		);
-		for (const level of puzzles) expect(level.bot).toBe('line');
+		expect(bosses).toEqual(CHAPTERS.map((c) => [c.last, c.last < mate ? 'captureAll' : 'mate']));
+	});
+
+	it('plays flee or fight only on a row that names that bot, and line everywhere else', () => {
+		for (const level of sagaLevels)
+			expect(level.bot, `level ${level.id}`).toBe(rowFor(level).bot ?? 'line');
+	});
+
+	// A kind the player has not met yet comes with a card of its own, so it may show only where the table puts it.
+	it("first shows each kind on its meet row, else on its chapter's first level", () => {
+		for (const kind of PIECES.filter((k) => k !== 'general')) {
+			const meet = CURRICULUM.find((r) => r.role === 'familiar' && r.meets === kind)?.id;
+			const shown = sagaLevels.find((l) => kindsOn(l).has(kind));
+			expect(shown?.id, `kind ${kind}`).toBe(meet ?? chapterOn(kind).first);
+		}
 	});
 
 	it('asks for check or mate only once the rule is taught, and for mate on every Mate level', () => {
@@ -94,13 +102,13 @@ describe('each saga level against its curriculum row', () => {
 		expect(endlessLevels.some((l) => l.teach)).toBe(false);
 	});
 
-	// Red moves only pieces the level's rules name, so a partner piece is always one the player has learned.
-	it("moves for red only the pieces its row's rules name, in the seven piece chapters", () => {
+	// SPEC D15: a partner piece, like the Chariot that takes past a refused Elephant, is always one the player has learned.
+	it('moves for red only kinds whose chapter has opened, in the seven piece chapters', () => {
 		for (const topic of PIECES) {
 			const { first, last } = chapterOn(topic);
 			for (const level of puzzles.filter((l) => l.id >= first && l.id <= last)) {
-				const named = new Set(rowFor(level).rules.map((r) => r.split('.')[0]));
-				for (const kind of redMovers(level)) expect(named, `level ${level.id}`).toContain(kind);
+				for (const kind of redMovers(level))
+					expect(chapterOn(kind).first, `level ${level.id} ${kind}`).toBeLessThanOrEqual(level.id);
 				expect(['capture', 'reach', 'captureAll'], `level ${level.id}`).toContain(level.goal.type);
 			}
 		}

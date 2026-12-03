@@ -13,14 +13,14 @@ import { endlessLevels, levelById, sagaLevels } from './index';
 const all = [...sagaLevels, ...endlessLevels];
 
 describe('level bank', () => {
-	it('numbers the saga 1..100 and continues the endless bank from 101, so level ids map to slots', () => {
-		expect(SAGA_SIZE).toBe(100);
-		expect(sagaLevels.map((l) => l.id)).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
+	it('numbers the saga 1..112 and continues the endless bank from 113, so level ids map to slots', () => {
+		expect(SAGA_SIZE).toBe(112);
+		expect(sagaLevels.map((l) => l.id)).toEqual(Array.from({ length: 112 }, (_, i) => i + 1));
 		expect(endlessLevels.length).toBeGreaterThanOrEqual(200);
-		expect(endlessLevels.map((l) => l.id)).toEqual(endlessLevels.map((_, i) => 101 + i));
+		expect(endlessLevels.map((l) => l.id)).toEqual(endlessLevels.map((_, i) => 113 + i));
 		for (const level of all) expect(levelById(level.id)).toBe(level);
 		expect(levelById(0)).toBeUndefined();
-		expect(levelById(101 + endlessLevels.length)).toBeUndefined();
+		expect(levelById(113 + endlessLevels.length)).toBeUndefined();
 	});
 
 	it('never repeats a position', () => {

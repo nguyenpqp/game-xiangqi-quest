@@ -3,7 +3,7 @@ import type { Level } from '../level-types';
 
 export const ENDLESS: Level[] = [
 	{
-		id: 101,
+		id: 113,
 		kind: 'puzzle',
 		fen: '1N1k2b2/7R1/7Cb/9/9/9/9/3r5/3c5/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -13,7 +13,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b9c7', 'd9e9', 'h8e8'],
 	},
 	{
-		id: 102,
+		id: 114,
 		kind: 'puzzle',
 		fen: '1Rb2k3/4a1P2/9/9/9/9/9/4p4/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -23,7 +23,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b9c9', 'e8d9', 'c9d9'],
 	},
 	{
-		id: 103,
+		id: 115,
 		kind: 'puzzle',
 		fen: '2N4C1/9/5kN2/9/p8/5rB2/9/4K4/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -33,7 +33,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h9h7', 'f7f8', 'c9d7'],
 	},
 	{
-		id: 104,
+		id: 116,
 		kind: 'puzzle',
 		fen: '2Nak4/9/4b4/7R1/9/9/9/5K3/p8/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -43,7 +43,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c9d7', 'e9e8', 'h6h8'],
 	},
 	{
-		id: 105,
+		id: 117,
 		kind: 'puzzle',
 		fen: '3ak4/2C6/2N6/2C6/9/9/4n4/3K5/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -53,7 +53,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c8c9', 'd9e8', 'c7d9'],
 	},
 	{
-		id: 106,
+		id: 118,
 		kind: 'puzzle',
 		fen: '3akC3/4N4/4R4/9/9/9/9/9/9/3K1nr2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -63,7 +63,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e8g7', 'd9e8', 'e7e8'],
 	},
 	{
-		id: 107,
+		id: 119,
 		kind: 'puzzle',
 		fen: '3k1P3/1R7/9/3N5/9/9/7r1/9/5K3/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -73,7 +73,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f9e9', 'd9e9', 'b8b9'],
 	},
 	{
-		id: 108,
+		id: 120,
 		kind: 'puzzle',
 		fen: '4N4/1N2k4/8b/5R3/9/9/9/9/4A2c1/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -83,7 +83,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f6e6', 'e8d8', 'e9f7'],
 	},
 	{
-		id: 109,
+		id: 121,
 		kind: 'puzzle',
 		fen: '4N4/4a4/3k5/7R1/4c1b2/9/9/9/9/4nK3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -93,7 +93,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h6d6', 'd7e7', 'e9c8'],
 	},
 	{
-		id: 110,
+		id: 122,
 		kind: 'puzzle',
 		fen: '4k4/1P7/4P3b/4R4/9/9/9/5Kc2/6r2/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -103,7 +103,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7e8', 'e9d9', 'e6d6'],
 	},
 	{
-		id: 111,
+		id: 123,
 		kind: 'puzzle',
 		fen: '5k3/1N7/3a5/3P2N2/2b6/9/9/B3K1p2/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -113,7 +113,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g6h8', 'f9f8', 'b8d7'],
 	},
 	{
-		id: 112,
+		id: 124,
 		kind: 'puzzle',
 		fen: '5k3/9/2N2P3/9/9/9/9/5K3/1cp6/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -123,7 +123,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f7f8', 'f9e9', 'f8e8'],
 	},
 	{
-		id: 113,
+		id: 125,
 		kind: 'puzzle',
 		fen: '5k3/9/2N6/2P1N4/9/9/1n6p/9/4K4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -133,7 +133,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e6d8', 'f9f8', 'c7d9'],
 	},
 	{
-		id: 114,
+		id: 126,
 		kind: 'puzzle',
 		fen: '6N2/3ka4/4P2R1/9/9/9/9/9/4An3/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -143,7 +143,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7e8', 'd8d9', 'h7d7'],
 	},
 	{
-		id: 115,
+		id: 127,
 		kind: 'puzzle',
 		fen: '6PC1/3k5/9/7N1/9/2c6/9/9/9/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -153,7 +153,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h6f7', 'd8d7', 'h9h7'],
 	},
 	{
-		id: 116,
+		id: 128,
 		kind: 'puzzle',
 		fen: '9/3N1R3/4ka2b/9/9/9/9/3A5/5K3/7r1 w - - 0 1',
 		goal: { type: 'mate' },
@@ -163,7 +163,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d8c6', 'e7d7', 'f8d8'],
 	},
 	{
-		id: 117,
+		id: 129,
 		kind: 'puzzle',
 		fen: '9/3ka1R2/6R2/9/9/9/9/4K3B/9/r8 w - - 0 1',
 		goal: { type: 'mate' },
@@ -173,7 +173,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g8e8', 'd8d9', 'g7d7'],
 	},
 	{
-		id: 118,
+		id: 130,
 		kind: 'puzzle',
 		fen: '9/4a4/b2k2P2/2R4N1/9/6p2/9/9/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -183,7 +183,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c6d6', 'd7e7', 'h6f5'],
 	},
 	{
-		id: 119,
+		id: 131,
 		kind: 'puzzle',
 		fen: '2N3R2/5k3/9/4P4/2p6/9/7r1/4K4/4A4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -193,7 +193,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c9d7', 'f8e8', 'g9g8'],
 	},
 	{
-		id: 120,
+		id: 132,
 		kind: 'puzzle',
 		fen: '2b6/4k4/9/3RN2R1/9/9/9/9/2r6/2B1K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -203,7 +203,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6d8', 'e8e7', 'h6h7'],
 	},
 	{
-		id: 121,
+		id: 133,
 		kind: 'puzzle',
 		fen: '2R2a3/3k5/3a1R3/1P7/9/9/9/9/9/2c2K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -213,7 +213,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c9c8', 'd8d9', 'f7f9'],
 	},
 	{
-		id: 122,
+		id: 134,
 		kind: 'puzzle',
 		fen: '2b1k4/1R1P5/1C6b/9/9/2B6/9/9/5Kn2/6r2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -223,7 +223,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d8e8', 'e9d9', 'b8d8'],
 	},
 	{
-		id: 123,
+		id: 135,
 		kind: 'puzzle',
 		fen: '3k1NR2/9/3ab2P1/9/9/9/9/3Kc4/6p2/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -233,7 +233,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f9e7', 'd9d8', 'g9g8'],
 	},
 	{
-		id: 124,
+		id: 136,
 		kind: 'puzzle',
 		fen: '3k1a3/5R3/3a5/3N5/9/9/9/8r/9/4K3c w - - 0 1',
 		goal: { type: 'mate' },
@@ -243,7 +243,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f8f9', 'd9d8', 'd6b7'],
 	},
 	{
-		id: 125,
+		id: 137,
 		kind: 'puzzle',
 		fen: '4k4/2C6/3RP3b/9/r1b6/6B2/9/4K4/9/1c7 w - - 0 1',
 		goal: { type: 'mate' },
@@ -253,7 +253,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7e8', 'e9f9', 'd7d9'],
 	},
 	{
-		id: 126,
+		id: 138,
 		kind: 'puzzle',
 		fen: '5R3/3ka4/4N2C1/9/9/9/r8/8B/5K3/6r2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -263,7 +263,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7c6', 'd8d7', 'f9f7'],
 	},
 	{
-		id: 127,
+		id: 139,
 		kind: 'puzzle',
 		fen: '5a3/9/4k1P2/3N3R1/2b6/1r7/9/3K5/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -273,7 +273,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6c8', 'e7e8', 'h6h8'],
 	},
 	{
-		id: 128,
+		id: 140,
 		kind: 'puzzle',
 		fen: '9/1N1k5/5a1R1/9/5r3/9/7p1/9/4K4/5A3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -283,7 +283,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h7h8', 'f7e8', 'h8e8'],
 	},
 	{
-		id: 129,
+		id: 141,
 		kind: 'puzzle',
 		fen: '9/2RP1k3/5a2b/5R3/4n4/6n2/9/9/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -293,7 +293,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d8e8', 'f8f9', 'c8c9'],
 	},
 	{
-		id: 130,
+		id: 142,
 		kind: 'puzzle',
 		fen: '9/5CP2/5k2b/2R6/8r/9/9/3c5/3K5/3A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -303,7 +303,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c6c7', 'd2d7', 'c7d7'],
 	},
 	{
-		id: 131,
+		id: 143,
 		kind: 'puzzle',
 		fen: '1C5N1/3k5/9/1R7/2n3b2/9/9/3AK4/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -313,7 +313,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b6b8', 'd8d7', 'h9f8'],
 	},
 	{
-		id: 132,
+		id: 144,
 		kind: 'puzzle',
 		fen: '2C4R1/4k4/1C7/9/7c1/9/6n2/9/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -323,7 +323,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h9h8', 'e8e7', 'c9c7'],
 	},
 	{
-		id: 133,
+		id: 145,
 		kind: 'puzzle',
 		fen: '2b4N1/4k4/9/2R6/9/3n5/9/9/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -333,7 +333,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h9g7', 'e8d8', 'c6d6'],
 	},
 	{
-		id: 134,
+		id: 146,
 		kind: 'puzzle',
 		fen: '3a5/4k4/3P3R1/7P1/9/9/1p7/3K5/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -343,7 +343,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d7e7', 'e8e9', 'h7h9'],
 	},
 	{
-		id: 135,
+		id: 147,
 		kind: 'puzzle',
 		fen: '3k5/3N5/3P5/9/9/9/n8/9/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -353,7 +353,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d8f7', 'a3b1', 'd7d8'],
 	},
 	{
-		id: 136,
+		id: 148,
 		kind: 'puzzle',
 		fen: '5aR2/5k3/9/3R5/9/9/9/3K1c3/3p5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -363,7 +363,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g9g8', 'f8f7', 'd6d7'],
 	},
 	{
-		id: 137,
+		id: 149,
 		kind: 'puzzle',
 		fen: '5k3/9/2R1P4/3P5/9/9/9/5A3/4K4/2r6 w - - 0 1',
 		goal: { type: 'mate' },
@@ -373,7 +373,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c7c0', 'f9e9', 'c0c9'],
 	},
 	{
-		id: 138,
+		id: 150,
 		kind: 'puzzle',
 		fen: '9/3k5/9/2RN5/6r2/9/9/4K4/9/6c2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -383,7 +383,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6f7', 'd8d7', 'c6c7'],
 	},
 	{
-		id: 139,
+		id: 151,
 		kind: 'puzzle',
 		fen: '1N7/9/4k2C1/3R5/9/9/9/5K3/9/2Br5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -393,7 +393,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6d0', 'e7e8', 'd0e0'],
 	},
 	{
-		id: 140,
+		id: 152,
 		kind: 'puzzle',
 		fen: '3a5/2C1k4/b4R3/2N6/9/4p4/9/3K5/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -403,7 +403,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c6d8', 'e8e9', 'f7f9'],
 	},
 	{
-		id: 141,
+		id: 153,
 		kind: 'puzzle',
 		fen: '3k5/1R7/4C4/4N4/9/9/5r3/4K4/9/5A3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -413,7 +413,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e6c7', 'd9e9', 'b8b9'],
 	},
 	{
-		id: 142,
+		id: 154,
 		kind: 'puzzle',
 		fen: '4k4/9/b4a1R1/1NR6/9/9/9/5K3/c8/1n7 w - - 0 1',
 		goal: { type: 'mate' },
@@ -423,7 +423,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b6c8', 'e9d9', 'c6d6'],
 	},
 	{
-		id: 143,
+		id: 155,
 		kind: 'puzzle',
 		fen: '5k3/4a1P2/4P4/9/2p6/9/9/4K4/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -433,7 +433,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7e8', 'c5c4', 'e8e9'],
 	},
 	{
-		id: 144,
+		id: 156,
 		kind: 'puzzle',
 		fen: '6b2/4k4/1R3a1R1/9/9/9/1c7/9/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -443,7 +443,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h7h8', 'e8e9', 'b7b9'],
 	},
 	{
-		id: 145,
+		id: 157,
 		kind: 'puzzle',
 		fen: '7R1/1C3k3/2P6/9/9/9/r8/9/4K4/3A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -453,7 +453,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c7c8', 'f8f7', 'h9f9'],
 	},
 	{
-		id: 146,
+		id: 158,
 		kind: 'puzzle',
 		fen: '7R1/3k5/8b/3N5/9/2r6/9/3A5/9/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -463,7 +463,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6f7', 'd8d7', 'h9d9'],
 	},
 	{
-		id: 147,
+		id: 159,
 		kind: 'puzzle',
 		fen: '9/3k3N1/6C2/4C4/9/9/9/6c2/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -473,7 +473,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h8f9', 'd8d7', 'e6e7'],
 	},
 	{
-		id: 148,
+		id: 160,
 		kind: 'puzzle',
 		fen: '9/4k4/2C6/1R2P4/9/9/9/1p7/4K4/1n1A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -483,7 +483,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e6e7', 'e8d8', 'b6d6'],
 	},
 	{
-		id: 149,
+		id: 161,
 		kind: 'puzzle',
 		fen: '2R6/4k4/9/4N4/9/9/9/8r/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -493,7 +493,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e6g7', 'e8e7', 'c9c7'],
 	},
 	{
-		id: 150,
+		id: 162,
 		kind: 'puzzle',
 		fen: '9/4k4/2R4N1/9/9/9/9/3K2n2/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -503,7 +503,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h7g9', 'e8e9', 'c7c9'],
 	},
 	{
-		id: 151,
+		id: 163,
 		kind: 'puzzle',
 		fen: '3k5/4a4/3a3R1/1C3N3/9/9/9/2rA5/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -513,7 +513,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b6d6', 'd9e9', 'f6g8'],
 	},
 	{
-		id: 152,
+		id: 164,
 		kind: 'puzzle',
 		fen: '9/6R2/2N1k4/9/9/9/9/3K5/r8/5c3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -523,7 +523,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c7d9', 'e7f7', 'g8g7'],
 	},
 	{
-		id: 153,
+		id: 165,
 		kind: 'puzzle',
 		fen: '3R2b2/4k4/2R2aN2/9/9/1r7/9/B8/5K3/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -533,7 +533,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c7c8', 'e8e7', 'g7f5'],
 	},
 	{
-		id: 154,
+		id: 166,
 		kind: 'puzzle',
 		fen: '2C6/7R1/3a1k2b/9/9/9/9/4K4/9/7r1 w - - 0 1',
 		goal: { type: 'mate' },
@@ -543,7 +543,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h8h0', 'd7e8', 'h0f0'],
 	},
 	{
-		id: 155,
+		id: 167,
 		kind: 'puzzle',
 		fen: '3a1kC2/7P1/5P3/9/9/3p5/8p/9/4K4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -553,7 +553,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g9i9', 'd4c4', 'h8h9'],
 	},
 	{
-		id: 156,
+		id: 168,
 		kind: 'puzzle',
 		fen: '3k2C2/4a4/3PP4/9/3c5/9/9/3K5/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -563,7 +563,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7e8', 'd5a5', 'd7d8'],
 	},
 	{
-		id: 157,
+		id: 169,
 		kind: 'puzzle',
 		fen: '7R1/4a4/2N1k4/3P5/9/7r1/9/9/5K3/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -573,7 +573,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h9h4', 'e8d7', 'h4e4'],
 	},
 	{
-		id: 158,
+		id: 170,
 		kind: 'puzzle',
 		fen: '2N6/3C5/5k3/2C6/9/2B6/9/4K4/9/5c3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -583,7 +583,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c9d7', 'f0a0', 'c6c7'],
 	},
 	{
-		id: 159,
+		id: 171,
 		kind: 'puzzle',
 		fen: '6b2/7N1/3k5/2P6/9/9/p8/4K4/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -593,7 +593,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h8f9', 'a3a2', 'c6c7'],
 	},
 	{
-		id: 160,
+		id: 172,
 		kind: 'puzzle',
 		fen: '3k2b2/3N5/3Pb4/9/9/9/9/9/9/1c1K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -603,7 +603,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d8f7', 'b0a0', 'd7d8'],
 	},
 	{
-		id: 161,
+		id: 173,
 		kind: 'puzzle',
 		fen: '4Nk3/9/9/6R2/3c5/9/9/3K5/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -613,7 +613,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e9d7', 'd5a5', 'g6f6'],
 	},
 	{
-		id: 162,
+		id: 174,
 		kind: 'puzzle',
 		fen: '1C7/3k5/1R7/9/9/2B6/9/1n2K4/9/1c7 w - - 0 1',
 		goal: { type: 'mate' },
@@ -623,7 +623,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b7b2', 'b0a0', 'b2d2'],
 	},
 	{
-		id: 163,
+		id: 175,
 		kind: 'puzzle',
 		fen: '2Na1a3/4k4/5C3/5N3/9/3n5/9/3K5/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -633,7 +633,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f7a7', 'e8d8', 'c9b7'],
 	},
 	{
-		id: 164,
+		id: 176,
 		kind: 'puzzle',
 		fen: '3a1k1N1/9/9/1N7/9/5p3/9/9/5K3/5A3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -643,7 +643,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b6d7', 'd9e8', 'h9g7'],
 	},
 	{
-		id: 165,
+		id: 177,
 		kind: 'puzzle',
 		fen: '9/3k1N3/7P1/3N5/9/9/9/5A3/n8/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -653,7 +653,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d0e0', 'a1b3', 'd6b7'],
 	},
 	{
-		id: 166,
+		id: 178,
 		kind: 'puzzle',
 		fen: '4R4/6P2/4bk3/9/9/9/9/9/3K1c2n/2B6 w - - 0 1',
 		goal: { type: 'mate' },
@@ -663,7 +663,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e9h9', 'e7c5', 'h9h7'],
 	},
 	{
-		id: 167,
+		id: 179,
 		kind: 'puzzle',
 		fen: '1P3k3/1N7/6R2/9/9/9/9/2cA5/9/1n1K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -673,7 +673,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b8d7', 'b0a2', 'g7f7'],
 	},
 	{
-		id: 168,
+		id: 180,
 		kind: 'puzzle',
 		fen: '5k3/1N3N3/9/3C5/1c7/9/9/5K3/6p2/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -683,7 +683,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b8d7', 'b5a5', 'd6f6'],
 	},
 	{
-		id: 169,
+		id: 181,
 		kind: 'puzzle',
 		fen: '9/1N1k5/2P6/9/9/9/9/9/c4K3/3A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -693,7 +693,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f1e1', 'a1a0', 'c7d7'],
 	},
 	{
-		id: 170,
+		id: 182,
 		kind: 'puzzle',
 		fen: '5kb2/4R4/4P4/9/6b2/9/9/9/4K4/8p w - - 0 1',
 		goal: { type: 'mate' },
@@ -703,7 +703,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7f7', 'g5e7', 'f7f8'],
 	},
 	{
-		id: 171,
+		id: 183,
 		kind: 'puzzle',
 		fen: '5R3/3k5/b1Pa5/7C1/9/9/9/9/1c1K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -713,7 +713,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f9e9', 'a7c5', 'c7c8'],
 	},
 	{
-		id: 172,
+		id: 184,
 		kind: 'puzzle',
 		fen: '1Pbk5/3N5/2R5b/9/9/9/2p2c3/5K3/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -723,7 +723,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d8f7', 'c3b3', 'b9c9'],
 	},
 	{
-		id: 173,
+		id: 185,
 		kind: 'puzzle',
 		fen: '1N3k3/6CR1/3a1a3/9/9/6n2/9/9/4K4/6B2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -733,7 +733,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g8a8', 'd7e8', 'h8h9'],
 	},
 	{
-		id: 174,
+		id: 186,
 		kind: 'puzzle',
 		fen: '1R7/5k3/4b4/4R4/9/9/9/3c1A3/3K5/2p6 w - - 0 1',
 		goal: { type: 'mate' },
@@ -743,7 +743,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b9e9', 'c0b0', 'e6f6'],
 	},
 	{
-		id: 175,
+		id: 187,
 		kind: 'puzzle',
 		fen: '4P4/5k3/9/3R5/9/9/9/9/6p2/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -753,7 +753,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d0e0', 'f8f7', 'd6f6'],
 	},
 	{
-		id: 176,
+		id: 188,
 		kind: 'puzzle',
 		fen: '7C1/9/3k5/4P2N1/9/2B6/n8/5K3/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -763,7 +763,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h6f7', 'a3b1', 'h9h7'],
 	},
 	{
-		id: 177,
+		id: 189,
 		kind: 'puzzle',
 		fen: '3kC4/4R4/4P4/9/9/1c7/9/9/9/5KB2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -773,7 +773,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7d7', 'b4a4', 'd7d8'],
 	},
 	{
-		id: 178,
+		id: 190,
 		kind: 'puzzle',
 		fen: '5N3/9/3k1a3/5P3/9/9/c8/9/4K4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -783,7 +783,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f6e6', 'a3a0', 'e6d6'],
 	},
 	{
-		id: 179,
+		id: 191,
 		kind: 'puzzle',
 		fen: '7C1/3N1k1N1/9/9/9/2p6/9/3A3p1/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -793,7 +793,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d0e0', 'c4b4', 'h8g6'],
 	},
 	{
-		id: 180,
+		id: 192,
 		kind: 'puzzle',
 		fen: '9/1C3k3/8b/1R7/9/9/9/9/3K5/4p4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -803,7 +803,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d1e1', 'e0d0', 'b6f6'],
 	},
 	{
-		id: 181,
+		id: 193,
 		kind: 'puzzle',
 		fen: '9/9/5k3/6RP1/9/9/6p2/B2K5/9/7c1 w - - 0 1',
 		goal: { type: 'mate' },
@@ -813,7 +813,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d2e2', 'f7f8', 'g6f6'],
 	},
 	{
-		id: 182,
+		id: 194,
 		kind: 'puzzle',
 		fen: '9/3k5/7P1/2R6/9/9/9/8n/1n3K3/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -823,7 +823,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f1e1', 'b1a3', 'c6d6'],
 	},
 	{
-		id: 183,
+		id: 195,
 		kind: 'puzzle',
 		fen: '5a3/4CR3/4k4/2P6/9/9/9/3K4c/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -833,7 +833,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c6d6', 'f9e8', 'd6e6'],
 	},
 	{
-		id: 184,
+		id: 196,
 		kind: 'puzzle',
 		fen: '3a1k1N1/1R7/5aC2/9/9/6n2/2p6/9/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -843,7 +843,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g7i7', 'c3b3', 'i7i9'],
 	},
 	{
-		id: 185,
+		id: 197,
 		kind: 'puzzle',
 		fen: '4k4/7C1/1N2b1N2/9/9/c1B6/9/9/3K2p2/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -853,7 +853,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b7a9', 'a4a0', 'a9c8'],
 	},
 	{
-		id: 186,
+		id: 198,
 		kind: 'puzzle',
 		fen: '6C2/3N1k3/9/1N7/9/9/9/5An2/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -863,7 +863,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d1e1', 'g2f0', 'b6d7'],
 	},
 	{
-		id: 187,
+		id: 199,
 		kind: 'puzzle',
 		fen: '4Na3/3k3C1/3a1R3/9/9/9/9/9/5K3/5p3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -873,7 +873,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f1e1', 'd8d9', 'f7d7'],
 	},
 	{
-		id: 188,
+		id: 200,
 		kind: 'puzzle',
 		fen: '7R1/5k3/5N3/9/3c5/9/9/4K4/4c4/2B6 w - - 0 1',
 		goal: { type: 'mate' },
@@ -883,7 +883,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f7d8', 'd5a5', 'h9f9'],
 	},
 	{
-		id: 189,
+		id: 201,
 		kind: 'puzzle',
 		fen: '9/5kC2/9/1R7/9/8p/9/3K5/9/1c7 w - - 0 1',
 		goal: { type: 'mate' },
@@ -893,7 +893,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d2e2', 'b0a0', 'b6f6'],
 	},
 	{
-		id: 190,
+		id: 202,
 		kind: 'puzzle',
 		fen: '7C1/9/3k5/4R4/9/p8/6p2/5K3/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -903,7 +903,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f2e2', 'a4a3', 'e6d6'],
 	},
 	{
-		id: 191,
+		id: 203,
 		kind: 'puzzle',
 		fen: '2N6/3P1k3/6N2/9/2b6/9/n8/9/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -913,7 +913,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c9d7', 'c5e7', 'd8e8', 'f8f7', 'd7e5'],
 	},
 	{
-		id: 192,
+		id: 204,
 		kind: 'puzzle',
 		fen: '3a5/9/3PNk3/9/9/9/9/4K3n/9/3A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -923,7 +923,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7d9', 'i2g1', 'e2e1', 'g1e0', 'd7e7'],
 	},
 	{
-		id: 193,
+		id: 205,
 		kind: 'puzzle',
 		fen: '3k5/2N6/5N1P1/9/6c2/9/9/9/3p5/2B1K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -933,7 +933,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c8e7', 'd9d8', 'e7c6', 'd8d7', 'c6b8'],
 	},
 	{
-		id: 194,
+		id: 206,
 		kind: 'puzzle',
 		fen: '5k3/4a4/1R2bP3/9/9/6B2/7r1/9/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -943,7 +943,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b7b9', 'e7c9', 'b9c9', 'e8d9', 'c9d9'],
 	},
 	{
-		id: 195,
+		id: 207,
 		kind: 'puzzle',
 		fen: '3a1k3/9/5a3/1N3RC2/9/2n3B2/9/9/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -953,7 +953,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f6f7', 'f9e9', 'b6c8', 'e9e8', 'f7f8'],
 	},
 	{
-		id: 196,
+		id: 208,
 		kind: 'puzzle',
 		fen: '3k5/1R7/2P6/9/9/9/3n5/4K4/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -963,7 +963,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b8b9', 'd9d8', 'c7c8', 'd8d7', 'b9b7'],
 	},
 	{
-		id: 197,
+		id: 209,
 		kind: 'puzzle',
 		fen: '9/2R4N1/3k5/9/9/3r5/9/9/9/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -973,7 +973,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c8c7', 'd7d8', 'h8f7', 'd8d9', 'c7c9'],
 	},
 	{
-		id: 198,
+		id: 210,
 		kind: 'puzzle',
 		fen: '1N2k1b2/5N3/3a5/6R2/9/9/4n4/5K3/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -983,7 +983,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f8d7', 'e9e8', 'd7c9', 'e8d8', 'g6d6'],
 	},
 	{
-		id: 199,
+		id: 211,
 		kind: 'puzzle',
 		fen: '2b1k1b2/9/3CP4/3C5/9/9/2p6/9/9/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -993,7 +993,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7e8', 'e9f9', 'd7f7', 'c3b3', 'd6f6'],
 	},
 	{
-		id: 200,
+		id: 212,
 		kind: 'puzzle',
 		fen: '3a5/2Nk5/b3N4/3P5/9/9/9/1c3K3/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1003,7 +1003,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7f9', 'd8e8', 'd6d7', 'a7c5', 'f9g7'],
 	},
 	{
-		id: 201,
+		id: 213,
 		kind: 'puzzle',
 		fen: '5k3/2N6/b1N6/1C7/8r/9/9/9/3K5/2B1p4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1013,7 +1013,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c8e7', 'f9f8', 'c7d9', 'f8e8', 'b6e6'],
 	},
 	{
-		id: 202,
+		id: 214,
 		kind: 'puzzle',
 		fen: '4N4/4k4/5aC1b/7R1/9/9/3n1n3/9/5K3/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1023,7 +1023,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h6e6', 'e8d8', 'e9f7', 'd8d9', 'e6d6'],
 	},
 	{
-		id: 203,
+		id: 215,
 		kind: 'puzzle',
 		fen: '1N7/4ak3/8b/6R2/9/n8/9/9/9/4K1B2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1033,7 +1033,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g6f6', 'e8f7', 'b9d8', 'a4b2', 'f6f7'],
 	},
 	{
-		id: 204,
+		id: 216,
 		kind: 'puzzle',
 		fen: '6R2/4a4/3a1k3/6N2/r8/9/9/9/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1043,7 +1043,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g9g7', 'f7f8', 'g7g8', 'f8f7', 'g8f8'],
 	},
 	{
-		id: 205,
+		id: 217,
 		kind: 'puzzle',
 		fen: '9/3k5/6N2/2PP5/9/6r2/9/9/9/n2K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1053,7 +1053,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6d7', 'd8d9', 'd7d8', 'd9e9', 'd8d9'],
 	},
 	{
-		id: 206,
+		id: 218,
 		kind: 'puzzle',
 		fen: '9/4k4/5N3/1R7/9/9/9/2r6/5K3/2B6 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1063,7 +1063,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f7g9', 'e8e7', 'b6b7', 'c2c7', 'b7c7'],
 	},
 	{
-		id: 207,
+		id: 219,
 		kind: 'puzzle',
 		fen: '7C1/9/1N2k4/7R1/9/7c1/7r1/9/5K3/5A3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1073,7 +1073,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h6e6', 'e7d7', 'b7c9', 'd7d8', 'e6d6'],
 	},
 	{
-		id: 208,
+		id: 220,
 		kind: 'puzzle',
 		fen: '5a3/9/4k1C2/1R7/9/9/9/9/3Kc4/6B2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1083,7 +1083,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b6e6', 'e7f7', 'd1e1', 'f7f8', 'e6f6'],
 	},
 	{
-		id: 209,
+		id: 221,
 		kind: 'puzzle',
 		fen: '2R6/2P6/4k4/9/6b1n/9/9/8B/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1093,7 +1093,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c9e9', 'e7d7', 'f0e0', 'g5e7', 'e9d9'],
 	},
 	{
-		id: 210,
+		id: 222,
 		kind: 'puzzle',
 		fen: '3k5/9/3N5/6NP1/9/9/7cc/9/4K4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1103,7 +1103,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d7b8', 'd9d8', 'b8c6', 'd8d7', 'g6e5'],
 	},
 	{
-		id: 211,
+		id: 223,
 		kind: 'puzzle',
 		fen: '3kN4/2R3N2/9/9/9/r8/9/4K4/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1113,7 +1113,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c8c9', 'd9d8', 'e9f7', 'd8d7', 'c9c7'],
 	},
 	{
-		id: 212,
+		id: 224,
 		kind: 'puzzle',
 		fen: '5R3/9/3k2P2/6P2/9/9/2n6/3A5/5K3/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1123,7 +1123,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f9d9', 'd7e7', 'd9d8', 'c3a2', 'g7f7'],
 	},
 	{
-		id: 213,
+		id: 225,
 		kind: 'puzzle',
 		fen: '2C2aN2/3k5/9/6C2/9/9/9/9/6c2/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1133,7 +1133,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g9f7', 'd8d9', 'c9f9', 'g1a1', 'g6g9'],
 	},
 	{
-		id: 214,
+		id: 226,
 		kind: 'puzzle',
 		fen: '5R3/9/1C1k5/5R3/9/3r4n/9/5A3/5K3/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1143,7 +1143,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f9d9', 'd7e7', 'f6e6', 'e7f7', 'd9f9'],
 	},
 	{
-		id: 215,
+		id: 227,
 		kind: 'puzzle',
 		fen: '3N2bR1/9/5k3/5C3/6br1/9/9/5K3/9/6c2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1153,7 +1153,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h9h5', 'g5i7', 'h5h7', 'g0g7', 'h7g7'],
 	},
 	{
-		id: 216,
+		id: 228,
 		kind: 'puzzle',
 		fen: '5k3/4a1R2/5P3/9/9/9/9/4K4/9/6r1c w - - 0 1',
 		goal: { type: 'mate' },
@@ -1163,7 +1163,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f7f8', 'f9e9', 'f8e8', 'e9d9', 'e8d8'],
 	},
 	{
-		id: 217,
+		id: 229,
 		kind: 'puzzle',
 		fen: '1N3k3/9/9/4N4/p5b2/9/9/9/4K4/2c3B2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1173,7 +1173,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e6g7', 'f9f8', 'g7h9', 'f8f7', 'b9d8'],
 	},
 	{
-		id: 218,
+		id: 230,
 		kind: 'puzzle',
 		fen: '9/2P3R2/1N2k4/9/2b6/8r/9/9/5K3/3A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1183,7 +1183,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g8g7', 'e7e8', 'b7c9', 'e8e9', 'g7g9'],
 	},
 	{
-		id: 219,
+		id: 231,
 		kind: 'puzzle',
 		fen: '1N1a5/9/4k4/1R4P2/9/9/8p/5K3/8n/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1193,7 +1193,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b6e6', 'e7d7', 'f2e2', 'd9e8', 'e6d6'],
 	},
 	{
-		id: 220,
+		id: 232,
 		kind: 'puzzle',
 		fen: '5k3/9/1N7/6C2/9/9/9/7c1/4K4/5A3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1203,7 +1203,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b7d8', 'f9f8', 'g6c6', 'h2a2', 'c6c8'],
 	},
 	{
-		id: 221,
+		id: 233,
 		kind: 'puzzle',
 		fen: '3akN3/9/1R7/9/8p/9/9/9/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1213,7 +1213,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f9g7', 'd9e8', 'b7b9', 'e8d9', 'b9d9'],
 	},
 	{
-		id: 222,
+		id: 234,
 		kind: 'puzzle',
 		fen: '9/9/4k2P1/1R7/8c/9/1n7/9/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1223,7 +1223,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b6e6', 'e7f7', 'e6e8', 'b3a1', 'h7g7'],
 	},
 	{
-		id: 223,
+		id: 235,
 		kind: 'puzzle',
 		fen: '9/4k4/5R3/4P4/8c/7n1/9/4K4/9/3A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1233,7 +1233,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e6e7', 'e8d8', 'e7d7', 'd8d9', 'f7f9'],
 	},
 	{
-		id: 224,
+		id: 236,
 		kind: 'puzzle',
 		fen: '3C5/5k1P1/4P4/9/2b6/4c4/9/4K4/9/7n1 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1243,7 +1243,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h8g8', 'f8f9', 'e7e8', 'c5a7', 'g8f8'],
 	},
 	{
-		id: 225,
+		id: 237,
 		kind: 'puzzle',
 		fen: '1C1a3R1/2P6/b3k4/9/9/9/7n1/9/3K5/r8 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1253,7 +1253,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h9h7', 'e7e8', 'b9b8', 'e8e9', 'h7h9'],
 	},
 	{
-		id: 226,
+		id: 238,
 		kind: 'puzzle',
 		fen: '3C5/2N6/5k3/4P4/2r6/9/9/9/4K4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1263,7 +1263,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e6e7', 'f7f8', 'e7e8', 'f8f7', 'c8d6'],
 	},
 	{
-		id: 227,
+		id: 239,
 		kind: 'puzzle',
 		fen: '3k5/1R2a4/6N2/9/8r/1p7/9/9/9/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1273,7 +1273,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b8b9', 'd9d8', 'g7e6', 'd8d7', 'b9b7'],
 	},
 	{
-		id: 228,
+		id: 240,
 		kind: 'puzzle',
 		fen: '7R1/6PR1/3k1a3/9/9/9/1c7/9/1p3K3/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1283,7 +1283,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h9d9', 'd7e7', 'h8h6', 'b1a1', 'h6e6'],
 	},
 	{
-		id: 229,
+		id: 241,
 		kind: 'puzzle',
 		fen: '3k5/2N6/9/3P1R3/6r2/9/r8/5K2B/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1293,7 +1293,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f6f9', 'd9d8', 'd6d7', 'd8d7', 'f9d9'],
 	},
 	{
-		id: 230,
+		id: 242,
 		kind: 'puzzle',
 		fen: '6P2/4P4/b3k4/7R1/6b2/9/9/9/5K3/1c1A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1303,7 +1303,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h6e6', 'e7d7', 'f1e1', 'a7c5', 'e6d6'],
 	},
 	{
-		id: 231,
+		id: 243,
 		kind: 'puzzle',
 		fen: '4k4/9/9/1PCR5/9/9/9/9/5K3/n5p2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1313,7 +1313,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6e6', 'e9d9', 'f1e1', 'a0b2', 'e6d6'],
 	},
 	{
-		id: 232,
+		id: 244,
 		kind: 'puzzle',
 		fen: '2N2k3/9/3a5/1R7/6b2/9/6p2/9/n8/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1323,7 +1323,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c9d7', 'a1c2', 'd0e0', 'c2a1', 'b6b9'],
 	},
 	{
-		id: 233,
+		id: 245,
 		kind: 'puzzle',
 		fen: '4CP3/9/4ka3/7R1/9/9/9/5K3/6c2/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1333,7 +1333,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h6e6', 'e7d7', 'f2e2', 'd7d8', 'e6d6'],
 	},
 	{
-		id: 234,
+		id: 246,
 		kind: 'puzzle',
 		fen: '6b2/3k3N1/9/3P1R3/9/9/9/9/6r2/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1343,7 +1343,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6d7', 'd8e8', 'd7d8', 'e8e7', 'f6e6'],
 	},
 	{
-		id: 235,
+		id: 247,
 		kind: 'puzzle',
 		fen: '4N1b2/7R1/4k4/9/9/8n/9/5K3/n8/3A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1353,7 +1353,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e9c8', 'e7d7', 'h8e8', 'a1b3', 'c8b6'],
 	},
 	{
-		id: 236,
+		id: 248,
 		kind: 'puzzle',
 		fen: '3k5/9/2C6/5C3/6b2/9/9/B3K4/9/3p1c3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1363,7 +1363,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c7d7', 'd9d8', 'd7d5', 'd0c0', 'f6d6'],
 	},
 	{
-		id: 237,
+		id: 249,
 		kind: 'puzzle',
 		fen: '5a3/4k4/b2C5/1CR6/9/9/9/9/5K3/5c3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1373,7 +1373,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c6e6', 'e8d8', 'd7d0', 'a7c9', 'b6d6'],
 	},
 	{
-		id: 238,
+		id: 250,
 		kind: 'puzzle',
 		fen: '7R1/3k5/3a1aN2/9/9/9/9/4K4/8r/4cA3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1383,7 +1383,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g7f9', 'd8d9', 'f9h8', 'd9d8', 'h8f7'],
 	},
 	{
-		id: 239,
+		id: 251,
 		kind: 'puzzle',
 		fen: '4k2P1/2PR5/b8/9/3r5/9/9/5K3/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1393,7 +1393,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d8d5', 'a7c5', 'c8d8', 'c5a7', 'd5e5'],
 	},
 	{
-		id: 240,
+		id: 252,
 		kind: 'puzzle',
 		fen: '9/1N5R1/5k3/5N3/9/5n3/8r/4B4/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1403,7 +1403,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h8h7', 'f7f8', 'b8d7', 'f8f9', 'h7f7'],
 	},
 	{
-		id: 241,
+		id: 253,
 		kind: 'puzzle',
 		fen: '3N1kC2/6C2/9/9/9/9/9/3K2n2/4A4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1413,7 +1413,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g9g2', 'f9e9', 'g2g0', 'e9e8', 'g0e0'],
 	},
 	{
-		id: 242,
+		id: 254,
 		kind: 'puzzle',
 		fen: '6P2/9/4k4/6R2/2b6/9/1p7/3A5/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1423,7 +1423,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g6e6', 'e7d7', 'd1e1', 'b3a3', 'e6d6'],
 	},
 	{
-		id: 243,
+		id: 255,
 		kind: 'puzzle',
 		fen: '7P1/4k4/b8/6R2/9/9/9/3A4p/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1433,7 +1433,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g6e6', 'e8d8', 'd1e1', 'a7c5', 'e6d6'],
 	},
 	{
-		id: 244,
+		id: 256,
 		kind: 'puzzle',
 		fen: '9/7P1/4k4/6R2/9/9/9/5A3/5K3/4n4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1443,7 +1443,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g6e6', 'e7d7', 'f1e1', 'd7d8', 'e6d6'],
 	},
 	{
-		id: 245,
+		id: 257,
 		kind: 'puzzle',
 		fen: '1R7/3k5/4Na3/9/9/9/9/3A3n1/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1453,7 +1453,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b9b8', 'd8d7', 'e7f9', 'f7e8', 'b8b7'],
 	},
 	{
-		id: 246,
+		id: 258,
 		kind: 'puzzle',
 		fen: '3C5/9/3ak4/2R2C3/9/n8/9/9/4A4/4Kn3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1463,7 +1463,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c6e6', 'e7f7', 'f6f1', 'a4b2', 'e1f2'],
 	},
 	{
-		id: 247,
+		id: 259,
 		kind: 'puzzle',
 		fen: '1Cb2a3/2N1P4/5k3/9/9/9/9/8p/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1473,7 +1473,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b9f9', 'c9a7', 'd1e1', 'a7c5', 'c8d6'],
 	},
 	{
-		id: 248,
+		id: 260,
 		kind: 'puzzle',
 		fen: '4k1b2/2P2PP2/3a5/9/9/2B6/9/5K3/r8/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1483,7 +1483,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c8d8', 'a1a2', 'c4a2', 'd7e8', 'f8e8'],
 	},
 	{
-		id: 249,
+		id: 261,
 		kind: 'puzzle',
 		fen: '4ka3/1R7/1R6b/9/2r6/9/9/9/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1493,7 +1493,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b7e7', 'f9e8', 'b8b9', 'c5c9', 'b9c9'],
 	},
 	{
-		id: 250,
+		id: 262,
 		kind: 'puzzle',
 		fen: '4k2N1/9/3aN3b/1C7/9/9/9/6n2/9/3K2B2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1503,7 +1503,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b6e6', 'd7e8', 'h9g7', 'g2e1', 'e7c8'],
 	},
 	{
-		id: 251,
+		id: 263,
 		kind: 'puzzle',
 		fen: '3N1C3/9/3k1a2b/2C6/9/9/9/9/9/3cK4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1513,7 +1513,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d9b8', 'd7d8', 'f9a9', 'd0a0', 'a9a8'],
 	},
 	{
-		id: 252,
+		id: 264,
 		kind: 'puzzle',
 		fen: '5R3/2P6/4k1N2/9/9/7r1/9/5A3/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1523,7 +1523,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g7f5', 'e7e8', 'f5d6', 'e8e7', 'f9f7'],
 	},
 	{
-		id: 253,
+		id: 265,
 		kind: 'puzzle',
 		fen: '1Nb6/3k5/3a1R3/6C2/9/9/9/3K5/9/n8 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1533,7 +1533,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f7f8', 'd8d9', 'f8e8', 'a0b2', 'b9c7'],
 	},
 	{
-		id: 254,
+		id: 266,
 		kind: 'puzzle',
 		fen: '3N1k3/7P1/9/9/9/9/9/B1r6/4K4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1543,7 +1543,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h8g8', 'c2c1', 'e1e0', 'c1a1', 'g8f8'],
 	},
 	{
-		id: 255,
+		id: 267,
 		kind: 'puzzle',
 		fen: '4k4/9/4b1N2/1R1N5/9/8c/9/2r6/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1553,7 +1553,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6f7', 'e9e8', 'b6b8', 'c2c8', 'b8c8'],
 	},
 	{
-		id: 256,
+		id: 268,
 		kind: 'puzzle',
 		fen: '1N3a3/1C7/4k4/7N1/9/9/9/6c1B/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1563,7 +1563,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b9d8', 'g2d2', 'd1d2', 'f9e8', 'd8c6'],
 	},
 	{
-		id: 257,
+		id: 269,
 		kind: 'puzzle',
 		fen: '3a5/7N1/1N1k5/9/9/9/c8/9/9/3A1K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1573,7 +1573,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h8f9', 'a3a0', 'd0e1', 'a0a1', 'b7c5'],
 	},
 	{
-		id: 258,
+		id: 270,
 		kind: 'puzzle',
 		fen: '1Rb6/1P1k5/1P1a5/9/9/2p6/9/9/9/2B2K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1583,7 +1583,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f0e0', 'c4b4', 'b8c8', 'd8d9', 'b9c9'],
 	},
 	{
-		id: 259,
+		id: 271,
 		kind: 'puzzle',
 		fen: '1C1k5/4N4/3N5/9/2bc5/8n/9/4K3B/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1593,7 +1593,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d7c9', 'd9d8', 'c9b7', 'd8d7', 'e8c9'],
 	},
 	{
-		id: 260,
+		id: 272,
 		kind: 'puzzle',
 		fen: '9/3k5/3aRaP2/3N5/9/9/9/9/3K3n1/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1603,7 +1603,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6f7', 'h1f0', 'd1d2', 'd8d9', 'e7d7'],
 	},
 	{
-		id: 261,
+		id: 273,
 		kind: 'puzzle',
 		fen: '3a5/4k4/2C2R3/7C1/9/9/9/4B4/5Kn2/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1613,7 +1613,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f7f8', 'e8e7', 'h6a6', 'd9e8', 'a6a7'],
 	},
 	{
-		id: 262,
+		id: 274,
 		kind: 'puzzle',
 		fen: '5k3/3Ra4/6P2/9/p8/9/9/5c3/5K3/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1623,7 +1623,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d8e8', 'a5a4', 'g7f7', 'a4a3', 'f7f8'],
 	},
 	{
-		id: 263,
+		id: 275,
 		kind: 'puzzle',
 		fen: '7R1/3k5/9/1N7/1n7/9/9/9/4K1c2/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1633,7 +1633,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h9h7', 'g1g7', 'h7g7', 'b5a3', 'g7d7'],
 	},
 	{
-		id: 264,
+		id: 276,
 		kind: 'puzzle',
 		fen: '5k1N1/9/9/1C7/9/9/9/3K5/9/5p3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1643,7 +1643,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d2e2', 'f0e0', 'b6i6', 'e0d0', 'i6i9'],
 	},
 	{
-		id: 265,
+		id: 277,
 		kind: 'puzzle',
 		fen: '5k3/2N6/bP7/5P3/2b6/9/n8/9/9/2B1K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1653,7 +1653,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f6f7', 'a3b1', 'e0f0', 'a7c9', 'f7f8'],
 	},
 	{
-		id: 266,
+		id: 278,
 		kind: 'puzzle',
 		fen: '2bN1k3/9/9/2N2C3/9/3p5/9/3A5/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1663,7 +1663,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c6e5', 'f9e9', 'd9c7', 'c9a7', 'e5f7'],
 	},
 	{
-		id: 267,
+		id: 279,
 		kind: 'puzzle',
 		fen: '7N1/3k5/9/3N5/9/9/9/9/5K3/4c4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1673,7 +1673,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f1e1', 'd8d7', 'd6b7', 'e0a0', 'h9f8'],
 	},
 	{
-		id: 268,
+		id: 280,
 		kind: 'puzzle',
 		fen: '2Ck5/9/6N1b/3P5/9/6n2/9/9/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1683,7 +1683,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6d7', 'd9e9', 'd7d8', 'g4e3', 'd8d9'],
 	},
 	{
-		id: 269,
+		id: 281,
 		kind: 'puzzle',
 		fen: '2C6/5k3/9/4C4/6p2/9/9/9/4K4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1693,7 +1693,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e6f6', 'f8f7', 'c9c5', 'f7f8', 'c5f5'],
 	},
 	{
-		id: 270,
+		id: 282,
 		kind: 'puzzle',
 		fen: '7N1/3C5/3kN4/9/9/9/n8/3A5/5K3/2p6 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1703,7 +1703,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f1e1', 'a3b1', 'd8g8', 'b1a3', 'h9f8'],
 	},
 	{
-		id: 271,
+		id: 283,
 		kind: 'puzzle',
 		fen: '2C6/3C5/5k1N1/9/9/9/9/5n2B/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1713,7 +1713,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c9c7', 'f7e7', 'h7f6', 'e7f7', 'f6d7'],
 	},
 	{
-		id: 272,
+		id: 284,
 		kind: 'puzzle',
 		fen: '1P1a5/2R6/5k3/7C1/9/9/8c/B3K4/3p5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1723,7 +1723,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c8c3', 'i3d3', 'c3d3', 'd1c1', 'd3f3'],
 	},
 	{
-		id: 273,
+		id: 285,
 		kind: 'puzzle',
 		fen: '6C2/3k5/b7b/1R1N5/9/2p6/9/9/p8/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1733,7 +1733,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d0e0', 'a1a0', 'd6b5', 'a0b0', 'b6d6'],
 	},
 	{
-		id: 274,
+		id: 286,
 		kind: 'puzzle',
 		fen: '2b2a1C1/1R7/3k5/9/9/9/9/9/9/3AK1n2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1743,7 +1743,7 @@ export const ENDLESS: Level[] = [
 		solution: ['b8b2', 'g0e1', 'e0e1', 'c9a7', 'b2d2'],
 	},
 	{
-		id: 275,
+		id: 287,
 		kind: 'puzzle',
 		fen: '3k5/9/1N7/3C3N1/2b5c/9/9/9/4A4/3p1K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1753,7 +1753,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h6f7', 'd0e0', 'f0f1', 'c5a7', 'b7d8'],
 	},
 	{
-		id: 276,
+		id: 288,
 		kind: 'puzzle',
 		fen: '3k5/5C3/2R6/9/9/6p2/9/5A3/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1763,7 +1763,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f0e0', 'd9d8', 'c7c0', 'd8d7', 'c0d0'],
 	},
 	{
-		id: 277,
+		id: 289,
 		kind: 'puzzle',
 		fen: '3a1k3/6R2/3C1a3/9/9/9/9/8B/4K3n/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1773,7 +1773,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d7d8', 'i1g0', 'g8g0', 'd9e8', 'g0g9'],
 	},
 	{
-		id: 278,
+		id: 290,
 		kind: 'puzzle',
 		fen: '6b2/5k3/b2C3P1/4R4/9/2B6/8c/3K5/2c6/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1783,7 +1783,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d2e2', 'i3e3', 'e6e3', 'a7c5', 'e3f3'],
 	},
 	{
-		id: 279,
+		id: 291,
 		kind: 'puzzle',
 		fen: '4k4/1CR3C2/9/9/9/9/9/3K5/9/c5B2 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1793,7 +1793,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g8d8', 'e9e8', 'c8c0', 'e8e7', 'c0c7'],
 	},
 	{
-		id: 280,
+		id: 292,
 		kind: 'puzzle',
 		fen: '2Ck5/4a1R2/5a3/4R4/9/9/9/9/3n1K3/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1803,7 +1803,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f1e1', 'd1b0', 'e6d6', 'd9e9', 'g8g9'],
 	},
 	{
-		id: 281,
+		id: 293,
 		kind: 'puzzle',
 		fen: '5k3/2P1a4/4P4/9/9/9/9/9/3K5/2p6 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1813,7 +1813,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7e8', 'c0b0', 'c8c9', 'b0a0', 'c9d9', 'a0b0', 'd9e9'],
 	},
 	{
-		id: 282,
+		id: 294,
 		kind: 'puzzle',
 		fen: '3k5/9/3a1N3/3P5/9/9/2p6/9/9/n3K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1823,7 +1823,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d6d7', 'a0c1', 'e0e1', 'c1d3', 'e1f1', 'c3b3', 'd7d8'],
 	},
 	{
-		id: 283,
+		id: 295,
 		kind: 'puzzle',
 		fen: '3N5/4k4/3ab1R2/9/8c/9/9/4KA3/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1833,7 +1833,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g7e7', 'e8d8', 'd9b8', 'i5e5', 'e7e5', 'd7e8', 'e5e8'],
 	},
 	{
-		id: 284,
+		id: 296,
 		kind: 'puzzle',
 		fen: '6b2/9/3k5/4P1N2/9/9/9/3A3p1/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1843,7 +1843,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g6f8', 'd7d8', 'e6e7', 'g9i7', 'f0e0', 'h2g2', 'e7d7'],
 	},
 	{
-		id: 285,
+		id: 297,
 		kind: 'puzzle',
 		fen: '4k4/3N5/5aP2/7R1/2b6/9/9/3c5/3c5/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1853,7 +1853,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d8f7', 'e9e8', 'h6h8', 'e8e7', 'f7e5', 'c5a7', 'g7f7'],
 	},
 	{
-		id: 286,
+		id: 298,
 		kind: 'puzzle',
 		fen: '4ka3/3CNP3/9/9/9/9/9/9/4K4/4pp3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1863,7 +1863,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f8f9', 'e9f9', 'e8f6', 'e0d0', 'd8d2', 'd0c0', 'd2f2'],
 	},
 	{
-		id: 287,
+		id: 299,
 		kind: 'puzzle',
 		fen: '1Cb2R3/9/4kN3/9/2b6/9/9/1r7/5Kc2/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1873,7 +1873,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f9e9', 'e7d7', 'f7e5', 'd7d8', 'e5c6', 'd8d7', 'e9d9'],
 	},
 	{
-		id: 288,
+		id: 300,
 		kind: 'puzzle',
 		fen: '5kb2/9/1N2Pa3/9/9/9/9/5K3/9/5p3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1883,7 +1883,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e7e8', 'f0e0', 'b7c5', 'e0d0', 'c5e6', 'd0c0', 'e6g7'],
 	},
 	{
-		id: 289,
+		id: 301,
 		kind: 'puzzle',
 		fen: '1R1C5/4ak3/9/5P3/1r7/9/9/5A3/n8/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1893,7 +1893,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d9d8', 'e8d9', 'f6f7', 'f8f7', 'b9b5', 'a1b3', 'b5f5'],
 	},
 	{
-		id: 290,
+		id: 302,
 		kind: 'puzzle',
 		fen: '2N2k3/9/4b2Nb/5P3/9/9/5p3/9/4K4/2B6 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1903,7 +1903,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c9d7', 'f3e3', 'f6f7', 'e3e2', 'c0e2', 'e7c5', 'f7f8'],
 	},
 	{
-		id: 291,
+		id: 303,
 		kind: 'puzzle',
 		fen: '3P5/2R1C4/4k3b/9/9/6B2/9/9/2c6/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1913,7 +1913,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c8c1', 'e7e8', 'c1e1', 'e8f8', 'd0e0', 'f8f7', 'e1f1'],
 	},
 	{
-		id: 292,
+		id: 304,
 		kind: 'puzzle',
 		fen: '2R6/5k3/5aN2/2N6/5r3/9/9/3K5/c8/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1923,7 +1923,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c9c8', 'f7e8', 'g7e6', 'f8f7', 'c8c7', 'e8d7', 'c7d7'],
 	},
 	{
-		id: 293,
+		id: 305,
 		kind: 'puzzle',
 		fen: '5k3/9/1R7/3N5/9/5n3/9/9/9/3Kc4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1933,7 +1933,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d0e0', 'f4e6', 'b7b1', 'e6d4', 'b1f1', 'd4f3', 'f1f3'],
 	},
 	{
-		id: 294,
+		id: 306,
 		kind: 'puzzle',
 		fen: '2b6/7N1/3k2C2/6P2/9/9/3pp4/9/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1943,7 +1943,7 @@ export const ENDLESS: Level[] = [
 		solution: ['h8f9', 'c9a7', 'g6f6', 'a7c5', 'f6e6', 'c5a7', 'e6d6'],
 	},
 	{
-		id: 295,
+		id: 307,
 		kind: 'puzzle',
 		fen: '4Nk3/9/8b/3R3P1/2b2c3/9/9/p3BK3/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1953,7 +1953,7 @@ export const ENDLESS: Level[] = [
 		solution: ['e9d7', 'f5f7', 'd6e6', 'c5e7', 'e6e7', 'a2a1', 'e7e9'],
 	},
 	{
-		id: 296,
+		id: 308,
 		kind: 'puzzle',
 		fen: '3C1a3/9/5k3/5N3/9/9/9/9/1p7/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1963,7 +1963,7 @@ export const ENDLESS: Level[] = [
 		solution: ['f0e0', 'f7f8', 'd9d1', 'f9e8', 'd1f1', 'e8f7', 'f6d7'],
 	},
 	{
-		id: 297,
+		id: 309,
 		kind: 'puzzle',
 		fen: '4k1C2/1RP6/8b/9/7n1/9/4c4/3K5/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1973,7 +1973,7 @@ export const ENDLESS: Level[] = [
 		solution: ['c8d8', 'e9f9', 'd8e8', 'e3c3', 'b8b9', 'c3c9', 'b9c9'],
 	},
 	{
-		id: 298,
+		id: 310,
 		kind: 'puzzle',
 		fen: '3k5/2C1a1P2/b6R1/9/9/9/9/4K4/9/2n6 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1983,7 +1983,7 @@ export const ENDLESS: Level[] = [
 		solution: ['g8f8', 'a7c5', 'f8e8', 'c5e7', 'h7e7', 'c0a1', 'e7d7'],
 	},
 	{
-		id: 299,
+		id: 311,
 		kind: 'puzzle',
 		fen: '9/1N1C1k3/1C7/9/9/9/9/9/c8/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -1993,7 +1993,7 @@ export const ENDLESS: Level[] = [
 		solution: ['d0e0', 'a1c1', 'b7c7', 'c1a1', 'b8d9', 'f8f7', 'd8d7'],
 	},
 	{
-		id: 300,
+		id: 312,
 		kind: 'puzzle',
 		fen: '4P4/1C7/3k5/2R6/9/9/9/3A4p/3K5/8r w - - 0 1',
 		goal: { type: 'mate' },

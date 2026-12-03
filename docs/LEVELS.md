@@ -50,8 +50,8 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
 | Task | Command | Time on this PC |
 |---|---|---|
 | Typecheck and test the scripts | `pnpm exec tsc -p scripts/levels`, then `pnpm exec vitest run --config scripts/levels/vitest.config.ts` | |
-| Regenerate all saga and endless levels | `pnpm levels` | 949 s on 1 thread (`main.ts 1`) for the 100-row bank; 112 rows not measured |
-| Regenerate the endgame bank only | `pnpm endgames [threads]` | not measured |
+| Regenerate all saga and endless levels | `pnpm levels` | 640 s on 1 thread (`main.ts 1`) for the 112-row bank |
+| Regenerate the endgame bank only | `pnpm endgames [threads]` | 25 s on 1 thread |
 | Try rows before a full run | `node --import ./scripts/levels/hooks.ts scripts/levels/probe.ts [seconds] [id ...]` | up to `seconds` a row (default 60) |
 | Redo some saga levels | `node --import ./scripts/levels/hooks.ts scripts/levels/redo.ts 7 8 21`, then `pnpm exec biome format --write src/game/config/levels` | |
 | List rules met before their learn level, and levels with two new things | `node --import ./scripts/levels/hooks.ts scripts/levels/rules-audit.ts` | |
@@ -61,8 +61,7 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
   cores. On this weak PC, run its steps by hand and pass `1` to `main.ts` to use one worker thread:
   `node --import ./scripts/levels/hooks.ts scripts/levels/main.ts 1`.
 - A full run tries each row for at most `MAX_ATTEMPTS` (200,000) attempts in `pool.ts`. A row that reaches it
-  fails the run. The slowest rows of the last run: L29 (64,632 attempts) and L51 (37,745).
-  L33, made again later with `redo.ts`, took 93,006 attempts (49 s).
+  fails the run. The slowest rows of the last run: L47 (38,239 attempts), L44 (24,566) and L60 (22,078).
 - `probe.ts` uses the same seeds as the full run, so its hit is the level the full run finds. A row that stops
   on time with fewer than 200,000 attempts is slow, not missed: probe it again with more seconds.
 - `redo.ts` replaces only the levels named. It runs on one worker and skips a position already in the bank.

@@ -9,9 +9,9 @@ describe('endgame bank', () => {
 		expect(endgameLevels.map((l) => l.bot)).toEqual(endgameLevels.map((_, k) => (k % 5) + 1));
 	});
 
-	// The first walk serves endgame k at level 102 + 2k.
+	// The first walk serves endgame k at level 114 + 2k.
 	it('numbers each start with the level its first walk serves it at', () => {
-		expect(endgameLevels.map((l) => l.id)).toEqual(endgameLevels.map((_, k) => 102 + 2 * k));
+		expect(endgameLevels.map((l) => l.id)).toEqual(endgameLevels.map((_, k) => 114 + 2 * k));
 	});
 
 	// No stored line: the bot plays from the first move, and the hint searches instead of replaying.

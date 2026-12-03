@@ -177,11 +177,8 @@ describe('ledger: the new things of each level', () => {
 	});
 });
 
-it('finds no stored saga level that shows the character alone and brings something else new', () => {
-	const crowded = [...ledger(sagaLevels)].filter(
-		([, things]) => things.includes('the character alone') && things.length > 1,
-	);
-	expect(crowded).toEqual([]);
+it('finds no stored saga level with two new things, a first use on a review or boss, or moves past its caps', () => {
+	expect([...ledgerProblems(sagaLevels), ...chapterMoveProblems(sagaLevels)]).toEqual([]);
 });
 
 // A boss is the hardest level of its chapter, and a mate boss stays within the mates its chapter teaches (R4).
