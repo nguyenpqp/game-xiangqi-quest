@@ -6,7 +6,6 @@ import { boosters, profile } from './game/persistence';
 import { BoardScene, devLevel, MapScene, OpeningScene, RulebookScene, result } from './game/scenes';
 import {
 	AUDIO,
-	BOARD_IMAGE,
 	FX_ATLAS,
 	hud,
 	MAP_BG_IMAGE,
@@ -25,7 +24,6 @@ export default defineGame({
 		boot: {
 			atlases: [UI_ATLAS, PIECES_ATLAS, FX_ATLAS],
 			images: [
-				BOARD_IMAGE,
 				sceneImage(sceneOf(1).image),
 				MAP_BG_IMAGE,
 				...CHAPTER_SCENES.map((s) => regionImage(s.image)),

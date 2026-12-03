@@ -102,12 +102,13 @@ export class BoardScene extends Scene {
 
 		const stage = pieceStage(this.level.id);
 		bakePieces(this, stage);
-		drawBackground(this, boardSceneOf(this.level));
+		const chapter = boardSceneOf(this.level);
+		drawBackground(this, chapter);
 		const infoY = hud.layout().bottom + 30;
 		this.top = infoY + INFO_HEIGHT - 30;
 		const info = drawInfo(this, this.level, infoY);
 		this.movesText = info.moves;
-		this.placeMarker = drawBoard(this, this.level, this.top);
+		this.placeMarker = drawBoard(this, this.level, chapter, this.top);
 		this.pieces = new PieceLayer(this, this.top, stage);
 		this.pieces.draw(this.state.position);
 		drawCells(this, this.top, (sq) => this.tap(sq));

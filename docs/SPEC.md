@@ -213,6 +213,11 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 
 ## 5. Board and round
 
+- The board is ink wash, not wood. The user chose "Bàn thủy mặc trong suốt" (2026-12-03): ink grid lines on a
+  faint paper layer, so the chapter painting shows through. Each chapter's `accent` in `chapter-scenes.ts`, a
+  mid-dark tone of its painting, colours the frame, the river band and 楚河 漢界. A test keeps the river text at
+  3:1 contrast or more. The board is drawn in code (`src/game/scenes/board-ink.ts`), with no image file.
+- The selection ring is ink, not white, so it reads on the paper.
 - Goal types: capture the marked piece, capture every black piece but the General, reach the marked square,
   give check, checkmate in N.
 - Each level opens with a goal card: the goal in one line, the lesson line, the move count, tap to start.

@@ -63,6 +63,8 @@ export interface ChapterScene {
 	readonly topic: Topic;
 	/** File name under `res/img/scenes/`, without `.jpg`. */
 	readonly image: string;
+	/** A mid-dark tone of the painting, for the board's frame, river band and river text. */
+	readonly accent: number;
 	readonly motions: readonly Motion[];
 }
 
@@ -72,6 +74,7 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 	{
 		topic: 'chariot',
 		image: 'ch01-spring-village',
+		accent: 0xa8506a,
 		motions: [
 			{ kind: 'fall', shape: 'petal', tint: 0xf3a9bb, count: 12, speed: 45, sway: 30 },
 			{ kind: 'drift', tint: MIST, alpha: 0.65, count: 4, band: 'both', range: 90 },
@@ -80,11 +83,13 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 	{
 		topic: 'soldier',
 		image: 'ch04-rice-terraces',
+		accent: 0x6b6a28,
 		motions: [{ kind: 'fall', shape: 'drop', tint: 0x5f7896, count: 26, speed: 420, sway: 40 }],
 	},
 	{
 		topic: 'cannon',
 		image: 'ch02-riverside-fortress',
+		accent: 0x5a6470,
 		motions: [
 			{ kind: 'twinkle', tint: 0xffffff, count: 14, band: 'bottom', wander: 12 },
 			{ kind: 'drift', tint: MIST, alpha: 0.65, count: 4, band: 'both', range: 90 },
@@ -93,6 +98,7 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 	{
 		topic: 'horse',
 		image: 'ch03-grassland',
+		accent: 0x3d6e46,
 		motions: [
 			{ kind: 'sway', tint: 0x6f9a55, count: 14 },
 			{ kind: 'cross', shape: 'bird', tint: 0x3a3a3a, count: 3, everyMs: 9000, durationMs: 9000 },
@@ -101,11 +107,13 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 	{
 		topic: 'elephant',
 		image: 'ch05-bamboo',
+		accent: 0x3f6a5e,
 		motions: [{ kind: 'fall', shape: 'leaf', tint: 0x7fa86a, count: 12, speed: 50, sway: 40 }],
 	},
 	{
 		topic: 'advisor',
 		image: 'ch06-lotus-moon',
+		accent: 0x4b5a8c,
 		motions: [
 			{ kind: 'twinkle', tint: 0xffc933, count: 12, band: 'both', wander: 40 },
 			{ kind: 'pulse', tint: 0xfff6d8, x: 0.45, y: 0.08 },
@@ -114,11 +122,13 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 	{
 		topic: 'general',
 		image: 'ch07-palace-autumn',
+		accent: 0x9c4426,
 		motions: [{ kind: 'fall', shape: 'leaf', tint: 0xd9542b, count: 12, speed: 55, sway: 45 }],
 	},
 	{
 		topic: 'check',
 		image: 'ch08-snow-pass',
+		accent: 0x5b6b7a,
 		motions: [
 			{ kind: 'fall', shape: 'flake', tint: 0xb9c8da, count: 24, speed: 70, sway: 25 },
 			{ kind: 'cross', shape: 'streak', tint: 0xb9c8da, count: 2, everyMs: 4000, durationMs: 1800 },
@@ -127,11 +137,13 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 	{
 		topic: 'mate1',
 		image: 'ch09-cloud-peak',
+		accent: 0x4e4136,
 		motions: [{ kind: 'drift', tint: MIST, alpha: 0.6, count: 7, band: 'both', range: 140 }],
 	},
 	{
 		topic: 'mate23',
 		image: 'ch10-sunset-summit',
+		accent: 0xb0541c,
 		motions: [
 			{ kind: 'drift', tint: 0xffd48a, alpha: 0.5, count: 5, band: 'top', range: 110 },
 			{ kind: 'cross', shape: 'bird', tint: 0xfaf6ee, count: 2, everyMs: 12000, durationMs: 11000 },

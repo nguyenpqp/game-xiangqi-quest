@@ -20,7 +20,6 @@ art/ui/map-path-stone-1.png: { source: "ZPS AI (image /send, one sheet of stones
 art/ui/map-path-stone-2.png: { source: "ZPS AI (image /send, one sheet of stones; cut out, resized and contact shadow added by script)", license: Generated with ZPS AI; the portal states no separate license }
 art/ui/map-path-stone-3.png: { source: "ZPS AI (image /send, one sheet of stones; cut out, resized and contact shadow added by script)", license: Generated with ZPS AI; the portal states no separate license }
 art/ui/map-node-shadow.png: { source: "Drawn by script (soft ellipse)", license: Original to this game }
-res/img/board.png: { source: "ZPS AI (image /send, two wood surfaces; frame, river inlay and grid lines drawn by script, river characters from an earlier ZPS AI /send-edit)", license: Generated with ZPS AI; the portal states no separate license }
 res/img/scenes/: { source: "ZPS AI (image /send, one job per chapter; cropped to 480x840 and saved as JPEG q85 by script)", license: Generated with ZPS AI; the portal states no separate license }
 res/img/map-bg.png: { source: ZPS AI (image /send; made vertically tileable by script), license: Generated with ZPS AI; the portal states no separate license }
 res/icon.png: { source: ZPS AI (image /send for the background; composed by script with the game piece art), license: Generated with ZPS AI; the portal states no separate license }

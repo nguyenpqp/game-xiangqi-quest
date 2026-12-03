@@ -15,7 +15,6 @@ export const PIECES_ATLAS: KitAtlas = {
 };
 export const FX_ATLAS: KitAtlas = { key: 'game-atlas/fx', url: fxUrl, frames: fxData.frames };
 
-export const BOARD_IMAGE = { key: 'img/board', url: 'img/board.png' } as const;
 /** The board's painted background of a chapter, `res/img/scenes/<image>.jpg`, 480x840. */
 export const sceneImage = (image: string) =>
 	({ key: `img/scene/${image}`, url: `img/scenes/${image}.jpg` }) as const;

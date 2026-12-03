@@ -1,3 +1,4 @@
+export { BOARD_INK } from './board-ink';
 export { type BoosterId, boosterLessonAt } from './booster-lessons';
 export * from './chapter-scenes';
 export * from './chapters';
