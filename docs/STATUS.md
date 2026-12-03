@@ -30,6 +30,7 @@ Last update: 2026-12-03, `chore/package-id` merged.
 | Map top scroll: Boss line kept 16 px clear of the star count (vi overlap); booster lessons queued in one round each end with their card | §7, §9 | Played in the browser 2026-12-03: boss cutscenes L44 and L88, gate walk on and off, Mate region, booster lessons on replay, Play the bot loss, draw at 100 moves and levels 3–5 to a result, vi fit of map names, Đấu với máy label and goal cards |
 | Goal ring (red, gold edge, slow breath) replaces the pennant on the board and the goal card (fix/goal-ring) | §5 | Played in the browser 2026-12-03 on L5, L11 (empty point), L31 |
 | L12 wins by quiet Cannon moves; `rowProblems` refuses a rule shown before its learn row (fix/l12-cannon-quiet) | §4.4 D28 | `row-checks.test.ts` 11/11; L12 not yet played in the browser |
+| Level 0 meets only Generals and Chariots (black Chariot target); the lit frame on levels 0–3 is gone (fix/welcome-basics) | §6 | Played in the browser 2026-12-03: level 0 cards and board, level 3 |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
