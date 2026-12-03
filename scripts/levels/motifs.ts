@@ -69,29 +69,6 @@ export function forkPair(rng: Rng, cast: Cast, mover: Kind): Motif | null {
 	};
 }
 
-/** Two black pieces on one line, a red screen inside each, and a Cannon that can step between the screens. */
-export function cannonFork(rng: Rng, cast: Cast): Motif | null {
-	const [a = 0, sa = 0, f = 0, sb = 0, b = 0] = lineOf(rng, 5, 1);
-	const byFile = fileOf(a) === fileOf(b);
-	const c = alongLine(rng, f, !byFile);
-	const ak = kindOn(rng, cast, 'black', CHEAP, a);
-	const bk = kindOn(rng, cast, 'black', CHEAP, b);
-	const screens = [sa, sb].map((sq) =>
-		kindOn(rng, cast, 'red', ['soldier', 'advisor', 'elephant', 'horse'], sq),
-	);
-	if (!ak || !bk || screens.some((k) => !k)) return null;
-	return {
-		pieces: [
-			piece('black', ak, [a]),
-			piece('black', bk, [b]),
-			piece('red', screens[0] as Kind, [sa]),
-			piece('red', screens[1] as Kind, [sb]),
-			piece('red', 'cannon', [c]),
-		],
-		t: f,
-	};
-}
-
 const prey = (cells: Cells, sq: Square) =>
 	attacksOf(cells, sq).filter((s) => cells[s]?.side === 'black' && cells[s]?.kind !== 'general');
 
@@ -144,15 +121,6 @@ export function openLine(rng: Rng, cast: Cast): Motif | null {
 		pieces: [piece('black', tk, [t]), piece('red', 'cannon', [c]), piece('red', 'cannon', across)],
 		t,
 	};
-}
-
-/** The goal point, a red piece and a Cannon on one line: the Cannon must go around. */
-export function blockedStar(rng: Rng, cast: Cast): Motif | null {
-	const side = 'red';
-	const [g = 0, w = 0, c = 0] = lineOf(rng, 3, 2);
-	const wk = kindOn(rng, cast, side, ANY, w);
-	if (!wk) return null;
-	return { pieces: [piece(side, wk, [w]), piece('red', 'cannon', [c])], t: g, star: [g] };
 }
 
 /**

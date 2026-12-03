@@ -1,12 +1,23 @@
 import { drill, targetStuck } from '../beginner.ts';
-import { around, horseFrom } from '../drills.ts';
+import { ALL } from '../board.ts';
+import { around, horseFrom, type Motif } from '../drills.ts';
 import { forkPair, forkReady, hiddenHorse, horseLeg } from '../motifs.ts';
+import { legJourney } from '../motifs-horse.ts';
 import { twinMovers } from '../motifs-shots.ts';
-import type { Course } from '../recipe.ts';
+import { type Course, piece } from '../recipe.ts';
+import type { Rng } from '../rng.ts';
+
+/** A Horse one jump from the star. */
+function oneJump(rng: Rng): Motif {
+	const t = rng.pick(ALL);
+	return { pieces: [piece('red', 'horse', horseFrom(t))], t, star: [t] };
+}
 
 export const HORSE: Course = {
-	'learn:horse.move': drill({ goal: 'capture', mover: 'horse', from: horseFrom }),
+	'learn:horse.move': drill({ goal: 'reach', mover: 'horse', motif: oneJump }),
 	'familiar:horse.move': drill({ goal: 'reach', mover: 'horse', walls: [2, 1], from: around(3) }),
+	'learn:horse.move:capture': drill({ goal: 'capture', mover: 'horse', from: horseFrom }),
+	'familiar:horse.move:capture': drill({ goal: 'capture', mover: 'horse', from: around(3) }),
 	'learn:horse.leg': drill({
 		goal: 'capture',
 		mover: 'horse',
@@ -43,7 +54,7 @@ export const HORSE: Course = {
 	'horse.unblock': drill({
 		goal: 'capture',
 		uses: ['horse', 'chariot'],
-		walls: [0, 2],
+		walls: [0, 3],
 		motif: (r, c) => horseLeg(r, c, 'red', ['chariot']),
 		// The target can run, so stepping off the leg and taking at once is not the whole answer.
 		accept: (s) => !targetStuck(s),
@@ -63,12 +74,11 @@ export const HORSE: Course = {
 		extraNear: 3,
 		walls: [0, 2],
 	}),
+	// The Horse starts one jump from the target with a black piece on that jump's leg, so it goes round.
 	'horse.journey': drill({
 		goal: 'capture',
 		mover: 'horse',
-		walls: [2, 2],
 		guards: 1,
-		stuck: true,
-		from: around(4),
+		motif: legJourney,
 	}),
 };

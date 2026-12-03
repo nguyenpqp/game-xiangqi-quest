@@ -40,7 +40,7 @@ function corner(goal: 'capture' | 'reach'): Lessoned {
 }
 
 /** The first move: along a rank, at least two points long. */
-const longRank = (a: Square, b: Square): boolean =>
+export const longRank = (a: Square, b: Square): boolean =>
 	Math.abs(fileOf(a) - fileOf(b)) >= 2 && rankOf(a) === rankOf(b);
 
 /** The points on the file and rank of `sq`, but `sq`. */

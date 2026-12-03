@@ -121,10 +121,12 @@ interface BossSpec {
  */
 const BOSSES: Record<Topic, BossSpec> = {
 	chariot: { goal: 'captureAll', red: ['chariot'], black: ['soldier', 'soldier', 'soldier'] },
+	// Soldiers on red's back rank run only along it, so the last can fall to a Cannon over the piece that took the first.
 	cannon: {
 		goal: 'captureAll',
 		red: ['cannon', 'chariot'],
-		black: ['soldier', 'elephant'],
+		black: ['soldier', 'soldier'],
+		blackArea: rect(0, 8, 9, 9),
 	},
 	horse: {
 		goal: 'captureAll',

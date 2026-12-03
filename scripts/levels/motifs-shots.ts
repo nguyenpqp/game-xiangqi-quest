@@ -82,44 +82,6 @@ export function cannonShot(rng: Rng, cast: Cast): Motif | null {
 }
 
 /**
- * A black target in a corner, shut in along the edge by two black pieces. On its one open line stand a red piece,
- * one empty point and a red Chariot, which can never take. A Cannon waits across the empty point, to take over
- * the red piece.
- */
-export function cornerPocket(rng: Rng, cast: Cast): Motif | null {
-	const [f, r] = [rng.pick([0, 8]), rng.pick([0, 9])];
-	const t = square(f, r);
-	const df = f === 0 ? 1 : -1;
-	const dr = r === 0 ? 1 : -1;
-	const byFile = rng.int(2) === 0;
-	const along = (n: number) => (byFile ? square(f, r + n * dr) : square(f + n * df, r));
-	const edge = (n: number) => (byFile ? square(f + n * df, r) : square(f, r + n * dr));
-	const d = 1 + rng.int(3);
-	const [s, chariot] = [along(d), along(d + 2)];
-	const tk = kindOn(rng, cast, 'black', ['horse', 'cannon'], t);
-	// Not a Soldier: next to the target it would take it.
-	const sk = kindOn(rng, cast, 'red', ['horse', 'advisor', 'elephant'], s);
-	const [ak, bk] = [edge(1), edge(2)].map((sq) => kindOn(rng, cast, 'black', ANY, sq));
-	if (!tk || !sk || !ak || !bk) return null;
-	// A pick from one point still draws from `rng`, so each seed keeps the level it found.
-	const p = rng.pick([along(d + 1)]);
-	const across = ALL.filter((sq) =>
-		byFile ? rankOf(sq) === rankOf(p) && sq !== p : fileOf(sq) === fileOf(p) && sq !== p,
-	);
-	return {
-		pieces: [
-			piece('black', tk, [t]),
-			piece('red', sk, [s]),
-			piece('red', 'chariot', [chariot]),
-			piece('black', ak, [edge(1)]),
-			piece('black', bk, [edge(2)]),
-			piece('red', 'cannon', across),
-		],
-		t,
-	};
-}
-
-/**
  * Two black Soldiers side by side on red's back rank, where they move only along the rank, and a red Chariot next
  * to them. Each Soldier guards the other, so the Chariot cannot take: it steps off the rank, and a Cannon one move
  * away takes over the Soldier that stays.
