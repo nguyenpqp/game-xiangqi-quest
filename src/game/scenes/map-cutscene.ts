@@ -6,7 +6,7 @@ import { t } from '../i18n';
 import type { Piece } from '../logic/xiangqi';
 import { bakePieces, pieceFrame } from '../view';
 import { label } from './map-draw';
-import { focusOffset } from './map-layout';
+import { chapterOffset, focusOffset } from './map-layout';
 import { inkRipple, pressSpring, wirePress } from './press-fx';
 
 const DEPTH_CUTSCENE = 20;
@@ -21,8 +21,8 @@ const SKIP_AREA = 4000;
 const RIPPLE_RADIUS = 60;
 
 /**
- * The scene after a boss: the camera pans up the mountain to the next stage and a card shows what it teaches, then it
- * pans back. A tap anywhere skips to the end. The map drives the camera through `scrollTo`, so its culling stays right.
+ * The scene after a boss: the camera pans up the mountain to the chapter it opens and a card shows what it teaches, then
+ * it pans back. A tap anywhere skips to the end. The map drives the camera through `scrollTo`, so its culling stays right.
  */
 export class BossCutscene {
 	private readonly scene: Scene;
@@ -61,7 +61,7 @@ export class BossCutscene {
 		const hint = label(scene, 0, CARD.y + CARD.height / 2 + 50, t('cutscene.skip'), 26);
 		wirePress(scene, skip, pressSpring(scene, hint));
 		this.root = scene.add.container(0, 0, [skip, title, this.card, hint]).setDepth(DEPTH_CUTSCENE);
-		this.play(boss, next.last);
+		this.play(boss, next);
 	}
 
 	/** Keeps the overlay on the view's centre; the map calls it on every scroll. */
@@ -69,8 +69,8 @@ export class BossCutscene {
 		this.root.setPosition(view.x + view.width / 2, view.y + view.height / 2);
 	}
 
-	/** Pans from `boss` up to `ahead`, the next chapter's boss. */
-	private play(boss: number, ahead: number): void {
+	/** Pans from `boss` up to `next`, the chapter it opens. */
+	private play(boss: number, next: Chapter): void {
 		const from = focusOffset(boss);
 		const camera = { offset: from };
 		const pan = (to: number, duration: number, delay = 0) => ({
@@ -84,7 +84,7 @@ export class BossCutscene {
 		this.scrollTo(from);
 		this.tween = this.scene.tweens.chain({
 			tweens: [
-				pan(focusOffset(ahead), MS.pan, MS.title),
+				pan(chapterOffset(next), MS.pan, MS.title),
 				{
 					targets: this.card,
 					alpha: 1,

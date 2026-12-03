@@ -251,7 +251,8 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
 - Each chapter has its own region (its scene painting) and a paper-scroll title. Each boss node is a city
   gate with a waving flag.
 - A top progress scroll: chapter and place, total stars, levels left to the Boss.
-- After a win the marker walks to the next node; after each boss a short cutscene plays.
+- After a win the marker walks to the next node; after each boss a short cutscene plays. Its camera pans up to
+  frame every level of the chapter the boss opens, with the "Next to learn" card over it, then pans back.
 - After Next on a replayed older level, the map opens on the level about to start.
 - A Rulebook ("Sổ tay luật") button. It lists every rule learned with a mini
   diagram and one line; locked rules show their chapter; a tap replays the rule's learn level. The rule

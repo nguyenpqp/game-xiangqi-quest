@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { CHAPTERS, isBoss, SAGA_SIZE } from '../config';
 import {
 	boxGap,
+	chapterOffset,
 	clampOffset,
 	depthOf,
 	ENDLESS_NODE,
@@ -87,9 +88,22 @@ it('opens the map on the next level, kept inside the world', () => {
 	expect(focusOffset(1)).toBe(WORLD_HEIGHT - 1280);
 	expect(focusOffset(ENDLESS_NODE)).toBe(0);
 	expect(clampOffset(-50)).toBe(0);
-	const onScreen = nodePoint(30).y - focusOffset(30);
-	expect(onScreen).toBeGreaterThan(0);
-	expect(onScreen).toBeLessThan(1280);
+	for (let id = WELCOME_NODE; id <= ENDLESS_NODE; id++) {
+		const onScreen = nodePoint(id).y - focusOffset(id);
+		expect(onScreen, `node ${id}`).toBeGreaterThan(0);
+		expect(onScreen, `node ${id}`).toBeLessThan(1280);
+	}
+});
+
+it('frames every level of the chapter a boss opens', () => {
+	for (const chapter of CHAPTERS.slice(1)) {
+		const offset = chapterOffset(chapter);
+		for (let id = chapter.first; id <= chapter.last; id++) {
+			const onScreen = nodePoint(id).y - offset;
+			expect(onScreen, `level ${id}`).toBeGreaterThan(0);
+			expect(onScreen, `level ${id}`).toBeLessThan(1280);
+		}
+	}
 });
 
 it('gives each chapter one region, stacked without gap or overlap from the bottom of the world to its top', () => {

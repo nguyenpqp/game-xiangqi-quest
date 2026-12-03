@@ -3,7 +3,7 @@
 What is built, what is in progress, and what is open. The decisions behind each part live in
 [SPEC.md](SPEC.md). Update this file in the commit that merges a branch, and when an agent starts or stops.
 
-Last update: 2026-12-03, `chore/package-id` merged.
+Last update: 2026-12-03, `fix/cutscene-pan` committed.
 
 ## On main
 
@@ -33,6 +33,7 @@ Last update: 2026-12-03, `chore/package-id` merged.
 | Level 0 meets only Generals and Chariots (black Chariot target); the lit frame on levels 0–3 is gone (fix/welcome-basics) | §6 | Played in the browser 2026-12-03: level 0 cards and board, level 3 |
 | The first level 0 win starts level 1 after the map walk (fix/welcome-to-level1) | §6 | Played in the browser 2026-12-03: fresh player, level 0 won, level 1 opened by itself |
 | The opening scene always plays to its end, no tap-to-skip (fix/opening-no-skip-first) | §6 | Played in the browser 2026-12-03: no tap zone in the opening; it ran to its end and opened level 0 |
+| The boss cutscene frames the chapter the boss opens, not the chapter after it (`chapterOffset`, fix/cutscene-pan) | §9 | Played in the browser 2026-12-03 at 540x960: bosses L10, L22, L88 (card frame), Next and Home after L10, skip on L22; the new frame is an inferred reading of the user's report |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
