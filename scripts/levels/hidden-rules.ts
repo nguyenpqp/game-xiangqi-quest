@@ -107,8 +107,8 @@ function ruleOf(refusal: Refusal, kind: Kind, moved: ReadonlySet<Kind>): Rule | 
 }
 
 /**
- * The rules `level`'s fastest play (`redTurns`) meets, each with whether a refused move would
- * capture or reach the goal square: a move a beginner is likely to try.
+ * The rules `level`'s fastest play (`redTurns`) meets, each with whether a refused move aims at the goal: the
+ * goal square, or the marked piece, or any black piece when the goal marks none. A beginner tries that move.
  */
 export function metRules(
 	level: Level,
@@ -117,7 +117,7 @@ export function metRules(
 	const moved = redKinds(level);
 	const met = new Map<Rule, boolean>();
 	for (const { position, goal } of turns) {
-		const star = goal.type === 'reach' ? goal.square : -1;
+		const star = goal.type === 'reach' || goal.type === 'capture' ? goal.square : -1;
 		// In check, every move that does not answer it is refused as selfCheck: no pin is met there.
 		const checked = inCheck(position, 'red');
 		for (const from of squaresOf(position.board, 'red')) {
@@ -127,10 +127,11 @@ export function metRules(
 				const why = refusalOf(position, { from, to });
 				const rule = why && ruleOf(why, kind, moved);
 				if (!rule || (rule === 'selfCheck' && checked)) continue;
-				const tempting = position.board[to]?.side === 'black' || to === star;
+				const takes = position.board[to]?.side === 'black';
 				// Every square past a piece is refused: only a blocked capture or goal is the rule met.
-				if (rule === 'blocked' && !tempting) continue;
-				met.set(rule, (met.get(rule) ?? false) || tempting);
+				if (rule === 'blocked' && !takes && to !== star) continue;
+				const aims = star < 0 ? takes : to === star;
+				met.set(rule, (met.get(rule) ?? false) || aims);
 			}
 		}
 	}

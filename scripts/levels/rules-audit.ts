@@ -1,39 +1,37 @@
-import { learnLevelOf, levelById, sagaLevels } from '../../src/game/config/index.ts';
-import { LAST_GATE, metRules, REFUSAL_RULE, type Rule } from './hidden-rules.ts';
+import { sagaLevels } from '../../src/game/config/index.ts';
+import { rowProblems } from './row-checks.ts';
 
 /**
- * For each Rulebook rule that gates a refusal the board does not show: its learn level, that level's stored
- * minMoves, and the earlier levels whose fastest play meets one of its refusals (`*`: the refused move captures or
- * reaches the goal).
+ * Each row check's hits on the saga bank, then every problem by level. `line`: the stored line; `walk`: the bot's
+ * replies on red's fastest play.
  * Run: node --import ./scripts/levels/hooks.ts scripts/levels/rules-audit.ts
  */
-const met = new Map<Rule, Map<number, boolean>>();
-for (const level of sagaLevels.filter((l) => l.id < LAST_GATE)) {
-	for (const [refusal, tempting] of metRules(level)) {
-		const byLevel = met.get(refusal) ?? new Map<number, boolean>();
-		byLevel.set(level.id, tempting);
-		met.set(refusal, byLevel);
-	}
-}
+const CHECKS: readonly [string, RegExp][] = [
+	['a row rule not shown (R1 goal form)', /^it does not show /],
+	['review: fewer than 2 rules in goal form (R7)', /^the review shows /],
+	['line: black reply captures', /^black's stored reply takes /],
+	['line: untaught black capture', /may not move yet can take/],
+	['line: free capture ignored', /red just moved and the stored reply does not/],
+	['line: black pinned by facing (R6)', /only the facing rule stops/],
+	['walk: red General capture refused by facing (R6)', /the facing rule refuses it/],
+	['line: black kind moves before it may', /^black's stored line moves /],
+	['walk: black kind moves before it may', /^the bot moves /],
+	['black General captures early', /General captures before/],
+	['line: held black kind on red half', /starts on red's half/],
+	['capture rows', /capture row|move row/],
+	['hidden rule met before taught', /^its fastest play meets /],
+];
 
-const refusals = Object.keys(REFUSAL_RULE) as Rule[];
-const breaking = new Set<number>();
-for (const rule of new Set(refusals.map((r) => REFUSAL_RULE[r]))) {
-	if (!rule) continue;
-	const at = learnLevelOf(rule);
-	const before = refusals
-		.filter((r) => REFUSAL_RULE[r] === rule)
-		.flatMap((refusal) =>
-			[...(met.get(refusal) ?? [])]
-				.filter(([id]) => id < at)
-				.map(([id, tempting]) => ({ id, tempting, refusal })),
-		);
-	for (const { id } of before) breaking.add(id);
-	const ids = before.map((b) => `${b.id}${b.tempting ? '*' : ''} (${b.refusal})`).join(' ');
-	console.log(
-		`${rule} at L${at} (stored minMoves ${levelById(at)?.minMoves}); met before by ${before.length}: ${ids}`,
-	);
-}
-console.log(
-	`levels that meet a rule before it is taught: ${[...breaking].sort((a, b) => a - b).join(' ')}`,
+const started = performance.now();
+const byLevel = sagaLevels.map((level) => ({ id: level.id, problems: [...rowProblems(level)] }));
+const seconds = ((performance.now() - started) / 1000).toFixed(2);
+
+const hits = new Map<string, Set<number>>(
+	[...CHECKS, ['other']].map(([name]) => [name, new Set()]),
 );
+for (const { id, problems } of byLevel)
+	for (const p of problems) hits.get(CHECKS.find(([, r]) => r.test(p))?.[0] ?? 'other')?.add(id);
+for (const [name, ids] of hits)
+	console.log(`${name}: ${[...ids].map((id) => `L${id}`).join(' ') || 'none'}`);
+for (const { id, problems } of byLevel) for (const p of problems) console.log(`L${id}: ${p}`);
+console.log(`${sagaLevels.length} levels checked in ${seconds} s`);

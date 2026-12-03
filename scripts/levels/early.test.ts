@@ -43,7 +43,8 @@ describe('levels before check is taught', () => {
 			expect(fewestMoves(level), `level ${id}`).toBe(level.minMoves);
 			expect(botChecksAfterFirstMove(level), `level ${id}`).toBe(false);
 		}
-	});
+		// About 4 s on one core: past vitest's 5 s default when other test files share the machine.
+	}, 20_000);
 
 	it('makes verify reject the old level whose only fast win checks', () => {
 		expect(problemsOf(OLD_CHECKING_LEVEL)).toContain(

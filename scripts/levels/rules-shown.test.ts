@@ -74,6 +74,22 @@ const ELEPHANT_RIVER = puzzle(
 const GENERAL_FACES = puzzle('general.face', '3k5/9/9/9/9/9/9/9/3cK4/9 w - - 0 1', reach(67), [
 	'e1e2',
 ]);
+/** The refusals in goal form: the refused move aims at the marked piece, and another piece takes it. */
+const SOLDIER_BACK_AT_GOAL = puzzle(
+	'soldier.noBack',
+	'4k4/9/9/2P6/1Pn6/9/9/9/9/4K4 w - - 0 1',
+	take(38),
+	['b5c5'],
+);
+const RIVER_AT_GOAL = puzzle(
+	'elephant.river',
+	'5k3/9/9/4p4/9/2B6/9/4B4/9/3KR4 w - - 0 1',
+	take(31),
+	['e2g4', 'f9f8', 'e0e6'],
+);
+const FACING_AT_GOAL = puzzle('general.face', '4k4/9/9/9/9/n1P1C4/9/9/9/R3K4 w - - 0 1', take(45), [
+	'a0a4',
+]);
 const ADVISOR_TAKES = puzzle('advisor.move', '4k4/9/9/9/9/9/9/9/3KA4/2B2p3 w - - 0 1', take(86), [
 	'e1f0',
 ]);
@@ -131,13 +147,13 @@ const CASES: Readonly<Record<RuleId, readonly [shows: Level, not: Level]>> = {
 	'horse.leg': [HOBBLED_HORSE, BLOCKED_CHARIOT],
 	'soldier.forward': [SOLDIER_TURNS, CHARIOT_TAKES],
 	'soldier.sideways': [SOLDIER_TURNS, CHARIOT_TAKES],
-	'soldier.noBack': [SOLDIER_TURNS, CHARIOT_TAKES],
+	'soldier.noBack': [SOLDIER_BACK_AT_GOAL, CHARIOT_TAKES],
 	'elephant.move': [ELEPHANT_EYE, CHARIOT_TAKES],
 	'elephant.eye': [ELEPHANT_EYE, ELEPHANT_RIVER],
-	'elephant.river': [ELEPHANT_RIVER, ELEPHANT_EYE],
+	'elephant.river': [RIVER_AT_GOAL, ELEPHANT_EYE],
 	'advisor.move': [ADVISOR_TAKES, CHARIOT_TAKES],
 	'general.move': [CANNON_ONLY_TAKES, CHARIOT_TAKES],
-	'general.face': [GENERAL_FACES, BLOCKED_CHARIOT],
+	'general.face': [FACING_AT_GOAL, BLOCKED_CHARIOT],
 	'check.give': [CHARIOT_CHECKS, CHARIOT_TAKES],
 	// CANNON_ONLY_TAKES meets self-check only on a move that takes nothing.
 	'check.pin': [PINNED_HORSE, CANNON_ONLY_TAKES],
@@ -162,6 +178,16 @@ describe('SHOWN: a curriculum row passes only on a level that plays its rules', 
 	it('takes a refusal met with nothing to gain on a combine row, not on a learn row', () => {
 		expect(shows('horse.leg', BLOCKED_CHARIOT, true)).toBe(false);
 		expect(shows('horse.leg', BLOCKED_CHARIOT, false)).toBe(true);
+	});
+
+	// The learn levels of v3 met these rules on a side capture: the player won and never saw the rule.
+	it.each([
+		['soldier.noBack', SOLDIER_TURNS],
+		['elephant.river', ELEPHANT_RIVER],
+		['general.face', GENERAL_FACES],
+	] as const)('takes %s met off the goal on a combine row, not on a learn row', (rule, level) => {
+		expect(shows(rule, level, true)).toBe(false);
+		expect(shows(rule, level, false)).toBe(true);
 	});
 
 	it("takes black's General kept off a file as the facing rule on a combine row, not on a learn row", () => {

@@ -174,9 +174,9 @@ describe('rowProblems: a rule the stored line shows before its learn row', () =>
 	it('accepts the level whose Cannon goes around the wall by quiet moves', () => {
 		const quiet: Level = {
 			...CANNON_CAPTURES_EARLY,
-			fen: '5a3/5k3/c8/9/9/6B2/9/6C2/4K4/2BA5 w - - 0 1',
+			fen: '9/5k3/9/9/9/6B2/9/6C2/4K4/2BA5 w - - 0 1',
 			goal: { type: 'reach', square: 30 },
-			solution: ['g2d2', 'f9e8', 'd2d6'],
+			solution: ['g2d2', 'f8f9', 'd2d6'],
 		};
 		expect([...rowProblems(quiet)]).toEqual([]);
 	});

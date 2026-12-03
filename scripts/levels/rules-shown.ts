@@ -20,9 +20,9 @@ import { MATE_PROOFS } from './proofs-mate.ts';
 export interface Showing {
 	level: Level;
 	plies: readonly Ply[];
-	/** The refusals the fastest play meets, each true when the refused move is tempting (`metRules`). */
+	/** The refusals the fastest play meets, each true when the refused move aims at the goal (`metRules`). */
 	met: () => ReadonlyMap<Rule, boolean>;
-	/** Learn and familiar levels need a refusal in its tempting form. */
+	/** Learn and familiar levels, and a review's count, need a refusal in its goal form. */
 	tempting: boolean;
 }
 
@@ -55,7 +55,7 @@ const soldierSteps =
 		);
 
 /** Every position of the stored line, the start first. */
-function positionsOf(level: Level): Position[] {
+export function positionsOf(level: Level): Position[] {
 	const out = [parseFen(level.fen)];
 	for (const key of level.solution)
 		out.push(applyMove(out.at(-1) as Position, parseMoveKey(key)).position);
@@ -78,7 +78,7 @@ const mateShape =
 
 /**
  * When a level shows each rule. "Line" is the stored solution; a refusal rule is shown when the fastest play meets
- * it, in its tempting form (the refused move would capture or reach the goal) on a learn or familiar level.
+ * it, in its goal form (the refused move aims at the goal, `metRules`) where `tempting` asks for it.
  */
 export const SHOWN: Readonly<Record<RuleId, Shown>> = {
 	// The Chariot captures the way it moves, so a capture shows its move too.
