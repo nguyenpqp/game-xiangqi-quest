@@ -50,18 +50,32 @@ const linesOf = (sq: Square): Square[] =>
 const reach = corner('reach');
 const capture = corner('capture');
 
+/** The river bank's points on the Soldiers' own files. */
+const soldierSquares = riverBank.filter((sq) => fileOf(sq) % 2 === 0);
+
 /**
- * A red Chariot with a black Soldier on its line, the bait, and a black Chariot off that line that guards the bait;
- * the target, a Soldier off the red Chariot's lines.
+ * Two Soldiers on different files: the target, and the bait. The red Chariot stands on a line of the bait, off the
+ * target's lines. A black Chariot on a line of the bait, not past it, guards the bait.
  */
 function guardedBait(rng: Rng, cast: Cast): Motif | null {
-	const motif = twoPrey(rng, cast, 'chariot', ['soldier'], ['soldier']);
-	const bait = motif?.pieces[1]?.area?.[0];
-	const c = motif?.pieces[2]?.area?.[0];
-	if (!motif || bait === undefined || c === undefined) return null;
-	const guard = linesOf(bait).filter((sq) => !between(c, sq)?.includes(bait));
-	motif.pieces.push(piece('black', 'chariot', guard));
-	return motif;
+	if (!cast.blackMoves.has('chariot') || !cast.black.has('soldier')) return null;
+	const t = rng.pick(soldierSquares);
+	const bait = rng.pick(soldierSquares.filter((sq) => fileOf(sq) !== fileOf(t)));
+	const c = rng.pick(
+		linesOf(bait).filter((sq) => fileOf(sq) !== fileOf(t) && rankOf(sq) !== rankOf(t)),
+	);
+	const guard = linesOf(bait).filter(
+		(sq) => sq !== c && sq !== t && !between(c, sq)?.includes(bait),
+	);
+	return {
+		pieces: [
+			piece('black', 'soldier', [t]),
+			piece('black', 'soldier', [bait]),
+			piece('red', 'chariot', [c]),
+			piece('black', 'chariot', guard),
+		],
+		t,
+	};
 }
 
 /**
@@ -93,6 +107,27 @@ const aside =
 		const m = motif(rng, cast);
 		return m && { ...m, blackGeneral: sidePalace };
 	};
+
+/**
+ * The red Chariot on ranks 7–9 of one side, its General on the same rank, so the Chariot cannot go along it. Up the
+ * Chariot's file, then along a rank past the General's file, stand two Soldiers: the near one blocks the far one.
+ */
+function shieldedPair(rng: Rng, cast: Cast): Motif | null {
+	if (!cast.black.has('soldier')) return null;
+	const left = rng.int(2) === 0;
+	const row = 7 + rng.int(3);
+	const r = 3 + rng.int(2);
+	const [near, far] = left ? [6, 8] : [2, 0];
+	return {
+		pieces: [
+			piece('black', 'soldier', [square(near, r)]),
+			piece('black', 'soldier', [square(far, r)]),
+			piece('red', 'chariot', [square(left ? rng.int(3) : 6 + rng.int(3), row)]),
+		],
+		t: square(near, r),
+		redGeneral: rect(3, 5, row, row),
+	};
+}
 
 /** Two black Soldiers and a red Chariot, anywhere their kinds may stand. */
 const soldierPair = (): Motif => ({
@@ -139,10 +174,5 @@ export const CHARIOT: Course = {
 		motif: aside((r, c) => forkPair(r, c, 'chariot')),
 		accept: forkReady('chariot'),
 	}),
-	'chariot.fork': drill({
-		goal: 'captureAll',
-		mover: 'chariot',
-		motif: aside((r, c) => forkPair(r, c, 'chariot')),
-		accept: forkReady('chariot'),
-	}),
+	'chariot.review': drill({ goal: 'captureAll', mover: 'chariot', motif: aside(shieldedPair) }),
 };

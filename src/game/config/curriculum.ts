@@ -73,7 +73,7 @@ export const COMBINE_THEMES = [
 
 /** What a review level is about: it names the level's recipe. */
 export const REVIEW_THEMES = [
-	'chariot.fork',
+	'chariot.review',
 	'cannon.twoScreens',
 	'horse.journey',
 	'soldier.review',
@@ -164,7 +164,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		combine('chariot.bait', [2, 3], ['chariot.move', 'chariot.capture', 'chariot.block']),
 		combine('chariot.captureAll', 2, ['chariot.move', 'chariot.capture']),
 		combine('chariot.twoPrey', 3, ['chariot.move', 'chariot.capture']),
-		review('chariot.fork', 3, ['chariot.move', 'chariot.capture', 'chariot.block']),
+		review('chariot.review', 3, ['chariot.move', 'chariot.capture', 'chariot.block']),
 		boss([4, 5]),
 	],
 	soldier: [

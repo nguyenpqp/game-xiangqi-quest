@@ -22,7 +22,7 @@ const SLACK: Readonly<Record<LevelRow['role'], number>> = {
 const MANY_KEYS: ReadonlySet<Theme> = new Set<Theme>([
 	'chariot.captureAll',
 	'chariot.twoPrey',
-	'chariot.fork',
+	'chariot.review',
 	'cannon.fork',
 	'horse.fork',
 	'cannon.withChariot',

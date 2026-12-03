@@ -9,6 +9,7 @@ import {
 	moveKey,
 	parseMoveKey,
 	rankOf,
+	refusalOf,
 	type Square,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { scanRule, undoRule } from './booster.ts';
@@ -81,7 +82,20 @@ export const EARLY_PROOFS: Partial<Record<Theme, Proof>> = {
 	},
 	'chariot.bait': (l) => l.bait !== undefined && undoRule(l)?.bait === l.bait,
 	'chariot.twoPrey': forks('chariot'),
-	'chariot.fork': forks('chariot'),
+	// The Chariot takes a prey that shields another: just before, its move onto the far one is refused as blocked.
+	'chariot.review': (l) =>
+		redPlies(l).some(
+			({ captured, piece, move, before }) =>
+				!!captured &&
+				piece.kind === 'chariot' &&
+				before.board.some(
+					(p, far) =>
+						p?.side === 'black' &&
+						p.kind !== 'general' &&
+						legOn(move.from, far, move.to) &&
+						refusalOf(before, { from: move.from, to: far }) === 'blocked',
+				),
+		),
 	// The marked Soldier runs: black's stored reply to the key moves it.
 	'soldier.flee': (l) =>
 		'square' in l.goal &&
