@@ -136,3 +136,35 @@ describe('the starts and ends a row asks for', () => {
 		expect(endsAsTaught({ type: 'mate' }, stalemate)).toBe(false);
 	});
 });
+
+/** Level 12 of the first v3 bank: a familiar row of `cannon.move`, but the Cannon jumps its own Advisor to capture. */
+const CANNON_CAPTURES_EARLY: Level = {
+	id: 12,
+	kind: 'puzzle',
+	fen: '3a5/5k3/9/9/9/9/9/1c1AB4/4K4/2BC5 w - - 0 1',
+	goal: { type: 'reach', square: 12 },
+	moveLimit: 4,
+	minMoves: 2,
+	bot: 'line',
+	solution: ['d0d9', 'b2a2', 'd9d8'],
+};
+
+// The player meets a Cannon capture first on its learn row. A level before it must win by quiet moves.
+describe('rowProblems: a rule the stored line shows before its learn row', () => {
+	const early = 'it shows cannon.screen before it is taught';
+
+	it('refuses a Cannon capture on the line before cannon.screen is taught', () => {
+		expect(problemsAt(CANNON_CAPTURES_EARLY, learnLevelOf('cannon.screen') - 1)).toContain(early);
+		expect(problemsAt(CANNON_CAPTURES_EARLY, learnLevelOf('cannon.screen'))).not.toContain(early);
+	});
+
+	it('accepts the level whose Cannon goes around the wall by quiet moves', () => {
+		const quiet: Level = {
+			...CANNON_CAPTURES_EARLY,
+			fen: '5a3/5k3/c8/9/9/6B2/9/6C2/4K4/2BA5 w - - 0 1',
+			goal: { type: 'reach', square: 30 },
+			solution: ['g2d2', 'f9e8', 'd2d6'],
+		};
+		expect([...rowProblems(quiet)]).toEqual([]);
+	});
+});

@@ -121,12 +121,12 @@ export const SAGA: Level[] = [
 	{
 		id: 12,
 		kind: 'puzzle',
-		fen: '3a5/5k3/9/9/9/9/9/1c1AB4/4K4/2BC5 w - - 0 1',
-		goal: { type: 'reach', square: 12 },
+		fen: '5a3/5k3/c8/9/9/6B2/9/6C2/4K4/2BA5 w - - 0 1',
+		goal: { type: 'reach', square: 30 },
 		moveLimit: 4,
 		minMoves: 2,
 		bot: 'line',
-		solution: ['d0d9', 'b2a2', 'd9d8'],
+		solution: ['g2d2', 'f9e8', 'd2d6'],
 	},
 	{
 		id: 13,

@@ -132,6 +132,7 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
 - D25 Advisor combine rows are teams with older pieces. The Advisor alone holds at 2 moves.
 - D26 `IDLE_HINT_UNTIL = 40` does not change.
 - D27 `chariot.move` is shown by any Chariot move, a capture too. `cannon.move` needs a move that does not capture.
+- D28 A level's stored line shows no rule before its learn row. `rowProblems` refuses it (`it shows <rule> before it is taught`). L12 so wins by quiet Cannon moves; the first Cannon capture is L13. `general.face` is the exception (D8).
 - Row 16 `cannon.makeScreen`: the screen is a second red Cannon, 2 moves, one key move.
 - Row 18 `cannon.moveScreen`: two black Soldiers on red's back rank (`backRankPair`).
 - Row 21 `cannon.twoScreens`: several key moves.

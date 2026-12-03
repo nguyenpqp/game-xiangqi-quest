@@ -2,6 +2,7 @@ import {
 	type Goal,
 	type Level,
 	learnLevelOf,
+	RULES,
 	type RuleId,
 	rowOf,
 	taughtBy,
@@ -55,7 +56,8 @@ function returnOf(plies: readonly Ply[]): Kind | null {
 /**
  * Each way `level` falls short of its curriculum row, cheapest check first: a piece kind, a goal or a bot check
  * before its rule is taught, the theme's own proof, below the boss a red piece that retraces its steps,
- * a rule of the row it does not show, a hidden rule its fastest play meets before it is taught. An endless
+ * a rule its stored line shows before it is taught, a rule of the row it does not show, a hidden rule its
+ * fastest play meets before it is taught. An endless
  * level has no row and falls short of nothing.
  */
 export function* rowProblems(level: Level): Generator<string> {
@@ -80,6 +82,12 @@ export function* rowProblems(level: Level): Generator<string> {
 	if (checkedEarly) yield botCheck;
 	const back = row.role !== 'boss' && returnOf(plies);
 	if (back) yield `red's ${back} goes back to a square it left`;
+	// What the stored line shows by its moves alone. The walk below finds the refusal rules, and a black
+	// General kept off a file is not gated (SPEC D8).
+	const byLine: Showing = { level, plies, met: () => new Map(), tempting: false };
+	for (const { id } of RULES)
+		if (!taught.has(id) && id !== 'general.face' && SHOWN[id](byLine))
+			yield `it shows ${id} before it is taught`;
 	let turns: RoundState[] | undefined;
 	const turnsOf = () => {
 		turns ??= redTurns(level);
