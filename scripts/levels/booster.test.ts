@@ -37,16 +37,16 @@ const OLD_UNDO_LEVEL: Level = {
 	solution: ['i0g0', 'd4c4', 'g0g5', 'c4b4', 'g5b5'],
 };
 
-/** The v2 bank's Hint level: its natural first moves lose. */
+/** A Hint level the L7 recipe draws: taking the Soldier on the e-file loses the Chariot to the black Chariot. */
 const HINT_FIT: Level = {
 	id: HINT_AT,
 	kind: 'puzzle',
-	fen: '9/3P5/5k3/9/9/9/9/B8/Rp7/4K4 w - - 0 1',
-	goal: { type: 'reach', square: 53 },
-	moveLimit: 4,
-	minMoves: 3,
+	fen: '9/5k3/9/4r4/4p3p/9/9/9/4R4/4K4 w - - 0 1',
+	goal: { type: 'capture', square: 44 },
+	moveLimit: 3,
+	minMoves: 2,
 	bot: 'line',
-	solution: ['a1b1', 'f7f8', 'b1b4', 'f8f7', 'b4i4'],
+	solution: ['e1i1', 'f8e8', 'i1i5'],
 };
 
 /** The v2 bank's Undo level. */
