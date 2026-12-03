@@ -7,6 +7,7 @@ import {
 	learnLevelOf,
 	redKindsAt,
 	rowOf,
+	sagaLevels,
 	type Theme,
 	type Topic,
 } from '../../src/game/config/index.ts';
@@ -130,6 +131,17 @@ describe('ledger: the new things of each level', () => {
 		expect([...ledgerProblems(bank)]).toEqual([]);
 	});
 
+	// The user: hiding every picture on the level that also brings something new is a jump in what to learn.
+	it('counts the step to the character alone as a thing of its own, and a smaller picture as nothing', () => {
+		const look = (share: number) => (id: number) => ({ iconShare: id === block ? share : 0.7 });
+		const bank = [level(block, PLAIN)];
+		expect(ledger(bank, look(0)).get(block)).toEqual([
+			'the rule chariot.block',
+			'the character alone',
+		]);
+		expect(ledger(bank, look(0.5)).get(block)).toEqual(['the rule chariot.block']);
+	});
+
 	it('counts the kind a level teaches as one thing with its rule', () => {
 		const at = learnLevelOf('cannon.move');
 		const bank = [level(at, '3k5/9/9/9/9/9/9/9/9/C3K4 w - - 0 1', { teach: 'cannon' })];
@@ -163,6 +175,13 @@ describe('ledger: the new things of each level', () => {
 			'the rule chariot.block',
 		]);
 	});
+});
+
+it('finds no stored saga level that shows the character alone and brings something else new', () => {
+	const crowded = [...ledger(sagaLevels)].filter(
+		([, things]) => things.includes('the character alone') && things.length > 1,
+	);
+	expect(crowded).toEqual([]);
 });
 
 // A boss is the hardest level of its chapter, and a mate boss stays within the mates its chapter teaches (R4).

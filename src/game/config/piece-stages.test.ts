@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Kind, Side } from '../logic/xiangqi';
+import { BOOSTERS, boosterLessonAt } from './booster-lessons';
 import { CHAPTERS } from './chapters';
+import { CURRICULUM, rowOf } from './curriculum';
 import { sagaLevels } from './levels';
 import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
 import {
@@ -80,6 +82,28 @@ describe('pieceStage', () => {
 			}
 			expect(shareOf(last), `L${last}`).toBe(0);
 		}
+	});
+
+	// The user: the character alone is a new thing, so it never shares a level with another.
+	it('shows the character alone first on a row of its chapter that brings nothing else new', () => {
+		const steps = CHAPTERS.map(({ first, last }) => {
+			const id = CURRICULUM.slice(first - 1, last).find((r) => shareOf(r.id) === 0)?.id ?? 0;
+			const row = rowOf(id);
+			const firstBot = !CURRICULUM.some((r) => r.id < id && r.bot === row?.bot);
+			return [id, row?.role, row?.role === 'familiar' && row.meets, row?.bot && firstBot];
+		});
+		expect(steps.map(([id]) => id)).toEqual([10, 23, 34, 46, 60, 69, 79, 89, 99, 110]);
+		const crowded = steps.filter(
+			([id, role, meets, bot]) =>
+				role === 'learn' || meets || bot || BOOSTERS.map(boosterLessonAt).includes(id as number),
+		);
+		expect(crowded).toEqual([]);
+	});
+
+	it('keeps a smaller picture where the chapter spacing puts it', () => {
+		const soldier = CHAPTERS[1] as (typeof CHAPTERS)[number];
+		const shares = CURRICULUM.slice(soldier.first - 1, soldier.last).map((r) => shareOf(r.id));
+		expect(shares).toEqual([0.7, 0.7, 0.7, 0.5, 0.5, 0.5, 0.3, 0.3, 0.3, 0.3, 0, 0]);
 	});
 
 	it('ends the saga and the endless tail on the character alone', () => {

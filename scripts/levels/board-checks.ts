@@ -10,6 +10,7 @@ import {
 	type LevelRow,
 	movesRange,
 	PICTURE_STAGE,
+	type PieceStage,
 	pieceStage,
 	type RuleId,
 	redKindsAt,
@@ -70,10 +71,13 @@ const PICTURES_AT = Array.from({ length: SAGA_SIZE }, (_, i) => i + 1).find(
 
 /**
  * The new things each saga level of `levels` brings, in bank order after the welcome: its learn rule, each kind
- * first seen on its board but the one it teaches, a booster lesson, the Pictures card, a goal type's or a bot
- * style's first use. `line` is no style of its own.
+ * first seen on its board but the one it teaches, a booster lesson, the Pictures card, the step to the character
+ * alone, a goal type's or a bot style's first use. `line` is no style of its own. A smaller picture is nothing new.
  */
-export function ledger(levels: readonly Level[]): Map<number, string[]> {
+export function ledger(
+	levels: readonly Level[],
+	stageOf: (id: number) => PieceStage = pieceStage,
+): Map<number, string[]> {
 	const seen = new Set<string>([
 		...[...kindsOn(WELCOME_LEVEL)].map((kind) => `kind ${kind}`),
 		`goal ${WELCOME_LEVEL.goal.type}`,
@@ -99,6 +103,8 @@ export function ledger(levels: readonly Level[]): Map<number, string[]> {
 		for (const booster of BOOSTERS)
 			if (boosterLessonAt(booster) === level.id) things.push(`the ${booster} booster`);
 		if (level.id === PICTURES_AT) things.push('the Pictures card');
+		if (stageOf(level.id).iconShare === 0 && stageOf(level.id - 1).iconShare > 0)
+			things.push('the character alone');
 		const goal = level.goal.type;
 		if (firstUse(`goal ${goal}`) && !(learnt && GOAL_COMES_WITH[goal] === learnt))
 			things.push(`the ${goal} goal`);

@@ -9,6 +9,8 @@ const BOOSTER_LESSONS = {
 
 export type BoosterId = keyof typeof BOOSTER_LESSONS;
 
+export const BOOSTERS = Object.keys(BOOSTER_LESSONS) as BoosterId[];
+
 /** The level of the booster's lesson: the first combine row of its theme. */
 export function boosterLessonAt(booster: BoosterId): number {
 	const theme = BOOSTER_LESSONS[booster];

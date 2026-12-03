@@ -1,5 +1,7 @@
 import type { Kind, Side } from '../logic/xiangqi';
-import { chapterOf } from './chapters';
+import { BOOSTERS, boosterLessonAt } from './booster-lessons';
+import { CHAPTERS, type Chapter, chapterOf } from './chapters';
+import { CURRICULUM } from './curriculum';
 import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
 
 /** One look of every piece in a level. */
@@ -26,13 +28,47 @@ export function chapterStage(age: number, length: number): PieceStage {
 	return PIECE_STAGES[Math.min(PIECE_STAGES.length - 1, Math.floor(age / step))] as PieceStage;
 }
 
+/** Rows that bring a new thing of their own: a learn or meet row, a booster lesson, a bot style's first use. */
+const BRINGS_NEW: ReadonlySet<number> = (() => {
+	const bots = new Set<string>();
+	const firstBot = (bot: string): boolean => {
+		if (bots.has(bot)) return false;
+		bots.add(bot);
+		return true;
+	};
+	const boosters = new Set(BOOSTERS.map(boosterLessonAt));
+	return new Set(
+		CURRICULUM.filter(
+			(r) =>
+				firstBot(r.bot ?? 'line') ||
+				r.role === 'learn' ||
+				(r.role === 'familiar' && r.meets) ||
+				boosters.has(r.id),
+		).map((r) => r.id),
+	);
+})();
+
+/** The character alone is a new thing: it waits for the first row of its chapter's last look that brings nothing else. */
+function characterFrom({ first, last }: Chapter): number {
+	let id = first;
+	while (chapterStage(id - first, last - first + 1) !== CHARACTER_ONLY) id++;
+	while (id < last && BRINGS_NEW.has(id)) id++;
+	return id;
+}
+
+const CHARACTER_FROM = new Map(CHAPTERS.map((c) => [c, characterFrom(c)]));
+
 /** The look of a level id by its place in its chapter; endless levels are character only. */
 export function pieceStage(levelId: number): PieceStage {
 	// The welcome, level 0, shows the pictures that the Chariot's chapter opens on.
 	if (levelId < 1) return PICTURE_STAGE;
 	const chapter = chapterOf(levelId);
 	if (!chapter) return CHARACTER_ONLY;
-	return chapterStage(levelId - chapter.first, chapter.last - chapter.first + 1);
+	if (levelId < (CHARACTER_FROM.get(chapter) as number)) {
+		const stage = chapterStage(levelId - chapter.first, chapter.last - chapter.first + 1);
+		return stage === CHARACTER_ONLY ? (PIECE_STAGES.at(-2) as PieceStage) : stage;
+	}
+	return CHARACTER_ONLY;
 }
 
 /** Layer-image px between the illustration's ink and the character's ink. */
