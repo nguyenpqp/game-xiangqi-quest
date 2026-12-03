@@ -186,6 +186,8 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
   after 3 the game guides each move.
 - Pieces: a disc with an illustration and a Hán character, red pieces with red art. One look per level by
   levels since the latest teach level: 70/30, 50/50, 30/70, then character only. Endless is character only.
+  A kind the player meets for the first time shows at least 50/50 picture/character ("đảm bảo mỗi lần giới thiệu
+  quân mới thì phải ít nhất 50/50 hình/chữ"). The step to character only lands on a level with nothing else new.
   A hold button "Show icons" shows 70/30 while held.
 - Every level shows its guidance again on each replay, for every player ("mọi màn đều có thể test đi test
   lại dễ dàng"). A free trial booster use does not stack on replays.

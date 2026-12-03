@@ -4,6 +4,7 @@ import { BOOSTERS, boosterLessonAt } from './booster-lessons';
 import { CHAPTERS } from './chapters';
 import { CURRICULUM, rowOf } from './curriculum';
 import { sagaLevels } from './levels';
+import { blackKindsAt, redKindsAt } from './kinds-at';
 import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
 import {
 	chapterStage,
@@ -67,6 +68,19 @@ describe('pieceStage', () => {
 		for (const level of sagaLevels.filter((l) => l.teach)) {
 			expect(pieceStage(level.id), `L${level.id}`).toBe(PICTURE_STAGE);
 		}
+	});
+
+	// The user: "đảm bảo mỗi lần giới thiệu quân mới thì phải ít nhất 50/50 hình/chữ".
+	it('shows a kind the player meets for the first time with at least half picture', () => {
+		const seen = new Set<Kind>();
+		for (const { id } of CURRICULUM) {
+			for (const kind of [...redKindsAt(id), ...blackKindsAt(id)]) {
+				if (seen.has(kind)) continue;
+				seen.add(kind);
+				expect(shareOf(id), `the ${kind} on L${id}`).toBeGreaterThanOrEqual(0.5);
+			}
+		}
+		expect(seen.size).toBe(KINDS.length);
 	});
 
 	it('splits a chapter into four equal steps of a quarter of its length, the last look taking the rest', () => {
