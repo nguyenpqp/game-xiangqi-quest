@@ -204,6 +204,8 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
 - Piece intros: every piece kind gets a card the first time it appears on any board. Two kinds of card: name
   only (e.g. "傌 / 馬 = Mã") when the piece only appears, a full guide in its own chapter.
 - Opening scene: remove the grey circle at the Generals' clash and make it more impressive.
+- The opening scene always plays to its end; no tap skips it ("màn 0 không cho skip ở lần đầu tiên", then "tắt luôn
+  không cho skip").
 
 ## 7. Boosters
 

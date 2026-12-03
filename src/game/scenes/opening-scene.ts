@@ -29,7 +29,8 @@ type OpeningContext = Pick<GameContext, 'seen' | 'menu'>;
 
 /**
  * The welcome's 5 s opening, in ink and paper: the mountain rises, brush strokes paint in, the title appears with a
- * brush wipe, then the red and black Generals clash with an ink splash and a gong. A tap skips it. It hands on to the
+ * brush wipe, then the red and black Generals clash with an ink splash and a gong. It plays to its end: no tap skips
+ * it ("tắt luôn không cho skip"). It hands on to the
  * welcome's board. The first launch plays it, and so does a tap on the welcome's node (`welcome`); any later launch,
  * and a boot that asks for a level, go straight to the map.
  */
@@ -63,19 +64,6 @@ export class OpeningScene extends Scene {
 		this.time.delayedCall(AT.seal, () => this.stampSeal());
 		this.time.delayedCall(AT.pieces, () => this.clashGenerals());
 		this.time.delayedCall(AT.end, () => this.leave());
-		makeText(this, {
-			x: CENTRE_X,
-			y: view.y + view.height - 70,
-			text: t('opening.skip'),
-			size: 26,
-			color: '#6b4a2c',
-		}).setAlpha(0.8);
-		this.add
-			.zone(view.x, view.y, view.width, view.height)
-			.setOrigin(0)
-			.setName('intro.skip')
-			.setInteractive()
-			.on('pointerup', () => this.leave());
 		this.cameras.main.fadeIn(FADE_MS, 0x1c, 0x14, 0x10);
 		installDebugHook(this, () => ({
 			scene: SCENE_OPENING,
