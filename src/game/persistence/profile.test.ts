@@ -30,8 +30,23 @@ describe('the save of xiangqi-quest', () => {
 
 	it('reads a broken field as zero and drops a broken streak', async () => {
 		const data = { gamesPlayed: -4, failStreaks: { 3: 2, 4: -1, 5: 'x' } };
-		const storage = { [SAVE_KEY]: JSON.stringify({ v: 1, data }) };
+		const storage = { [SAVE_KEY]: JSON.stringify({ v: 2, data }) };
 		const run = await runGame(game, { storage });
 		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 0, failStreaks: { 3: 2 } });
+	});
+
+	// A version 1 streak counts fails on a level that the same id no longer names.
+	it('starts the fail streaks of a version 1 save again and keeps its plays', async () => {
+		const data = { gamesPlayed: 9, failStreaks: { 3: 2, 40: 5 } };
+		const storage = { [SAVE_KEY]: JSON.stringify({ v: 1, data }) };
+		const run = await runGame(game, { storage });
+		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 9, failStreaks: {} });
+	});
+
+	it('reads a version 2 save back unchanged', async () => {
+		const data = { gamesPlayed: 9, failStreaks: { 3: 2, 40: 5 } };
+		const storage = { [SAVE_KEY]: JSON.stringify({ v: 2, data }) };
+		const run = await runGame(game, { storage });
+		expect(run.ctx.save.get()).toEqual(data);
 	});
 });
