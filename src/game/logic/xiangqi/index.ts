@@ -5,6 +5,7 @@ export {
 	allowedMoves,
 	type Ban,
 	drawnByRepeat,
+	noRepeat,
 	type Repeat,
 	repeatOf,
 	repeatWarning,

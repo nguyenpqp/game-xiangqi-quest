@@ -10,6 +10,7 @@ import {
 	allowedMoves,
 	type Move,
 	type MoveKey,
+	noRepeat,
 	outcome,
 	type Piece,
 	type Position,
@@ -90,7 +91,8 @@ function tableBot(
 	if (allowed.length === 0)
 		throw new Error('The side to move has no legal move the repeat rules allow');
 	const shunDraw: Keep = (pos, m) => repeatOf(trail, pos, m) !== 'draw';
-	const moves = material(position) < 0 ? allowed : movesOf(position, [shunDraw], allowed);
+	const moves =
+		material(position) < 0 || noRepeat(trail) ? allowed : movesOf(position, [shunDraw], allowed);
 	if (random() < blunder) {
 		const move = moves[Math.floor(random() * moves.length)] as Move;
 		return { nodes: 0, step: () => move };

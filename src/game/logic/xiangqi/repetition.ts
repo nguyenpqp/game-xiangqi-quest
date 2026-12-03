@@ -55,7 +55,7 @@ export const repeatOf = (trail: Trail, position: Position, move: Move): Repeat |
 	judge(trail, trail.length, seenAt(applyMove(position, move).position), 2);
 
 /** No position came twice yet, so no move can make one the third time. */
-function noRepeat(trail: Trail): boolean {
+export function noRepeat(trail: Trail): boolean {
 	const keys = new Set<string>();
 	for (const { key } of trail) {
 		if (keys.has(key)) return false;
