@@ -7,7 +7,8 @@ import {
 	movesRange,
 	rowOf,
 } from '../../src/game/config/index.ts';
-import { recipeKeyOf, sagaRecipe, unplanned } from './plan.ts';
+import { sagaRecipe, unplanned } from './plan.ts';
+import { recipeKeyOf } from './recipe.ts';
 
 describe('the generator reads the curriculum', () => {
 	it('names every recipe from some row, so no recipe is left behind by a table change', () => {

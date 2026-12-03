@@ -8,13 +8,12 @@ import {
 	parseFen,
 	parseMoveKey,
 	rankOf,
-	safetyRefusals,
 } from '../../src/game/logic/xiangqi/index.ts';
 import type { MateEnd } from './build.ts';
 import { solutionChecks } from './early.ts';
 import type { Ply } from './geometry.ts';
 import type { Rule } from './hidden-rules.ts';
-import { MATE_PROOFS } from './proofs-mate.ts';
+import { blackFacing, MATE_PROOFS } from './proofs-mate.ts';
 
 /** What one level's stored line and fastest play hold, for the rule predicates. */
 export interface Showing {
@@ -61,12 +60,6 @@ export function positionsOf(level: Level): Position[] {
 		out.push(applyMove(out.at(-1) as Position, parseMoveKey(key)).position);
 	return out;
 }
-
-/** A black move on the line is refused because the Generals would face each other. */
-const blackFacing = (level: Level): boolean =>
-	positionsOf(level).some(
-		(pos) => pos.turn === 'black' && safetyRefusals(pos).some((r) => r.why === 'facing'),
-	);
 
 const endsOn = (level: Level, result: MateEnd): boolean =>
 	level.goal.type === 'mate' && outcome(positionsOf(level).at(-1) as Position) === result;

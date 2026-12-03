@@ -1,7 +1,8 @@
 import { CURRICULUM, movesRange, rowOf } from '../../src/game/config/index.ts';
 import { attempt } from './build.ts';
-import { recipeKeyOf, sagaRecipe, unplanned } from './plan.ts';
+import { sagaRecipe, unplanned } from './plan.ts';
 import { MAX_ATTEMPTS } from './pool.ts';
+import { recipeKeyOf } from './recipe.ts';
 
 /**
  * Prints, for each saga row given (all when none), its role, rules and recipe, then how many attempts its first

@@ -20,6 +20,7 @@ import {
 	FIRST_RULE,
 } from './line-checks.ts';
 import { proofOf } from './proofs.ts';
+import { recipeKeyOf } from './recipe.ts';
 import { SHOWN, type Showing } from './rules-shown.ts';
 
 const GOAL_RULE: Readonly<Partial<Record<Goal['type'], RuleId>>> = {
@@ -70,7 +71,7 @@ export function* rowProblems(level: Level): Generator<string> {
 		yield `the ${level.goal.type} goal comes before ${goalRule} is taught`;
 	yield* boardProblems(level, row);
 	const proof = proofOf(row);
-	if (proof && !proof(level)) yield `the position does not show ${'theme' in row ? row.theme : ''}`;
+	if (proof && !proof(level)) yield `the position does not show ${recipeKeyOf(row)}`;
 	const quiet = level.id < BOT_QUIET_UNTIL;
 	const botCheck = 'the bot checks red before check.escape is taught';
 	// The stored line and the replies to every red first move: cheap, so before the rules.

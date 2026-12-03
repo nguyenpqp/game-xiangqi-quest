@@ -1,4 +1,4 @@
-import type { Level, Theme } from '../../src/game/config/index.ts';
+import type { Level } from '../../src/game/config/index.ts';
 import {
 	applyMove,
 	attackedBy,
@@ -10,9 +10,20 @@ import {
 	type Position,
 	rankOf,
 	type Square,
+	safetyRefusals,
 	square,
 } from '../../src/game/logic/xiangqi/index.ts';
-import { attacksOf, between, generalOf, piecesBetween, redPlies, squaresOf } from './geometry.ts';
+import {
+	attacksOf,
+	between,
+	chebyshev,
+	generalOf,
+	piecesBetween,
+	redPlies,
+	squaresOf,
+} from './geometry.ts';
+import { lastPly } from './proof-kit.ts';
+import type { RecipeKey } from './recipe.ts';
 
 type Proof = (level: Level) => boolean;
 
@@ -57,6 +68,16 @@ const mate =
 const at = (sq: Square, cells: [number, number][]) =>
 	cells.some(([f, r]) => fileOf(sq) === f && rankOf(sq) === r);
 
+/** Some black move on the stored line is refused only because the Generals would face each other. */
+export const blackFacing = (level: Level): boolean =>
+	redPlies(level).some(({ after }) => safetyRefusals(after).some((r) => r.why === 'facing'));
+
+/** How far the last red move's piece stands from the black General. */
+const checkDistance = (level: Level): number => {
+	const last = lastPly(level);
+	return last ? chebyshev(last.move.to, generalOf(last.after.board, 'black')) : 0;
+};
+
 /**
  * Each classic mate as one sentence on the final position, as the generator proves it:
  * - Horse-behind-Cannon: a Cannon gives mate over a red Horse, which stands within two points of the General.
@@ -66,12 +87,20 @@ const at = (sq: Square, cells: [number, number][]) =>
  * - Horse at the trough: a Horse gives mate from the third file, second rank of black's side.
  * - Soldier mate: a Soldier gives mate.
  * - Bottom-rank Chariot: a Chariot gives mate along black's back rank.
+ *
+ * The first mates cover every escape by a red piece's own attack, never by the red General's file, which L95
+ * teaches (review S1); the second opens with a check.
  */
-export const MATE_PROOFS: Partial<Record<Theme, Proof>> = {
+export const MATE_PROOFS: Partial<Record<RecipeKey, Proof>> = {
+	'learn:mate.one': (l) => !blackFacing(l),
+	'familiar:mate.one': (l) => {
+		const first = redPlies(l)[0];
+		return !!first && inCheck(first.after, 'black') && !blackFacing(l);
+	},
 	'mate.horseCannon': mate((end, c) => {
 		const bg = generalOf(end.board, 'black');
 		const h = screenAt(end, c);
-		const near = Math.max(Math.abs(fileOf(h) - fileOf(bg)), Math.abs(rankOf(h) - rankOf(bg))) <= 2;
+		const near = chebyshev(h, bg) <= 2;
 		return (
 			kindAt(end, c) === 'cannon' &&
 			end.board[h]?.side === 'red' &&
@@ -113,7 +142,9 @@ export const MATE_PROOFS: Partial<Record<Theme, Proof>> = {
 	}),
 };
 
-export const CHECK_PROOFS: Partial<Record<Theme, Proof>> = {
+export const CHECK_PROOFS: Partial<Record<RecipeKey, Proof>> = {
+	// The first check comes from at least 2 points away.
+	'learn:check.give': (l) => checkDistance(l) >= 2,
 	// The checking piece stands where black cannot take it, while another check in its place would lose its piece.
 	'check.safe': (level) => {
 		const last = redPlies(level).at(-1);

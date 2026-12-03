@@ -33,11 +33,6 @@ const UPPER = rect(0, 8, 0, 3);
 
 /** The pieces that make each classic mate's shape; the rest of the board is random. */
 const SHAPES = {
-	'mate.ironBolt': (rng) => [
-		piece('black', 'general', [rng.pick([sq(3, 0), sq(5, 0)])]),
-		piece('red', 'general', rect(4, 4, 7, 9)),
-		piece('red', 'chariot', UPPER),
-	],
 	'mate.horseCannon': () => [
 		piece('red', 'horse', rect(2, 6, 0, 3)),
 		piece('red', 'cannon', rect(0, 8, 0, 6)),

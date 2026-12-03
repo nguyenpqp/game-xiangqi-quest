@@ -26,6 +26,10 @@ export function between(a: Square, b: Square): Square[] | null {
 	return out;
 }
 
+/** How many king steps apart two squares stand: the larger of the file and rank gaps. */
+export const chebyshev = (a: Square, b: Square): number =>
+	Math.max(Math.abs(fileOf(a) - fileOf(b)), Math.abs(rankOf(a) - rankOf(b)));
+
 /** The pieces strictly between two squares on one line; null when they share no line. */
 export const piecesBetween = (cells: Cells, a: Square, b: Square): Piece[] | null =>
 	between(a, b)?.flatMap((sq) => {

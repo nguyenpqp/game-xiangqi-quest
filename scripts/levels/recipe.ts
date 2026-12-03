@@ -1,4 +1,12 @@
-import type { Goal, Level, RowBot, RuleId, Theme, Topic } from '../../src/game/config/index.ts';
+import type {
+	Goal,
+	Level,
+	LevelRow,
+	RowBot,
+	RuleId,
+	Theme,
+	Topic,
+} from '../../src/game/config/index.ts';
 import type { Replies } from '../../src/game/logic/bot/index.ts';
 import {
 	fileOf,
@@ -87,6 +95,20 @@ export type RecipeKey =
 	| `${'learn' | 'familiar'}:${RuleId}${'' | ':capture'}`
 	| Theme
 	| `boss:${Topic}`;
+
+/** The recipe a row names: by role and rule, by theme, or the chapter's boss. */
+export function recipeKeyOf(row: LevelRow): RecipeKey {
+	switch (row.role) {
+		case 'learn':
+		case 'familiar':
+			return `${row.role}:${row.rules[0] as RuleId}${row.shows ? ':capture' : ''}`;
+		case 'combine':
+		case 'review':
+			return row.theme;
+		case 'boss':
+			return `boss:${row.topic}`;
+	}
+}
 
 /** One chapter's recipes by key. */
 export type Course = Readonly<Partial<Record<RecipeKey, Lessoned>>>;

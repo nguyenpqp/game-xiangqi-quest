@@ -5,7 +5,6 @@ import {
 	type Level,
 	type LevelRow,
 	movesRange,
-	type RuleId,
 	rowOf,
 	SAGA_SIZE,
 } from '../../src/game/config/index.ts';
@@ -25,7 +24,14 @@ import { MATE23 } from './course/mate23.ts';
 import { SOLDIER } from './course/soldier.ts';
 import { TAUGHT_AT } from './early.ts';
 import { bossRecipe, mateRecipe } from './mates.ts';
-import { type Draft, type Lessoned, piece, type Recipe, type RecipeKey } from './recipe.ts';
+import {
+	type Draft,
+	type Lessoned,
+	piece,
+	type Recipe,
+	type RecipeKey,
+	recipeKeyOf,
+} from './recipe.ts';
 import { needsUniqueKey, slackOf } from './roles.ts';
 import { fitsRow, mateEndOf, startsInCheck } from './row-checks.ts';
 
@@ -46,20 +52,6 @@ const RECIPES = new Map<RecipeKey, Lessoned>(
 for (const [key, recipe] of COURSES.flatMap((c) => Object.entries(c))) {
 	if (RECIPES.has(key as RecipeKey)) throw new Error(`two recipes for ${key}`);
 	RECIPES.set(key as RecipeKey, recipe);
-}
-
-/** The recipe a row names: by role and rule, by theme, or the chapter's boss. */
-export function recipeKeyOf(row: LevelRow): RecipeKey {
-	switch (row.role) {
-		case 'learn':
-		case 'familiar':
-			return `${row.role}:${row.rules[0] as RuleId}${row.shows ? ':capture' : ''}`;
-		case 'combine':
-		case 'review':
-			return row.theme;
-		case 'boss':
-			return `boss:${row.topic}`;
-	}
 }
 
 const ROW_KEYS = new Set(CURRICULUM.map(recipeKeyOf));
