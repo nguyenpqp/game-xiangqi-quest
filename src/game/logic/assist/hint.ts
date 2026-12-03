@@ -1,5 +1,5 @@
 import { endgameStrength, matchStrength, versusBot } from '../../config';
-import { type BotRun, endgameBot, endgameSeed, matchBot } from '../bot';
+import { type BotRun, endgameBot, endgameSeed, matchBot, type Replies, repliesAt } from '../bot';
 import { playMove, type RoundState, verdict } from '../round-state';
 import {
 	applyMove,
@@ -27,10 +27,10 @@ function solutionMove({ level, history, position }: RoundState): Move | null {
 
 /**
  * The move to hint at, red to move, found a few nodes per `step` as the bot's move is: the solution's next move on the
- * line; off it, a move that meets the goal within `HINT_DEPTH` red moves against every reply, found by a bounded
- * search; failing that, the first safe capture, else the first safe move. An endgame has no solution to follow: its
- * hint is the strongest endgame bot's move for red, the engine its bank was proven with; a full game's, the strongest
- * full-game bot's move.
+ * line; off it, a move that meets the goal within `HINT_DEPTH` red moves against every reply the bot may play, found
+ * by a bounded search; failing that, the first safe capture, else the first safe move. An endgame has no solution to
+ * follow: its hint is the strongest endgame bot's move for red, the engine its bank was proven with; a full game's,
+ * the strongest full-game bot's move.
  */
 export function startHint(state: RoundState): BotRun {
 	const { level, position, history } = state;
@@ -39,7 +39,7 @@ export function startHint(state: RoundState): BotRun {
 	if (matchStrength(level)) return matchBot(position, 5, state.seed + history.length);
 	const onLine = solutionMove(state);
 	if (onLine) return { nodes: 0, step: () => onLine };
-	const search = winning(state);
+	const search = winning(state, repliesAt(level.id));
 	let result: Move | null = null;
 	const run = {
 		nodes: 0,
@@ -65,16 +65,16 @@ const TRACK_MAX_MOVES = 3;
 export type Track = 'win' | 'noWin' | 'unknown';
 
 /**
- * Whether red, to move, can still force the goal within the moves left against every reply, found a few nodes per
- * `step`. A round still on the solution line is `win` at once. A round vs the bot is `unknown`: its bot is no perfect
- * defender, so a proof against every reply would call lost a round the player can still win, and on a full board
- * the proof never fits the budget.
+ * Whether red, to move, can still force the goal within the moves left against every reply the bot may play, found
+ * a few nodes per `step`. A round still on the solution line is `win` at once. A round vs the bot is `unknown`: its
+ * bot is no perfect defender, so a proof against every reply would call lost a round the player can still win, and
+ * on a full board the proof never fits the budget.
  */
 export function startTrackCheck(state: RoundState): { step(maxNodes: number): Track | null } {
 	if (versusBot(state.level)) return { step: () => 'unknown' };
 	if (solutionMove(state)) return { step: () => 'win' };
 	if (state.movesLeft > TRACK_MAX_MOVES) return { step: () => 'unknown' };
-	const search = firstWin(state, state.movesLeft);
+	const search = firstWin(state, state.movesLeft, repliesAt(state.level.id));
 	let nodes = 0;
 	let result: Track | null = null;
 	return {
@@ -92,29 +92,33 @@ export function startTrackCheck(state: RoundState): { step(maxNodes: number): Tr
 }
 
 /** Yields once per node; returns the winning red move at the shallowest depth, or null when none is proven. */
-function* winning(state: RoundState): Generator<void, Move | null> {
+function* winning(state: RoundState, replies: Replies): Generator<void, Move | null> {
 	for (let depth = 1; depth <= Math.min(HINT_DEPTH, state.movesLeft); depth++) {
-		const move = yield* firstWin(state, depth);
+		const move = yield* firstWin(state, depth, replies);
 		if (move) return move;
 	}
 	return null;
 }
 
-function* firstWin(state: RoundState, depth: number): Generator<void, Move | null> {
+function* firstWin(
+	state: RoundState,
+	depth: number,
+	replies: Replies,
+): Generator<void, Move | null> {
 	for (const move of legalMoves(state.position)) {
-		if (yield* wins(playMove(state, move), depth)) return move;
+		if (yield* wins(playMove(state, move), depth, replies)) return move;
 	}
 	return null;
 }
 
-/** After a red move: the goal is met, or red meets it within `depth - 1` more moves against every black reply. */
-function* wins(state: RoundState, depth: number): Generator<void, boolean> {
+/** After a red move: the goal is met, or red meets it within `depth - 1` more moves against each of `replies`. */
+function* wins(state: RoundState, depth: number, replies: Replies): Generator<void, boolean> {
 	yield;
 	const v = verdict(state);
 	if (v !== null || depth <= 1) return v === 'won';
-	for (const reply of legalMoves(state.position)) {
+	for (const reply of replies(state.position)) {
 		yield;
-		if (!(yield* firstWin(playMove(state, reply), depth - 1))) return false;
+		if (!(yield* firstWin(playMove(state, reply), depth - 1, replies))) return false;
 	}
 	return true;
 }

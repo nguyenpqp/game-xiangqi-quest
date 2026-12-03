@@ -1,4 +1,5 @@
 import type { Goal, Level, RowBot, RuleId, Theme, Topic } from '../../src/game/config/index.ts';
+import type { Replies } from '../../src/game/logic/bot/index.ts';
 import {
 	fileOf,
 	type Kind,
@@ -33,6 +34,8 @@ export interface Recipe {
 	cast: Cast;
 	/** Breaks ties between black replies on the stored line; key order when unset. */
 	rankReply?: ReplyRank;
+	/** The black moves the solver answers red with: the bot's at the level's id. */
+	replies: Replies;
 	/** Accepted range of the fewest red moves that force the goal. */
 	moves: readonly [number, number];
 	/** moveLimit = minMoves + slack. */
@@ -73,6 +76,7 @@ export type Draft = Omit<
 	| 'bot'
 	| 'cast'
 	| 'rankReply'
+	| 'replies'
 >;
 
 /** A saga puzzle or boss before its curriculum row gives it its move count. */

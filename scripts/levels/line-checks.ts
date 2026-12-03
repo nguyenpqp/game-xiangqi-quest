@@ -9,12 +9,7 @@ import {
 } from '../../src/game/config/index.ts';
 import type { kindsAt } from '../../src/game/config/kinds-at.ts';
 import { showsDanger } from '../../src/game/logic/assist/index.ts';
-import {
-	playMove,
-	type RoundState,
-	startRound,
-	verdict,
-} from '../../src/game/logic/round-state/index.ts';
+import { playMove, startRound, verdict } from '../../src/game/logic/round-state/index.ts';
 import {
 	applyMove,
 	fileOf,
@@ -32,6 +27,7 @@ import {
 import { ownHalf } from '../../src/game/logic/xiangqi/targets.ts';
 import { TAUGHT_AT } from './early.ts';
 import { generalOf, type Ply, squaresOf } from './geometry.ts';
+import type { RedWalk } from './hidden-rules.ts';
 import { positionsOf } from './rules-shown.ts';
 
 /** The rule that first shows red moving a piece of each kind. */
@@ -173,11 +169,12 @@ const KIND_COUNT = Object.keys(FIRST_RULE).length;
 /**
  * The same rules on red's fastest play (`redTurns`, asked for only while a gate is open): the bot moves a kind
  * that may not move yet, or its General captures before its capture row; before `general.face` red's General is
- * refused a capture by the facing rule, or a black piece attacks red only the facing rule stops.
+ * refused a capture by the facing rule, or a black piece attacks red only the facing rule stops. Also the walk's
+ * own problems: a bot reply can leave the proof only while a gate keeps black from a move.
  */
 export function* blackWalkProblems(
 	level: Level,
-	turns: () => readonly RoundState[],
+	redWalk: () => RedWalk,
 	gates: Gates = GATES,
 ): Generator<string> {
 	const { id } = level;
@@ -187,7 +184,8 @@ export function* blackWalkProblems(
 	const facingEarly = id < learnLevelOf('general.face');
 	if (moving.size === KIND_COUNT && !generalEarly && !facingEarly) return;
 	const out = new Set<string>();
-	for (const { position, lastMove, undo, history } of turns()) {
+	const { turns, problems } = redWalk();
+	for (const { position, lastMove, undo, history } of turns) {
 		if (lastMove) {
 			const kind = kindAt(position, lastMove.to);
 			if (!moving.has(kind)) out.add(`the bot moves black's ${kind} before that kind may move`);
@@ -213,4 +211,5 @@ export function* blackWalkProblems(
 				);
 	}
 	yield* out;
+	yield* problems;
 }

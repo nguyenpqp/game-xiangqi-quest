@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endlessLevels, type Level } from '../../config';
+import { blackMovesAt, endlessLevels, type Level } from '../../config';
 import { type RoundState, startRound } from '../round-state';
 import { applyMove, parseFen, parseMoveKey } from '../xiangqi';
 import { startTrackCheck, type Track } from './hint';
@@ -116,6 +116,19 @@ describe('the off-track check', () => {
 	it('finds the win that takes every move left, past the hint search depth', () => {
 		expect(track(offLine(mateIn2, 2))).toBe('win');
 		expect(track(offLine(mateIn2, 3))).toBe('win');
+	});
+
+	// The bot keeps a Soldier still before its chapter: a proof against a Soldier step would call lost a round red wins.
+	it('finds the win the bot leaves, off the line, where every legal reply would hold', () => {
+		const still: Level = {
+			...mateIn2,
+			id: 1,
+			// STILL_SOLDIERS of the bot's fixtures, which this layer may not import.
+			fen: '3k5/9/9/p3p3R/9/9/9/9/9/5K3 w - - 0 1',
+			goal: { type: 'captureAll' },
+		};
+		expect(blackMovesAt(still.id).has('soldier')).toBe(false);
+		expect(track(offLine(still, 2))).toBe('win');
 	});
 
 	it('proves no win when the moves left are too few', () => {

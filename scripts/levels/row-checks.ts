@@ -7,13 +7,12 @@ import {
 	rowOf,
 	taughtBy,
 } from '../../src/game/config/index.ts';
-import type { RoundState } from '../../src/game/logic/round-state/index.ts';
 import { inCheck, type Kind, type Square } from '../../src/game/logic/xiangqi/index.ts';
 import { boardProblems } from './board-checks.ts';
 import type { MateEnd } from './build.ts';
 import { BOT_QUIET_UNTIL, botChecksAfterFirstMove } from './early.ts';
 import { type Ply, redPlies } from './geometry.ts';
-import { earlyRules, metRules, type Rule, redTurns } from './hidden-rules.ts';
+import { earlyRules, metRules, type RedWalk, type Rule, redTurns } from './hidden-rules.ts';
 import {
 	blackLineProblems,
 	blackWalkProblems,
@@ -88,11 +87,12 @@ export function* rowProblems(level: Level): Generator<string> {
 			yield `it shows ${id} before it is taught`;
 	yield* captureRowProblems(row, plies);
 	yield* blackLineProblems(level);
-	let turns: RoundState[] | undefined;
-	const turnsOf = () => {
-		turns ??= redTurns(level);
-		return turns;
+	let walk: RedWalk | undefined;
+	const walkOf = () => {
+		walk ??= redTurns(level);
+		return walk;
 	};
+	const turnsOf = () => walkOf().turns;
 	let met: ReadonlyMap<Rule, boolean> | undefined;
 	const showing: Showing = {
 		level,
@@ -111,7 +111,7 @@ export function* rowProblems(level: Level): Generator<string> {
 	}
 	// Every bot reply on red's fastest play, from the walk that earlyRules needs too.
 	if (quiet && !checkedEarly && turnsOf().some((s) => inCheck(s.position, 'red'))) yield botCheck;
-	yield* blackWalkProblems(level, turnsOf);
+	yield* blackWalkProblems(level, walkOf);
 	for (const [rule, gate] of earlyRules(level, showing.met))
 		yield `its fastest play meets the ${rule} rule before ${gate} is taught at L${learnLevelOf(gate)}`;
 }

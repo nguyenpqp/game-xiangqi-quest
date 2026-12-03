@@ -1,4 +1,5 @@
 import type { Level } from '../../src/game/config/index.ts';
+import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import { type Kind, parseFen, type Square } from '../../src/game/logic/xiangqi/index.ts';
 import { redKinds, redPlies } from './geometry.ts';
 import { BudgetExceeded, Solver } from './solver.ts';
@@ -44,7 +45,12 @@ export const teamsUp =
 export const needs =
 	(kind: Kind): Proof =>
 	(level) => {
-		const without = new Solver(level.goal, 200_000, (b, m) => b.board[m.from]?.kind !== kind);
+		const without = new Solver(
+			level.goal,
+			repliesAt(level.id),
+			200_000,
+			(b, m) => b.board[m.from]?.kind !== kind,
+		);
 		try {
 			return !without.wins(startOf(level), level.moveLimit);
 		} catch (err) {

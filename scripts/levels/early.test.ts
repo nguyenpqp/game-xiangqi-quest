@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CURRICULUM, type Level, learnLevelOf, levelById } from '../../src/game/config/index.ts';
+import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import { parseFen } from '../../src/game/logic/xiangqi/index.ts';
 import { botChecksAfterFirstMove, checkFree, solutionChecks, TAUGHT_AT } from './early.ts';
 import { sagaRecipe } from './plan.ts';
@@ -19,7 +20,7 @@ const OLD_CHECKING_LEVEL: Level = {
 };
 
 const fewestMoves = (level: Level, filter?: typeof checkFree): number | null =>
-	new Solver(level.goal, Number.POSITIVE_INFINITY, filter).distance(
+	new Solver(level.goal, repliesAt(level.id), Number.POSITIVE_INFINITY, filter).distance(
 		parseFen(level.fen),
 		level.minMoves + 2,
 	);

@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { type Level, sagaLevels } from '../../src/game/config/index.ts';
+import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import { playMove, startRound, verdict } from '../../src/game/logic/round-state/index.ts';
 import {
 	applyMove,
@@ -66,7 +67,7 @@ function resolve(level: Level): Resolved {
 		checkFree(b, m, a) && (level.kind === 'boss' || kinds.has(b.board[m.from]?.kind));
 	const bound = level.minMoves + EXTRA_DEPTH;
 	try {
-		const solver = new Solver(level.goal, BUDGET, allowed);
+		const solver = new Solver(level.goal, repliesAt(level.id), BUDGET, allowed);
 		const d = solver.distance(start, bound);
 		if (d === null)
 			return { id: level.id, reason: `no check-free win by ${[...kinds]} within ${bound}` };

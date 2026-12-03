@@ -103,7 +103,8 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   red's last move. Past the last level with danger marks, black may take it when red can take back.
   Off the line, the game's bot also moves only those kinds while one of them has a legal move
   (`logic/bot`), and its General captures nothing before the level that teaches the General's capture, unless it
-  has no other legal move. Endgames and full games move every kind.
+  has no other legal move. Endgames and full games move every kind. The level solver, the Hint and the
+  off-track check prove a saga win against these bot replies only (`repliesAt`), not every legal move.
 - On a learn or familiar row of a refusal rule, the refused move aims at the goal square or the marked
   piece. That piece rule counts even when the line never moves the refused piece. A review's line shows at
   least 2 of its row's rules, each refusal rule in that goal form.

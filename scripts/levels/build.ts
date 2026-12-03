@@ -87,7 +87,7 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 	if (canStallBlack(position, goal)) return null;
 	// Most samples hold no win in range: drop them on an eighth of the budget, and spend the rest
 	// only on the key-move proof and the line of a win found.
-	const solver = new Solver(goal, recipe.budget / 8);
+	const solver = new Solver(goal, recipe.replies, recipe.budget / 8);
 	try {
 		const [lo, hi] = recipe.moves;
 		const minMoves = solver.distance(position, hi);
@@ -95,7 +95,9 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 		const effort = solver.nodes;
 		solver.budget = recipe.budget;
 		const { mover } = recipe;
-		const stars = recipe.checkFree ? new Solver(goal, recipe.budget, checkFree) : solver;
+		const stars = recipe.checkFree
+			? new Solver(goal, recipe.replies, recipe.budget, checkFree)
+			: solver;
 		if (!stars.wins(position, minMoves)) return null;
 		const moveLimit = minMoves + recipe.slack;
 		const keys = recipe.unique ? solver.winningMoves(position, moveLimit, 2) : [];

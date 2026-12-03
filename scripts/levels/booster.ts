@@ -1,6 +1,6 @@
 import type { Level } from '../../src/game/config/index.ts';
 import { scan } from '../../src/game/logic/assist/index.ts';
-import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
+import { chooseMoveSync, repliesAt } from '../../src/game/logic/bot/index.ts';
 import {
 	playMove,
 	type RoundState,
@@ -52,7 +52,7 @@ export function naturalMoves({ fen, goal }: Level): Move[] {
 const stillWins = (s: RoundState): boolean => {
 	const end = verdict(s);
 	if (end) return end === 'won';
-	return new Solver(s.goal, BUDGET).wins(s.position, s.movesLeft);
+	return new Solver(s.goal, repliesAt(s.level.id), BUDGET).wins(s.position, s.movesLeft);
 };
 
 /** The game's bot answers red, seeded as the board scene seeds it. */

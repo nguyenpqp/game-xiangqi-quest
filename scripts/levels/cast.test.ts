@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { type Kind, parseFen, parseMoveKey, rankOf } from '../../src/game/logic/xiangqi/index.ts';
+import {
+	type Kind,
+	legalMoves,
+	parseFen,
+	parseMoveKey,
+	rankOf,
+} from '../../src/game/logic/xiangqi/index.ts';
 import { drill } from './beginner.ts';
 import { homeOf, place } from './board.ts';
 import { type Cast, castAt, homeIn, replyRank } from './cast.ts';
@@ -107,7 +113,7 @@ describe('the stored reply among replies that resist as long', () => {
 	// The bot keeps an untaught kind still, so the stored line must not move it either.
 	it('is the General before a black kind that may not move', () => {
 		const boxed = parseFen('3a5/4k4/9/2p6/9/9/9/9/9/R4K3 w - - 0 1');
-		const solver = new Solver({ type: 'capture', square: sq('d9') });
+		const solver = new Solver({ type: 'capture', square: sq('d9') }, legalMoves);
 		expect(solver.line(boxed, 2)).toEqual(['a0a9', 'c6c5', 'a9d9']);
 		expect(solver.line(boxed, 2, undefined, replyRank(soldierStill, false))).toEqual([
 			'a0a9',
@@ -119,7 +125,7 @@ describe('the stored reply among replies that resist as long', () => {
 	// On a flee row the ring follows the marked piece: the stored line shows it running.
 	it("is the marked piece's own move on a flee row", () => {
 		const rank = parseFen('3k5/9/9/9/9/1R7/9/9/4K4/6p2 w - - 0 1');
-		const solver = new Solver({ type: 'capture', square: sq('g0') });
+		const solver = new Solver({ type: 'capture', square: sq('g0') }, legalMoves);
 		expect(solver.line(rank, 2, undefined, replyRank(soldierMoves, false))).toEqual([
 			'b4b0',
 			'd9d8',

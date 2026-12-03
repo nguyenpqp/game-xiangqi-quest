@@ -1,4 +1,5 @@
 import type { Goal } from '../../src/game/config/index.ts';
+import type { Replies } from '../../src/game/logic/bot/index.ts';
 import { goalMet } from '../../src/game/logic/goal/index.ts';
 import { followTarget } from '../../src/game/logic/round-state/index.ts';
 import {
@@ -73,8 +74,9 @@ const moveId = (m: Move): number => m.from * SQUARES + m.to;
 
 /**
  * Proves goals by an AND-OR search: red wins within n when one red move meets the goal, or leaves
- * black a position where every black reply lets red win within n - 1. A side with no legal move
- * and the goal unmet is no win for red. A capture goal moves with the marked piece. Results are memoised per position and depth; the node
+ * black a position where each of `replies` lets red win within n - 1: a saga level's `repliesAt`, or
+ * `legalMoves` for a perfect defender. A side with no legal move and the goal unmet is no win for red.
+ * A capture goal moves with the marked piece. Results are memoised per position and depth; the node
  * budget makes a run give up the same way on every machine.
  */
 export class Solver {
@@ -89,9 +91,11 @@ export class Solver {
 	/** The black reply that last refuted red, per depth: tried first next time. */
 	private readonly killers: number[] = [];
 	private readonly allows: RedFilter | undefined;
+	private readonly replies: Replies;
 
-	constructor(goal: Goal, budget = Number.POSITIVE_INFINITY, allows?: RedFilter) {
+	constructor(goal: Goal, replies: Replies, budget = Number.POSITIVE_INFINITY, allows?: RedFilter) {
 		this.goal = goal;
+		this.replies = replies;
 		this.budget = budget;
 		this.allows = allows;
 	}
@@ -113,7 +117,7 @@ export class Solver {
 
 	holds(pos: Position, n: number, goal = this.goal): boolean {
 		return this.memo(pos, goal, n, () => {
-			const replies = legalMoves(pos);
+			const replies = this.replies(pos);
 			if (replies.length === 0) return false;
 			const k = replies.findIndex((m) => moveId(m) === this.killers[n]);
 			if (k > 0) replies.unshift(...replies.splice(k, 1));
@@ -171,7 +175,7 @@ export class Solver {
 				dist: number;
 				order: number;
 			} | null = null;
-			for (const move of legalMoves(red.position)) {
+			for (const move of this.replies(red.position)) {
 				const position = applyMove(red.position, move).position;
 				const next = followTarget(red.goal, move);
 				const dist = this.distance(position, left - 1, next) ?? Number.POSITIVE_INFINITY;

@@ -12,11 +12,14 @@ import {
 } from '../xiangqi';
 import {
 	CHARIOT_ATTACKED,
+	FREE_CHARIOT,
+	GENERAL_BOXED,
 	HANGING_CHARIOT,
 	levelOf,
 	MATE_IN_ONE,
 	MIDDLE_GAME,
 	POISONED_SOLDIER,
+	SOLDIER_TAKES,
 } from './fixtures';
 import { chooseMoveSync, createBot } from './index';
 
@@ -80,10 +83,6 @@ describe('line', () => {
 describe('black kinds the player has not learned', () => {
 	// Chapter 1: the player meets the black Soldier before its rules, so it must stand still while the General can step.
 	const CHAPTER_1 = 4;
-	// The Soldier on c6 can take the red Chariot on c5; the General can step to e8 or f9.
-	const SOLDIER_TAKES = '4k4/9/9/2p6/2R6/9/9/9/9/3K5 b - - 0 1';
-	// The General on e9 has no legal step: the Chariots hold rank 8 and file f, the red General holds file d.
-	const GENERAL_BOXED = '4k4/R8/9/2p6/9/9/9/9/5R3/3K5 b - - 0 1';
 	const seeds = Array.from({ length: 50 }, (_, i) => i + 1);
 
 	it.each(['line', 'flee'] as const)('%s: a Soldier never moves while the General can', (style) => {
@@ -125,8 +124,6 @@ describe('black kinds the player has not learned', () => {
 
 describe('the black General before it learns to capture', () => {
 	const LOW = 4;
-	// The General on e9 can take the unguarded red Chariot on e8, or step to d9 or f9.
-	const FREE_CHARIOT = '4k4/4R4/9/9/9/9/9/9/9/3K5 b - - 0 1';
 	// The Chariots on d5 and f5 hold files d and f, so the capture on e8 is the General's only legal move.
 	const ONLY_CAPTURE = '4k4/4R4/9/9/3R1R3/9/9/9/9/3K5 b - - 0 1';
 	// The General's one capture is the Cannon on d9: the Chariots hold e8 and f9. The Soldier on a6 can step.

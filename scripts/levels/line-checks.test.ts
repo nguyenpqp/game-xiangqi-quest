@@ -185,7 +185,7 @@ describe('blackWalkProblems: what the bot does on red fastest play', () => {
 		const turnsOf = (id: number) => {
 			const start = startRound({ ...level, id });
 			const red = playMove(start, parseMoveKey('a8d8'));
-			return () => [start, playMove(red, parseMoveKey('d9d8'))];
+			return () => ({ turns: [start, playMove(red, parseMoveKey('d9d8'))], problems: [] });
 		};
 		const early = "the bot's General captures before L3";
 		expect([...blackWalkProblems(level, turnsOf(1), GATES)]).toContain(early);

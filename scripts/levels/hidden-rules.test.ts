@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Level, learnLevelOf, type RuleId } from '../../src/game/config/index.ts';
+import { STILL_SOLDIER_LEVEL, STILL_SOLDIERS } from '../../src/game/logic/bot/fixtures.ts';
 import {
 	type MoveKey,
 	parseFen,
@@ -7,7 +8,8 @@ import {
 	refusalOf,
 	type Square,
 } from '../../src/game/logic/xiangqi/index.ts';
-import { earlyRules, metRules } from './hidden-rules.ts';
+import { earlyRules, metRules, redTurns } from './hidden-rules.ts';
+import { rowProblems } from './row-checks.ts';
 import { SHOWN } from './rules-shown.ts';
 import { problemsOf } from './verify.ts';
 
@@ -103,5 +105,30 @@ describe('a Soldier step aimed at the goal', () => {
 		expect(refusedAt(level, from, to)).toBe(rule);
 		expect(earlyRules(level).get(rule)).toBe(gate);
 		expect(earlyRules({ ...level, id: learnLevelOf(gate) }).has(rule)).toBe(false);
+	});
+});
+
+// Red's fastest play is proven against the bot's replies; a stored reply outside them leaves red no proven win.
+describe('redTurns: the bot stays inside the proof', () => {
+	const soldiers = (solution: string[]): Level => ({
+		id: STILL_SOLDIER_LEVEL,
+		kind: 'puzzle',
+		fen: STILL_SOLDIERS,
+		goal: { type: 'captureAll' },
+		moveLimit: 3,
+		minMoves: 2,
+		bot: 'line',
+		solution,
+	});
+	const leaves = 'the bot leaves the proof: a6a5 after i6e6';
+
+	it('flags a stored reply that steps a still Soldier out of reach, and rowProblems reports it', () => {
+		const level = soldiers(['i6e6', 'a6a5', 'e6e5']);
+		expect(redTurns(level).problems).toEqual([leaves]);
+		expect([...rowProblems(level)]).toContain(leaves);
+	});
+
+	it('passes the line where the General steps and the Soldiers stand still', () => {
+		expect(redTurns(soldiers(['i6e6', 'd9d8', 'e6a6'])).problems).toEqual([]);
 	});
 });

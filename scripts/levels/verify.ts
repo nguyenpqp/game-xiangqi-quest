@@ -1,4 +1,5 @@
 import { type Level, movesRange, rowOf } from '../../src/game/config/index.ts';
+import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import { type Capture, goalMet } from '../../src/game/logic/goal/index.ts';
 import { followTarget } from '../../src/game/logic/round-state/index.ts';
 import {
@@ -56,11 +57,14 @@ export function problemsOf(level: Level): string[] {
 		out.push('moveLimit breaks the slack rule');
 	const early = level.id < TAUGHT_AT;
 	if (early && solutionChecks(level)) out.push('the solution gives check before check is taught');
-	const solver = new Solver(level.goal);
+	const replies = repliesAt(level.id);
+	const solver = new Solver(level.goal, replies);
 	if (!solver.wins(start, level.minMoves))
 		out.push(`the solver finds no forced win in ${level.minMoves}`);
 	// Before check is taught, three stars count the fewest moves of a win with no red check.
-	const fastest = early ? new Solver(level.goal, Number.POSITIVE_INFINITY, checkFree) : solver;
+	const fastest = early
+		? new Solver(level.goal, replies, Number.POSITIVE_INFINITY, checkFree)
+		: solver;
 	if (fastest.wins(start, level.minMoves - 1)) out.push('the solver finds a faster win');
 	if (needsUniqueKey(level.id, level.kind, level.goal.type)) {
 		const keys = solver.winningMoves(start, level.moveLimit, 2);

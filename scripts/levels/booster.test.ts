@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CURRICULUM, type Level } from '../../src/game/config/index.ts';
 import { scan } from '../../src/game/logic/assist/index.ts';
-import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
+import { chooseMoveSync, repliesAt } from '../../src/game/logic/bot/index.ts';
 import { playMove, startRound, undo } from '../../src/game/logic/round-state/index.ts';
 import { parseFen, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
 import { boosters } from '../../src/game/persistence/boosters.ts';
@@ -93,11 +93,15 @@ describe('the level each booster unlocks on', () => {
 		const reply = chooseMoveSync(level, red.position, red.history, { seed: level.id + 1 });
 		expect(reply.to).toBe(bait.to);
 		const lost = playMove(red, reply);
-		expect(new Solver(lost.goal).wins(lost.position, lost.movesLeft)).toBe(false);
+		expect(new Solver(lost.goal, repliesAt(level.id)).wins(lost.position, lost.movesLeft)).toBe(
+			false,
+		);
 
 		const back = undo(lost);
 		expect(back.position).toEqual(start.position);
-		expect(new Solver(back.goal).wins(back.position, back.movesLeft)).toBe(true);
+		expect(new Solver(back.goal, repliesAt(level.id)).wins(back.position, back.movesLeft)).toBe(
+			true,
+		);
 	});
 
 	it('asks the Scan level for a Horse or Cannon lying in wait, which Scan shows', () => {

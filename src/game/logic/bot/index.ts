@@ -18,7 +18,7 @@ import {
 import { evaluate, evaluateEndgame } from './eval';
 import { Flee } from './flee';
 import { seeded } from './rng';
-import { type BotRun, type Keep, Search } from './search';
+import { type BotRun, type Keep, movesOf, Search } from './search';
 
 export { stepFor } from './frame';
 export type { BotRun } from './search';
@@ -99,13 +99,25 @@ function storedReply(level: Level, history: readonly MoveKey[]): MoveKey | null 
  * What the root of a saga level's bot keeps, strongest first: no General capture until the level that teaches it,
  * then only the kinds the player has learned (`blackMovesAt`). Each yields when it would leave no move.
  */
-function untaughtKeeps(level: Level): Keep[] {
-	const movers = blackMovesAt(level.id);
+function untaughtKeeps(id: number): Keep[] {
+	const movers = blackMovesAt(id);
 	const keeps: Keep[] = [(pos, m) => movers.has((pos.board[m.from] as Piece).kind)];
-	if (level.id < (captureLevelOf('general') ?? 0)) {
+	if (id < (captureLevelOf('general') ?? 0)) {
 		keeps.unshift((pos, m) => pos.board[m.from]?.kind !== 'general' || !pos.board[m.to]);
 	}
 	return keeps;
+}
+
+/** The black moves a search answers red with. */
+export type Replies = (pos: Position) => Move[];
+
+/**
+ * The moves black's bot chooses among on puzzle or boss level `id`: the solver and the Hint judge a level against
+ * these, not every legal move. An endgame or a full game plays every legal move.
+ */
+export function repliesAt(id: number): Replies {
+	const keeps = untaughtKeeps(id);
+	return (pos) => movesOf(pos, keeps);
 }
 
 /**
@@ -133,7 +145,7 @@ export function createBot(
 	const match = matchStrength(level);
 	if (match) return matchBot(position, match, options.seed);
 	const random = seeded(options.seed);
-	const keeps = untaughtKeeps(level);
+	const keeps = untaughtKeeps(level.id);
 	if (level.bot === 'flee') return new Flee(position, random, keeps);
 	const limits = level.bot === 'fight' ? FIGHT : OFF_LINE;
 	const budget = options.budget ?? limits.budget;

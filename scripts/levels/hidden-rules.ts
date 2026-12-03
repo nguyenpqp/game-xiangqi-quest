@@ -1,5 +1,5 @@
 import { type Goal, type Level, learnLevelOf, type RuleId } from '../../src/game/config/index.ts';
-import { chooseMoveSync } from '../../src/game/logic/bot/index.ts';
+import { chooseMoveSync, repliesAt } from '../../src/game/logic/bot/index.ts';
 import {
 	playMove,
 	type RoundState,
@@ -62,31 +62,46 @@ export const LAST_GATE = Math.max(
 		.map(learnLevelOf),
 );
 
+/** Red's fastest play (`redTurns`), and each bot reply after which red can no longer win in the moves left. */
+export interface RedWalk {
+	turns: RoundState[];
+	problems: string[];
+}
+
 /**
  * Every red-to-move state of a round where red plays a fastest win, as three stars count it (with
  * no check before check is taught): the stored line, and the level's bot's answer, seeded as the
- * board scene seeds it, to every other fastest move.
+ * board scene seeds it, to every other fastest move. The solver proved the win against the bot's
+ * replies, so a reply that leaves red no win in the moves left is a problem.
  */
-export function redTurns(level: Level): RoundState[] {
+export function redTurns(level: Level): RedWalk {
+	const replies = repliesAt(level.id);
 	const solvers = new Map<string, Solver>();
 	const solverOf = (goal: Goal): Solver => {
 		const key = JSON.stringify(goal);
 		let solver = solvers.get(key);
 		if (!solver) {
 			const filter = level.id < TAUGHT_AT ? checkFree : undefined;
-			solver = new Solver(goal, Number.POSITIVE_INFINITY, filter);
+			solver = new Solver(goal, replies, Number.POSITIVE_INFINITY, filter);
 			solvers.set(key, solver);
 		}
 		return solver;
 	};
 	const seen = new Set<string>();
-	const out: RoundState[] = [];
+	const turns: RoundState[] = [];
+	const problems: string[] = [];
 	const walk = (state: RoundState, left: number): void => {
 		const key = `${left}|${JSON.stringify(state.goal)}|${toFen(state.position)}`;
 		if (seen.has(key)) return;
 		seen.add(key);
-		out.push(state);
-		for (const red of solverOf(state.goal).winningMoves(state.position, left)) {
+		turns.push(state);
+		const reds = solverOf(state.goal).winningMoves(state.position, left);
+		const reply = state.history.at(-1);
+		if (reds.length === 0 && reply)
+			problems.push(
+				`the bot leaves the proof: ${reply} after ${state.history.slice(0, -1).join(' ')}`,
+			);
+		for (const red of reds) {
 			const after = playMove(state, parseMoveKey(red));
 			if (verdict(after) !== null) continue;
 			const seed = level.id + after.history.length;
@@ -95,7 +110,7 @@ export function redTurns(level: Level): RoundState[] {
 		}
 	};
 	walk(startRound(level), level.minMoves);
-	return out;
+	return { turns, problems };
 }
 
 /** The rule a red piece of `kind` meets when `refusal` stops it, or null when the board shows it. */
@@ -114,7 +129,7 @@ function ruleOf(refusal: Refusal, kind: Kind): Rule | null {
  */
 export function metRules(
 	level: Level,
-	turns: readonly RoundState[] = redTurns(level),
+	turns: readonly RoundState[] = redTurns(level).turns,
 ): Map<Rule, boolean> {
 	const moved = redKinds(level);
 	const met = new Map<Rule, boolean>();

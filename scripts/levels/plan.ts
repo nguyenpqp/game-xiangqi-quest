@@ -9,6 +9,7 @@ import {
 	rowOf,
 	SAGA_SIZE,
 } from '../../src/game/config/index.ts';
+import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import type { Kind } from '../../src/game/logic/xiangqi/index.ts';
 import { boosterRuleOf } from './booster.ts';
 import { castAt, EVERY, replyRank } from './cast.ts';
@@ -101,6 +102,7 @@ function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 	return {
 		...draft,
 		cast,
+		replies: repliesAt(id),
 		...(row
 			? {
 					prove: (level: Omit<Level, 'id'>) => fitsRow({ id, ...level }),

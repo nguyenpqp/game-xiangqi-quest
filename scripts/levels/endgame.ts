@@ -4,6 +4,7 @@ import { chooseMoveSync, runToEnd } from '../../src/game/logic/bot/index.ts';
 import { playMove, startRound, verdict } from '../../src/game/logic/round-state/index.ts';
 import {
 	type Kind,
+	legalMoves,
 	opponent,
 	type Piece,
 	type Position,
@@ -76,7 +77,7 @@ export function mirror(pos: Position): Position {
 /** True when the side to move can force mate within `n` moves, or the proof does not fit the budget. */
 function mateWithin(pos: Position, n: number): boolean {
 	try {
-		return new Solver({ type: 'mate' }, SOLVER_BUDGET).distance(pos, n) !== null;
+		return new Solver({ type: 'mate' }, legalMoves, SOLVER_BUDGET).distance(pos, n) !== null;
 	} catch (err) {
 		if (err instanceof BudgetExceeded) return true;
 		throw err;
