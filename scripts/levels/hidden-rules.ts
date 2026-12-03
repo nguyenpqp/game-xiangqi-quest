@@ -105,8 +105,8 @@ export function redTurns(level: Level): RedWalk {
 			const after = playMove(state, parseMoveKey(red));
 			if (verdict(after) !== null) continue;
 			const seed = level.id + after.history.length;
-			const reply = chooseMoveSync(level, after.position, after.history, { seed });
-			walk(playMove(after, reply), left - 1);
+			const answer = chooseMoveSync(level, after.position, after.history, { seed });
+			walk(playMove(after, answer), left - 1);
 		}
 	};
 	walk(startRound(level), level.minMoves);

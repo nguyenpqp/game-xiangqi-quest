@@ -44,6 +44,8 @@ const played = (fen: string, line: readonly string[], level: Level = matchLevel(
 const KINGS = '5k3/9/9/9/9/9/9/9/9/3K5 w';
 const SHUFFLE = ['d0d1', 'f9f8', 'd1d0', 'f8f9'];
 
+const idle = (key: string): Seen => ({ key, check: false });
+
 /**
  * A hand-built trail for `fen`: the one move of the side to move, `only`, would close a third loop of its checks
  * while the other side never checked.
@@ -51,7 +53,6 @@ const SHUFFLE = ['d0d1', 'f9f8', 'd1d0', 'f8f9'];
 function onlyBanned(fen: string, only: string): RoundState {
 	const state = startRound({ ...matchLevel(2), fen });
 	const banned = seenAt(applyMove(state.position, parseMoveKey(only)).position);
-	const idle = (key: string): Seen => ({ key, check: false });
 	const trail = [idle('s'), banned, idle('o1'), { key: 'm', check: true }, idle('o2')];
 	return {
 		...state,

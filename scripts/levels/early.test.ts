@@ -66,14 +66,14 @@ describe('levels before check is taught', () => {
 	});
 });
 
-describe('key moves before check is taught', () => {
-	const keysOf = (id: number, fen: string, target: number) => {
-		const solver = new Solver({ type: 'capture', square: target }, repliesAt(id));
-		const start = parseFen(fen);
-		const limits = { minMoves: 2, moveLimit: 3 };
-		return { all: solver.winningMoves(start, 3), keys: keyMoves(solver, start, limits, true) };
-	};
+const keysOf = (id: number, fen: string, target: number) => {
+	const solver = new Solver({ type: 'capture', square: target }, repliesAt(id));
+	const start = parseFen(fen);
+	const limits = { minMoves: 2, moveLimit: 3 };
+	return { all: solver.winningMoves(start, 3), keys: keyMoves(solver, start, limits, true) };
+};
 
+describe('key moves before check is taught', () => {
 	// The player who has not met check finds the quiet key; a check that needs the spare move is no second answer.
 	it('counts a check only when it wins in the fewest moves', () => {
 		const { all, keys } = keysOf(22, '3k5/5R3/9/9/9/9/9/7p1/7p1/4K4 w - - 0 1', square(7, 7));

@@ -149,13 +149,14 @@ describe('the off-track check', () => {
 	});
 });
 
+const sketch = (line: readonly string[]): RoundState =>
+	line.reduce(
+		(state, key) => playMove(state, parseMoveKey(key)),
+		startRound({ ...matchLevel(1), fen: '4k4/9/9/9/9/9/9/9/9/R2K5 w' }),
+	);
+
 // A player who checks to and fro must hear, before the third time, that it will be refused, and why when it is.
 describe('the repeat-rule tips', () => {
-	const sketch = (line: readonly string[]): RoundState =>
-		line.reduce(
-			(state, key) => playMove(state, parseMoveKey(key)),
-			startRound({ ...matchLevel(1), fen: '4k4/9/9/9/9/9/9/9/9/R2K5 w' }),
-		);
 	const loop = ['a0a9', 'e9e8', 'a9a8', 'e8e9', 'a8a9', 'e9e8', 'a9a8', 'e8e9'];
 
 	it('warn at the second same check', () => {

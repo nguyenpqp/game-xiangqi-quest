@@ -29,6 +29,8 @@ const keys = (position: Position, trail: Trail): string[] =>
 
 /** Red's Chariot checks from a9 and a8 while the black General steps between e9 and e8. */
 const CHECK_LOOP = ['a8a9', 'e9e8', 'a9a8', 'e8e9'];
+const idle = (key: string): Seen => ({ key, check: false });
+const checking = (key: string): Seen => ({ key, check: true });
 
 describe('the repeat rules', () => {
 	// A player who checks to and fro forever would never lose: the third same check is not on offer.
@@ -86,8 +88,6 @@ describe('the repeat rules', () => {
 		const only = parseMoveKey('d1d2');
 		expect(legalMoves(position)).toEqual([only]);
 		const banned = seenAt(applyMove(position, only).position);
-		const idle = (key: string): Seen => ({ key, check: false });
-		const checking = (key: string): Seen => ({ key, check: true });
 		const trail: Seen[] = [
 			idle('start'),
 			banned,

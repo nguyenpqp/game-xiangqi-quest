@@ -108,18 +108,19 @@ describe('a Soldier step aimed at the goal', () => {
 	});
 });
 
+const soldiers = (solution: string[]): Level => ({
+	id: STILL_SOLDIER_LEVEL,
+	kind: 'puzzle',
+	fen: STILL_SOLDIERS,
+	goal: { type: 'captureAll' },
+	moveLimit: 3,
+	minMoves: 2,
+	bot: 'line',
+	solution,
+});
+
 // Red's fastest play is proven against the bot's replies; a stored reply outside them leaves red no proven win.
 describe('redTurns: the bot stays inside the proof', () => {
-	const soldiers = (solution: string[]): Level => ({
-		id: STILL_SOLDIER_LEVEL,
-		kind: 'puzzle',
-		fen: STILL_SOLDIERS,
-		goal: { type: 'captureAll' },
-		moveLimit: 3,
-		minMoves: 2,
-		bot: 'line',
-		solution,
-	});
 	const leaves = 'the bot leaves the proof: a6a5 after i6e6';
 
 	it('flags a stored reply that steps a still Soldier out of reach, and rowProblems reports it', () => {
