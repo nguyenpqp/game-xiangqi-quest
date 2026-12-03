@@ -28,7 +28,7 @@ Last update: 2026-12-03, `chore/package-id` merged.
 | Beginner polish: pennant inside its target's point, review goal card names its rules, retrace gate (`returnOf`, L33 redone), every vi text translated | §4.3, §5 | |
 | Plate buttons (map Home, Settings, Rules, Play the bot; Rulebook Back) hit the whole plate: about 42 px on a 390-px phone | §9 | |
 | Map top scroll: Boss line kept 16 px clear of the star count (vi overlap); booster lessons queued in one round each end with their card | §7, §9 | Played in the browser 2026-12-03: boss cutscenes L44 and L88, gate walk on and off, Mate region, booster lessons on replay, Play the bot loss, draw at 100 moves and levels 3–5 to a result, vi fit of map names, Đấu với máy label and goal cards |
-| Goal pennant on the target's upper-right rim, off every character (fix/goal-flag-clear) | §5 | Played in the browser 2026-12-03 on L5, L25, L31 |
+| Goal ring (red, gold edge, slow breath) replaces the pennant on the board and the goal card (fix/goal-ring) | §5 | Played in the browser 2026-12-03 on L5, L11 (empty point), L31 |
 | L12 wins by quiet Cannon moves; `rowProblems` refuses a rule shown before its learn row (fix/l12-cannon-quiet) | §4.4 D28 | `row-checks.test.ts` 11/11; L12 not yet played in the browser |
 | docs: SPEC.md, STATUS.md | | |
 
