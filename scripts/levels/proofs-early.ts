@@ -7,6 +7,7 @@ import {
 	legalMoves,
 	type Move,
 	moveKey,
+	parseMoveKey,
 	rankOf,
 	type Square,
 } from '../../src/game/logic/xiangqi/index.ts';
@@ -79,7 +80,13 @@ export const EARLY_PROOFS: Partial<Record<Theme, Proof>> = {
 		return bait && !!last && !attackedBy(last.before, 'black').has(last.move.to);
 	},
 	'chariot.bait': (l) => l.bait !== undefined && undoRule(l)?.bait === l.bait,
+	'chariot.twoPrey': forks('chariot'),
 	'chariot.fork': forks('chariot'),
+	// The marked Soldier runs: black's stored reply to the key moves it.
+	'soldier.flee': (l) =>
+		'square' in l.goal &&
+		l.solution[1] !== undefined &&
+		parseMoveKey(l.solution[1]).from === l.goal.square,
 	'cannon.ownScreen': (l) => screenSide(l) === 'red',
 	// The Cannon behind two black screens cannot take; the capture comes over one screen another way.
 	'cannon.twoScreens': (l) => {

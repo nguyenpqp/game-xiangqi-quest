@@ -125,7 +125,7 @@ interface BossSpec {
  * solution; from the Mate chapters on, a real endgame.
  */
 const BOSSES: Record<Topic, BossSpec> = {
-	chariot: { goal: 'captureAll', red: ['chariot'], black: ['soldier', 'soldier'] },
+	chariot: { goal: 'captureAll', red: ['chariot'], black: ['soldier', 'soldier', 'soldier'] },
 	cannon: {
 		goal: 'captureAll',
 		red: ['cannon', 'chariot'],
@@ -139,8 +139,8 @@ const BOSSES: Record<Topic, BossSpec> = {
 	soldier: {
 		goal: 'captureAll',
 		red: ['soldier', 'soldier', 'chariot'],
-		black: ['soldier', 'elephant'],
-		blackArea: BLACK_HALF,
+		black: ['soldier', 'soldier'],
+		blackArea: RED_HALF,
 		uses: ['soldier'],
 	},
 	elephant: {

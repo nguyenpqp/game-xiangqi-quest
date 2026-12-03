@@ -11,6 +11,7 @@ import { homeOf, place } from './board.ts';
 import { type Cast, castAt, homeIn, replyRank } from './cast.ts';
 import { CHARIOT } from './course/chariot.ts';
 import { bossRecipe } from './mates.ts';
+import { twoPrey } from './motifs.ts';
 import { jobs, sagaRecipe } from './plan.ts';
 import { type Layout, type Lessoned, piece } from './recipe.ts';
 import { rngOf, seedOf } from './rng.ts';
@@ -38,7 +39,7 @@ const LISTS: Record<string, Lessoned['layout']> = {
 	INVADERS: course('learn:chariot.block'),
 	ANY: course('familiar:chariot.block'),
 	corner: course('learn:chariot.capture'),
-	guardedPrey: course('chariot.unguarded'),
+	guardedBait: course('chariot.unguarded'),
 };
 
 /** The ranks a lone black Soldier starts on at level `id`. */
@@ -72,7 +73,12 @@ describe('the kinds a row lets on its board', () => {
 		expect(
 			draws(drill({ goal: 'capture', mover: 'chariot', walls: [1, 0] }).layout, CHAPTER_1),
 		).toEqual([]);
-		expect(draws(course('chariot.bait'), CHAPTER_1)).toEqual([]);
+		expect(
+			draws(
+				drill({ goal: 'capture', motif: (r, c) => twoPrey(r, c, 'chariot') }).layout,
+				CHAPTER_1,
+			),
+		).toEqual([]);
 	});
 
 	// SPEC §4.3: a kind met early but not yet free to move must not start across the river.
