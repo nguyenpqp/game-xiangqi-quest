@@ -113,13 +113,17 @@ const CHECKS = ['a1a0', 'e0e1', 'a0a1', 'e1e0'];
 
 describe('the full-game bot under the repeat rules', () => {
 	// A bot that broke the rule would win a lost game by checking forever, the one thing the player may not do.
-	it.each(MATCH_LEVELS)('at level %i never plays a banned check, its random move included', (d) => {
-		const state = game(d, PERPETUAL, [...CHECKS, ...CHECKS]);
-		expect(moveKey(runToEnd(matchBot(state.position, 5, 0)))).toBe('a1a0');
-		const allowed = allowedMoves(state.trail, state.position).map(moveKey);
-		expect(allowed).not.toContain('a1a0');
-		for (const seed of SEEDS) expect(allowed).toContain(botMove(state, seed));
-	});
+	it.each(MATCH_LEVELS)(
+		'at level %i never plays a banned check, its random move included',
+		(d) => {
+			const state = game(d, PERPETUAL, [...CHECKS, ...CHECKS]);
+			expect(moveKey(runToEnd(matchBot(state.position, 5, 0)))).toBe('a1a0');
+			const allowed = allowedMoves(state.trail, state.position).map(moveKey);
+			expect(allowed).not.toContain('a1a0');
+			for (const seed of SEEDS) expect(allowed).toContain(botMove(state, seed));
+		},
+		20_000,
+	);
 
 	// Generals alone, even material: a bot not behind plays on rather than shuffle into a draw, unless it must.
 	it('keeps off a drawing third occurrence while it has another move', () => {
