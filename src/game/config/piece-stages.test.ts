@@ -3,8 +3,8 @@ import type { Kind, Side } from '../logic/xiangqi';
 import { BOOSTERS, boosterLessonAt } from './booster-lessons';
 import { CHAPTERS } from './chapters';
 import { CURRICULUM, rowOf } from './curriculum';
-import { sagaLevels } from './levels';
 import { blackKindsAt, redKindsAt } from './kinds-at';
+import { sagaLevels } from './levels';
 import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
 import {
 	chapterStage,
