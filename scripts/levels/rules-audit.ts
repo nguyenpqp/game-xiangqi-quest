@@ -1,22 +1,6 @@
-import { sagaLevels, type Topic } from '../../src/game/config/index.ts';
-import { chapterMoveProblems, ledgerProblems, type MoveCaps } from './board-checks.ts';
+import { sagaLevels } from '../../src/game/config/index.ts';
+import { chapterMoveProblems, ledgerProblems } from './board-checks.ts';
 import { rowProblems } from './row-checks.ts';
-
-const PIECE_CAPS: MoveCaps = { rows: 3, boss: [4, 5] };
-
-/** The plan's move caps per chapter, until the table carries them (I1). */
-const CAPS: Readonly<Record<Topic, MoveCaps>> = {
-	chariot: PIECE_CAPS,
-	soldier: PIECE_CAPS,
-	cannon: PIECE_CAPS,
-	horse: PIECE_CAPS,
-	elephant: PIECE_CAPS,
-	advisor: PIECE_CAPS,
-	general: PIECE_CAPS,
-	check: PIECE_CAPS,
-	mate1: { rows: 2, boss: [2, 2] },
-	mate23: { rows: 3, boss: [3, 3] },
-};
 
 /**
  * Each row check's hits on the saga bank, then every problem by level. `line`: the stored line; `walk`: the bot's
@@ -50,10 +34,7 @@ const CHECKS: readonly [string, RegExp][] = [
 
 const started = performance.now();
 const byLevel = sagaLevels.map((level) => ({ id: level.id, problems: [...rowProblems(level)] }));
-for (const { id, problem } of [
-	...ledgerProblems(sagaLevels),
-	...chapterMoveProblems(sagaLevels, CAPS),
-])
+for (const { id, problem } of [...ledgerProblems(sagaLevels), ...chapterMoveProblems(sagaLevels)])
 	byLevel[id - 1]?.problems.push(problem);
 const seconds = ((performance.now() - started) / 1000).toFixed(2);
 

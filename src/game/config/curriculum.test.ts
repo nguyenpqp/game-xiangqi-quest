@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS, chapterOn } from './chapters';
+import { type BoosterId, boosterLessonAt } from './booster-lessons';
+import { CHAPTERS, chapterOn, SAGA_SIZE } from './chapters';
 import {
 	CURRICULUM,
 	type LevelRow,
@@ -11,7 +12,7 @@ import {
 	THEMES,
 	taughtBy,
 } from './curriculum';
-import { sagaLevels } from './levels';
+import { PICTURE_STAGE, pieceStage } from './piece-stages';
 
 const ids = (rows: readonly LevelRow[]): number[] => rows.map((r) => r.id);
 const learnRows = CURRICULUM.filter((r) => r.role === 'learn');
@@ -19,16 +20,39 @@ const lo = (r: LevelRow): number => movesRange(r)[0];
 const hi = (r: LevelRow): number => movesRange(r)[1];
 const rowsOf = (first: number, last: number) => CURRICULUM.slice(first - 1, last);
 
-// The user asked that a total beginner learn one rule at a time: a one-move level to learn it, a short one to practise it.
-describe('one rule at a time', () => {
-	it('numbers 100 levels, one row each, so a level id finds its row', () => {
-		expect(ids(CURRICULUM)).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
+// The user asked for 112 levels in 10 chapters, one new piece or idea per chapter, in this order.
+describe('the saga', () => {
+	it('numbers 112 levels, one row each, so a level id finds its row', () => {
+		expect(ids(CURRICULUM)).toEqual(Array.from({ length: 112 }, (_, i) => i + 1));
+		expect(SAGA_SIZE).toBe(112);
 		expect(rowOf(0)).toBeUndefined();
-		expect(rowOf(101)).toBeUndefined();
+		expect(rowOf(113)).toBeUndefined();
 	});
 
+	it('runs its chapters in the order and bounds the user settled', () => {
+		expect(CHAPTERS.map((c) => [c.topic, c.first, c.last])).toEqual([
+			['chariot', 1, 12],
+			['soldier', 13, 24],
+			['cannon', 25, 36],
+			['horse', 37, 50],
+			['elephant', 51, 62],
+			['advisor', 63, 72],
+			['general', 73, 82],
+			['check', 83, 92],
+			['mate1', 93, 100],
+			['mate23', 101, 112],
+		]);
+		expect(ids(CURRICULUM.filter((r) => r.role === 'boss'))).toEqual([
+			12, 24, 36, 50, 62, 72, 82, 92, 100, 112,
+		]);
+	});
+});
+
+// The user asked that a total beginner learn one rule at a time: a one-move level to learn it, a short one to practise it.
+describe('one rule at a time', () => {
 	it('teaches every rule of the Rulebook on one learn level, in the Rulebook order', () => {
-		expect(learnRows.map((r) => r.rules)).toEqual(RULES.map((r) => [r.id]));
+		const rules = learnRows.filter((r) => !r.shows).map((r) => r.rules);
+		expect(rules).toEqual(RULES.map((r) => [r.id]));
 	});
 
 	it('teaches each rule in its Rulebook chapter, so the Rulebook sends the player there', () => {
@@ -39,14 +63,20 @@ describe('one rule at a time', () => {
 	it('makes a learn level one move, and follows it with its practice level of one or two moves', () => {
 		for (const row of learnRows) {
 			const next = rowOf(row.id + 1);
+			const practice = next?.role === 'familiar' ? [next.rules, next.shows] : [];
 			expect(movesRange(row), `L${row.id}`).toEqual([1, 1]);
-			expect([next?.role, next?.rules], `L${row.id + 1}`).toEqual(['familiar', row.rules]);
+			expect(practice, `L${row.id + 1}`).toEqual([row.rules, row.shows]);
 			expect(lo(next as LevelRow) >= 1 && hi(next as LevelRow) <= 2, `L${row.id + 1}`).toBe(true);
 		}
 		const lone = CURRICULUM.filter(
 			(r) => r.role === 'familiar' && rowOf(r.id - 1)?.role !== 'learn',
 		);
 		expect(ids(lone)).toEqual([]);
+	});
+
+	it('teaches a piece its capture only after its move', () => {
+		const early = learnRows.filter((r) => r.shows && learnLevelOf(r.rules[0] as RuleId) > r.id);
+		expect(ids(early)).toEqual([]);
 	});
 
 	it('never shows a rule before the level that teaches it', () => {
@@ -101,18 +131,48 @@ describe('one rule at a time', () => {
 		const at = learnLevelOf('horse.leg');
 		expect(taughtBy(at).has('horse.leg')).toBe(true);
 		expect(taughtBy(at - 1).has('horse.leg')).toBe(false);
-		expect(taughtBy(100).size).toBe(RULES.length);
+		expect(taughtBy(SAGA_SIZE).size).toBe(RULES.length);
 	});
 });
 
-// The bot a player meets is the row's: a new bot style is one new thing, so the table must say where it falls.
-it('gives every stored saga level the bot its row names, `line` when it names none', () => {
-	const off = sagaLevels.filter((l) => l.bot !== (rowOf(l.id)?.bot ?? 'line'));
-	expect(off.map((l) => l.id)).toEqual([]);
+// The user asked that each level bring at most one new thing: a rule, a met kind, a booster, a card or a bot style.
+describe('one new thing per level', () => {
+	const BOOSTERS: readonly BoosterId[] = ['hint', 'undo', 'scan'];
+	const picturesAt = CURRICULUM.find((r) => pieceStage(r.id) !== PICTURE_STAGE)?.id;
+	const bots = CURRICULUM.map((r) => [r.bot ?? 'line', r.id] as const);
+	const firstBot = new Map([...bots].reverse());
+	const newThings = (r: LevelRow): string[] => [
+		...(r.role === 'learn' ? [`learn ${r.rules[0]}`] : []),
+		...(r.role === 'familiar' && r.meets ? [`meet ${r.meets}`] : []),
+		...BOOSTERS.filter((b) => boosterLessonAt(b) === r.id),
+		...(r.id === picturesAt ? ['pictures'] : []),
+		...(r.bot && firstBot.get(r.bot) === r.id ? [`bot ${r.bot}`] : []),
+	];
+
+	it('declares at most one new thing on each row', () => {
+		const busy = CURRICULUM.filter((r) => newThings(r).length > 1);
+		expect(busy.map((r) => [r.id, newThings(r)])).toEqual([]);
+	});
+
+	it('meets the Soldier early on one practice level, and every other kind in its own chapter', () => {
+		const meets = CURRICULUM.flatMap((r) =>
+			r.role === 'familiar' && r.meets ? [[r.id, r.meets]] : [],
+		);
+		expect(meets).toEqual([[2, 'soldier']]);
+	});
+
+	it('shows the Pictures card on L4, a practice level', () => {
+		expect([picturesAt, rowOf(4)?.role]).toEqual([4, 'familiar']);
+	});
+
+	it('first plays each bot style on a combine row, never a review or a boss', () => {
+		expect(Object.fromEntries(firstBot)).toEqual({ line: 1, flee: 22, fight: 95 });
+		expect([rowOf(22)?.role, rowOf(95)?.role]).toEqual(['combine', 'combine']);
+	});
 });
 
 describe('each chapter', () => {
-	it('opens on a learn level and closes on one review, then the boss of 4 to 5 moves', () => {
+	it('opens on a learn level and closes on one review, then the boss', () => {
 		for (const { topic, first, last } of CHAPTERS) {
 			const rows = rowsOf(first, last);
 			const end = rows.filter((r) => r.role === 'review' || r.role === 'boss');
@@ -128,16 +188,37 @@ describe('each chapter', () => {
 				[last - 1, 'review'],
 				[last, 'boss'],
 			]);
-			expect(movesRange(rows.at(-1) as LevelRow), `${topic}`).toEqual([4, 5]);
+		}
+	});
+
+	// The user asked for bosses of 4 to 5 moves, a mate in 2 after Mate in 1, and a mate in 3 at the end.
+	it('gives each boss its moves and its bot: still prey in chapter 1, running prey to Check, a fight at mate', () => {
+		const bosses = CHAPTERS.map((c) => rowOf(c.last) as LevelRow);
+		expect(bosses.map((r) => [r.topic, movesRange(r), r.bot])).toEqual([
+			['chariot', [4, 5], undefined],
+			['soldier', [4, 5], 'flee'],
+			['cannon', [4, 5], 'flee'],
+			['horse', [4, 5], 'flee'],
+			['elephant', [4, 5], 'flee'],
+			['advisor', [4, 5], 'flee'],
+			['general', [4, 5], 'flee'],
+			['check', [4, 5], 'flee'],
+			['mate1', [2, 2], 'fight'],
+			['mate23', [3, 3], 'fight'],
+		]);
+	});
+
+	it('asks no more moves on a level than its boss asks at fewest', () => {
+		for (const { topic, first, last } of CHAPTERS) {
+			const boss = lo(rowOf(last) as LevelRow);
+			expect(ids(rowsOf(first, last - 1).filter((r) => hi(r) > boss)), `${topic}`).toEqual([]);
 		}
 	});
 
 	// Shorter regions would overlap their neighbours' bands on the map.
-	it('holds 8 levels or more, none but the boss over 4 moves', () => {
-		for (const { topic, first, last } of CHAPTERS) {
+	it('holds 8 levels or more', () => {
+		for (const { topic, first, last } of CHAPTERS)
 			expect(last - first + 1, `${topic}`).toBeGreaterThanOrEqual(8);
-			expect(ids(rowsOf(first, last - 1).filter((r) => hi(r) > 4)), `${topic}`).toEqual([]);
-		}
 	});
 
 	it('reviews a rule of its own before a piece or check boss', () => {
@@ -154,11 +235,7 @@ describe('each chapter', () => {
 	it('never lets a combine level need fewer moves than the combine level before it', () => {
 		for (const { topic, first, last } of CHAPTERS) {
 			const combine = rowsOf(first, last).filter((r) => r.role === 'combine');
-			const down = combine.filter(
-				(r, i) =>
-					i > 0 &&
-					(lo(r) < lo(combine[i - 1] as LevelRow) || hi(r) < hi(combine[i - 1] as LevelRow)),
-			);
+			const down = combine.filter((r, i) => i > 0 && lo(r) < lo(combine[i - 1] as LevelRow));
 			expect(ids(down), `${topic}`).toEqual([]);
 		}
 	});

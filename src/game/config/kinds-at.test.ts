@@ -85,10 +85,13 @@ describe('the kinds a level lets on the board', () => {
 		expect(blackMovesAt(first - 1).has('chariot')).toBe(false);
 	});
 
-	it('reads the real curriculum: with no meet row, the kinds on the board are the kinds that move', () => {
-		const apart = CURRICULUM.filter(
-			(r) => sorted(blackKindsAt(r.id)).join() !== sorted(blackMovesAt(r.id)).join(),
-		);
-		expect(apart.map((r) => r.id)).toEqual([]);
+	it('reads the real curriculum: only the Soldier stands still on the board, from its meet row until it moves', () => {
+		const met = CURRICULUM.find((r) => r.role === 'familiar' && r.meets === 'soldier')?.id ?? 0;
+		const moves = CURRICULUM.find((r) => r.role === 'combine' && r.topic === 'soldier')?.id ?? 0;
+		const still = CURRICULUM.flatMap((r) => {
+			const kinds = [...blackKindsAt(r.id)].filter((k) => !blackMovesAt(r.id).has(k));
+			return kinds.length ? [[r.id, kinds.join()]] : [];
+		});
+		expect(still).toEqual(Array.from({ length: moves - met }, (_, i) => [met + i, 'soldier']));
 	});
 });

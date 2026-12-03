@@ -78,6 +78,11 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 		],
 	},
 	{
+		topic: 'soldier',
+		image: 'ch04-rice-terraces',
+		motions: [{ kind: 'fall', shape: 'drop', tint: 0x5f7896, count: 26, speed: 420, sway: 40 }],
+	},
+	{
 		topic: 'cannon',
 		image: 'ch02-riverside-fortress',
 		motions: [
@@ -92,11 +97,6 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 			{ kind: 'sway', tint: 0x6f9a55, count: 14 },
 			{ kind: 'cross', shape: 'bird', tint: 0x3a3a3a, count: 3, everyMs: 9000, durationMs: 9000 },
 		],
-	},
-	{
-		topic: 'soldier',
-		image: 'ch04-rice-terraces',
-		motions: [{ kind: 'fall', shape: 'drop', tint: 0x5f7896, count: 26, speed: 420, sway: 40 }],
 	},
 	{
 		topic: 'elephant',

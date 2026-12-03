@@ -2,7 +2,14 @@ import { defineGame, type LevelRound } from '@zp/nibble';
 import { fakeUi, runGame } from '@zp/nibble/testing';
 import type { Scene } from 'phaser';
 import { describe, expect, it } from 'vitest';
-import { GAME_MODE, GAME_SLUG, MATCH_MODE, matchLevel, type Strength } from '../config';
+import {
+	boosterLessonAt,
+	GAME_MODE,
+	GAME_SLUG,
+	MATCH_MODE,
+	matchLevel,
+	type Strength,
+} from '../config';
 import { t } from '../i18n';
 import { type RoundState, startRound, verdict } from '../logic/round-state';
 import { parseFen } from '../logic/xiangqi';
@@ -53,8 +60,8 @@ async function sagaPlayer() {
 			boosters,
 		}),
 	);
-	// Beginning level 31 unlocks the last booster; leaving it is a quit that clears nothing.
-	run.ctx.begin({ level: 31, play: () => undefined });
+	// Beginning the Scan lesson unlocks the last booster; leaving it is a quit that clears nothing.
+	run.ctx.begin({ level: boosterLessonAt('scan'), play: () => undefined });
 	for (const [level, stars] of [
 		[1, 3],
 		[2, 2],

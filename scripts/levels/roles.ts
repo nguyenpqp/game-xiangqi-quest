@@ -20,6 +20,8 @@ const SLACK: Readonly<Record<LevelRow['role'], number>> = {
  * And where the target cannot run on a level of 3 moves or more, a late first move also wins in the move limit.
  */
 const MANY_KEYS: ReadonlySet<Theme> = new Set<Theme>([
+	'chariot.captureAll',
+	'chariot.twoPrey',
 	'chariot.fork',
 	'cannon.fork',
 	'horse.fork',

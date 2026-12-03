@@ -1,16 +1,11 @@
 import type { Theme } from '../../src/game/config/index.ts';
-import { fileOf, rankOf } from '../../src/game/logic/xiangqi/index.ts';
+import { rankOf } from '../../src/game/logic/xiangqi/index.ts';
 import { pinnedByGeneral } from './drills.ts';
 import { attacksOf, redKinds } from './geometry.ts';
 import { needs, only, type Proof, startOf, targetOf, teamsUp, uses } from './proof-kit.ts';
 
 /** The Soldier, Elephant, Advisor and General chapters' themes. */
 export const HOME_PROOFS: Partial<Record<Theme, Proof>> = {
-	'soldier.press': (l) => {
-		const g = targetOf(l);
-		const inPalace = fileOf(g) >= 3 && fileOf(g) <= 5 && rankOf(g) <= 2;
-		return l.goal.type === 'reach' && inPalace && only(l, 'soldier');
-	},
 	'soldier.withChariot': uses('soldier', 'chariot'),
 	// The target is an invader on red's side that attacks a red piece.
 	'elephant.guard': (l) => {

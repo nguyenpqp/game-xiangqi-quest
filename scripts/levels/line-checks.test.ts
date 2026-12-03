@@ -22,8 +22,6 @@ const rowId = (test: (row: LevelRow) => boolean, what: string): number => {
 };
 const themeId = (theme: Theme): number =>
 	rowId((r) => 'theme' in r && r.theme === theme, `of theme ${theme}`);
-const reviewId = (topic: LevelRow['topic']): number =>
-	rowId((r) => r.role === 'review' && r.topic === topic, `review of ${topic}`);
 /** The first level whose black pieces of `kind` may move. */
 const movesFrom = (kind: Kind): number =>
 	rowId((r) => blackMovesAt(r.id).has(kind), `where black's ${kind} moves`);
@@ -55,14 +53,16 @@ const KEY_ON_ATTACKED = bank(
 	{ type: 'capture', square: 89 },
 	['c3i3', 'e8d8', 'i3i0'],
 );
+// Black Soldiers move before the Cannon's chapter, so these Cannon puzzles sit on the last row where they stand still.
+const STILL_SOLDIERS = movesFrom('soldier') - 1;
 const SOLDIER_BESIDE = bank(
-	themeId('cannon.moveScreen'),
+	STILL_SOLDIERS,
 	'9/4k4/9/9/9/9/6C2/9/5K3/1ppR5 w - - 0 1',
 	{ type: 'capture', square: 82 },
 	['d0d1', 'b0a0', 'g3g0', 'a0b0', 'g0b0'],
 );
 const SOLDIERS_ON_BACK_RANK = bank(
-	reviewId('cannon'),
+	STILL_SOLDIERS,
 	'3k5/4a4/9/9/8P/9/9/9/5K3/1C4ppp w - - 0 1',
 	{ type: 'capture', square: 89 },
 	['b0b6', 'd9d8', 'b6i6', 'd8d7', 'i6i0'],
@@ -105,7 +105,11 @@ describe('blackLineProblems: what black does on the stored line', () => {
 		expect(line(SOLDIER_BESIDE)).toContain(threat);
 		expect(line(at(SOLDIER_BESIDE, movesFrom('soldier')))).not.toContain(threat);
 		// Its only threat comes after the winning move, when the round is over.
-		expect(line(SOLDIERS_ON_BACK_RANK).some((p) => p.startsWith('a black soldier'))).toBe(false);
+		expect(
+			line(SOLDIERS_ON_BACK_RANK).some((p) =>
+				p.startsWith('a black soldier that may not move yet can take'),
+			),
+		).toBe(false);
 	});
 
 	it("refuses a red first capture that a still kind punishes: it is the beginner's first try", () => {

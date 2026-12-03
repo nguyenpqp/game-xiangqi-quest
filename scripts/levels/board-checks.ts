@@ -2,10 +2,13 @@ import {
 	type BoosterId,
 	blackKindsAt,
 	boosterLessonAt,
+	CHAPTERS,
+	CURRICULUM,
 	type Goal,
 	kindsOn,
 	type Level,
 	type LevelRow,
+	movesRange,
 	PICTURE_STAGE,
 	pieceStage,
 	type RuleId,
@@ -128,10 +131,18 @@ export interface MoveCaps {
 	readonly boss: readonly [number, number];
 }
 
+/** Each chapter's caps as the table sets them: its boss row's range, and the most moves a row below it accepts. */
+const TABLE_CAPS = Object.fromEntries(
+	CHAPTERS.map(({ topic, first, last }) => {
+		const rows = CURRICULUM.slice(first - 1, last - 1).map((r) => movesRange(r)[1]);
+		return [topic, { rows: Math.max(...rows), boss: movesRange(rowOf(last) as LevelRow) }];
+	}),
+) as Readonly<Record<Topic, MoveCaps>>;
+
 /** A boss whose fewest moves fall outside its chapter's boss range; a row below it that needs more than the cap. */
 export function* chapterMoveProblems(
 	levels: readonly Level[],
-	caps: Readonly<Record<Topic, MoveCaps>>,
+	caps: Readonly<Record<Topic, MoveCaps>> = TABLE_CAPS,
 ): Generator<BankProblem> {
 	for (const { id, minMoves } of levels) {
 		const row = rowOf(id);
