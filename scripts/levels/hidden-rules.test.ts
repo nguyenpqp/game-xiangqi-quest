@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { type Level, learnLevelOf, type RuleId } from '../../src/game/config/index.ts';
-import { parseFen, refusalOf, type Square } from '../../src/game/logic/xiangqi/index.ts';
+import {
+	type MoveKey,
+	parseFen,
+	parseMoveKey,
+	refusalOf,
+	type Square,
+} from '../../src/game/logic/xiangqi/index.ts';
 import { earlyRules, metRules } from './hidden-rules.ts';
 import { SHOWN } from './rules-shown.ts';
 import { problemsOf } from './verify.ts';
@@ -65,9 +71,8 @@ const BACK_AT_GOAL = oneTake(
 	40,
 	'a5e5',
 );
-const squareOf = (name: string): Square => (9 - Number(name[1])) * 9 + name.charCodeAt(0) - 97;
 const refusedAt = (level: Level, from: string, to: string): string | null =>
-	refusalOf(parseFen(level.fen), { from: squareOf(from), to: squareOf(to) });
+	refusalOf(parseFen(level.fen), parseMoveKey(`${from}${to}` as MoveKey));
 
 // The plan's L57 and L77 teach a refusal in its goal form: the refused piece never moves, another takes the target.
 describe('a refusal aimed at the goal by a piece the line never moves', () => {

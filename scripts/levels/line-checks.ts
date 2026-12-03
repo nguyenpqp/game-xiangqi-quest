@@ -97,7 +97,7 @@ const facingPinned = (pos: Position): Kind[] =>
 
 /** Black can take on `to` and red cannot take back; `pos` has black to move. */
 const takesFree = (pos: Position, to: number): boolean =>
-	legalMoves({ ...pos, turn: 'black' }).some(
+	legalMoves(pos).some(
 		(m) => m.to === to && !legalMoves(applyMove(pos, m).position).some((r) => r.to === to),
 	);
 
@@ -153,11 +153,12 @@ export function* blackLineProblems(level: Level, gates: Gates = GATES): Generato
 		// A beginner's likely first try: a capture off the line that a still kind punishes.
 		const round = startRound(level);
 		for (const first of legalMoves(start).filter((m) => start.board[m.to])) {
-			if (verdict(playMove(round, first)) !== null) continue;
 			const after = applyMove(start, first).position;
-			for (const m of stillTakes(after, moving))
-				if (m.to === first.to)
-					out.add(`after red's first capture ${moveKey(first)}, ${stillTake(after, m)}`);
+			const punished = stillTakes(after, moving).filter((m) => m.to === first.to);
+			// A capture that ends the round leaves black no reply.
+			if (punished.length > 0 && verdict(playMove(round, first)) !== null) continue;
+			for (const m of punished)
+				out.add(`after red's first capture ${moveKey(first)}, ${stillTake(after, m)}`);
 		}
 	}
 	if (id < learnLevelOf('general.face'))

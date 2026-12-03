@@ -26,7 +26,7 @@ import { Solver } from './solver.ts';
  * attacked point count apart, as `:general`. The attacked-point step has no gate (null): its tip names the rule
  * when the player taps it.
  */
-export const REFUSAL_RULE = {
+const REFUSAL_RULE = {
 	facing: 'general.face',
 	'facing:general': 'general.face',
 	selfCheck: 'check.pin',
@@ -45,6 +45,9 @@ export const REFUSAL_RULE = {
 } as const satisfies Record<string, RuleId | null>;
 
 export type Rule = keyof typeof REFUSAL_RULE;
+
+/** Pins stop any red piece, so the line need not move the pinned kind for them to count. */
+const PINS: ReadonlySet<Rule> = new Set(['facing', 'selfCheck']);
 
 /** A Soldier step refused while it aims at the goal tempts the player until the row that teaches that step. */
 const AIMED_RULE: Readonly<Partial<Record<Rule, RuleId>>> = {
@@ -130,7 +133,7 @@ export function metRules(
 				// Every square past a piece is refused: only a blocked capture or goal is the rule met.
 				if (rule === 'blocked' && !takes && to !== star) continue;
 				const aims = star < 0 ? takes : to === star;
-				if (!aims && !moved.has(kind) && rule !== 'facing' && rule !== 'selfCheck') continue;
+				if (!aims && !moved.has(kind) && !PINS.has(rule)) continue;
 				met.set(rule, (met.get(rule) ?? false) || aims);
 			}
 		}
