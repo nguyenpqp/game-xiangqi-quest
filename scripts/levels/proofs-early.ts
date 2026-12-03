@@ -165,7 +165,7 @@ export const EARLY_PROOFS: Partial<Record<Theme, Proof>> = {
 	'horse.unblock': (l) => {
 		const plies = redPlies(l);
 		const last = plies.at(-1);
-		if (!last || !capturesWith(l, 'horse')) return false;
+		if (last?.piece.kind !== 'horse' || !last.captured) return false;
 		const leg = legOf(last.move.from, last.move.to);
 		return plies.some((p) => p.piece.kind === 'chariot' && p.move.from === leg);
 	},

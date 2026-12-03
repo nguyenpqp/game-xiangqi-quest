@@ -141,7 +141,7 @@ export function horseLeg(rng: Rng, cast: Cast): Motif | null {
 	const side = rng.pick(['red', 'black'] as const);
 	const bk = kindOn(rng, cast, side, side === 'red' ? RED_LEGS : ANY, block);
 	if (!bk) return null;
-	const from = horseFrom(h).filter((s) => s !== t && s !== block && s !== leg);
+	const from = horseFrom(h).filter((s) => s !== t);
 	return {
 		pieces: [piece('black', tk, [t]), piece('red', 'horse', from), piece(side, bk, [block])],
 		t,

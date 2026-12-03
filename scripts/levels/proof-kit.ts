@@ -10,7 +10,7 @@ import {
 	type Square,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { attacksOf, redKinds, redPlies } from './geometry.ts';
-import { BudgetExceeded, Solver } from './solver.ts';
+import { BudgetExceeded, type RedFilter, Solver } from './solver.ts';
 
 /** True when the stored level shows its theme: the position holds the motif and the solution uses it. */
 export type Proof = (level: Level) => boolean;
@@ -46,26 +46,28 @@ export const teamsUp =
 		return moved.has(kind) && moved.size >= 2;
 	};
 
+/** `check` on a solver of the level against its bot, red's moves limited by `allows`; false past the budget. */
+function solves(level: Level, check: (solver: Solver) => boolean, allows?: RedFilter): boolean {
+	try {
+		return check(new Solver(level.goal, repliesAt(level.id), 200_000, allows));
+	} catch (err) {
+		if (err instanceof BudgetExceeded) return false;
+		throw err;
+	}
+}
+
 /**
  * Red cannot win within the move limit without moving a piece of `kind`: no spare move lets the player skip what the
  * level teaches. Past the solver budget it counts as not needed.
  */
 export const needs =
 	(kind: Kind): Proof =>
-	(level) => {
-		const without = new Solver(
-			level.goal,
-			repliesAt(level.id),
-			200_000,
+	(level) =>
+		solves(
+			level,
+			(without) => !without.wins(startOf(level), level.moveLimit),
 			(b, m) => b.board[m.from]?.kind !== kind,
 		);
-		try {
-			return !without.wins(startOf(level), level.moveLimit);
-		} catch (err) {
-			if (err instanceof BudgetExceeded) return false;
-			throw err;
-		}
-	};
 
 /**
  * Red's `move` of a `kind` piece captures nothing, and the piece then attacks two black pieces it did not attack
@@ -97,13 +99,9 @@ export const forksFirst =
 	(kind: Kind): Proof =>
 	(level) => {
 		const start = startOf(level);
-		const solver = new Solver(level.goal, repliesAt(level.id), 200_000);
-		try {
-			return solver
+		return solves(level, (solver) =>
+			solver
 				.winningMoves(start, level.minMoves)
-				.every((key) => forkMove(kind, start, parseMoveKey(key)));
-		} catch (err) {
-			if (err instanceof BudgetExceeded) return false;
-			throw err;
-		}
+				.every((key) => forkMove(kind, start, parseMoveKey(key))),
+		);
 	};

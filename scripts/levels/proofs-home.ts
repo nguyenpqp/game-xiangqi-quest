@@ -21,7 +21,7 @@ export const HOME_PROOFS: Partial<Record<RecipeKey, Proof>> = {
 	// Black can take nothing at the start or after red's first move.
 	'familiar:elephant.river': (l) => {
 		const first = redPlies(l)[0];
-		return !!first && !blackTakes(startOf(l)) && !blackTakes(first.after);
+		return !!first && !blackTakes(first.before) && !blackTakes(first.after);
 	},
 	'elephant.combine': teamsUp('elephant'),
 	'advisor.combine': teamsUp('advisor'),

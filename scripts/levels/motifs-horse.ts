@@ -1,7 +1,7 @@
 import { square } from '../../src/game/logic/xiangqi/index.ts';
 import { type Cast, kindOn } from './cast.ts';
 import type { Motif } from './drills.ts';
-import { mirrorAt } from './motifs-home.ts';
+import { blackSoldiers, mirrorAt } from './motifs-home.ts';
 import { piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
@@ -36,8 +36,7 @@ export function chariotOnLeg(rng: Rng): Motif {
 	const at = mirrorAt(rng);
 	return {
 		pieces: [
-			piece('black', 'soldier', [at(0, 9)]),
-			piece('black', 'soldier', [at(2, 9)]),
+			...blackSoldiers([at(0, 9), at(2, 9)]),
 			piece('red', 'chariot', [at(1, 8)]),
 			piece('red', 'horse', [at(1, 6)]),
 		],

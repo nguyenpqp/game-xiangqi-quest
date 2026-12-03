@@ -34,7 +34,7 @@ export function lineOf(rng: Rng, count: number, gap: number): Square[] {
 	}
 }
 
-export const targetStuck = ({ position, goal }: Start): boolean =>
+const targetStuck = ({ position, goal }: Start): boolean =>
 	goal.type === 'capture' && legalMoves({ ...position, turn: 'black' }, goal.square).length === 0;
 
 const targetKinds = (d: Drill): readonly Kind[] => d.target?.kinds ?? (d.stuck ? STUCK : TARGETS);
