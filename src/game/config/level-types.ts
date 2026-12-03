@@ -28,7 +28,6 @@ export interface Level {
 	bot: BotStyle;
 	/** Red and black moves in turn, red first; a boss level may leave it empty, an endgame does. */
 	solution: MoveKey[];
-	focus?: { files: [number, number]; ranks: [number, number] };
 	teach?: Kind;
 	/** A tempting red move the Undo tutorial makes the player play and take back. */
 	bait?: MoveKey;

@@ -5,12 +5,11 @@ import { type ChapterScene, DESIGN_WIDTH, type Goal, type Level, TOUCH_FX } from
 import { t } from '../i18n';
 import { infoLabel } from '../logic/goal';
 import type { Move, Square } from '../logic/xiangqi';
-import { BOARD_HEIGHT, BOARD_IMAGE, BOARD_SCALE, cells, GRID, pointOf, sceneImage } from '../view';
+import { BOARD_IMAGE, BOARD_SCALE, cells, GRID, pointOf, sceneImage } from '../view';
 import { AMBIENCE_DEPTH, playAmbience } from './board-ambience';
 import { drawGoalRing, placeGoalRing } from './goal-ring';
 
-export const DEPTH = { board: 0, marker: 1, piece: 2, goal: 2.5, dim: 3, mark: 4 } as const;
-const DIM = { color: 0x000000, alpha: 0.55 };
+export const DEPTH = { board: 0, marker: 1, piece: 2, goal: 2.5, mark: 4 } as const;
 export const MARK_COLOR = 0x3ddc84;
 /** Not green: a green ring means a piece that answers a check. */
 const SELECT_COLOR = 0xffffff;
@@ -33,7 +32,6 @@ export function drawBoard(scene: Phaser.Scene, level: Level, top: number): (goal
 		.setOrigin(0.5, 0)
 		.setScale(BOARD_SCALE)
 		.setDepth(DEPTH.board);
-	if (level.focus) drawFocus(scene, level.focus, top);
 	if (level.goal.type !== 'capture' && level.goal.type !== 'reach') return () => {};
 	const ring = drawGoalRing(scene, level.goal.square, top)
 		.setDepth(DEPTH.goal)
@@ -53,20 +51,6 @@ export function drawCells(scene: Phaser.Scene, top: number, tap: (sq: Square) =>
 			.setInteractive()
 			.on('pointerdown', () => tap(sq));
 	}
-}
-
-function drawFocus(scene: Phaser.Scene, focus: NonNullable<Level['focus']>, top: number): void {
-	const left = GRID * (focus.files[0] + 0.5);
-	const right = GRID * (focus.files[1] + 1.5);
-	const litTop = top + GRID * (focus.ranks[0] + 0.5);
-	const litBottom = top + GRID * (focus.ranks[1] + 1.5);
-	const bottom = top + BOARD_HEIGHT;
-	const band = (x: number, y: number, w: number, h: number) =>
-		scene.add.rectangle(x, y, w, h, DIM.color, DIM.alpha).setOrigin(0, 0).setDepth(DEPTH.dim);
-	band(0, top, DESIGN_WIDTH, litTop - top);
-	band(0, litBottom, DESIGN_WIDTH, bottom - litBottom);
-	band(0, litTop, left, litBottom - litTop);
-	band(right, litTop, DESIGN_WIDTH - right, litBottom - litTop);
 }
 
 /** The goal line and, under it, the moves counter the scene keeps current. */

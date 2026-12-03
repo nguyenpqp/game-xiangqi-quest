@@ -4,30 +4,29 @@ import { ALL, homeOf, rect } from '../board.ts';
 import { horseFrom, type Motif } from '../drills.ts';
 import { ANY, forkPair, forkReady, kindOn, twoPrey } from '../motifs.ts';
 import { blockedChariot, twinMovers } from '../motifs-shots.ts';
-import { type Course, type Focus, generals, type Lessoned, near, piece } from '../recipe.ts';
+import { type Course, generals, type Lessoned, near, piece } from '../recipe.ts';
 import type { Rng } from '../rng.ts';
 
-const LIT: Focus = { files: [0, 4], ranks: [5, 9] };
-const litSquares = rect(LIT.files[0], LIT.files[1], LIT.ranks[0], LIT.ranks[1]);
-const redPalace = homeOf('red', 'general').filter((sq) => fileOf(sq) > LIT.files[1]);
+const CORNER = { files: [0, 4], ranks: [5, 9] } as const;
+const cornerSquares = rect(CORNER.files[0], CORNER.files[1], CORNER.ranks[0], CORNER.ranks[1]);
+const redPalace = homeOf('red', 'general').filter((sq) => fileOf(sq) > CORNER.files[1]);
 
-/** The lit corner: one Chariot that takes a black piece or reaches the star. */
+/** The corner: one Chariot that takes a black piece or reaches the star. */
 function corner(goal: 'capture' | 'reach'): Lessoned {
 	return {
 		kind: 'puzzle',
 		goal,
 		layout: (rng) => ({
 			pieces: [
-				piece('red', 'chariot', litSquares),
+				piece('red', 'chariot', cornerSquares),
 				...(goal === 'capture'
-					? [piece('black', rng.pick(['soldier', 'horse', 'cannon'] as const), litSquares)]
+					? [piece('black', rng.pick(['soldier', 'horse', 'cannon'] as const), cornerSquares)]
 					: []),
 				...generals(redPalace),
 			],
-			...(goal === 'capture' ? { target: 1 } : { star: litSquares }),
+			...(goal === 'capture' ? { target: 1 } : { star: cornerSquares }),
 		}),
 		mover: 'chariot',
-		focus: LIT,
 		budget: 10_000,
 	};
 }

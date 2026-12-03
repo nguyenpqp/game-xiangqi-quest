@@ -176,6 +176,9 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
 - Level 0 is its own map node (a rolled paper scroll, not the number 0). It holds the opening scene and the
   basics: two colours, the player is red, turns, the goal, both Generals (帥 is yours, 將 is the opponent's).
   The player can replay it at any time. It gives no stars.
+- Level 0 introduces only the General and the Chariot ("màn 0 chỉ giới thiệu tướng và xe", "màn 0 bỏ quân mã
+  đi"): the red Chariot takes an unguarded black Chariot.
+- No level dims the board around a lit area ("bỏ hẳn khung sáng luôn").
 - Piece intros: every piece kind gets a card the first time it appears on any board. Two kinds of card: name
   only (e.g. "傌 / 馬 = Mã") when the piece only appears, a full guide in its own chapter.
 - Opening scene: remove the grey circle at the Generals' clash and make it more impressive.

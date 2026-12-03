@@ -123,7 +123,6 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 				minMoves,
 				bot: botOf(recipe),
 				solution,
-				...(recipe.focus ? { focus: recipe.focus } : {}),
 				...(recipe.teach ? { teach: recipe.teach } : {}),
 			};
 			const extra = recipe.booster ? recipe.booster(level) : {};

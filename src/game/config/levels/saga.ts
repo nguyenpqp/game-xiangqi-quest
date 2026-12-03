@@ -11,7 +11,6 @@ export const SAGA: Level[] = [
 		minMoves: 1,
 		bot: 'line',
 		solution: ['b0e0'],
-		focus: { files: [0, 4], ranks: [5, 9] },
 		teach: 'chariot',
 	},
 	{
@@ -23,7 +22,6 @@ export const SAGA: Level[] = [
 		minMoves: 2,
 		bot: 'line',
 		solution: ['a1d1', 'e7e8', 'd1d3'],
-		focus: { files: [0, 4], ranks: [5, 9] },
 	},
 	{
 		id: 3,
@@ -34,7 +32,6 @@ export const SAGA: Level[] = [
 		minMoves: 1,
 		bot: 'line',
 		solution: ['c4a4'],
-		focus: { files: [0, 4], ranks: [5, 9] },
 	},
 	{
 		id: 4,

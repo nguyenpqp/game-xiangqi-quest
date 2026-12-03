@@ -7,7 +7,6 @@ import {
 	type Position,
 	parseFen,
 	parseMoveKey,
-	rankOf,
 } from '../../logic/xiangqi';
 import { CHAPTERS, chapterOn } from '../chapters';
 import { type LevelRow, learnLevelOf, movesRange, rowOf } from '../curriculum';
@@ -80,30 +79,19 @@ describe('each saga level against its curriculum row', () => {
 		expect(idsOf('mate')).toEqual(puzzles.filter((l) => l.id >= mate).map((l) => l.id));
 	});
 
-	it('lights a small corner on the first three levels: reach in 1, reach in 2, capture in 1', () => {
-		for (const level of sagaLevels) expect(!!level.focus, `level ${level.id}`).toBe(level.id <= 3);
+	it('opens with reach in 1, reach in 2, capture in 1', () => {
 		expect(sagaLevels.slice(0, 3).map((l) => [l.goal.type, l.minMoves])).toEqual([
 			['reach', 1],
 			['reach', 2],
 			['capture', 1],
 		]);
-		for (const level of sagaLevels.slice(0, 3)) {
-			const { files, ranks } = level.focus ?? { files: [0, 0], ranks: [0, 0] };
-			const from = parseMoveKey(level.solution[0] ?? '').from;
-			const lit =
-				fileOf(from) >= files[0] &&
-				fileOf(from) <= files[1] &&
-				rankOf(from) >= ranks[0] &&
-				rankOf(from) <= ranks[1];
-			expect(lit, `level ${level.id}`).toBe(true);
-		}
 	});
 
 	it('sets teach on the first level of each piece chapter and nowhere else', () => {
 		const taught = sagaLevels.filter((l) => l.teach).map((l) => [l.id, l.teach]);
 		const openers = CHAPTERS.filter((c) => PIECES.includes(c.topic as Kind));
 		expect(taught).toEqual(openers.map((c) => [c.first, c.topic]));
-		expect(endlessLevels.some((l) => l.teach || l.focus)).toBe(false);
+		expect(endlessLevels.some((l) => l.teach)).toBe(false);
 	});
 
 	// Red moves only pieces the level's rules name, so a partner piece is always one the player has learned.

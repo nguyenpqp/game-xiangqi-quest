@@ -10,11 +10,6 @@ import {
 import { ALL, type Placement } from './board.ts';
 import type { Rng } from './rng.ts';
 
-export interface Focus {
-	files: [number, number];
-	ranks: [number, number];
-}
-
 export interface Layout {
 	pieces: Placement[];
 	/** Capture goal: index in `pieces` of the black piece to take. */
@@ -43,7 +38,6 @@ export interface Recipe {
 	mover?: Kind;
 	/** The solution moves a red piece of each of these kinds at least once. */
 	uses?: readonly Kind[];
-	focus?: Focus;
 	teach?: Kind;
 	/** Set before check is taught: the fewest red moves need no check, and the solution gives none. */
 	checkFree?: true;
