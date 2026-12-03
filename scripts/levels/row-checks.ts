@@ -9,6 +9,7 @@ import {
 } from '../../src/game/config/index.ts';
 import type { RoundState } from '../../src/game/logic/round-state/index.ts';
 import { inCheck, type Kind, type Square } from '../../src/game/logic/xiangqi/index.ts';
+import { boardProblems } from './board-checks.ts';
 import type { MateEnd } from './build.ts';
 import { BOT_QUIET_UNTIL, botChecksAfterFirstMove } from './early.ts';
 import { type Ply, redPlies } from './geometry.ts';
@@ -50,7 +51,7 @@ function returnOf(plies: readonly Ply[]): Kind | null {
 
 /**
  * Each way `level` falls short of its curriculum row, cheapest check first: a piece kind, a goal or a bot check
- * before its rule is taught, the theme's own proof, below the boss a red piece that retraces its steps,
+ * before its rule is taught, a start board kind or a bot its row does not allow, the theme's own proof, below the boss a red piece that retraces its steps,
  * a rule its stored line shows before it is taught, a capture before its capture row, black doing what the
  * player has not learned on the line, a rule of the row it does not show, a review that shows fewer than 2 rules
  * in goal form, black doing it on the fastest play, a hidden rule its fastest play meets before it is taught.
@@ -68,6 +69,7 @@ export function* rowProblems(level: Level): Generator<string> {
 	const goalRule = GOAL_RULE[level.goal.type];
 	if (goalRule && !taught.has(goalRule))
 		yield `the ${level.goal.type} goal comes before ${goalRule} is taught`;
+	yield* boardProblems(level, row);
 	const proof = proofOf(row);
 	if (proof && !proof(level)) yield `the position does not show ${'theme' in row ? row.theme : ''}`;
 	const quiet = level.id < BOT_QUIET_UNTIL;

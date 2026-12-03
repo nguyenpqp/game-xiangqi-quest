@@ -1,5 +1,22 @@
-import { sagaLevels } from '../../src/game/config/index.ts';
+import { sagaLevels, type Topic } from '../../src/game/config/index.ts';
+import { chapterMoveProblems, ledgerProblems, type MoveCaps } from './board-checks.ts';
 import { rowProblems } from './row-checks.ts';
+
+const PIECE_CAPS: MoveCaps = { rows: 3, boss: [4, 5] };
+
+/** The plan's move caps per chapter, until the table carries them (I1). */
+const CAPS: Readonly<Record<Topic, MoveCaps>> = {
+	chariot: PIECE_CAPS,
+	soldier: PIECE_CAPS,
+	cannon: PIECE_CAPS,
+	horse: PIECE_CAPS,
+	elephant: PIECE_CAPS,
+	advisor: PIECE_CAPS,
+	general: PIECE_CAPS,
+	check: PIECE_CAPS,
+	mate1: { rows: 2, boss: [2, 2] },
+	mate23: { rows: 3, boss: [3, 3] },
+};
 
 /**
  * Each row check's hits on the saga bank, then every problem by level. `line`: the stored line; `walk`: the bot's
@@ -21,10 +38,22 @@ const CHECKS: readonly [string, RegExp][] = [
 	['line: held black kind on red half', /starts on red's half/],
 	['capture rows', /capture row|move row/],
 	['hidden rule met before taught', /^its fastest play meets /],
+	['board: red kind before its chapter (R5)', /^a red \w+ stands on the board/],
+	['board: black kind not yet met (R3)', /^a black \w+ stands on the board/],
+	['row: meet card kind missing (R3)', /^its meet row holds no /],
+	['row: bot not its row (R3)', /^its bot plays /],
+	['bank: more than 1 new thing (R3)', /^it brings \d+ new things/],
+	['bank: first use on a review or boss (R3)', /row is the first use of /],
+	['bank: moves outside the chapter caps (R4)', /its chapter's (rows|bosses)/],
 ];
 
 const started = performance.now();
 const byLevel = sagaLevels.map((level) => ({ id: level.id, problems: [...rowProblems(level)] }));
+for (const { id, problem } of [
+	...ledgerProblems(sagaLevels),
+	...chapterMoveProblems(sagaLevels, CAPS),
+])
+	byLevel[id - 1]?.problems.push(problem);
 const seconds = ((performance.now() - started) / 1000).toFixed(2);
 
 const hits = new Map<string, Set<number>>(

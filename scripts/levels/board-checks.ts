@@ -1,0 +1,148 @@
+import {
+	type BoosterId,
+	blackKindsAt,
+	boosterLessonAt,
+	type Goal,
+	kindsOn,
+	type Level,
+	type LevelRow,
+	PICTURE_STAGE,
+	pieceStage,
+	type RuleId,
+	redKindsAt,
+	rowOf,
+	SAGA_SIZE,
+	type Topic,
+	WELCOME_LEVEL,
+} from '../../src/game/config/index.ts';
+import type { kindsAt } from '../../src/game/config/kinds-at.ts';
+import { parseFen } from '../../src/game/logic/xiangqi/index.ts';
+
+export type BoardGates = Pick<ReturnType<typeof kindsAt>, 'redKindsAt' | 'blackKindsAt'>;
+
+const GATES: BoardGates = { redKindsAt, blackKindsAt };
+
+/**
+ * What the start board holds that its row does not allow: a red kind whose chapter has not opened, a black kind
+ * not yet met, a meet row without its kind. Then a bot that is not the row's.
+ */
+export function* boardProblems(
+	level: Level,
+	row: LevelRow,
+	gates: BoardGates = GATES,
+): Generator<string> {
+	const pieces = parseFen(level.fen).board.flatMap((p) => (p ? [p] : []));
+	const kinds = (side: 'red' | 'black') =>
+		new Set(pieces.filter((p) => p.side === side).map((p) => p.kind));
+	const red = gates.redKindsAt(level.id);
+	for (const kind of kinds('red'))
+		if (!red.has(kind)) yield `a red ${kind} stands on the board before its chapter`;
+	const black = gates.blackKindsAt(level.id);
+	for (const kind of kinds('black'))
+		if (!black.has(kind)) yield `a black ${kind} stands on the board before the player meets it`;
+	if (row.role === 'familiar' && row.meets && !kindsOn(level).has(row.meets))
+		yield `its meet row holds no ${row.meets}`;
+	const bot = row.bot ?? 'line';
+	if (level.bot !== bot) yield `its bot plays ${level.bot}, its row ${bot}`;
+}
+
+/** The rule each goal type comes with: on that rule's learn row the goal's first use is no thing of its own. */
+const GOAL_COMES_WITH: Readonly<Partial<Record<Goal['type'], RuleId>>> = {
+	reach: 'chariot.move',
+	capture: 'chariot.capture',
+	check: 'check.give',
+	mate: 'mate.one',
+};
+
+/** Every booster: the record makes a new `BoosterId` fail typecheck here until the ledger counts it. */
+const BOOSTERS = Object.keys({ hint: 0, undo: 0, scan: 0 } satisfies Record<
+	BoosterId,
+	0
+>) as BoosterId[];
+
+/** The first saga level whose pieces show a smaller picture: it shows the Pictures card. */
+const PICTURES_AT = Array.from({ length: SAGA_SIZE }, (_, i) => i + 1).find(
+	(id) => pieceStage(id) !== PICTURE_STAGE,
+);
+
+/**
+ * The new things each saga level of `levels` brings, in bank order after the welcome: its learn rule, each kind
+ * first seen on its board but the one it teaches, a booster lesson, the Pictures card, a goal type's or a bot
+ * style's first use. `line` is no style of its own.
+ */
+export function ledger(levels: readonly Level[]): Map<number, string[]> {
+	const seen = new Set<string>([
+		...[...kindsOn(WELCOME_LEVEL)].map((kind) => `kind ${kind}`),
+		`goal ${WELCOME_LEVEL.goal.type}`,
+		'bot line',
+	]);
+	const firstUse = (thing: string): boolean => {
+		if (seen.has(thing)) return false;
+		seen.add(thing);
+		return true;
+	};
+	const out = new Map<number, string[]>();
+	for (const level of levels) {
+		const row = rowOf(level.id);
+		if (!row) continue;
+		const things: string[] = [];
+		let learnt: RuleId | undefined;
+		if (row.role === 'learn') {
+			things.push(`the rule ${row.rules[0]}${row.shows ? ' capture' : ''}`);
+			if (!row.shows) learnt = row.rules[0];
+		}
+		for (const kind of kindsOn(level))
+			if (firstUse(`kind ${kind}`) && kind !== level.teach) things.push(`the ${kind}`);
+		for (const booster of BOOSTERS)
+			if (boosterLessonAt(booster) === level.id) things.push(`the ${booster} booster`);
+		if (level.id === PICTURES_AT) things.push('the Pictures card');
+		const goal = level.goal.type;
+		if (firstUse(`goal ${goal}`) && !(learnt && GOAL_COMES_WITH[goal] === learnt))
+			things.push(`the ${goal} goal`);
+		if (firstUse(`bot ${level.bot}`)) things.push(`the ${level.bot} bot`);
+		out.set(level.id, things);
+	}
+	return out;
+}
+
+export interface BankProblem {
+	readonly id: number;
+	readonly problem: string;
+}
+
+/** A level that brings more than one new thing; a goal type or bot style first used on a review or boss row. */
+export function* ledgerProblems(levels: readonly Level[]): Generator<BankProblem> {
+	for (const [id, things] of ledger(levels)) {
+		if (things.length > 1)
+			yield { id, problem: `it brings ${things.length} new things: ${things.join(', ')}` };
+		const role = rowOf(id)?.role;
+		if (role === 'review' || role === 'boss')
+			for (const thing of things.filter((t) => / (goal|bot)$/.test(t)))
+				yield { id, problem: `a ${role} row is the first use of ${thing}` };
+	}
+}
+
+/** The most red moves a chapter's rows below the boss may need, and its boss's `[fewest, most]`. */
+export interface MoveCaps {
+	readonly rows: number;
+	readonly boss: readonly [number, number];
+}
+
+/** A boss whose fewest moves fall outside its chapter's boss range; a row below it that needs more than the cap. */
+export function* chapterMoveProblems(
+	levels: readonly Level[],
+	caps: Readonly<Record<Topic, MoveCaps>>,
+): Generator<BankProblem> {
+	for (const { id, minMoves } of levels) {
+		const row = rowOf(id);
+		if (!row) continue;
+		const { rows, boss } = caps[row.topic];
+		if (row.role === 'boss' && (minMoves < boss[0] || minMoves > boss[1]))
+			yield {
+				id,
+				problem: `the boss needs ${minMoves} moves, its chapter's bosses ${boss[0]} to ${boss[1]}`,
+			};
+		if (row.role !== 'boss' && minMoves > rows)
+			yield { id, problem: `it needs ${minMoves} moves, its chapter's rows at most ${rows}` };
+	}
+}

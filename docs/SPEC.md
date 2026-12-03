@@ -101,6 +101,13 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   can take the piece red just moved, the stored reply takes it.
 - On a learn or familiar row of a refusal rule, the refused move aims at the goal square or the marked
   piece. A review's line shows at least 2 of its row's rules, each refusal rule in that goal form.
+- The start board holds only allowed kinds (`scripts/levels/board-checks.ts`). A red piece is the General or
+  of a kind in `redKindsAt`. A black piece is of a kind in `blackKindsAt`. A meet row holds its kind, and a
+  level's bot is its row's.
+- Over a bank, a level brings at most one new thing (`ledger`): a learn rule, a kind first seen, a booster
+  lesson, the Pictures card, a goal type or a bot style used first. A goal type that comes with its rule is
+  one thing with it. No review or boss row uses a goal type or bot style first. A chapter's boss stays in
+  its move range, and no row below it needs more than the chapter's cap (`chapterMoveProblems`).
 - The rule is wired: `scripts/levels/row-checks.ts` runs it (`REFUSAL_RULE`, `earlyRules`) in the generator
   and in `verify.ts`. Every level of the v3 bank passes it. The cancelled 15-level partial regeneration is
   not needed.
