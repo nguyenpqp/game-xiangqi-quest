@@ -6,7 +6,9 @@ import {
 	endlessLevels,
 	type Goal,
 	type Level,
+	type LevelRow,
 	learnLevelOf,
+	rowOf,
 } from '../../config';
 import { t } from '../../i18n';
 import { parseFen, parseMoveKey } from '../xiangqi';
@@ -105,6 +107,16 @@ describe('the goal card names what a saga level teaches', () => {
 		);
 		const long = CURRICULUM.find((r) => r.role === 'review' && r.rules.length > 2);
 		expect(cardTopic(saga(long?.id ?? 0))?.split(' · ')).toHaveLength(2);
+	});
+
+	// The capture row of a piece teaches no Rulebook rule, so its card names the piece and what is new about it.
+	it('names the piece on the learn level of its capture', () => {
+		const at = learnLevelOf('soldier.forward');
+		const row = { ...(rowOf(at) as LevelRow), shows: 'capture' } as LevelRow;
+		setLangOverride('en');
+		expect(cardTopic(saga(at), row)).toBe('New: the Soldier captures');
+		setLangOverride('vi');
+		expect(cardTopic(saga(at), row)).toBe('Mới: Tốt ăn quân');
 	});
 
 	it('gives every saga level a line in each language', () => {

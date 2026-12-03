@@ -51,7 +51,7 @@ export function recipeKeyOf(row: LevelRow): RecipeKey {
 	switch (row.role) {
 		case 'learn':
 		case 'familiar':
-			return `${row.role}:${row.rules[0] as RuleId}`;
+			return `${row.role}:${row.rules[0] as RuleId}${row.shows ? ':capture' : ''}`;
 		case 'combine':
 		case 'review':
 			return row.theme;
@@ -89,6 +89,7 @@ function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 	return {
 		...draft,
 		...(row ? { prove: (level: Omit<Level, 'id'>) => fitsRow({ id, ...level }) } : {}),
+		...(row?.bot ? { bot: row.bot } : {}),
 		slack: slackOf(id),
 		unique: needsUniqueKey(id, draft.kind, draft.goal),
 		...(id < TAUGHT_AT ? { checkFree: true } : {}),

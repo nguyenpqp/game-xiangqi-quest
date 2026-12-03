@@ -21,9 +21,6 @@ export interface Candidate {
 	effort: number;
 }
 
-const botOf = (r: Recipe): Level['bot'] =>
-	r.kind === 'puzzle' ? 'line' : r.goal === 'captureAll' ? 'flee' : 'fight';
-
 function goalOf(
 	recipe: Recipe,
 	layout: Layout,
@@ -121,7 +118,7 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 				goal,
 				moveLimit,
 				minMoves,
-				bot: botOf(recipe),
+				bot: recipe.bot ?? 'line',
 				solution,
 				...(recipe.teach ? { teach: recipe.teach } : {}),
 			};

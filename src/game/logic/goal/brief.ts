@@ -2,13 +2,14 @@ import {
 	endgameStrength,
 	type Goal,
 	type Level,
+	type LevelRow,
 	matchStrength,
 	type RuleId,
 	rowOf,
 	versusBot,
 } from '../../config';
 import { t } from '../../i18n';
-import type { Position, Square } from '../xiangqi';
+import type { Kind, Position, Square } from '../xiangqi';
 
 const GOAL_TEXT = {
 	capture: 'board.goal.capture',
@@ -37,15 +38,19 @@ export const TOPIC_SEP = ' · ';
 
 /**
  * The goal card's small line over the goal: on a saga level what its row teaches, by the row's role; vs the bot
- * the bot's level; nothing on the endless bank.
+ * the bot's level; nothing on the endless bank. `row` is the level's own unless a test gives one.
  */
-export function cardTopic(level: Level): string | null {
+export function cardTopic(
+	level: Level,
+	row: LevelRow | undefined = rowOf(level.id),
+): string | null {
 	const strength = endgameStrength(level);
 	if (strength) return t('board.goalCard.endgame', { level: strength });
 	const match = matchStrength(level);
 	if (match) return t('match.card', { level: match });
-	const row = rowOf(level.id);
 	if (!row) return null;
+	if (row.role === 'learn' && row.shows)
+		return t('board.goalCard.capture', { piece: t(`intro.${row.topic as Kind}.title`) });
 	switch (row.role) {
 		case 'learn':
 		case 'familiar':

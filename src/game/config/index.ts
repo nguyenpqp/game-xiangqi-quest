@@ -1,3 +1,4 @@
+export { type BoosterId, boosterLessonAt } from './booster-lessons';
 export * from './chapter-scenes';
 export * from './chapters';
 export {
@@ -5,12 +6,14 @@ export {
 	type LevelRow,
 	movesRange,
 	type Row,
+	type RowBot,
 	rowOf,
 	type Theme,
 	taughtBy,
 } from './curriculum';
 export * from './fx';
 export * from './game-config';
+export { blackKindsAt, blackMovesAt, captureLevelOf, redKindsAt } from './kinds-at';
 export {
 	type BotStyle,
 	endgameStrength,

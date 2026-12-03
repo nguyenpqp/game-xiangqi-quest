@@ -1,4 +1,4 @@
-import { BOOSTER_ROW_FROM_LEVEL, type Level } from '../../config';
+import { BOOSTER_ROW_FROM_LEVEL, boosterLessonAt, type Level } from '../../config';
 import { type RoundState, undo } from '../round-state';
 import { attackedBy, type Move, type Position, type Square } from '../xiangqi';
 import { standsAttacked } from './hint';
@@ -8,7 +8,8 @@ export { startHint } from './hint';
 export { DANGER_TIP_HOLD_MS, isDangerTip } from './tip-hold';
 export { attackedSquares, lockedTip, RoundTipRules, type Tip, tapTip } from './tips';
 
-const DANGER_UNTIL = 30;
+/** The free danger marks end where the Scan booster takes over. */
+const DANGER_UNTIL = boosterLessonAt('scan') - 1;
 const IDLE_HINT_UNTIL = 40;
 export const IDLE_HINT_MS = 8_000;
 /** Fails in a row on a level before the first move shows, and before every move is guided. */

@@ -11,6 +11,7 @@ import {
 	THEMES,
 	taughtBy,
 } from './curriculum';
+import { sagaLevels } from './levels';
 
 const ids = (rows: readonly LevelRow[]): number[] => rows.map((r) => r.id);
 const learnRows = CURRICULUM.filter((r) => r.role === 'learn');
@@ -102,6 +103,12 @@ describe('one rule at a time', () => {
 		expect(taughtBy(at - 1).has('horse.leg')).toBe(false);
 		expect(taughtBy(100).size).toBe(RULES.length);
 	});
+});
+
+// The bot a player meets is the row's: a new bot style is one new thing, so the table must say where it falls.
+it('gives every stored saga level the bot its row names, `line` when it names none', () => {
+	const off = sagaLevels.filter((l) => l.bot !== (rowOf(l.id)?.bot ?? 'line'));
+	expect(off.map((l) => l.id)).toEqual([]);
 });
 
 describe('each chapter', () => {

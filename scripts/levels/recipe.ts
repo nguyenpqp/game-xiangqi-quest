@@ -1,4 +1,4 @@
-import type { Goal, Level, RuleId, Theme, Topic } from '../../src/game/config/index.ts';
+import type { Goal, Level, RowBot, RuleId, Theme, Topic } from '../../src/game/config/index.ts';
 import {
 	fileOf,
 	type Kind,
@@ -47,6 +47,8 @@ export interface Recipe {
 	ends?: 'stalemate';
 	/** Set on the level a booster unlocks on: what the level must hold, and the fields it adds. */
 	booster?: (level: Omit<Level, 'id'>) => Pick<Level, 'bait'> | null;
+	/** How black replies off the stored line; `line` when unset. */
+	bot?: RowBot;
 	/** Solver nodes one sample may spend. */
 	budget: number;
 	accept?(start: Start): boolean;
@@ -56,14 +58,17 @@ export interface Recipe {
 
 export type Draft = Omit<
 	Recipe,
-	'slack' | 'unique' | 'checkFree' | 'startInCheck' | 'ends' | 'booster' | 'prove'
+	'slack' | 'unique' | 'checkFree' | 'startInCheck' | 'ends' | 'booster' | 'prove' | 'bot'
 >;
 
 /** A saga puzzle or boss before its curriculum row gives it its move count. */
 export type Lessoned = Omit<Draft, 'moves'>;
 
-/** How a curriculum row names its recipe: by role and rule, by theme, or the chapter's boss. */
-export type RecipeKey = `learn:${RuleId}` | `familiar:${RuleId}` | Theme | `boss:${Topic}`;
+/** How a curriculum row names its recipe: by role and rule (a capture row adds `:capture`), by theme, or the chapter's boss. */
+export type RecipeKey =
+	| `${'learn' | 'familiar'}:${RuleId}${'' | ':capture'}`
+	| Theme
+	| `boss:${Topic}`;
 
 /** One chapter's recipes by key. */
 export type Course = Readonly<Partial<Record<RecipeKey, Lessoned>>>;

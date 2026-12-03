@@ -97,11 +97,24 @@ interface Shape {
 	readonly moves: Moves;
 }
 
-/** learn: a rule's first level. familiar: its practice. combine: older rules mixed in. review, then boss: a chapter's end. */
+/** How black replies when the stored line runs out; a row without one plays `line`. */
+export type RowBot = 'flee' | 'fight';
+
+/**
+ * learn: a rule's first level. familiar: its practice. combine: older rules mixed in. review, then boss: a chapter's
+ * end. `shows: 'capture'` teaches the capture of the rule's piece; `meets` is the kind whose meet card the row shows.
+ */
 export type Row =
-	| (Shape & { readonly role: 'learn' | 'familiar' | 'boss' })
-	| (Shape & { readonly role: 'combine'; readonly theme: CombineTheme })
-	| (Shape & { readonly role: 'review'; readonly theme: ReviewTheme });
+	| (Shape & { readonly role: 'learn'; readonly shows?: 'capture'; readonly bot?: never })
+	| (Shape & {
+			readonly role: 'familiar';
+			readonly shows?: 'capture';
+			readonly meets?: Kind;
+			readonly bot?: never;
+	  })
+	| (Shape & { readonly role: 'combine'; readonly theme: CombineTheme; readonly bot?: RowBot })
+	| (Shape & { readonly role: 'review'; readonly theme: ReviewTheme; readonly bot?: never })
+	| (Shape & { readonly role: 'boss'; readonly bot: RowBot });
 
 export type Role = Row['role'];
 
@@ -119,7 +132,7 @@ const review = (theme: ReviewTheme, moves: Moves, rules: readonly RuleId[]): Row
 	moves,
 	theme,
 });
-const BOSS: Row = { role: 'boss', rules: [], moves: [4, 5] };
+const boss = (bot: RowBot): Row => ({ role: 'boss', rules: [], moves: [4, 5], bot });
 
 /** One block per chapter, in map order. A row's level id is its place in the blocks laid end to end. */
 export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
@@ -133,7 +146,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		combine('chariot.unguarded', [2, 3], ['chariot.move', 'chariot.capture']),
 		combine('chariot.bait', [3, 4], ['chariot.move', 'chariot.capture', 'chariot.block']),
 		review('chariot.fork', [3, 4], ['chariot.move', 'chariot.capture', 'chariot.block']),
-		BOSS,
+		boss('flee'),
 	],
 	cannon: [
 		learn('cannon.move'),
@@ -151,7 +164,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 			['cannon.move', 'cannon.screen', 'chariot.capture', 'chariot.move'],
 		),
 		review('cannon.twoScreens', 3, ['cannon.move', 'cannon.screen']),
-		BOSS,
+		boss('flee'),
 	],
 	horse: [
 		learn('horse.move'),
@@ -169,7 +182,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 			['horse.move', 'cannon.move', 'cannon.screen', 'horse.leg'],
 		),
 		review('horse.journey', [3, 4], ['horse.move', 'horse.leg']),
-		BOSS,
+		boss('flee'),
 	],
 	soldier: [
 		learn('soldier.forward'),
@@ -181,7 +194,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		combine('soldier.press', 3, ['soldier.forward', 'soldier.sideways']),
 		combine('soldier.withChariot', 3, ['soldier.sideways', 'chariot.move', 'chariot.capture']),
 		review('soldier.review', [2, 3], ['soldier.sideways', 'soldier.noBack', 'soldier.forward']),
-		BOSS,
+		boss('flee'),
 	],
 	elephant: [
 		learn('elephant.move'),
@@ -193,7 +206,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		combine('elephant.guard', [2, 3], ['elephant.move', 'elephant.eye']),
 		combine('elephant.combine', 3, ['elephant.move', 'chariot.move', 'chariot.capture']),
 		review('elephant.review', [2, 3], ['elephant.move', 'elephant.eye', 'elephant.river']),
-		BOSS,
+		boss('flee'),
 	],
 	advisor: [
 		learn('advisor.move'),
@@ -203,7 +216,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		combine('advisor.withCannon', [2, 3], ['advisor.move', 'cannon.screen']),
 		combine('advisor.guards', [2, 3], ['advisor.move', 'elephant.move', 'elephant.eye']),
 		review('advisor.hard', 2, ['advisor.move']),
-		BOSS,
+		boss('flee'),
 	],
 	general: [
 		learn('general.move'),
@@ -217,7 +230,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 			['general.move', 'chariot.move', 'chariot.capture', 'general.face'],
 		),
 		review('general.review', [2, 3], ['general.move', 'general.face']),
-		BOSS,
+		boss('flee'),
 	],
 	check: [
 		learn('check.give'),
@@ -229,7 +242,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		combine('check.counter', 2, ['check.escape', 'check.give']),
 		combine('check.safe', 3, ['check.give', 'chariot.move', 'horse.move']),
 		review('check.review', [2, 3], ['check.give', 'check.escape', 'check.pin']),
-		BOSS,
+		boss('flee'),
 	],
 	mate1: [
 		learn('mate.one'),
@@ -239,7 +252,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		combine('mate.faceGeneral', 1, ['mate.one', 'general.face']),
 		combine('mate.trough', 2, ['mate.one', 'check.give', 'horse.move']),
 		review('mate.soldier', 2, ['mate.one', 'check.give']),
-		BOSS,
+		boss('fight'),
 	],
 	mate23: [
 		learn('mate.doubleChariot'),
@@ -253,7 +266,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		combine('mate.doubleChariot', 3, ['mate.doubleChariot', 'check.give', 'chariot.move']),
 		combine('mate.trough', 3, ['mate.one', 'check.give', 'horse.move']),
 		review('mate.horseCannon', 3, ['mate.horseCannon', 'check.give', 'horse.move', 'cannon.move']),
-		BOSS,
+		boss('fight'),
 	],
 };
 
@@ -270,10 +283,10 @@ export const CURRICULUM: readonly LevelRow[] = (
 export const rowOf = (id: number): LevelRow | undefined => CURRICULUM[id - 1];
 
 const LEARN_AT = new Map(
-	CURRICULUM.filter((r) => r.role === 'learn').map((r) => [r.rules[0] as RuleId, r.id]),
+	CURRICULUM.filter((r) => r.role === 'learn' && !r.shows).map((r) => [r.rules[0] as RuleId, r.id]),
 );
 
-/** The level of the rule's learn row. */
+/** The level of the rule's learn row; a capture row of the rule's piece does not count. */
 export const learnLevelOf = (rule: RuleId): number => LEARN_AT.get(rule) as number;
 
 /** The rules whose learn row is at or before level `id`. */
