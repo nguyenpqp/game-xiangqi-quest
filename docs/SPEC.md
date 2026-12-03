@@ -93,6 +93,14 @@ hợp tăng dần". Keep 100 levels and 10 chapters (map regions, scenes and bos
   facing-Generals pin before the General chapter. Cause found on L17: the red Cannon was pinned by the
   facing Generals at L17, 40 levels before that rule is taught.
 - A refused step of the red General itself gets the in-game tip only. The generator does not block it.
+  Exception: before `general.face`'s learn row, the generator refuses a red General capture that the facing
+  rule refuses, and a black piece pinned by facing while it attacks a red piece.
+- Black shows no rule early either (`scripts/levels/line-checks.ts`). A black piece moves only if it is the
+  General or its kind is in `blackMovesAt`. Below the Check chapter, no stored black reply captures. No
+  still kind can capture on the line, except on its last position, or after a red first capture. If black
+  can take the piece red just moved, the stored reply takes it.
+- On a learn or familiar row of a refusal rule, the refused move aims at the goal square or the marked
+  piece. A review's line shows at least 2 of its row's rules, each refusal rule in that goal form.
 - The rule is wired: `scripts/levels/row-checks.ts` runs it (`REFUSAL_RULE`, `earlyRules`) in the generator
   and in `verify.ts`. Every level of the v3 bank passes it. The cancelled 15-level partial regeneration is
   not needed.

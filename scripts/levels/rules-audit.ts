@@ -10,6 +10,7 @@ const CHECKS: readonly [string, RegExp][] = [
 	['a row rule not shown (R1 goal form)', /^it does not show /],
 	['review: fewer than 2 rules in goal form (R7)', /^the review shows /],
 	['line: black reply captures', /^black's stored reply takes /],
+	['line: red first capture punished by a still kind', /^after red's first capture/],
 	['line: untaught black capture', /may not move yet can take/],
 	['line: free capture ignored', /red just moved and the stored reply does not/],
 	['line: black pinned by facing (R6)', /only the facing rule stops/],

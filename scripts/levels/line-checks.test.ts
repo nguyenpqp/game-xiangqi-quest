@@ -8,7 +8,8 @@ import {
 	type Theme,
 } from '../../src/game/config/index.ts';
 import { kindsAt } from '../../src/game/config/kinds-at.ts';
-import type { Kind } from '../../src/game/logic/xiangqi/index.ts';
+import { playMove, startRound } from '../../src/game/logic/round-state/index.ts';
+import { type Kind, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
 import { TAUGHT_AT } from './early.ts';
 import { redPlies } from './geometry.ts';
 import { redTurns } from './hidden-rules.ts';
@@ -85,7 +86,7 @@ const KING_TAKES_HORSE = bank(
 	['g0e2', 'd7d8', 'e1d2'],
 );
 
-// SPEC §4: black makes no move the player has not learned, and the line hides no rule behind black's play.
+// SPEC §4.3: black makes no move the player has not learned, and the line hides no rule behind black's play.
 describe('blackLineProblems: what black does on the stored line', () => {
 	it('refuses a black kind that moves before it may: the player cannot read its move', () => {
 		const moved = "black's stored line moves its horse before that kind may move";
@@ -148,6 +149,12 @@ const GATES = kindsAt([
 	{ id: 3, topic: 'general', role: 'learn', shows: 'capture', rules: ['general.move'], moves: 1 },
 ]);
 
+/** Black's General takes the Chariot that checks it. */
+const GENERAL_TAKES = bank(1, '3k5/R8/9/9/9/9/9/9/9/4K4 w - - 0 1', { type: 'captureAll' }, [
+	'a8d8',
+	'd9d8',
+]);
+
 describe('blackLineProblems: kinds held early and the General', () => {
 	it('keeps a kind met early on its own half, where it would only step forward', () => {
 		const away = "a black soldier that may not move yet starts on red's half";
@@ -161,10 +168,7 @@ describe('blackLineProblems: kinds held early and the General', () => {
 	});
 
 	it("refuses a black General's capture before the General's capture row", () => {
-		const level = bank(1, '3k5/R8/9/9/9/9/9/9/9/4K4 w - - 0 1', { type: 'captureAll' }, [
-			'a8d8',
-			'd9d8',
-		]);
+		const level = GENERAL_TAKES;
 		const early = "black's General captures before L3";
 		expect([...blackLineProblems(level, GATES)]).toContain(early);
 		expect([...blackLineProblems(at(level, 3), GATES)]).not.toContain(early);
@@ -172,6 +176,18 @@ describe('blackLineProblems: kinds held early and the General', () => {
 });
 
 describe('blackWalkProblems: what the bot does on red fastest play', () => {
+	it("refuses the bot's General capture before the General's capture row", () => {
+		const level = GENERAL_TAKES;
+		const turnsOf = (id: number) => {
+			const start = startRound({ ...level, id });
+			const red = playMove(start, parseMoveKey('a8d8'));
+			return () => [start, playMove(red, parseMoveKey('d9d8'))];
+		};
+		const early = "the bot's General captures before L3";
+		expect([...blackWalkProblems(level, turnsOf(1), GATES)]).toContain(early);
+		expect([...blackWalkProblems(at(level, 3), turnsOf(3), GATES)]).not.toContain(early);
+	});
+
 	it("refuses red's General a capture that only the untaught facing rule forbids", () => {
 		const refused = "red's General cannot take a black horse: the facing rule refuses it";
 		expect(walk(KING_TAKES_HORSE)).toContain(refused);
@@ -202,8 +218,13 @@ describe('captureRowProblems: a capture comes on its own row', () => {
 		expect(problems(1, takes)).toEqual([
 			"red's soldier captures before its capture row L2",
 			'its move row has no quiet soldier move',
+			"red's soldier captures on its move row",
 		]);
 		expect(problems(1, quiet)).toEqual([]);
+	});
+
+	it('refuses a capture on a move row that comes after the capture row', () => {
+		expect(problems(3, takes)).toContain("red's soldier captures on its move row");
 	});
 
 	it('refuses a capture row whose kind never captures', () => {

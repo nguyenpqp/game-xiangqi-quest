@@ -48,7 +48,8 @@ const GATES: Gates = { captureLevelOf, blackMovesAt, blackKindsAt };
 
 /**
  * A capture by a kind before the row that teaches it; a move row (the kind's first rule, no `shows`) of a kind
- * with a capture row that has no quiet move by it; a `shows: 'capture'` row with no capture by its kind.
+ * with a capture row that has no quiet move by it or has a capture by it; a `shows: 'capture'` row with no
+ * capture by its kind.
  */
 export function* captureRowProblems(
 	row: LevelRow,
@@ -67,6 +68,7 @@ export function* captureRowProblems(
 		if (!own.some((p) => p.captured)) yield `its capture row has no ${kind} capture`;
 	} else if (row.rules[0] === FIRST_RULE[kind] && gates.captureLevelOf(kind) !== undefined) {
 		if (!own.some((p) => !p.captured)) yield `its move row has no quiet ${kind} move`;
+		if (own.some((p) => p.captured)) yield `red's ${kind} captures on its move row`;
 	}
 }
 
@@ -82,7 +84,7 @@ const stillTake = (pos: Position, m: Move): string =>
 	`a black ${kindAt(pos, m.from)} that may not move yet can take a red ${kindAt(pos, m.to)}`;
 
 /**
- * What black does on the stored line that the player has not learned (the rules for black pieces, SPEC §4):
+ * What black does on the stored line that the player has not learned (SPEC §4.3):
  * a kind that may not move yet moves, or starts on red's half while held early; below the Check chapter a black
  * reply captures, a still kind could capture on any position but the last or after any red first capture, or
  * black can take the piece red just moved and the reply does not; before `general.face` a black piece attacks
