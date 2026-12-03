@@ -1,17 +1,28 @@
 import type { LevelRound } from '@zp/nibble';
 import { endgameStrength, matchStrength } from '../config';
-import { type RoundState, stars, verdict } from '../logic/round-state';
-import { outcome } from '../logic/xiangqi';
+import { type RoundState, stars, stuck, verdict } from '../logic/round-state';
 
 function outOfMovesNote({ level }: RoundState): string {
 	if (matchStrength(level)) return 'match.draw';
 	return endgameStrength(level) ? 'assist.endgameOutOfMoves' : 'assist.lostOutOfMoves';
 }
 
+/** Why the side to move lost, as the result says it: a beginner expects a draw when a side has no move. */
+const WIN_NOTE = {
+	checkmate: null,
+	stalemate: 'round.stalemateWin',
+	banned: 'round.bannedWin',
+} as const;
+const LOSS_NOTE = {
+	checkmate: 'round.matedLoss',
+	stalemate: 'round.stalemateLoss',
+	banned: 'round.bannedLoss',
+} as const;
+
 /**
  * Tells the kit how the round stands: a win with its stars, out of moves with the revive offer (a draw with none on a
- * full game), or red with no legal move. True once the round is over or waits on the revive gate; `revive` runs if
- * the player takes it. A win's result waits on `celebration`.
+ * full game), a draw by repetition, or red with no move it may play. True once the round is over or waits on the
+ * revive gate; `revive` runs if the player takes it. A win's result waits on `celebration`.
  */
 export function reportVerdict(
 	round: LevelRound,
@@ -19,15 +30,19 @@ export function reportVerdict(
 	revive: () => void,
 	celebration?: Promise<void>,
 ): boolean {
-	// A side with no legal move loses in Xiangqi, out of check too: a beginner expects a draw there, so the result says why.
-	const stalemate = () => outcome(state.position) === 'stalemate';
 	switch (verdict(state)) {
-		case 'won':
+		case 'won': {
+			const why = stuck(state);
+			const note = why && WIN_NOTE[why];
 			round.win({
 				stars: stars(state),
-				...(stalemate() && { notes: ['round.stalemateWin'] }),
+				...(note && { notes: [note] }),
 				...(celebration && { resultAfter: celebration }),
 			});
+			return true;
+		}
+		case 'repeated':
+			round.fail('objective_unmet', { notes: ['round.drawRepeat'] });
 			return true;
 		case 'outOfMoves':
 			// A full game begins with no revive, so this ends it: the kit has no draw, and the note says it is one.
@@ -38,9 +53,7 @@ export function reportVerdict(
 			});
 			return true;
 		case 'mated':
-			round.fail('objective_unmet', {
-				notes: [stalemate() ? 'round.stalemateLoss' : 'round.matedLoss'],
-			});
+			round.fail('objective_unmet', { notes: [LOSS_NOTE[stuck(state) ?? 'checkmate']] });
 			return true;
 		case null:
 			return false;

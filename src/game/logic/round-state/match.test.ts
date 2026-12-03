@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MATCH_MOVE_CAP, matchLevel } from '../../config';
-import { parseFen } from '../xiangqi';
-import { type RoundState, startRound, verdict } from './index';
+import { type Level, levelById, MATCH_MOVE_CAP, matchLevel } from '../../config';
+import { applyMove, parseFen, parseMoveKey, type Seen, seenAt } from '../xiangqi';
+import { playMove, type RoundState, startRound, undo, verdict } from './index';
 
 /** Red to have just moved, black to move, from `fen` with `movesLeft` red moves left. */
 const after = (fen: string, movesLeft: number): RoundState => ({
@@ -20,7 +20,7 @@ describe('a full game', () => {
 		expect(startRound(matchLevel(1)).movesLeft).toBe(MATCH_MOVE_CAP);
 	});
 
-	// The cap ends every endless game, repetition and perpetual check included; the round reports it as a draw.
+	// The cap ends a game that never repeats and never mates; the round reports it as a draw.
 	it('ends at the cap with no mate', () => {
 		expect(verdict(after(OPEN, 0))).toBe('outOfMoves');
 		expect(verdict(after(OPEN, 1))).toBeNull();
@@ -33,5 +33,61 @@ describe('a full game', () => {
 	it('keeps the seed it starts with, so the bot of one game differs from the next', () => {
 		expect(startRound(matchLevel(1), 123).seed).toBe(123);
 		expect(startRound(matchLevel(1)).seed).toBe(matchLevel(1).id);
+	});
+});
+
+/** A full game from `fen` with `line` played. */
+const played = (fen: string, line: readonly string[], level: Level = matchLevel(2)): RoundState =>
+	line.reduce((state, key) => playMove(state, parseMoveKey(key)), startRound({ ...level, fen }));
+
+/** Both Generals shuffle: d0-d1 for red, f9-f8 for black. */
+const KINGS = '5k3/9/9/9/9/9/9/9/9/3K5 w';
+const SHUFFLE = ['d0d1', 'f9f8', 'd1d0', 'f8f9'];
+
+/**
+ * A hand-built trail for `fen`: the one move of the side to move, `only`, would close a third loop of its checks
+ * while the other side never checked.
+ */
+function onlyBanned(fen: string, only: string): RoundState {
+	const state = startRound({ ...matchLevel(2), fen });
+	const banned = seenAt(applyMove(state.position, parseMoveKey(only)).position);
+	const idle = (key: string): Seen => ({ key, check: false });
+	const trail = [idle('s'), banned, idle('o1'), { key: 'm', check: true }, idle('o2')];
+	return {
+		...state,
+		trail: [...trail, banned, idle('o3'), { key: 'm2', check: true }, seenAt(state.position)],
+	};
+}
+
+describe('a full game under the repeat rules', () => {
+	// Two sides that only shuffle end the game as a draw, not after 100 moves of nothing.
+	it('is a draw on the third occurrence of a position', () => {
+		expect(verdict(played(KINGS, [...SHUFFLE, ...SHUFFLE.slice(0, 3)]))).toBeNull();
+		expect(verdict(played(KINGS, [...SHUFFLE, ...SHUFFLE]))).toBe('repeated');
+	});
+
+	// Undo takes a move back, so the occurrence it made must go too: else the board shows one game and the rule judges another.
+	it('takes the occurrence back with Undo', () => {
+		const back = undo(played(KINGS, [...SHUFFLE, ...SHUFFLE]));
+		expect(back.trail).toHaveLength(7);
+		expect(verdict(back)).toBeNull();
+	});
+
+	// Hand-built trails: a side whose every legal move is banned has lost, as a side with no legal move has.
+	it('is lost by red, and won by red, when the side to move has only banned moves', () => {
+		expect(verdict(onlyBanned('3k5/9/9/9/9/9/9/3r1n3/3R5/3K5 w', 'd1d2'))).toBe('mated');
+		expect(verdict(onlyBanned('3k5/3r5/3R1N3/9/9/9/9/9/9/3K5 b', 'd8d7'))).toBe('won');
+	});
+
+	// A puzzle's move limit already ends a loop, and its levels were proven without the rules.
+	it('leaves a puzzle level without a trail and its verdicts as they were', () => {
+		const puzzle = levelById(1) as Level;
+		const state = played(KINGS, [...SHUFFLE, ...SHUFFLE], {
+			...puzzle,
+			goal: { type: 'mate' },
+			moveLimit: 10,
+		});
+		expect(state.trail).toEqual([]);
+		expect(verdict(state)).toBeNull();
 	});
 });

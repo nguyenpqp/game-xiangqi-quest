@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { blackMovesAt, endlessLevels, type Level } from '../../config';
-import { type RoundState, startRound } from '../round-state';
+import { blackMovesAt, endlessLevels, type Level, matchLevel } from '../../config';
+import { playMove, type RoundState, startRound } from '../round-state';
 import { applyMove, parseFen, parseMoveKey } from '../xiangqi';
 import { startTrackCheck, type Track } from './hint';
 import { DANGER_TIP_HOLD_MS } from './tip-hold';
@@ -27,39 +27,39 @@ const offLine = (level: Level, movesLeft: number): RoundState => ({
 // A beginner who taps wrongly must learn why: whose piece it was, or how the selected kind moves.
 describe('a tap that neither moves nor selects', () => {
 	it("says a black piece is the opponent's, with or without a red piece selected", () => {
-		expect(tapTip(QUIET, null, at('d9'))).toEqual({ key: 'assist.notYours' });
-		expect(tapTip(QUIET, at('a0'), at('d9'))).toEqual({ key: 'assist.notYours' });
+		expect(tapTip(QUIET, null, at('d9'), [])).toEqual({ key: 'assist.notYours' });
+		expect(tapTip(QUIET, at('a0'), at('d9'), [])).toEqual({ key: 'assist.notYours' });
 	});
 
 	it("gives the selected kind's rule for a square that rule cannot reach", () => {
-		expect(tapTip(QUIET, at('a0'), at('b1'))).toEqual({ key: 'assist.cantGo.rook' });
-		expect(tapTip(QUIET, at('c2'), at('c3'))).toEqual({ key: 'assist.cantGo.horse' });
+		expect(tapTip(QUIET, at('a0'), at('b1'), [])).toEqual({ key: 'assist.cantGo.rook' });
+		expect(tapTip(QUIET, at('c2'), at('c3'), [])).toEqual({ key: 'assist.cantGo.horse' });
 	});
 
 	it('points at the check, not the rule, when only the check forbids the square', () => {
-		expect(tapTip(IN_CHECK, at('a2'), at('a5'))).toEqual({ key: 'assist.checkTip' });
-		expect(tapTip(IN_CHECK, at('a2'), at('b3'))).toEqual({ key: 'assist.cantGo.rook' });
+		expect(tapTip(IN_CHECK, at('a2'), at('a5'), [])).toEqual({ key: 'assist.checkTip' });
+		expect(tapTip(IN_CHECK, at('a2'), at('b3'), [])).toEqual({ key: 'assist.cantGo.rook' });
 	});
 
 	it('says nothing for an empty square with nothing selected', () => {
-		expect(tapTip(QUIET, null, at('e5'))).toBeNull();
+		expect(tapTip(QUIET, null, at('e5'), [])).toBeNull();
 	});
 
 	it('names a rule the board does not show: the facing Generals, a pin, a blocked leg', () => {
 		let pinned = parseFen('9/9/4k3b/2P6/6N2/3C2p2/9/9/3K5/9 w - - 0 1');
 		for (const key of ['g5e4', 'e7d7']) pinned = applyMove(pinned, parseMoveKey(key)).position;
-		expect(tapTip(pinned, at('d4'), at('c4'))).toEqual({ key: 'assist.why.facing' });
+		expect(tapTip(pinned, at('d4'), at('c4'), [])).toEqual({ key: 'assist.why.facing' });
 		const byChariot = parseFen('4k4/9/9/9/4r4/9/9/9/4N4/4K4 w - - 0 1');
-		expect(tapTip(byChariot, at('e1'), at('d3'))).toEqual({ key: 'assist.why.selfCheck' });
+		expect(tapTip(byChariot, at('e1'), at('d3'), [])).toEqual({ key: 'assist.why.selfCheck' });
 		const hobbled = parseFen('3k5/9/9/9/9/9/2P6/2N6/9/4K4 w - - 0 1');
-		expect(tapTip(hobbled, at('c2'), at('d4'))).toEqual({ key: 'assist.why.horseLeg' });
+		expect(tapTip(hobbled, at('c2'), at('d4'), [])).toEqual({ key: 'assist.why.horseLeg' });
 	});
 
 	it('says why a piece with no legal move is stuck, unless the check cue already does', () => {
 		const between = parseFen('4k4/9/9/9/9/9/9/9/4N4/4K4 w - - 0 1');
-		expect(lockedTip(between, at('e1'))).toEqual({ key: 'assist.why.facing' });
-		expect(lockedTip(QUIET, at('a0'))).toBeNull();
-		expect(lockedTip(IN_CHECK, at('a2'))).toBeNull();
+		expect(lockedTip(between, at('e1'), [])).toEqual({ key: 'assist.why.facing' });
+		expect(lockedTip(QUIET, at('a0'), [])).toBeNull();
+		expect(lockedTip(IN_CHECK, at('a2'), [])).toBeNull();
 	});
 });
 
@@ -82,14 +82,14 @@ describe('the round tips', () => {
 
 	it('name the piece black takes, warn of the last move, then say the round is lost', () => {
 		const rules = new RoundTipRules();
-		expect(rules.onMove(black, takesChariot)?.board[at('a2')]?.side).toBe('black');
+		expect(rules.onMove(black, takesChariot, [])?.board[at('a2')]?.side).toBe('black');
 		rules.onRedTurn(offLine(mateIn2, 1));
 		expect(shown(rules)).toEqual(['assist.pieceLost:chariot', 'assist.lastMove', 'assist.cantWin']);
 	});
 
 	it('say off track, not lost, when no piece fell', () => {
 		const rules = new RoundTipRules();
-		expect(rules.onMove(black, { from: at('e2'), to: at('e1') })).toBeNull();
+		expect(rules.onMove(black, { from: at('e2'), to: at('e1') }, [])).toBeNull();
 		rules.onRedTurn(offLine(mateIn2, 1));
 		expect(shown(rules)).toEqual(['assist.lastMove', 'assist.offTrack']);
 	});
@@ -102,9 +102,9 @@ describe('the round tips', () => {
 
 	it('drop every tip, and the lost piece, once red moves', () => {
 		const rules = new RoundTipRules();
-		rules.onMove(black, takesChariot);
+		rules.onMove(black, takesChariot, []);
 		rules.onRedTurn(offLine(mateIn2, 1));
-		rules.onMove(offLine(mateIn2, 1).position, takesChariot);
+		rules.onMove(offLine(mateIn2, 1).position, takesChariot, []);
 		expect(shown(rules)).toEqual([]);
 	});
 });
@@ -146,5 +146,30 @@ describe('the off-track check', () => {
 			goal: { type: 'captureAll' },
 		};
 		expect(track(offLine(slow, 10))).toBe('unknown');
+	});
+});
+
+// A player who checks to and fro must hear, before the third time, that it will be refused, and why when it is.
+describe('the repeat-rule tips', () => {
+	const sketch = (line: readonly string[]): RoundState =>
+		line.reduce(
+			(state, key) => playMove(state, parseMoveKey(key)),
+			startRound({ ...matchLevel(1), fen: '4k4/9/9/9/9/9/9/9/9/R2K5 w' }),
+		);
+	const loop = ['a0a9', 'e9e8', 'a9a8', 'e8e9', 'a8a9', 'e9e8', 'a9a8', 'e8e9'];
+
+	it('warn at the second same check', () => {
+		const rules = new RoundTipRules();
+		const before = sketch(loop.slice(0, 4));
+		rules.onMove(before.position, parseMoveKey('a8a9'), sketch(loop.slice(0, 5)).trail);
+		expect(shown(rules)).toEqual(['assist.repeat.perpetualCheck']);
+	});
+
+	it('name the ban on a tap at the third, and nothing outside the rules', () => {
+		const { position, trail } = sketch(loop);
+		expect(tapTip(position, at('a8'), at('a9'), trail)).toEqual({
+			key: 'assist.why.perpetualCheck',
+		});
+		expect(tapTip(position, at('a8'), at('a9'), [])).toBeNull();
 	});
 });

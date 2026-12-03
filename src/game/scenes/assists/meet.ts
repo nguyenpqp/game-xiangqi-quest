@@ -1,6 +1,6 @@
 import type { IntroCard } from '@zp/nibble';
 import type { IntroArtSlot } from '@zp/nibble/phaser';
-import { type Level, meetsAt, type PieceStage, pieceStage } from '../../config';
+import { type Level, meetsAt, type PieceStage, pieceStage, repeatRules } from '../../config';
 import type { Kind } from '../../logic/xiangqi';
 import { pieceFrame } from '../../view';
 import type { AssistContext } from './round-assists';
@@ -34,4 +34,15 @@ export function meetCard(kind: Kind, stage: PieceStage): IntroCard {
 /** The meet cards this level owns, one after another; a card Seen has resolves at once. */
 export async function meetPieces(ctx: AssistContext, level: Level): Promise<void> {
 	for (const kind of meetsAt(level)) await ctx.introduce(meetCard(kind, pieceStage(level.id)));
+}
+
+/** The repeat rules' Intro card, once, before the first round they apply to. */
+export async function introduceRepeat(ctx: AssistContext, level: Level): Promise<void> {
+	if (!repeatRules(level)) return;
+	await ctx.introduce({
+		id: 'intro.repeat',
+		title: 'intro.repeat.title',
+		text: 'intro.repeat.text',
+		art: pieceFrame({ side: 'red', kind: 'chariot' }, pieceStage(level.id)),
+	});
 }

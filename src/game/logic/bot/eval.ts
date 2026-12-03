@@ -35,7 +35,8 @@ const crossed = (p: Piece, sq: Square): boolean =>
 export const pieceValue = (p: Piece, sq: Square): number =>
 	VALUE[p.kind] + (p.kind === 'soldier' && crossed(p, sq) ? CROSSED_SOLDIER : 0);
 
-function material(pos: Position): number {
+/** Material from the side to move's view. */
+export function material(pos: Position): number {
 	let score = 0;
 	for (let sq = 0; sq < SQUARES; sq++) {
 		const p = pos.board[sq];

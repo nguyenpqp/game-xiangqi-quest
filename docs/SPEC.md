@@ -242,7 +242,17 @@ The plan's design owner, Fable, decided these. The user approved the table ("ok"
     the lowest level with no win glows. A tap starts the game.
   - Rules: the standard start, the player is red and moves first, no colour choice. A side with no legal move
     loses. A cap of 100 red moves ends the game as a draw (the kit shows it as a fail with a "Draw" note). No
-    repetition rule. No revive. Home asks "Leave the game? It is not saved."
+    revive. Home asks "Leave the game? It is not saved."
+  - Repeat rules, a simple form of the real ones (the user approved `.nstack/notes/r12-r13-draft.md` §1: "ok theo
+    đề xuất"). A position is the board and the side to move. When a move makes a position for the third time,
+    each side's moves in the loop since its last occurrence are judged: a side that gave check with every move
+    checks. Only the mover checks: the move is banned, and the board does not offer it. A tap on its point says
+    "Perpetual check is banned". Only the other side checks: the move is free. Both sides check, or neither: the
+    game is a draw, a fail with a "Draw" note. A side whose every legal move is banned loses. The bot and the Hint
+    never play a banned move, and a bot not behind on material keeps off a drawing move while it has another. A
+    tip warns at the second occurrence, and an Intro card shows the rules before the first full game. Undo takes an
+    occurrence back. The chase rule (R12b) is not built yet: a chase loop is a draw. Puzzle and endgame levels keep
+    no repeat rules.
   - The kit keeps a full game in its own Console mode `bot` (level 1 to 5 = the bot's level): saga progress
     and stars never change. Boosters stay one wallet; Hint is the level-5 bot's move. No booster lesson, idle
     hint or fail streak in a full game. Stars: 3 for a win in 40 red moves or fewer, 2 above, 1 with a Hint.

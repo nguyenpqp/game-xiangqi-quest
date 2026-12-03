@@ -10,7 +10,7 @@ import {
 	type Tip,
 } from '../logic/assist';
 import type { RoundState } from '../logic/round-state';
-import type { Move, Position } from '../logic/xiangqi';
+import type { Move, Position, Trail } from '../logic/xiangqi';
 import { hud } from '../view';
 import { destroy, drawDanger } from './assists/assist-draw';
 import { DEPTH } from './board-draw';
@@ -58,13 +58,10 @@ export class RoundTips {
 		this.redraw(() => this.rules.queue.say(tip, urgent));
 	}
 
-	/** Before `move` is played on `before`. */
-	onMove(before: Position, move: Move): void {
-		if (before.turn === 'red') {
-			this.clear();
-			return;
-		}
-		const after = this.redraw(() => this.rules.onMove(before, move));
+	/** `move` was played on `before`, giving `trail`. */
+	onMove(before: Position, move: Move, trail: Trail): void {
+		if (before.turn === 'red') this.clear();
+		const after = this.redraw(() => this.rules.onMove(before, move, trail));
 		if (after) this.flashAttacked(after);
 	}
 

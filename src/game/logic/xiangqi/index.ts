@@ -2,6 +2,17 @@ export { generalSquare } from './check';
 export { moveKey, parseFen, parseMoveKey, START_FEN, toFen } from './fen';
 export { type Refusal, refusalOf, type SafetyRefusal, safetyRefusals } from './refusal';
 export {
+	allowedMoves,
+	type Ban,
+	drawnByRepeat,
+	type Repeat,
+	repeatOf,
+	repeatWarning,
+	type Seen,
+	seenAt,
+	type Trail,
+} from './repetition';
+export {
 	applyMove,
 	attackedBy,
 	inCheck,

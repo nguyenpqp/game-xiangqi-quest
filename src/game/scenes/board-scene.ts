@@ -24,7 +24,7 @@ import {
 	type Verdict,
 	verdict,
 } from '../logic/round-state';
-import { inCheck, legalMoves, type Move, type Square, toFen } from '../logic/xiangqi';
+import { allowedMoves, inCheck, type Move, type Square, toFen } from '../logic/xiangqi';
 import type { Profile } from '../persistence';
 import { bakePieces, hud, playSfx, RESTART_EVENT, SFX, sceneImage } from '../view';
 import { Assists } from './assists/assists';
@@ -190,12 +190,12 @@ export class BoardScene extends Scene {
 			if (this.selected !== null && this.targets.length === 0) {
 				this.checkCue?.locked();
 				this.pieces?.refuse(sq, this.input.activePointer);
-				const tip = lockedTip(this.state.position, sq);
+				const tip = lockedTip(this.state.position, sq, this.state.trail);
 				if (tip) this.tips?.say(tip, true);
 			}
 		} else {
 			this.pieces?.refuse(sq, this.input.activePointer);
-			const tip = tapTip(this.state.position, this.selected, sq);
+			const tip = tapTip(this.state.position, this.selected, sq, this.state.trail);
 			if (tip) this.tips?.say(tip, true);
 		}
 	}
@@ -204,7 +204,7 @@ export class BoardScene extends Scene {
 		for (const mark of this.marks) mark.destroy();
 		this.selected = sq;
 		this.pieces?.lift(sq);
-		this.targets = sq === null ? [] : legalMoves(this.state.position, sq);
+		this.targets = sq === null ? [] : allowedMoves(this.state.trail, this.state.position, sq);
 		this.marks =
 			sq === null
 				? []
@@ -228,9 +228,10 @@ export class BoardScene extends Scene {
 	}
 
 	private play(move: Move): void {
-		const taken = this.state.position.board[move.to];
-		this.tips?.onMove(this.state.position, move);
+		const before = this.state.position;
+		const taken = before.board[move.to];
 		this.state = playMove(this.state, move);
+		this.tips?.onMove(before, move, this.state.trail);
 		this.checkCue?.clear();
 		this.assists?.onMove(move);
 		this.showMovesLeft();
@@ -254,10 +255,11 @@ export class BoardScene extends Scene {
 			this.end(ended);
 			return;
 		}
-		const { position, history } = this.state;
+		const { position, history, trail } = this.state;
 		if (position.turn === 'black') {
 			this.bot = createBot(this.level, position, history, {
 				seed: this.state.seed + history.length,
+				trail,
 			});
 		} else {
 			this.assists?.onRedTurn();
@@ -290,8 +292,8 @@ export class BoardScene extends Scene {
 			report(this.fx?.win());
 			return;
 		}
-		// A full game out of moves is a draw: the red pieces stay standing.
-		if (ended === 'outOfMoves' && this.match) {
+		// A draw, by repetition or a full game out of moves: the red pieces stay standing.
+		if (ended === 'repeated' || (ended === 'outOfMoves' && this.match)) {
 			report();
 			return;
 		}

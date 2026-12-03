@@ -33,10 +33,10 @@ function solutionMove({ level, history, position }: RoundState): Move | null {
  * the strongest full-game bot's move.
  */
 export function startHint(state: RoundState): BotRun {
-	const { level, position, history } = state;
+	const { level, position, history, trail } = state;
 	if (endgameStrength(level))
 		return endgameBot(position, 5, endgameSeed(level.fen, history.length));
-	if (matchStrength(level)) return matchBot(position, 5, state.seed + history.length);
+	if (matchStrength(level)) return matchBot(position, 5, state.seed + history.length, trail);
 	const onLine = solutionMove(state);
 	if (onLine) return { nodes: 0, step: () => onLine };
 	const search = winning(state, repliesAt(level.id));

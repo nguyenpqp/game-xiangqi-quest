@@ -1,4 +1,4 @@
-/** "Play the bot": the map button, the picker, and the lines of a full game vs the bot. */
+/** "Play the bot": the map button, the picker, and the lines of a full game vs the bot, its repeat rules included. */
 export const MATCH_EN = {
 	'map.match': 'Play the bot',
 	'match.pick': 'Choose the difficulty',
@@ -12,6 +12,14 @@ export const MATCH_EN = {
 	'match.thinking': 'The bot is thinking…',
 	'match.leave': 'Leave the game? It is not saved.',
 	'match.draw': 'Draw! 100 moves and no checkmate.',
+	'intro.repeat.title': 'Repeat rules',
+	'intro.repeat.text': 'The same position three times is a draw. You may not check forever.',
+	'assist.repeat.perpetualCheck': 'Same check twice. You may not give it a third time.',
+	'assist.repeat.draw': 'This position came twice. A third time is a draw.',
+	'assist.why.perpetualCheck': 'Perpetual check is banned. Choose another move.',
+	'round.drawRepeat': 'Draw! The same position came 3 times.',
+	'round.bannedLoss': 'You have no move left that is allowed.',
+	'round.bannedWin': 'The bot has no move left that is allowed.',
 } as const;
 
 export const MATCH_VI = {
@@ -27,4 +35,12 @@ export const MATCH_VI = {
 	'match.thinking': 'Bot đang nghĩ…',
 	'match.leave': 'Thoát ván này? Ván chưa được lưu.',
 	'match.draw': 'Hòa! 100 nước mà chưa chiếu hết.',
+	'intro.repeat.title': 'Luật lặp nước',
+	'intro.repeat.text': 'Cùng một thế cờ lặp lại ba lần là hòa. Không được chiếu dai.',
+	'assist.repeat.perpetualCheck': 'Nước chiếu này đã lặp hai lần. Không được chiếu lần thứ ba.',
+	'assist.repeat.draw': 'Thế cờ này đã lặp hai lần. Lần thứ ba là hòa.',
+	'assist.why.perpetualCheck': 'Cấm chiếu dai. Hãy chọn nước đi khác.',
+	'round.drawRepeat': 'Hòa! Thế cờ lặp lại 3 lần.',
+	'round.bannedLoss': 'Bạn không còn nước đi nào được phép.',
+	'round.bannedWin': 'Bot không còn nước đi nào được phép.',
 } as const;

@@ -1,6 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
-import { MATCH_LEVELS, matchLevel } from '../../config';
-import { applyMove, legalMoves, type Move, moveKey, parseFen, START_FEN } from '../xiangqi';
+import { type Level, MATCH_LEVELS, matchLevel, type Strength } from '../../config';
+import {
+	allowedMoves,
+	applyMove,
+	legalMoves,
+	type Move,
+	moveKey,
+	type Position,
+	parseFen,
+	parseMoveKey,
+	type Seen,
+	START_FEN,
+	seenAt,
+} from '../xiangqi';
 import { MIDDLE_GAME } from './fixtures';
 import { type BotRun, createBot, MATCH, matchBot, runToEnd } from './index';
 
@@ -65,5 +77,64 @@ describe('the full-game bot', () => {
 			const board = createBot(matchLevel(1), position, ['h2e2'], { seed });
 			expect(moveKey(runToEnd(board))).toBe(moveKey(runToEnd(matchBot(position, 1, seed))));
 		}
+	});
+});
+
+/** A full game at the bot's level `d` from `fen` after `line`: the board, the moves and the trail the round keeps. */
+interface Game {
+	readonly level: Level;
+	readonly position: Position;
+	readonly history: readonly string[];
+	readonly trail: readonly Seen[];
+}
+
+function game(d: Strength, fen: string, line: readonly string[]): Game {
+	let position = parseFen(fen);
+	const trail = [seenAt(position)];
+	for (const key of line) {
+		position = applyMove(position, parseMoveKey(key)).position;
+		trail.push(seenAt(position));
+	}
+	return { level: { ...matchLevel(d), fen }, position, history: line, trail };
+}
+
+const SEEDS = Array.from({ length: 20 }, (_, seed) => seed);
+
+/** The board's bot for the side to move in `g`, with the seed and the trail the board passes. */
+const botMove = (g: Game, seed: number): string =>
+	moveKey(runToEnd(createBot(g.level, g.position, g.history, { seed, trail: g.trail })));
+
+/**
+ * Black's Chariot checks from a1 and a0 while the red General steps between e0 and e1. Red mates with i7-i9 once
+ * the checks stop, so the third same check is the move every search wants.
+ */
+const PERPETUAL = '5k3/7R1/8R/9/6P2/8P/p8/9/r4N3/4K4 b';
+const CHECKS = ['a1a0', 'e0e1', 'a0a1', 'e1e0'];
+
+describe('the full-game bot under the repeat rules', () => {
+	// A bot that broke the rule would win a lost game by checking forever, the one thing the player may not do.
+	it.each(MATCH_LEVELS)('at level %i never plays a banned check, its random move included', (d) => {
+		const state = game(d, PERPETUAL, [...CHECKS, ...CHECKS]);
+		expect(moveKey(runToEnd(matchBot(state.position, 5, 0)))).toBe('a1a0');
+		const allowed = allowedMoves(state.trail, state.position).map(moveKey);
+		expect(allowed).not.toContain('a1a0');
+		for (const seed of SEEDS) expect(allowed).toContain(botMove(state, seed));
+	});
+
+	// Generals alone, even material: a bot not behind plays on rather than shuffle into a draw, unless it must.
+	it('keeps off a drawing third occurrence while it has another move', () => {
+		const shuffle = ['f9f8', 'd0d1', 'f8f9', 'd1d0'];
+		const free = game(1, '5k3/9/9/9/9/9/9/9/9/3K5 b', [...shuffle, ...shuffle]);
+		const unruled = MATCH_LEVELS.flatMap((d) =>
+			SEEDS.map((seed) => moveKey(runToEnd(matchBot(free.position, d, seed)))),
+		);
+		expect(unruled).toContain('f9f8');
+		for (const d of MATCH_LEVELS)
+			for (const seed of SEEDS)
+				expect(botMove({ ...free, level: matchLevel(d) }, seed)).toBe('f9e9');
+
+		const boxed = ['f9f8', 'e0e1', 'f8f9', 'e1e0'];
+		const only = game(1, '5k3/9/9/9/9/9/9/9/9/4K4 b', [...boxed, ...boxed]);
+		expect(botMove(only, 0)).toBe('f9f8');
 	});
 });

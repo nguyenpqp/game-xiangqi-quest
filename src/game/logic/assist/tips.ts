@@ -1,16 +1,23 @@
 import { stepFor } from '../bot';
 import type { RoundState } from '../round-state';
 import {
+	allowedMoves,
 	applyMove,
 	attackedBy,
+	type Ban,
 	inCheck,
 	type Kind,
+	legalMoves,
 	type Move,
 	type Position,
 	type Refusal,
+	type Repeat,
 	refusalOf,
+	repeatOf,
+	repeatWarning,
 	type Square,
 	safetyRefusals,
+	type Trail,
 } from '../xiangqi';
 import { startTrackCheck } from './hint';
 import { TipQueue } from './tip-queue';
@@ -40,22 +47,31 @@ export type Tip =
 				| 'assist.lastMove'
 				| 'assist.firstMove'
 				| (typeof CANT_GO)[Kind]
-				| `assist.why.${Why}`;
+				| `assist.why.${Why | Ban}`
+				| `assist.repeat.${Repeat}`;
 	  }
 	| { readonly key: 'assist.pieceLost'; readonly piece: Kind };
 
 /**
  * The tip for a tap on `sq`, red to move, that neither moves the selected piece nor selects a red piece: the rule
  * that refuses the move. In check, a move that leaves the General attacked points at the check; a black piece the
- * selected kind cannot reach in any way is the opponent's.
+ * selected kind cannot reach in any way is the opponent's. A legal move the repeat rules ban names the ban.
  */
-export function tapTip(position: Position, selected: Square | null, sq: Square): Tip | null {
+export function tapTip(
+	position: Position,
+	selected: Square | null,
+	sq: Square,
+	trail: Trail,
+): Tip | null {
 	const piece = selected === null ? null : position.board[selected];
 	const black = position.board[sq]?.side === 'black';
 	if (selected === null || !piece) return black ? { key: 'assist.notYours' } : null;
 	const why = refusalOf(position, { from: selected, to: sq });
 	switch (why) {
-		case null:
+		case null: {
+			const ban = repeatOf(trail, position, { from: selected, to: sq });
+			return ban === 'perpetualCheck' ? { key: `assist.why.${ban}` } : null;
+		}
 		case 'ownPiece':
 			return null;
 		case 'selfCheck':
@@ -70,8 +86,13 @@ export function tapTip(position: Position, selected: Square | null, sq: Square):
 	}
 }
 
-/** The tip for a tap on a red piece with no legal move, out of check: the General rule that pins it, if one does. */
-export function lockedTip(position: Position, sq: Square): Tip | null {
+/**
+ * The tip for a tap on a red piece with no allowed move: the repeat rules ban every legal one; out of check, the
+ * General rule that pins it, if one does.
+ */
+export function lockedTip(position: Position, sq: Square, trail: Trail): Tip | null {
+	if (legalMoves(position, sq).length > 0 && allowedMoves(trail, position, sq).length === 0)
+		return { key: 'assist.why.perpetualCheck' };
 	if (inCheck(position, 'red')) return null;
 	const why = safetyRefusals(position, sq)[0]?.why;
 	return why ? { key: `assist.why.${why}` } : null;
@@ -96,10 +117,15 @@ export class RoundTipRules {
 		return this.track !== null;
 	}
 
-	/** Before `move` is played on `before`; gives the position after a black capture, for the scene to flash. */
-	onMove(before: Position, move: Move): Position | null {
+	/**
+	 * `move` was played on `before`, giving `trail`; gives the position after a black capture, for the scene to flash.
+	 * A red move into a position for the second time warns of the third.
+	 */
+	onMove(before: Position, move: Move, trail: Trail): Position | null {
 		if (before.turn === 'red') {
 			this.clear();
+			const warning = repeatWarning(trail);
+			if (warning) this.queue.say({ key: `assist.repeat.${warning}` });
 			return null;
 		}
 		const { position, captured } = applyMove(before, move);

@@ -30,6 +30,7 @@ export {
 	matchLevel,
 	matchOpen,
 	matchStrength,
+	repeatRules,
 	versusBot,
 } from './match';
 export { kindsOn, meetsAt } from './piece-meetings';

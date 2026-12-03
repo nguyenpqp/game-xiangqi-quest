@@ -1,13 +1,18 @@
-import type { Goal, Level } from '../../config';
+import { type Goal, type Level, repeatRules } from '../../config';
 import { type Capture, goalMet } from '../goal';
 import {
+	allowedMoves,
 	applyMove,
+	drawnByRepeat,
 	type Move,
 	type MoveKey,
 	moveKey,
+	type Outcome,
 	outcome,
 	type Position,
 	parseFen,
+	seenAt,
+	type Trail,
 } from '../xiangqi';
 
 export const REVIVE_MOVES = 2;
@@ -20,6 +25,8 @@ interface Snapshot {
 	readonly lastMove: Move | null;
 	/** The level's goal; a capture goal's square follows the marked piece when black moves it. */
 	readonly goal: Goal;
+	/** Every position since the start on a round under the repeat rules (`repeatRules`); empty on any other. */
+	readonly trail: Trail;
 }
 
 export interface RoundState extends Snapshot {
@@ -32,18 +39,20 @@ export interface RoundState extends Snapshot {
 	readonly seed: number;
 }
 
-/** How the round stands: won, red out of moves, red with no legal move, or still on. */
-export type Verdict = 'won' | 'outOfMoves' | 'mated' | null;
+/** How the round stands: won, red out of moves, red with no move it may play, a draw by repetition, or still on. */
+export type Verdict = 'won' | 'outOfMoves' | 'mated' | 'repeated' | null;
 
 export function startRound(level: Level, seed = level.id): RoundState {
+	const position = parseFen(level.fen);
 	return {
 		level,
-		position: parseFen(level.fen),
+		position,
 		movesLeft: level.moveLimit,
 		history: [],
 		captures: [],
 		lastMove: null,
 		goal: level.goal,
+		trail: repeatRules(level) ? [seenAt(position)] : [],
 		redMoves: 0,
 		undo: [],
 		hintUsed: false,
@@ -64,6 +73,7 @@ export function playMove(state: RoundState, move: Move): RoundState {
 		lastMove: move,
 		goal: followTarget(state.goal, move),
 		history: [...state.history, moveKey(move)],
+		trail: state.trail.length > 0 ? [...state.trail, seenAt(position)] : state.trail,
 		movesLeft: red ? state.movesLeft - 1 : state.movesLeft,
 		redMoves: red ? state.redMoves + 1 : state.redMoves,
 		undo: red ? [...state.undo, snapshot(state)] : state.undo,
@@ -80,8 +90,9 @@ function snapshot({
 	captures,
 	lastMove,
 	goal,
+	trail,
 }: RoundState): Snapshot {
-	return { position, movesLeft, history, captures, lastMove, goal };
+	return { position, movesLeft, history, captures, lastMove, goal, trail };
 }
 
 /** Takes back the last red move and any black reply to it; the moves it cost come back. */
@@ -92,11 +103,22 @@ export function undo(state: RoundState): RoundState {
 }
 
 export function verdict(state: RoundState): Verdict {
-	const { goal, position, lastMove, captures } = state;
+	const { goal, position, lastMove, captures, trail } = state;
 	if (goalMet(goal, position, lastMove, captures)) return 'won';
-	// A side with no legal move loses in Xiangqi.
-	if (outcome(position)) return position.turn === 'black' ? 'won' : 'mated';
+	if (drawnByRepeat(trail)) return 'repeated';
+	// A side with no move it may play loses in Xiangqi.
+	if (stuck(state)) return position.turn === 'black' ? 'won' : 'mated';
 	return state.movesLeft <= 0 && position.turn === 'black' ? 'outOfMoves' : null;
+}
+
+/** Why the side to move has no move it may play: mate, stalemate, or the repeat rules ban every legal move. */
+export function stuck({
+	position,
+	trail,
+}: Pick<RoundState, 'position' | 'trail'>): Outcome | 'banned' | null {
+	const end = outcome(position);
+	if (end || trail.length === 0) return end;
+	return allowedMoves(trail, position).length === 0 ? 'banned' : null;
 }
 
 export function revive(state: RoundState): RoundState {

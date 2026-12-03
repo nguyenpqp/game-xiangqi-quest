@@ -7,15 +7,17 @@ import {
 	type Strength,
 } from '../../config';
 import {
-	legalMoves,
+	allowedMoves,
 	type Move,
 	type MoveKey,
 	outcome,
 	type Piece,
 	type Position,
 	parseMoveKey,
+	repeatOf,
+	type Trail,
 } from '../xiangqi';
-import { evaluate, evaluateEndgame } from './eval';
+import { evaluate, evaluateEndgame, material } from './eval';
 import { Flee } from './flee';
 import { seeded } from './rng';
 import { type BotRun, type Keep, movesOf, Search } from './search';
@@ -28,6 +30,8 @@ export interface BotOptions {
 	seed: number;
 	/** Total nodes a `fight` or off-line `line` search may visit; defaults to the style's own. */
 	budget?: number | undefined;
+	/** A full game's positions so far, under the repeat rules: the bot never plays a banned move. */
+	trail?: Trail | undefined;
 }
 
 const FIGHT = { budget: 6_000, maxDepth: 8 };
@@ -69,24 +73,42 @@ export const MATCH: Limits = {
 	5: { budget: FIGHT.budget, maxDepth: 4, blunder: 0 },
 };
 
-function tableBot(limits: Limits, position: Position, strength: Strength, seed: number): BotRun {
+/**
+ * A bot from `limits` for the side to move: its random move and its search both choose among the allowed moves, and,
+ * while not behind on material, keep off a move that draws by repetition if they have another.
+ */
+function tableBot(
+	limits: Limits,
+	position: Position,
+	strength: Strength,
+	seed: number,
+	trail: Trail,
+): BotRun {
 	const { budget, maxDepth, blunder } = limits[strength];
 	const random = seeded(seed);
+	const allowed = allowedMoves(trail, position);
+	if (allowed.length === 0)
+		throw new Error('The side to move has no legal move the repeat rules allow');
+	const shunDraw: Keep = (pos, m) => repeatOf(trail, pos, m) !== 'draw';
+	const moves = material(position) < 0 ? allowed : movesOf(position, [shunDraw], allowed);
 	if (random() < blunder) {
-		const moves = legalMoves(position);
 		const move = moves[Math.floor(random() * moves.length)] as Move;
 		return { nodes: 0, step: () => move };
 	}
-	return new Search(position, budget, maxDepth, random, evaluateEndgame);
+	return new Search(position, budget, maxDepth, random, evaluateEndgame, moves);
 }
 
 /** The endgame bot at `strength` for the side to move; at 5 it is also red's endgame hint. */
 export const endgameBot = (position: Position, strength: Strength, seed: number): BotRun =>
-	tableBot(STRENGTHS, position, strength, seed);
+	tableBot(STRENGTHS, position, strength, seed, []);
 
 /** The full-game bot at `strength` for the side to move; at 5 it is also red's full-game hint. */
-export const matchBot = (position: Position, strength: Strength, seed: number): BotRun =>
-	tableBot(MATCH, position, strength, seed);
+export const matchBot = (
+	position: Position,
+	strength: Strength,
+	seed: number,
+	trail: Trail = [],
+): BotRun => tableBot(MATCH, position, strength, seed, trail);
 
 /** The stored black reply, when `history` is the solution so far and black is to move. */
 function storedReply(level: Level, history: readonly MoveKey[]): MoveKey | null {
@@ -143,13 +165,13 @@ export function createBot(
 	const strength = endgameStrength(level);
 	if (strength) return endgameBot(position, strength, endgameSeed(level.fen, history.length));
 	const match = matchStrength(level);
-	if (match) return matchBot(position, match, options.seed);
+	if (match) return matchBot(position, match, options.seed, options.trail);
 	const random = seeded(options.seed);
 	const keeps = untaughtKeeps(level.id);
 	if (level.bot === 'flee') return new Flee(position, random, keeps);
 	const limits = level.bot === 'fight' ? FIGHT : OFF_LINE;
 	const budget = options.budget ?? limits.budget;
-	return new Search(position, budget, limits.maxDepth, random, evaluate, keeps);
+	return new Search(position, budget, limits.maxDepth, random, evaluate, movesOf(position, keeps));
 }
 
 /** Runs `run` to its move in one call: for tests and offline tools, never during play. */

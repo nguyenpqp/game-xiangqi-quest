@@ -22,7 +22,7 @@ import { type BoosterId, unlockedBoosters } from './booster-info';
 import { BoosterLessons } from './booster-lesson';
 import { boosterSlot, buttonRect } from './booster-slot';
 import { showGoalCard } from './goal-card';
-import { meetPieces } from './meet';
+import { introduceRepeat, meetPieces } from './meet';
 import { showOwnedGuidance } from './owned-guidance';
 import {
 	type AssistContext,
@@ -116,6 +116,7 @@ export class Assists {
 		this.lessons.queue(() => meetPieces(ctx, level));
 		if (isWelcome(level.id))
 			this.lessons.queue(() => teachBasics(scene, round, host.state().position, top, host.info));
+		this.lessons.queue(() => introduceRepeat(ctx, level));
 		this.lessons.queue(() => this.showGoal());
 		this.lessons.queue(() => this.teach.run(ctx, round, level, top));
 		if (this.boosterLessons) this.lessons.start();
