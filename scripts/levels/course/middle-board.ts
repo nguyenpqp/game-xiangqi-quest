@@ -54,8 +54,11 @@ function guard(rng: Rng, side: Side): Placement[] {
 
 /** Three or four Soldiers on their own files, each at home or one step up. */
 function soldiers(rng: Rng, side: Side): Placement[] {
-	const files = [0, 2, 4, 6, 8].filter(() => rng.int(5) > 0).slice(0, 4);
-	return files.map((f) => piece(side, 'soldier', [sq(side, f, 3 + rng.int(2))]));
+	const files = [0, 2, 4, 6, 8];
+	return Array.from({ length: 3 + rng.int(2) }, () => {
+		const f = files.splice(rng.int(files.length), 1)[0] as number;
+		return piece(side, 'soldier', [sq(side, f, 3 + rng.int(2))]);
+	});
 }
 
 const ACTIVE: readonly Kind[] = ['chariot', 'chariot', 'horse', 'horse', 'cannon', 'cannon'];
@@ -84,12 +87,9 @@ export interface Motif {
 	readonly target?: number;
 }
 
-const MIN_PIECES = 16;
-const MAX_PIECES = 28;
-
 /**
  * A board in the middle of a game: both Generals behind their guard, a few Soldiers, then the motif, then the
- * Chariots, Horses and Cannons the motif leaves, as many for each side.
+ * Chariots, Horses and Cannons the motif leaves, as many for each side: 22 to 26 pieces.
  */
 export const middle = (motif: (rng: Rng) => Motif) => (rng: Rng) => {
 	const { pieces, target } = motif(rng);
@@ -103,7 +103,5 @@ export const middle = (motif: (rng: Rng) => Motif) => (rng: Rng) => {
 		...actives(rng, 'black', pieces, count),
 		...actives(rng, 'red', pieces, count),
 	];
-	if (all.length < MIN_PIECES || all.length > MAX_PIECES)
-		throw new Error(`a middle-game board of ${all.length} pieces`);
 	return { pieces: all, ...(target === undefined ? {} : { target: home.length + target }) };
 };

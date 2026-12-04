@@ -153,7 +153,7 @@ const SOURCES: Readonly<Record<RuleId, DiagramSource>> = {
 	},
 	'mid.value': {
 		at: [3, 2],
-		rows: ['p..', 'r..', '...', '.N.'],
+		rows: ['r..', 'r..', '...', '.N.'],
 		arrows: [{ from: [1, 3], to: [0, 1] }],
 	},
 	'mid.checkTake': {

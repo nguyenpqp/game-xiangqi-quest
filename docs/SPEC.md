@@ -307,8 +307,8 @@ How the chapter is built:
 
 - Boards are drawn, not written (`scripts/levels/course/middle.ts`). Both Generals stand at home behind their
   Advisors and Elephants, on points a real game keeps them. Each side has 3 or 4 Soldiers at home or one step up.
-  Then the row's motif, then as many Chariots, Horses and Cannons for each side, 3 or 4. A board holds 16 to 28
-  pieces; the helper throws outside that.
+  Then the row's motif, then as many Chariots, Horses and Cannons for each side, 3 or 4. A board holds 22 to 26
+  pieces, inside the draft's 16 to 28.
 - Black cannot take back the last capture, as in the Opening, except on the rows of `mid.value`: there the trade is
   the lesson.
 - No stored black reply takes a red piece: the lesson is the piece red wins, and a black capture hides it.
@@ -322,16 +322,16 @@ How the chapter is built:
 
 | L | Row | Pieces | Stored line | Goal |
 |---|---|---|---|---|
-| 123 | learn `mid.loose` | 24 | Chariot takes the Cannon | capture, 1 |
-| 124 | familiar `mid.loose` | 24 | Chariot to the i-file, then takes the cornered Horse | capture, 2 |
-| 125 | learn `mid.value` | 24 | Horse takes the guarded Chariot | capture, 1 |
-| 126 | familiar `mid.value` | 26 | Chariot attacks the Chariot, which runs onto the Cannon's file; the Cannon takes it | capture, 2 |
-| 127 | learn `mid.checkTake`, 2 moves | 22 | Chariot checks on the e-file, then takes the Horse below it | capture, 2 |
-| 128 | familiar `mid.checkTake` | 24 | Horse checks, then takes the Cannon | capture, 2 |
-| 129 | learn `mid.discover` | 23 | Cannon steps off the e-file; the Chariot behind checks | check, 1 |
-| 130 | familiar `mid.discover` | 23 | Cannon steps off the e-file; the Chariot behind checks; the Cannon takes a Cannon | capture, 2 |
-| 131 | review `mid.discover`, `mid.loose` | 23 | Horse opens the e-file with check, then takes a loose Cannon | capture, 2 |
-| 132 | boss, bot `fight` | 24 | Horse checks, Chariot checks, Chariot takes the Advisor: mate | mate, 3 |
+| 123 | learn `mid.loose` | 26 | Soldier takes the Cannon | capture, 1 |
+| 124 | familiar `mid.loose` | 23 | Chariot attacks the Cannon, which runs; the Soldier takes it | capture, 2 |
+| 125 | learn `mid.value` | 22 | Horse takes the guarded Chariot | capture, 1 |
+| 126 | familiar `mid.value` | 24 | Chariot attacks the Chariot, which runs; a Soldier takes it | capture, 2 |
+| 127 | learn `mid.checkTake`, 2 moves | 25 | Chariot checks on the e-file, then takes the Horse below it | capture, 2 |
+| 128 | familiar `mid.checkTake` | 25 | Horse checks, then takes the Cannon | capture, 2 |
+| 129 | learn `mid.discover` | 24 | Horse steps off the e-file; the Chariot behind checks | check, 1 |
+| 130 | familiar `mid.discover` | 23 | Horse steps off the e-file; the Chariot behind checks; the Horse takes a Cannon | capture, 2 |
+| 131 | review `mid.discover`, `mid.loose` | 22 | Horse opens the e-file with check, then takes a loose Horse | capture, 2 |
+| 132 | boss, bot `fight` | 24 | Cannon takes the Elephant with check, Chariot checks, Chariot mates | mate, 3 |
 
 ## 5. Board and round
 

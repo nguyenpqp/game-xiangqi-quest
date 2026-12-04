@@ -150,9 +150,10 @@ const MIDDLE_CHECK = 'rnbakabnr/9/1c2c4/p1p3p1p/4p4/9/P1P3P1P/1C5C1/9/RNBAKABNR 
 const ADVISOR_GUARDS = puzzle('open.guard', MIDDLE_CHECK, reach(76), ['d0e1']);
 const CANNON_GUARDS = puzzle('open.guard', MIDDLE_CHECK, reach(67), ['h2e2']);
 
-/** For each rule: a level that shows it, and a level that does not, the closest miss where one exists. */
 /** The middle-game ideas have their cases in middle-shown.test.ts. */
 type OldRule = Exclude<RuleId, `mid.${string}`>;
+
+/** For each rule: a level that shows it, and a level that does not, the closest miss where one exists. */
 const CASES: Readonly<Record<OldRule, readonly [shows: Level, not: Level]>> = {
 	'chariot.move': [CHARIOT_TAKES, CANNON_SLIDES],
 	// A check with no capture moves the Chariot but does not show its capture.

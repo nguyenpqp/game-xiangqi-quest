@@ -12,7 +12,7 @@ curriculum live in [SPEC.md](SPEC.md) §3 and §4. All commands run from the rep
    - `plan.ts` maps each row to a recipe key: `learn:<rule>`, `familiar:<rule>`, the theme, or the boss.
    - `course/<topic>.ts` holds the recipes. A recipe is a drill or a mate shape built from a motif.
      `course/opening.ts` is the exception: each Opening row stands on a fixed board, the standard start and the moves
-     written in the recipe, or its mirror image (`course/fixed-board.ts`). `course/middle.ts` draws a middle-game
+     written in the recipe, or its mirror image. `course/middle.ts` draws a middle-game
      board: both Generals behind their guard, a few Soldiers, the row's motif, then as many Chariots, Horses and
      Cannons for each side.
    - `motifs*.ts` place the pieces: the target, the red pieces, the walls.

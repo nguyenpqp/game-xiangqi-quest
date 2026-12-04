@@ -4,8 +4,9 @@ import { generalSquare, reaches } from '../../src/game/logic/xiangqi/index.ts';
 import { opensCheck, type Ply, retakable } from './geometry.ts';
 import type { Showing } from './rules-shown.ts';
 
+/** What red wins when black takes back: both pieces valued on the point of the capture. */
 const gain = ({ piece, captured, move }: Ply): number =>
-	captured ? pieceValue(captured, move.to) - pieceValue(piece, move.from) : 0;
+	captured ? pieceValue(captured, move.to) - pieceValue(piece, move.to) : 0;
 
 /** The next red ply captures with the piece `ply` moved. */
 const takesNext = (ply: Ply, next: Ply | undefined): boolean =>
