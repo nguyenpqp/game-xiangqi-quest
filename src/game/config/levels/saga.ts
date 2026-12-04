@@ -87,12 +87,12 @@ export const SAGA: Level[] = [
 	{
 		id: 9,
 		kind: 'puzzle',
-		fen: '9/6R2/3k5/2p3p2/9/9/9/9/9/4K4 w - - 0 1',
+		fen: '9/9/3k5/9/p5p2/9/9/6R2/5K3/9 w - - 0 1',
 		goal: { type: 'captureAll' },
 		moveLimit: 3,
 		minMoves: 2,
 		bot: 'line',
-		solution: ['g8g6', 'd7d8', 'g6c6'],
+		solution: ['g2g5', 'd7d8', 'g5a5'],
 	},
 	{
 		id: 10,

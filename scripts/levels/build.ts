@@ -1,6 +1,4 @@
 import type { Goal, Level } from '../../src/game/config/index.ts';
-import type { Replies } from '../../src/game/logic/bot/index.ts';
-import { followTarget } from '../../src/game/logic/round-state/index.ts';
 import {
 	applyMove,
 	type Kind,
@@ -14,6 +12,7 @@ import {
 import { isFairStart, place } from './board.ts';
 import { homeIn } from './cast.ts';
 import { checkFree, keyMoves } from './early.ts';
+import { MAX_REFUSED_FIRST, reachesHeld, refusedFirstMoves } from './held.ts';
 import type { Layout, Recipe } from './recipe.ts';
 import { type Rng, rngOf, seedOf } from './rng.ts';
 import { afterRed, BudgetExceeded, Solver } from './solver.ts';
@@ -53,53 +52,6 @@ export function canStallBlack(pos: Position, goal: Goal): boolean {
 	});
 }
 
-/**
- * Whether red, within `moves` red moves and against any of `replies`, can reach a position where each of its moves
- * leaves black held: black to move, not mated or stalemated, with no reply. The round refuses such a move while red
- * has another (`openMoves`), so only there does a round end as `held`. A branch stops where the goal is met or the
- * game ends. Like the solver, it gives up past `budget` nodes with BudgetExceeded.
- */
-export function reachesHeld(
-	start: Position,
-	goal: Goal,
-	replies: Replies,
-	movers: ReadonlySet<Kind>,
-	moves: number,
-	budget = Number.POSITIVE_INFINITY,
-): boolean {
-	const anyStill = (pos: Position) =>
-		pos.board.some((p) => p?.side === 'black' && !movers.has(p.kind));
-	/** The most red moves left with which a position was searched and no such position found. */
-	const cleared = new Map<string, number>();
-	let nodes = 0;
-	const reaches = (pos: Position, aim: Goal, left: number): boolean => {
-		if (left <= 0 || !anyStill(pos)) return false;
-		const key = `${aim.type === 'capture' ? aim.square : ''}|${toFen(pos)}`;
-		if ((cleared.get(key) ?? 0) >= left) return false;
-		if (++nodes > budget) throw new BudgetExceeded();
-		const tries = legalMoves(pos);
-		let open = false;
-		for (const move of tries) {
-			const { position, met } = afterRed(aim, pos, move);
-			if (met || outcome(position) !== null) {
-				open = true;
-				continue;
-			}
-			const answers = replies(position);
-			if (answers.length === 0) continue;
-			open = true;
-			const next = followTarget(aim, move);
-			for (const reply of answers)
-				if (reaches(applyMove(position, reply).position, followTarget(next, reply), left - 1))
-					return true;
-		}
-		if (tries.length > 0 && !open) return true;
-		cleared.set(key, left);
-		return false;
-	};
-	return reaches(start, goal, moves);
-}
-
 /** How a mate line ends: a checkmate, or a stalemate on the rows that teach a win with no moves left. */
 export type MateEnd = 'checkmate' | 'stalemate';
 
@@ -134,6 +86,8 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 	const goal = goalOf(recipe, layout, at, position, rng);
 	if (!goal || recipe.accept?.({ position, goal, at }) === false) return null;
 	if (canStallBlack(position, goal)) return null;
+	if (refusedFirstMoves(position, goal, recipe.replies, recipe.movers) > MAX_REFUSED_FIRST)
+		return null;
 	// Most samples hold no win in range: drop them on an eighth of the budget, and spend the rest
 	// only on the key-move proof and the line of a win found.
 	const solver = new Solver(goal, recipe.replies, recipe.budget / 8);

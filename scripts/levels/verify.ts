@@ -12,8 +12,9 @@ import {
 } from '../../src/game/logic/xiangqi/index.ts';
 import { isFairStart } from './board.ts';
 import { boosterRuleOf } from './booster.ts';
-import { canStallBlack, endsAsTaught, reachesHeld } from './build.ts';
+import { canStallBlack, endsAsTaught } from './build.ts';
 import { checkFree, keyMoves, solutionChecks, TAUGHT_AT } from './early.ts';
+import { MAX_REFUSED_FIRST, reachesHeld, refusedFirstMoves } from './held.ts';
 import { needsUniqueKey, slackOf } from './roles.ts';
 import { mateEndOf, rowProblems, startsInCheck } from './row-checks.ts';
 import { Solver } from './solver.ts';
@@ -76,6 +77,9 @@ export function problemsOf(level: Level): string[] {
 	if (rule && !extra) out.push('the booster that unlocks here does not matter');
 	if (extra?.bait !== level.bait)
 		out.push(`the bait is ${level.bait}, the rule finds ${extra?.bait}`);
+	const refused = refusedFirstMoves(start, level.goal, replies, blackMovesAt(level.id));
+	if (refused > MAX_REFUSED_FIRST)
+		out.push(`the round refuses ${refused} red first moves, more than ${MAX_REFUSED_FIRST}`);
 	if (legal) out.push(...rowProblems(level));
 	// Searched last and on a sound level only: it walks every red play within the move limit.
 	if (

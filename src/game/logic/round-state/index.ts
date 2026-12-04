@@ -5,6 +5,7 @@ import {
 	allowedMoves,
 	applyMove,
 	drawnByRepeat,
+	type Kind,
 	type Move,
 	type MoveKey,
 	moveKey,
@@ -123,8 +124,9 @@ const blackHeld = ({ level, position }: RoundState): boolean =>
 	versusBot(level) === null &&
 	repliesAt(level.id)(position).length === 0;
 
-const leavesHeld = (state: RoundState, move: Move): boolean =>
-	verdict(playMove(state, move)) === 'held';
+/** Whether black holds a piece of a kind that may not move yet: only then can black be held. */
+export const holdsStill = (position: Position, movers: ReadonlySet<Kind>): boolean =>
+	position.board.some((p) => p?.side === 'black' && !movers.has(p.kind));
 
 /**
  * The moves red may play, of the piece on `from` when given: the allowed ones, less those that leave black held, which
@@ -132,11 +134,14 @@ const leavesHeld = (state: RoundState, move: Move): boolean =>
  */
 export function openMoves(state: RoundState, from?: Square): Move[] {
 	const { level, trail, position } = state;
-	const movers = blackMovesAt(level.id);
-	const anyStill = position.board.some((p) => p?.side === 'black' && !movers.has(p.kind));
-	if (versusBot(level) !== null || !anyStill) return allowedMoves(trail, position, from);
+	if (versusBot(level) !== null || !holdsStill(position, blackMovesAt(level.id)))
+		return allowedMoves(trail, position, from);
+	const replies = repliesAt(level.id);
+	// Held needs black without a reply: test that cheap part before the whole verdict.
+	const leavesHeld = (m: Move) =>
+		replies(applyMove(position, m).position).length === 0 && verdict(playMove(state, m)) === 'held';
 	const all = allowedMoves(trail, position);
-	const open = all.filter((m) => !leavesHeld(state, m));
+	const open = all.filter((m) => !leavesHeld(m));
 	return (open.length > 0 ? open : all).filter((m) => from === undefined || m.from === from);
 }
 

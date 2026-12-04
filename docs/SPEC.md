@@ -154,12 +154,15 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
     every reply leads there), L7 and L8 alone found a board. So a wiser bot General does not
     help either: after the check its step is forced, or each of its steps can be boxed.
   - The refusal holds for every position, with no bound on moves: a revive adds moves past the limit.
-  - No stored level changes. The solver gives red no win when black has no reply, so `minMoves`, the stars and
-    the key moves stay as proven, and no stored proof used such a move.
+  - The solver gives red no win when black has no reply, so `minMoves`, the stars and the key moves stay as
+    proven, and no stored proof used such a move.
+  - A level refuses at most 1 red first move (`refusedFirstMoves` in `scripts/levels/held.ts`). A round that
+    refuses most first moves reads as a maze: the old L9 refused 8 of 13. L9 was made again under this bound.
+    The welcome and L37 refuse 1 each, and every other row 0.
   - When every red move leaves black held, red plays one and the round ends as `held` (`verdict`): a fail with
     the note `round.held`, no revive, and the red pieces stay standing. On the welcome the board starts again.
     The generator and the verify refuse a level that can reach such a position within its move limit
-    (`reachesHeld` in `scripts/levels/build.ts`). No stored level does, nor the welcome.
+    (`reachesHeld` in `scripts/levels/held.ts`). No stored level does, nor the welcome.
 - The black kinds that move, by level (`blackMovesAt`): each kind from the first combine row of its chapter,
   after every rule of that kind is taught. Chariot L7, Soldier L21, Cannon L29, Horse L43, Elephant L59,
   Advisor L67. The black General's quiet step is the neutral reply; it captures nothing before L75, the
