@@ -74,6 +74,9 @@ export function bgPoint(px: number, py: number, y: number, bg: BgTile): { x: num
  * at its start), a bank of mist over the seam below it, and its title scroll with two swaying lanterns.
  */
 export function drawRegions(scene: Scene, bgScale: number): Block[] {
+	// At full scroll the standing scroll covers the screen's top, which a tall screen shows above the design frame:
+	// the top region's painting hangs below the scroll.
+	const hang = Math.max(0, designView().y + safeInsets(scene).top + STANDING_BOTTOM);
 	return CHAPTER_SCENES.flatMap((painting, i) => {
 		const { top, bottom } = regionSpan(i);
 		const key = regionImage(painting.image).key;
@@ -90,9 +93,10 @@ export function drawRegions(scene: Scene, bgScale: number): Block[] {
 				.setDepth(MAP_DEPTH.region);
 			return { top: shownTop, bottom: shownTop + shown, object: image };
 		};
-		// At full scroll the standing scroll covers the map's top, so the top region's painting hangs below it.
-		const hang = i === CHAPTER_SCENES.length - 1 ? safeInsets(scene).top + STANDING_BOTTOM : 0;
-		const blocks = [band(top + hang, 0), band(bottom - shown, cut)];
+		const blocks = [
+			band(top + (i === CHAPTER_SCENES.length - 1 ? hang : 0), 0),
+			band(bottom - shown, cut),
+		];
 		if (i > 0) blocks.push(seamMist(scene, bottom));
 		blocks.push(title(scene, i, painting.topic));
 		return blocks;

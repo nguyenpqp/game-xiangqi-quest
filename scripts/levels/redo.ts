@@ -6,15 +6,18 @@ import { problemsOf } from './verify.ts';
 
 /**
  * Generates new levels for the saga ids given, on one worker thread, from the same recipes as
- * `pnpm levels`, and replaces only those entries in saga.ts. A position another level of the bank
- * holds is skipped. Run biome format on saga.ts after it.
- * Run: node --import ./scripts/levels/hooks.ts scripts/levels/redo.ts 7 8 21
+ * `pnpm levels`, and replaces only those entries in saga.ts. A position already in the bank is
+ * skipped; with --keep-board, a redone level may keep its own, so only its other fields change.
+ * Run biome format on saga.ts after it.
+ * Run: node --import ./scripts/levels/hooks.ts scripts/levels/redo.ts [--keep-board] 7 8 21
  */
 const SAGA_FILE = new URL('../../src/game/config/levels/saga.ts', import.meta.url);
 
-const ids = process.argv.slice(2).map(Number);
-const others = sagaLevels.filter((l) => !ids.includes(l.id));
-const used = new Set([...others, ...endlessLevels].map((l) => l.fen));
+const args = process.argv.slice(2);
+const keepBoard = args.includes('--keep-board');
+const ids = args.filter((a) => a !== '--keep-board').map(Number);
+const kept = sagaLevels.filter((l) => !keepBoard || !ids.includes(l.id));
+const used = new Set([...kept, ...endlessLevels].map((l) => l.fen));
 const pool = createPool(1);
 const fresh: Level[] = [];
 try {

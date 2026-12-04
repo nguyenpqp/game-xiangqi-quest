@@ -1,6 +1,7 @@
 import {
 	applyMove,
 	fileOf,
+	type Kind,
 	type MoveKey,
 	moveKey,
 	parseFen,
@@ -60,13 +61,22 @@ function opening(goal: 'capture' | 'reach', ...boards: Opening[]): Lessoned {
 }
 
 /** Black's development moves of a real game, most usual first: a Horse out, a Cannon to the middle, a Soldier up. */
-const DEVELOPING: readonly MoveKey[] = ['h9g7', 'b9c7', 'h7e7', 'b7e7', 'g6g5', 'c6c5'];
+const DEVELOPING: readonly (readonly [MoveKey, Kind])[] = [
+	['h9g7', 'horse'],
+	['b9c7', 'horse'],
+	['h7e7', 'cannon'],
+	['b7e7', 'cannon'],
+	['g6g5', 'soldier'],
+	['c6c5', 'soldier'],
+];
 
 /** A stored reply that resists as long as another is a development move first, any move next, a General step last. */
 export const openingReply: ReplyRank = (pos, move) => {
-	const usual = DEVELOPING.indexOf(moveKey(move));
+	const kind = pos.board[move.from]?.kind;
+	const key = moveKey(move);
+	const usual = DEVELOPING.findIndex(([k, mover]) => k === key && mover === kind);
 	if (usual >= 0) return usual;
-	return DEVELOPING.length + (pos.board[move.from]?.kind === 'general' ? 1 : 0);
+	return DEVELOPING.length + (kind === 'general' ? 1 : 0);
 };
 
 /** The opening ideas, each on boards a few moves from the start. Red to move after each line. */
