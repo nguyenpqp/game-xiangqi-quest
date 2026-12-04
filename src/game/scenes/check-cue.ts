@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { checkAnswers, type Tip } from '../logic/assist';
-import type { Position, Square, Trail } from '../logic/xiangqi';
+import type { RoundState } from '../logic/round-state';
+import type { Position, Square } from '../logic/xiangqi';
 import { pulseRing } from './assists/assist-draw';
 import { MARK_COLOR } from './board-draw';
 
@@ -26,12 +27,12 @@ export class CheckCue {
 		this.say = say;
 	}
 
-	/** Red is to move in `position`; a Hint or a no-op restore keeps the same position and shows nothing new. */
-	show(position: Position, trail: Trail): void {
-		if (position === this.shownFor) return;
+	/** Red is to move in `state`; a Hint or a no-op restore keeps the same position and shows nothing new. */
+	show(state: RoundState): void {
+		if (state.position === this.shownFor) return;
 		this.clear();
-		this.shownFor = position;
-		this.answers = checkAnswers(position, trail);
+		this.shownFor = state.position;
+		this.answers = checkAnswers(state);
 		if (this.answers.length === 0) return;
 		this.pulse();
 		this.say({ key: 'assist.checkTip' });

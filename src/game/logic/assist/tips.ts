@@ -105,9 +105,11 @@ export function lockedTip(position: Position, sq: Square, trail: Trail): Tip | n
  */
 export function heldTip(state: RoundState, from: Square, to?: Square): Tip | null {
 	const open = openMoves(state, from);
-	const refused = allowedMoves(state.trail, state.position, from).some(
-		(m) => (to === undefined || m.to === to) && !open.some((o) => o.to === m.to),
-	);
+	const allowed = allowedMoves(state.trail, state.position, from);
+	const refused =
+		to === undefined
+			? open.length === 0 && allowed.length > 0
+			: allowed.some((m) => m.to === to) && !open.some((m) => m.to === to);
 	return refused ? { key: 'assist.why.held' } : null;
 }
 

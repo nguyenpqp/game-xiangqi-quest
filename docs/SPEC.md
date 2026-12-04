@@ -251,12 +251,13 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 - The target carries a red ring with a gold edge just outside its rim, so it covers no character. The user chose
   it over the pennant ("bỏ lá cờ, dùng khung tròn đi, lá cờ không hay", 2026-12-03). It breathes slowly and
   never pulses like the Hint ring, so it does not read as "tap here".
-- Tapping a red piece shows its legal targets. Only legal moves are possible.
-- Fail: the move limit runs out. Move limit = shortest solution + the spare moves of the level's role:
+- Tapping a red piece shows its legal targets. Only legal moves are possible, less a move that leaves black
+  held (§4.3).
+- Fail: the move limit runs out, or black is held with no other red move left (§4.3, no revive). Move limit = shortest solution + the spare moves of the level's role:
   2 on learn, familiar and boss levels, 1 on combine and review levels and in endless. An easy level must
   not fail on one slip. One free revive adds 2 moves.
 - Stars: 3 = minimum moves and no Hint, 2 = no Hint, 1 = solved.
-- Tips: check cue (in check, red pieces with a move the repeat rules allow get a green ring); off-track warning; piece
+- Tips: check cue (in check, red pieces with a move red may play get a green ring); off-track warning; piece
   lost; wrong tap; "1 move left!"; loss reason plus the first right move. Danger tips hold about 6 s with a
   pulsing red glow.
 - One "why can't this move" tip, in every level and mode, shown when the

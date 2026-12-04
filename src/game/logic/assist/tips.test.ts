@@ -190,8 +190,15 @@ describe('a tap on a move the round refuses because it leaves black held', () =>
 		expect(heldTip(state, at('a1'), at('b2'))).toBeNull();
 	});
 
-	it('names it for a piece when any of its moves is refused', () => {
-		expect(heldTip(state, at('a1'))).toEqual({ key: 'assist.why.held' });
-		expect(heldTip(state, at('d0'))).toBeNull();
+	it('names it for a piece only when each of its moves is refused', () => {
+		// The General on e9 is boxed already. The Soldier's one step keeps it so; a Chariot can lift the box.
+		const boxed = startRound({
+			...(endlessLevels[0] as Level),
+			id: 4,
+			fen: '4k4/R8/9/2p6/9/9/8P/9/5R3/3K5 w - - 0 1',
+		});
+		expect(heldTip(boxed, at('i3'))).toEqual({ key: 'assist.why.held' });
+		expect(heldTip(boxed, at('a8'))).toBeNull();
+		expect(heldTip(state, at('a1'))).toBeNull();
 	});
 });

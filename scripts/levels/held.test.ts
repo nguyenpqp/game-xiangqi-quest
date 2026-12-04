@@ -1,8 +1,13 @@
 import { expect, it } from 'vitest';
 import { blackMovesAt, type Level, levelById, WELCOME_LEVEL } from '../../src/game/config/index.ts';
 import { repliesAt } from '../../src/game/logic/bot/index.ts';
-import { openMoves, startRound } from '../../src/game/logic/round-state/index.ts';
-import { moveKey, parseFen } from '../../src/game/logic/xiangqi/index.ts';
+import {
+	openMoves,
+	playMove,
+	startRound,
+	verdict,
+} from '../../src/game/logic/round-state/index.ts';
+import { legalMoves, moveKey, parseFen, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
 import { reachesHeld } from './build.ts';
 
 const deadEnd = (level: Level): boolean =>
@@ -14,12 +19,27 @@ const deadEnd = (level: Level): boolean =>
 		level.moveLimit,
 	);
 
-// On L9 a Chariot move along rank 8 boxes the black General, and the still Soldiers alone could move. The round
-// refuses that move, so the level stays: a beginner's first move no longer fails the round.
+// The stored L9 when the refusal came in: a Chariot move along rank 8 boxes the black General, and the still
+// Soldiers alone could move. The round refuses that move, so the level stays and a beginner's first move no longer
+// fails the round.
+const L9: Level = {
+	id: 9,
+	kind: 'puzzle',
+	fen: '9/6R2/3k5/2p3p2/9/9/9/9/9/4K4 w - - 0 1',
+	goal: { type: 'captureAll' },
+	moveLimit: 3,
+	minMoves: 2,
+	bot: 'line',
+	solution: ['g8g6', 'd7d8', 'g6c6'],
+};
+
 it('passes a level where the round refuses each move that leaves black held', () => {
-	const l9 = levelById(9) as Level;
-	expect(openMoves(startRound(l9)).map(moveKey)).not.toContain('g8h8');
-	expect(deadEnd(l9)).toBe(false);
+	const start = startRound(L9);
+	const boxing = parseMoveKey('g8h8');
+	expect(legalMoves(start.position).map(moveKey)).toContain('g8h8');
+	expect(verdict(playMove(start, boxing))).toBe('held');
+	expect(openMoves(start).map(moveKey)).not.toContain('g8h8');
+	expect(deadEnd(L9)).toBe(false);
 	expect(deadEnd(WELCOME_LEVEL)).toBe(false);
 });
 

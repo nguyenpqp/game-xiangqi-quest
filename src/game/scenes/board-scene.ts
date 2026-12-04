@@ -134,7 +134,7 @@ export class BoardScene extends Scene {
 			restore: (state) => this.restore(state),
 			say: (tip) => this.tips?.say(tip),
 			// A level can open with red in check (the check.escape lesson): the cue waits for the goal card.
-			goalClosed: () => this.checkCue?.show(this.state.position, this.state.trail),
+			goalClosed: () => this.checkCue?.show(this.state),
 			lostOnMoves,
 			info: [info.goal, info.moves],
 		});
@@ -230,7 +230,7 @@ export class BoardScene extends Scene {
 		this.placeMarker(state.goal);
 		this.showMovesLeft();
 		this.tips?.restored(state.position);
-		this.checkCue?.show(state.position, state.trail);
+		this.checkCue?.show(state);
 	}
 
 	private play(move: Move): void {
@@ -269,7 +269,7 @@ export class BoardScene extends Scene {
 			});
 		} else {
 			this.assists?.onRedTurn();
-			this.checkCue?.show(position, trail);
+			this.checkCue?.show(this.state);
 			this.tips?.onRedTurn(this.state);
 		}
 	}
