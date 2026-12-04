@@ -58,7 +58,7 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
 | Task | Command | Time on this PC |
 |---|---|---|
 | Typecheck and test the scripts | `pnpm exec tsc -p scripts/levels`, then `pnpm exec vitest run --config scripts/levels/vitest.config.ts` | |
-| Regenerate all saga and endless levels | `pnpm levels` | 640 s on 1 thread (`main.ts 1`) for the 112-row bank |
+| Regenerate all saga and endless levels | `pnpm levels` | 745 s on 1 thread (`main.ts 1`) for the 122-row bank |
 | Regenerate the endgame bank only | `pnpm endgames [threads]` | 25 s on 1 thread |
 | Try rows before a full run | `node --import ./scripts/levels/hooks.ts scripts/levels/probe.ts [seconds] [id ...]` | up to `seconds` a row (default 60) |
 | Redo some saga levels | `node --import ./scripts/levels/hooks.ts scripts/levels/redo.ts 7 8 21`, then `pnpm exec biome format --write src/game/config/levels` | |

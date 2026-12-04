@@ -137,7 +137,7 @@ export const SHOWN: Readonly<Record<RuleId, Shown>> = {
 		plies.some(
 			({ piece, move, before }) =>
 				(piece.kind === 'advisor' || piece.kind === 'elephant') &&
-				inCheck(before, 'red') &&
-				fileOf(move.to) === MIDDLE_FILE,
+				fileOf(move.to) === MIDDLE_FILE &&
+				inCheck(before, 'red'),
 		),
 };

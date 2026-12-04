@@ -4,9 +4,6 @@ export * from './chapter-scenes';
 export * from './chapters';
 export {
 	CURRICULUM,
-	ideaAt,
-	isIdea,
-	isShowRow,
 	type LevelRow,
 	movesRange,
 	type Row,
@@ -17,6 +14,7 @@ export {
 } from './curriculum';
 export * from './fx';
 export * from './game-config';
+export { ideaAt, isIdea, isShowRow } from './ideas';
 export { blackKindsAt, blackMovesAt, captureLevelOf, redKindsAt, twinAt } from './kinds-at';
 export {
 	type BotStyle,

@@ -61,7 +61,7 @@ const CHARACTER_FROM = new Map(
 	CHAPTERS.map((c) => [c, c.topic === 'opening' ? c.first : characterFrom(c)]),
 );
 
-/** The look of a level id by its place in its chapter; endless levels and the game chapters are character only. */
+/** The look of a level id by its place in its chapter; endless levels and the Opening are character only. */
 export function pieceStage(levelId: number): PieceStage {
 	// The welcome, level 0, shows the pictures that the Chariot's chapter opens on.
 	if (levelId < 1) return PICTURE_STAGE;

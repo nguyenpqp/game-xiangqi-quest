@@ -134,7 +134,6 @@ describe('pieceStage', () => {
 		expect(shares).toEqual([0.7, 0.7, 0.7, 0.5, 0.5, 0.5, 0.3, 0.3, 0.3, 0.3, 0, 0]);
 	});
 
-	// The Opening keeps the step to the character alone that L110 took: its pieces are not new.
 	it('ends the piece chapters, the Opening and the endless tail on the character alone', () => {
 		expect([112, 113, 122, 123, 500].map(shareOf)).toEqual([0, 0, 0, 0, 0]);
 	});

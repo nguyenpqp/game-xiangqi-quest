@@ -38,11 +38,6 @@ export const RULES = [
 export type Rule = (typeof RULES)[number];
 export type RuleId = Rule['id'];
 
-const IDEAS: ReadonlySet<RuleId> = new Set(RULES.filter((r) => 'idea' in r).map((r) => r.id));
-
-/** An idea is a good way to play, not a rule of the game: no move is refused by it, so no level shows it too early. */
-export const isIdea = (id: RuleId): boolean => IDEAS.has(id);
-
 /** What a combine level is about: it names the level's recipe and its goal card line. */
 export const COMBINE_THEMES = [
 	'chariot.unguarded',
@@ -335,19 +330,6 @@ export const CURRICULUM: readonly LevelRow[] = (
 
 /** Undefined for level 0 and the endless bank. */
 export const rowOf = (id: number): LevelRow | undefined => CURRICULUM[id - 1];
-
-/** The idea a learn row teaches; undefined on every other level. */
-export const ideaAt = (id: number): RuleId | undefined => {
-	const row = rowOf(id);
-	const rule = row?.role === 'learn' ? row.rules[0] : undefined;
-	return rule && isIdea(rule) ? rule : undefined;
-};
-
-/** A Show row: the game guides each move of its stored line from the first try. */
-export const isShowRow = (id: number): boolean => {
-	const row = rowOf(id);
-	return row?.role === 'learn' && row.show === true;
-};
 
 const LEARN_AT = new Map(
 	CURRICULUM.filter((r) => r.role === 'learn' && !r.shows).map((r) => [r.rules[0] as RuleId, r.id]),

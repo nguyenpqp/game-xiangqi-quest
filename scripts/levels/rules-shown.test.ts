@@ -198,7 +198,6 @@ describe('SHOWN: a curriculum row passes only on a level that plays its rules', 
 		expect(shows(rule, no), `L${no.id} does not`).toBe(false);
 	});
 
-	// A Chariot that leaves its corner up its own file has not taken the file the Horse opened.
 	it('shows Chariot out early only on the step onto the open file', () => {
 		expect(shows('open.chariot', CHARIOT_LIFT)).toBe(false);
 	});
