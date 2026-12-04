@@ -1,5 +1,6 @@
 import {
 	type Goal,
+	isIdea,
 	type Level,
 	learnLevelOf,
 	RULES,
@@ -7,7 +8,7 @@ import {
 	rowOf,
 	taughtBy,
 } from '../../src/game/config/index.ts';
-import { inCheck, type Kind, type Square } from '../../src/game/logic/xiangqi/index.ts';
+import { inCheck, type Kind, legalMoves, type Square } from '../../src/game/logic/xiangqi/index.ts';
 import { boardProblems } from './board-checks.ts';
 import type { MateEnd } from './build.ts';
 import { BOT_QUIET_UNTIL, botChecksAfterFirstMove } from './early.ts';
@@ -30,8 +31,16 @@ const GOAL_RULE: Readonly<Partial<Record<Goal['type'], RuleId>>> = {
 
 const teaches = (id: number, rule: RuleId): boolean => rowOf(id)?.rules.includes(rule) ?? false;
 
-/** A level that teaches getting out of check starts with red in check. */
-export const startsInCheck = (id: number): boolean => teaches(id, 'check.escape');
+/**
+ * A level that teaches getting out of check starts with red in check, and so does the learn or practice row of guarding
+ * the middle file: there the check is the lesson. A review of it may start quiet and meet the check on the line.
+ */
+export const startsInCheck = (id: number): boolean => {
+	const row = rowOf(id);
+	const guards =
+		(row?.role === 'learn' || row?.role === 'familiar') && row.rules[0] === 'open.guard';
+	return teaches(id, 'check.escape') || guards;
+};
 
 /** A level that teaches a win with no moves left ends on a stalemate; every other mate on a checkmate. */
 export const mateEndOf = (id: number): MateEnd =>
@@ -47,6 +56,12 @@ function returnOf(plies: readonly Ply[]): Kind | null {
 		trails.set(move.to, [...trail, move.to]);
 	}
 	return null;
+}
+
+/** Black can take the piece that made the line's last capture: the capture won no free piece. */
+function retaken(plies: readonly Ply[]): boolean {
+	const last = plies.at(-1);
+	return !!last?.captured && legalMoves(last.after).some((m) => m.to === last.move.to);
 }
 
 /**
@@ -84,9 +99,12 @@ export function* rowProblems(level: Level): Generator<string> {
 	// General kept off a file is not gated (SPEC D8).
 	const byLine: Showing = { level, plies, met: () => new Map(), tempting: false };
 	for (const { id } of RULES)
-		if (!taught.has(id) && id !== 'general.face' && SHOWN[id](byLine))
+		if (!taught.has(id) && id !== 'general.face' && !isIdea(id) && SHOWN[id](byLine))
 			yield `it shows ${id} before it is taught`;
 	yield* captureRowProblems(row, plies);
+	// A sparse board may trade a piece on purpose; on the Opening's full board a traded capture teaches nothing.
+	if (row.topic === 'opening' && level.goal.type === 'capture' && retaken(plies))
+		yield 'black takes back the piece that made the capture';
 	yield* blackLineProblems(level);
 	let walk: RedWalk | undefined;
 	const walkOf = () => {

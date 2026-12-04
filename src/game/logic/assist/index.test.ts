@@ -60,6 +60,11 @@ describe('which levels get which free assist', () => {
 		expect(guidance(0, true)).toBe('firstMove');
 		expect(guidance(3, true)).toBe('everyMove');
 	});
+
+	// The goal of a Show row accepts any red piece on its point; only the guide teaches which piece the idea moves.
+	it('guides every move of a Show row from the first try', () => {
+		expect(guidance(0, false, true)).toBe('everyMove');
+	});
 });
 
 describe('what a beginner sees on the board', () => {

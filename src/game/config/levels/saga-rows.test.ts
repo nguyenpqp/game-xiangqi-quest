@@ -59,10 +59,13 @@ describe('each saga level against its curriculum row', () => {
 		for (const level of endlessLevels) expect(level.moveLimit).toBe(level.minMoves + 1);
 	});
 
-	it('chases every piece on a boss before mate is taught, then asks for a real mate', () => {
+	// The Opening's boss wins material on a full board, where a mate is out of reach in a few moves.
+	it('chases every piece on a boss before mate is taught, then asks for a real mate until the Opening', () => {
 		const bosses = sagaLevels.filter((l) => l.kind === 'boss').map((l) => [l.id, l.goal.type]);
 		const mate = learnLevelOf('mate.one');
-		expect(bosses).toEqual(CHAPTERS.map((c) => [c.last, c.last < mate ? 'captureAll' : 'mate']));
+		const goalOf = (c: (typeof CHAPTERS)[number]) =>
+			c.topic === 'opening' ? 'capture' : c.last < mate ? 'captureAll' : 'mate';
+		expect(bosses).toEqual(CHAPTERS.map((c) => [c.last, goalOf(c)]));
 	});
 
 	it('plays flee or fight only on a row that names that bot, and line everywhere else', () => {
@@ -84,7 +87,10 @@ describe('each saga level against its curriculum row', () => {
 			puzzles.filter((l) => l.goal.type === goal).map((l) => l.id);
 		expect(Math.min(...idsOf('check'))).toBeGreaterThanOrEqual(learnLevelOf('check.give'));
 		const mate = learnLevelOf('mate.one');
-		expect(idsOf('mate')).toEqual(puzzles.filter((l) => l.id >= mate).map((l) => l.id));
+		const mateEnd = chapterOn('mate23').last;
+		expect(idsOf('mate')).toEqual(
+			puzzles.filter((l) => l.id >= mate && l.id <= mateEnd).map((l) => l.id),
+		);
 	});
 
 	it('opens with reach in 1, reach in 2, capture in 1', () => {

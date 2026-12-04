@@ -126,6 +126,26 @@ const SOURCES: Readonly<Record<RuleId, DiagramSource>> = {
 		rows: ['.aka.', '..#..', '.....', 'C.*..', '.....', '..C..'],
 		arrows: [{ from: [0, 3], to: [2, 3] }],
 	},
+	'open.cannon': {
+		at: [1, 3],
+		rows: ['...p...', '.......', '.......', '...P...', '...*..C'],
+		arrows: [{ from: [6, 4], to: [3, 4] }],
+	},
+	'open.horse': {
+		at: [4, 6],
+		rows: ['P....', '..*..', '.....', '...N.'],
+		arrows: [{ from: [3, 3], to: [2, 1] }],
+	},
+	'open.chariot': {
+		at: [6, 5],
+		rows: ['...', 'P.P', 'N..', '...', '.*R'],
+		arrows: [{ from: [2, 4], to: [1, 4] }],
+	},
+	'open.guard': {
+		at: [3, 2],
+		rows: ['.c.', '.p.', '...', '...', '...', '...', '.*.', 'AK.'],
+		arrows: [{ from: [0, 7], to: [1, 6] }],
+	},
 };
 
 /** Reads a diagram's rows into board points; a row of the wrong length or an unknown character throws. */

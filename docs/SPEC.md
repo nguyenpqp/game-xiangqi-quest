@@ -62,8 +62,8 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
 
 - `src/game/config/curriculum.ts` holds one row per level. `chapters.ts` derives the chapter bounds from it:
   Chariot 1–12, Soldier 13–24, Cannon 25–36, Horse 37–50, Elephant 51–62, Advisor 63–72, General 73–82,
-  Check 83–92, Mate in 1 93–100, Mate in 2–3 101–112. Endless starts at 113.
-- Bosses: 12, 24, 36, 50, 62, 72, 82, 92, 100, 112. The Soldier chapter is second ("Soldier chapter second").
+  Check 83–92, Mate in 1 93–100, Mate in 2–3 101–112, Opening 113–122 (§4.5). Endless starts at 123.
+- Bosses: 12, 24, 36, 50, 62, 72, 82, 92, 100, 112, 122. The Soldier chapter is second ("Soldier chapter second").
 - Each level brings at most one new thing: a piece with its move, a rule, a goal type, a bot style, a booster,
   the Pictures card, the step to character only, or a meet card. An Intro card tells only the thing its level
   teaches.
@@ -118,6 +118,7 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
 | 8 Check | giving check · do not leave your General in check (pins) · escape check: move, block, capture |
 | 9 Mate | mate in 1 · a side with no legal move loses |
 | 10 Classic mates | Double Chariot · Horse and Cannon · Double Cannon, each one rule; other mate shapes are themes |
+| 11 Opening (ideas) | Central Cannon · Horse up · Chariot out early · Guard the middle |
 
 ### 4.3 Taught before met (rule for every level)
 
@@ -197,7 +198,7 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 - D2 No chapter has fewer than 8 levels, so map bands do not overlap more than in v2.
 - D3 Hint L7 and Undo L8 stay. The bosses move to 12, 24, 36, 50, 62, 72, 82, 92, 100, 112. Scan moves to L45 and
   `DANGER_UNTIL` to 44, both derived from the `horse.hidden` row.
-- D4 The rule ids are the Rulebook's 24. No rule is added.
+- D4 The rule ids are the Rulebook's 24. No rule is added. The Opening adds 4 ideas, which are not rules (§4.5).
 - D5 Hint unlocks at L7, the first combine row, and L7 brings the Hint only: a black Chariot guards one of two
   Soldiers. L5 is the learn row of `chariot.block`.
 - D6 A booster lesson sits on a combine row with few rules (L7, L8, L45): a new booster and a hard level never
@@ -244,6 +245,44 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 - Row 90 `check.safe`: no `check.pin`. L85, L86 and the review L91 teach and review it.
 - Row 110 `mate.trough` at 3 moves stays, a slow row: about 70 s of a full run.
 
+### 4.5 The teaching chapters: Opening (L113–L122)
+
+The user approved `.nstack/notes/r12-r13-draft.md` ("ok theo đề xuất", Q1–Q13): three chapters of 10 levels lead
+from the puzzles to a whole game. Chapter 11, Opening, is built. Middle game (L123–L132) and A whole game (L133–L142)
+are not yet; until they land, endless starts at 123.
+
+- An **idea** is a good way to play, not a rule of the game: `RULES` entries with `idea: true` (`isIdea`). Nothing
+  refuses a move by an idea, so "taught before met" skips ideas: a level may show one before its learn row. The
+  ideas' learn rows work as a rule's do: the goal card says "New idea", and the Rulebook lists the ideas in a second
+  section, "Ideas", under their chapter. The rule count stays 24. Each idea's learn row shows an Intro card with its
+  name, its line and its Rulebook diagram.
+- Boards are a real game a few moves in: the standard start, then at most 4 plies, written as moves in
+  `scripts/levels/course/opening.ts`, each also mirrored left for right. The solver proves each row as for any puzzle.
+- **Show rows** (`show: true`, L113, L115, L117): the game guides each move of the stored line from the first try,
+  as it does after 3 fails. A quiet opening move to a point can be made by another piece (the Elephant also reaches
+  e2), so the goal alone cannot teach which piece the idea moves.
+- A capture on a full board teaches a free piece only if black cannot take back: on the stored line, no black piece
+  may take the capturing piece (`row-checks.ts`, the Opening's chapter only).
+- The learn and practice rows of `open.guard` start with red in check from a black Cannon on the middle file.
+- Pieces show the character alone on every Opening level, as at the end of L112 and in endless. Its pieces are not
+  new, and a chapter that opened on 70/30 again would undo the step to the character alone (R17 draft §7).
+
+| L | Row | Board after these moves from the start | Goal |
+|---|---|---|---|
+| 113 | learn `open.cannon`, Show | the start | reach e2 (Cannon h2e2) |
+| 114 | familiar `open.cannon` | g3g4 e6e5 | capture e5 in 2: Cannon to the middle, then take |
+| 115 | learn `open.horse`, Show | h2e2 h7e7 | reach g2 (Horse h0g2) |
+| 116 | familiar `open.horse`, 1 to 2 moves | h0g2 h7e7 c3c4 e7e3 | capture e3: the Horse takes back |
+| 117 | learn `open.chariot`, Show | h2e2 h9g7 h0g2 i9h9 | reach h0 (Chariot i0h0) |
+| 118 | familiar `open.chariot` | h2e2 h9g7 h0g2 h7h6 | capture h6 in 2: the Cannon between its Soldiers is trapped on the file |
+| 119 | learn `open.guard` | e3e4 h7e7 e4e5 e6e5 (red in check) | reach e1 (Advisor block) |
+| 120 | familiar `open.guard` | e3e4 b7e7 e4e5 e6e5 (red in check) | reach d1 in 2: Elephant blocks, the Horse comes through |
+| 121 | review `open.chariot`, `open.guard`, 3 moves | h2e2 b7e7 h0g2 h7h3 | capture h3: Chariot out, guard the check, take |
+| 122 | boss, 3 moves, bot `fight` | h2e2 b7b3 b0c2 c9e7 | capture b3: the raiding Cannon |
+
+The draft sketched L116 at 1 to 2 moves, the review at 2 and the boss at 2 to 3. Measured: no 2-move capture on
+these boards shows two ideas, so the review takes 3 moves, and the boss with it.
+
 ## 5. Board and round
 
 - The board is ink wash, not wood. The user chose "Bàn thủy mặc trong suốt" (2026-12-03): ink grid lines on a
@@ -274,7 +313,8 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 - Free danger squares L1–44, up to the Scan lesson. Idle hint up to L50, the Horse boss (`IDLE_HINT_UNTIL`). After 2 fails the first move is shown;
   after 3 the game guides each move.
 - Pieces: a disc with an illustration and a Hán character, red pieces with red art. One look per level by
-  levels since the latest teach level: 70/30, 50/50, 30/70, then character only. Endless is character only.
+  levels since the latest teach level: 70/30, 50/50, 30/70, then character only. Endless and the Opening chapter
+  are character only.
   A kind the player meets for the first time shows at least 50/50 picture/character ("đảm bảo mỗi lần giới thiệu
   quân mới thì phải ít nhất 50/50 hình/chữ"). This holds for each side: the black character of each kind also
   first shows at 50/50 or more (a test reads the bank). The step to character only lands on a level with nothing
@@ -309,7 +349,7 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
   Scan L45 (a hidden Horse or Cannon attack). A locked booster is not drawn. No booster row on L1–3.
 - Each booster shows its name and has an info view.
 
-## 8. Endless (L113+)
+## 8. Endless (L123+)
 
 - A pregenerated, verified bank shipped in the build.
 - Background: a random chapter scene per level, never the same as the level before; stable for a given level.
@@ -368,7 +408,8 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
   diagram and one line; locked rules show their chapter; a tap replays the rule's learn level. The rule
   registry lives in `src/game/config/rules.ts`; the curriculum fills each rule's learn level. The Rulebook lists
   the chapters in map order, so the Soldier's rules come second.
-- The map has 112 level nodes, then the Endless node. Its 10 regions follow the chapter order of §4.2.
+- The map has 122 level nodes, then the Endless node. Its 11 regions follow the chapter order of §4.2. The Opening's
+  region is Dawn Camp ("Trại Bình Minh"), an army camp at first light.
 
 ## 10. Effects, scenes and sound
 

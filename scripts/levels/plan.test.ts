@@ -21,7 +21,9 @@ describe('the generator reads the curriculum', () => {
 	});
 
 	it('shows the piece card on the first level of each piece chapter and nowhere else', () => {
-		const pieces = CHAPTERS.filter((c) => !['check', 'mate1', 'mate23'].includes(c.topic));
+		const pieces = CHAPTERS.filter(
+			(c) => !['check', 'mate1', 'mate23', 'opening'].includes(c.topic),
+		);
 		const taught = CURRICULUM.filter((r) => sagaRecipe(r.id)?.teach).map((r) => r.id);
 		const firsts = pieces.map((c) => chapterOn(c.topic).first).filter((id) => sagaRecipe(id));
 		expect(taught).toEqual(firsts);

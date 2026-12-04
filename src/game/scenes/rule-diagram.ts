@@ -1,5 +1,5 @@
 import type { GameObjects, Scene } from 'phaser';
-import { type Diagram, inWindow, PICTURE_STAGE } from '../config';
+import { type Diagram, inWindow, PICTURE_STAGE, type PieceStage } from '../config';
 import { FILES, fileOf, RANKS, rankOf, type Square, square } from '../logic/xiangqi';
 import { pieceFrame } from '../view';
 
@@ -21,9 +21,14 @@ const PALACE_LINES: readonly (readonly [Square, Square])[] = [0, 7].flatMap((top
  * A rule's diagram, `size` square and centred on its origin: the board's lines, river and palace inside the window,
  * the pieces in their pictures, a dot on each point red can reach, a cross where it cannot, and the moves as arrows:
  * green when legal, grey when refused.
- * The pieces' textures must be baked at `PICTURE_STAGE`.
+ * The pieces' textures must be baked at `stage`; the Rulebook bakes the largest pictures.
  */
-export function drawDiagram(scene: Scene, d: Diagram, size: number): GameObjects.Container {
+export function drawDiagram(
+	scene: Scene,
+	d: Diagram,
+	size: number,
+	stage: PieceStage = PICTURE_STAGE,
+): GameObjects.Container {
 	const cell = size / Math.max(d.files, d.ranks);
 	const x = (sq: Square): number => (fileOf(sq) - d.file - (d.files - 1) / 2) * cell;
 	const y = (sq: Square): number => (rankOf(sq) - d.rank - (d.ranks - 1) / 2) * cell;
@@ -69,7 +74,7 @@ export function drawDiagram(scene: Scene, d: Diagram, size: number): GameObjects
 
 	const pieces = d.pieces.map(({ at, piece }) =>
 		scene.add
-			.image(x(at), y(at), pieceFrame(piece, PICTURE_STAGE))
+			.image(x(at), y(at), pieceFrame(piece, stage))
 			.setDisplaySize(cell * 0.92, cell * 0.92),
 	);
 

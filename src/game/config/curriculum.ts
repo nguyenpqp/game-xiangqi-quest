@@ -1,7 +1,7 @@
 import type { Kind } from '../logic/xiangqi';
 
-/** What a chapter teaches: a piece kind, giving check, mate in 1, or mate in 2 to 3. */
-export type Topic = Kind | 'check' | 'mate1' | 'mate23';
+/** What a chapter teaches: a piece kind, giving check, mate in 1, mate in 2 to 3, or the opening of a game. */
+export type Topic = Kind | 'check' | 'mate1' | 'mate23' | 'opening';
 
 /** Every rule the saga teaches, in teaching order; the Rulebook lists them by chapter. */
 export const RULES = [
@@ -29,10 +29,19 @@ export const RULES = [
 	{ id: 'mate.doubleChariot', topic: 'mate23' },
 	{ id: 'mate.horseCannon', topic: 'mate23' },
 	{ id: 'mate.doubleCannon', topic: 'mate23' },
-] as const satisfies readonly { id: string; topic: Topic }[];
+	{ id: 'open.cannon', topic: 'opening', idea: true },
+	{ id: 'open.horse', topic: 'opening', idea: true },
+	{ id: 'open.chariot', topic: 'opening', idea: true },
+	{ id: 'open.guard', topic: 'opening', idea: true },
+] as const satisfies readonly { id: string; topic: Topic; idea?: true }[];
 
 export type Rule = (typeof RULES)[number];
 export type RuleId = Rule['id'];
+
+const IDEAS: ReadonlySet<RuleId> = new Set(RULES.filter((r) => 'idea' in r).map((r) => r.id));
+
+/** An idea is a good way to play, not a rule of the game: no move is refused by it, so no level shows it too early. */
+export const isIdea = (id: RuleId): boolean => IDEAS.has(id);
 
 /** What a combine level is about: it names the level's recipe and its goal card line. */
 export const COMBINE_THEMES = [
@@ -83,6 +92,7 @@ export const REVIEW_THEMES = [
 	'check.review',
 	'mate.soldier',
 	'mate.horseCannon',
+	'open.review',
 ] as const;
 
 export type CombineTheme = (typeof COMBINE_THEMES)[number];
@@ -105,9 +115,15 @@ export type RowBot = 'flee' | 'fight';
 /**
  * learn: a rule's first level. familiar: its practice. combine: older rules mixed in. review, then boss: a chapter's
  * end. `shows: 'capture'` teaches the capture of the rule's piece; `meets` is the kind whose meet card the row shows.
+ * `show`: the game guides each move of the stored line from the first try, for a quiet move the goal cannot pin down.
  */
 export type Row =
-	| (Shape & { readonly role: 'learn'; readonly shows?: 'capture'; readonly bot?: never })
+	| (Shape & {
+			readonly role: 'learn';
+			readonly shows?: 'capture';
+			readonly show?: true;
+			readonly bot?: never;
+	  })
 	| (Shape & {
 			readonly role: 'familiar';
 			readonly shows?: 'capture';
@@ -120,11 +136,14 @@ export type Row =
 
 export type Role = Row['role'];
 
-const learn = (rule: RuleId, shows?: 'capture'): Row => ({
+const learn = (
+	rule: RuleId,
+	more: { readonly shows?: 'capture'; readonly show?: true } = {},
+): Row => ({
 	role: 'learn',
 	rules: [rule],
 	moves: 1,
-	...(shows ? { shows } : {}),
+	...more,
 });
 const familiar = (
 	rule: RuleId,
@@ -150,6 +169,7 @@ const boss = (moves: Moves, bot?: RowBot): Row => ({
 	...(bot ? { bot } : {}),
 });
 const CAPTURE = { shows: 'capture' } as const;
+const SHOW = { show: true } as const;
 
 /** One block per chapter, in map order. A row's level id is its place in the blocks laid end to end. */
 export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
@@ -170,7 +190,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 	soldier: [
 		learn('soldier.forward'),
 		familiar('soldier.forward', 2),
-		learn('soldier.forward', 'capture'),
+		learn('soldier.forward', CAPTURE),
 		familiar('soldier.forward', 2, CAPTURE),
 		learn('soldier.sideways'),
 		familiar('soldier.sideways', 2),
@@ -198,7 +218,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 	horse: [
 		learn('horse.move'),
 		familiar('horse.move', 2),
-		learn('horse.move', 'capture'),
+		learn('horse.move', CAPTURE),
 		familiar('horse.move', 2, CAPTURE),
 		learn('horse.leg'),
 		familiar('horse.leg', 2),
@@ -214,7 +234,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 	elephant: [
 		learn('elephant.move'),
 		familiar('elephant.move', 2),
-		learn('elephant.move', 'capture'),
+		learn('elephant.move', CAPTURE),
 		familiar('elephant.move', 2, CAPTURE),
 		learn('elephant.eye'),
 		familiar('elephant.eye', 2),
@@ -228,7 +248,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 	advisor: [
 		learn('advisor.move'),
 		familiar('advisor.move', 2),
-		learn('advisor.move', 'capture'),
+		learn('advisor.move', CAPTURE),
 		familiar('advisor.move', 2, CAPTURE),
 		combine('advisor.combine', 2, ['advisor.move', 'chariot.move']),
 		combine('advisor.withHorse', [2, 3], ['advisor.move', 'horse.move', 'horse.leg']),
@@ -240,7 +260,7 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 	general: [
 		learn('general.move'),
 		familiar('general.move', 2),
-		learn('general.move', 'capture'),
+		learn('general.move', CAPTURE),
 		familiar('general.move', 2, CAPTURE),
 		learn('general.face'),
 		familiar('general.face', 2),
@@ -290,6 +310,18 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		review('mate.horseCannon', 3, ['mate.horseCannon', 'check.give', 'horse.move', 'cannon.move']),
 		boss(3, 'fight'),
 	],
+	opening: [
+		learn('open.cannon', SHOW),
+		familiar('open.cannon', 2),
+		learn('open.horse', SHOW),
+		familiar('open.horse', [1, 2]),
+		learn('open.chariot', SHOW),
+		familiar('open.chariot', 2),
+		learn('open.guard'),
+		familiar('open.guard', 2),
+		review('open.review', 3, ['open.chariot', 'open.guard']),
+		boss(3, 'fight'),
+	],
 };
 
 export type LevelRow = Row & { readonly id: number; readonly topic: Topic };
@@ -303,6 +335,19 @@ export const CURRICULUM: readonly LevelRow[] = (
 
 /** Undefined for level 0 and the endless bank. */
 export const rowOf = (id: number): LevelRow | undefined => CURRICULUM[id - 1];
+
+/** The idea a learn row teaches; undefined on every other level. */
+export const ideaAt = (id: number): RuleId | undefined => {
+	const row = rowOf(id);
+	const rule = row?.role === 'learn' ? row.rules[0] : undefined;
+	return rule && isIdea(rule) ? rule : undefined;
+};
+
+/** A Show row: the game guides each move of its stored line from the first try. */
+export const isShowRow = (id: number): boolean => {
+	const row = rowOf(id);
+	return row?.role === 'learn' && row.show === true;
+};
 
 const LEARN_AT = new Map(
 	CURRICULUM.filter((r) => r.role === 'learn' && !r.shows).map((r) => [r.rules[0] as RuleId, r.id]),

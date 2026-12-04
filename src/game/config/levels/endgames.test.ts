@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseFen } from '../../logic/xiangqi';
+import { SAGA_SIZE } from '../chapters';
 import { endgameLevels, endlessLevels, sagaLevels } from './index';
 
 describe('endgame bank', () => {
@@ -9,9 +10,11 @@ describe('endgame bank', () => {
 		expect(endgameLevels.map((l) => l.bot)).toEqual(endgameLevels.map((_, k) => (k % 5) + 1));
 	});
 
-	// The first walk serves endgame k at level 114 + 2k.
+	// The first walk serves endgame k at the saga's end + 2 + 2k.
 	it('numbers each start with the level its first walk serves it at', () => {
-		expect(endgameLevels.map((l) => l.id)).toEqual(endgameLevels.map((_, k) => 114 + 2 * k));
+		expect(endgameLevels.map((l) => l.id)).toEqual(
+			endgameLevels.map((_, k) => SAGA_SIZE + 2 + 2 * k),
+		);
 	});
 
 	// No stored line: the bot plays from the first move, and the hint searches instead of replaying.

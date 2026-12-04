@@ -31,44 +31,47 @@ it('opens the welcome and level 1 on a fresh save and locks the rest, then opens
 	expect(ctx.progress.stars(1)).toBe(2);
 });
 
-it('opens the Endless node only once level 112 is cleared', async () => {
+it('opens the Endless node only once the last saga level is cleared', async () => {
 	const { ctx } = await boot();
 	expect(isOpen(ENDLESS_NODE, ctx.progress.next)).toBe(false);
 	ctx.begin({ level: SAGA_SIZE, play: () => undefined }).win({ stars: 1 });
 	expect(isOpen(ENDLESS_NODE, ctx.progress.next)).toBe(true);
-	expect(levelOfNode(ENDLESS_NODE, ctx.progress.next)).toBe(113);
+	expect(levelOfNode(ENDLESS_NODE, ctx.progress.next)).toBe(SAGA_SIZE + 1);
 });
 
 it('plays a saga node as its own level and the Endless node as the next walked id', () => {
 	expect(levelOfNode(7, 20)).toBe(7);
-	expect(levelOfNode(ENDLESS_NODE, 114)).toBe(114);
+	expect(levelOfNode(ENDLESS_NODE, ENDLESS_NODE + 1)).toBe(ENDLESS_NODE + 1);
 });
 
 // Endless play must feel like real chess without losing the short puzzle rhythm: every other step is an endgame.
-it('alternates an endless puzzle with an endgame vs the bot after 112, each bank in order and again past its end', () => {
+it('alternates an endless puzzle with an endgame vs the bot after the saga, each bank in order and again past its end', () => {
 	const first = endlessLevels[0];
-	expect(playableLevel(113)).toEqual({ ...first, id: 113 });
-	expect(playableLevel(114)).toEqual({ ...endgameLevels[0], id: 114 });
-	expect(playableLevel(115)?.fen).toBe(endlessLevels[1]?.fen);
-	expect(playableLevel(116)?.fen).toBe(endgameLevels[1]?.fen);
-	const puzzleWrap = 113 + 2 * endlessLevels.length;
+	expect(playableLevel(ENDLESS_NODE)).toEqual({ ...first, id: ENDLESS_NODE });
+	expect(playableLevel(ENDLESS_NODE + 1)).toEqual({ ...endgameLevels[0], id: ENDLESS_NODE + 1 });
+	expect(playableLevel(ENDLESS_NODE + 2)?.fen).toBe(endlessLevels[1]?.fen);
+	expect(playableLevel(ENDLESS_NODE + 3)?.fen).toBe(endgameLevels[1]?.fen);
+	const puzzleWrap = ENDLESS_NODE + 2 * endlessLevels.length;
 	expect(playableLevel(puzzleWrap - 2)?.fen).toBe(endlessLevels.at(-1)?.fen);
 	expect(playableLevel(puzzleWrap)?.fen).toBe(first?.fen);
 	expect(playableLevel(puzzleWrap)?.id).toBe(puzzleWrap);
-	const endgameWrap = 114 + 2 * endgameLevels.length;
+	const endgameWrap = ENDLESS_NODE + 1 + 2 * endgameLevels.length;
 	expect(playableLevel(endgameWrap - 2)?.fen).toBe(endgameLevels.at(-1)?.fen);
 	expect(playableLevel(endgameWrap)?.fen).toBe(endgameLevels[0]?.fen);
 });
 
 it('rotates the bot from Strength 1 to 5 across the endgames, and keeps the rotation past the bank end', () => {
-	const strengths = Array.from({ length: 12 }, (_, i) => playableLevel(114 + 2 * i)?.bot);
+	const strengths = Array.from(
+		{ length: 12 },
+		(_, i) => playableLevel(ENDLESS_NODE + 1 + 2 * i)?.bot,
+	);
 	expect(strengths).toEqual([1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2]);
-	expect(playableLevel(114 + 2 * endgameLevels.length)?.bot).toBe(1);
+	expect(playableLevel(ENDLESS_NODE + 1 + 2 * endgameLevels.length)?.bot).toBe(1);
 });
 
 it('serves the welcome at 0 and the saga as it is, and refuses other ids below 1', () => {
 	expect(playableLevel(1)).toBe(sagaLevels[0]);
-	expect(playableLevel(112)).toBe(sagaLevels[111]);
+	expect(playableLevel(SAGA_SIZE)).toBe(sagaLevels.at(-1));
 	expect(playableLevel(0)).toBe(WELCOME_LEVEL);
 	expect(playableLevel(-1)).toBeUndefined();
 	expect(playableLevel(1.5)).toBeUndefined();

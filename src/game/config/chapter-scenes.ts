@@ -149,6 +149,15 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 			{ kind: 'cross', shape: 'bird', tint: 0xfaf6ee, count: 2, everyMs: 12000, durationMs: 11000 },
 		],
 	},
+	{
+		topic: 'opening',
+		image: 'ch11-dawn-camp',
+		accent: 0x9a4a30,
+		motions: [
+			{ kind: 'drift', tint: 0xf6ead6, alpha: 0.5, count: 5, band: 'both', range: 120 },
+			{ kind: 'cross', shape: 'bird', tint: 0x6b5a4a, count: 3, everyMs: 10000, durationMs: 9000 },
+		],
+	},
 ];
 
 /** A fixed scramble of a level id, so an endless level shows the same scene each time it loads. */

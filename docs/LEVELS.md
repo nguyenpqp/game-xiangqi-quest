@@ -11,6 +11,8 @@ curriculum live in [SPEC.md](SPEC.md) §3 and §4. All commands run from the rep
 2. **Recipes, motifs and proofs** in `scripts/levels/`.
    - `plan.ts` maps each row to a recipe key: `learn:<rule>`, `familiar:<rule>`, the theme, or the boss.
    - `course/<topic>.ts` holds the recipes. A recipe is a drill or a mate shape built from a motif.
+     `course/opening.ts` is the exception: each Opening row stands on a fixed board, the standard start and the moves
+     written in the recipe, or its mirror image.
    - `motifs*.ts` place the pieces: the target, the red pieces, the walls.
    - `proofs*.ts` hold one proof per theme: true when a stored level shows the theme.
      `proofOf(row)` finds it.
@@ -42,6 +44,7 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
     `blackMovesAt` move, and below the Check chapter black captures nothing on the line. SPEC §4.3 has the
     exact rules.
   - The theme's proof holds.
+  - In the Opening chapter, black cannot take back the piece that made the stored line's last capture (`retaken`).
   - Below the boss, no red piece of the stored line goes back to a square it left (`returnOf`).
   - Each rule of the row is shown: `rules-shown.ts` has one predicate per rule (`SHOWN`).
   - Taught before met: on red's fastest play and every bot reply, no move is refused by a rule that is not

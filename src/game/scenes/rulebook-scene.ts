@@ -6,6 +6,7 @@ import { type GameObjects, Scene } from 'phaser';
 import {
 	CHAPTERS,
 	DESIGN_WIDTH,
+	isIdea,
 	isLearned,
 	learnLevelOf,
 	PICTURE_STAGE,
@@ -22,7 +23,13 @@ import { DragScroll } from './drag-scroll';
 import { PAPER_INK, PAPER_RED, RED } from './map-paper';
 import { plateButton } from './plate-button';
 import { pressSpring, wirePress } from './press-fx';
-import { type BookRow, chapterHeading, learnedCard, lockedCard } from './rulebook-card';
+import {
+	type BookRow,
+	chapterHeading,
+	ideasHeading,
+	learnedCard,
+	lockedCard,
+} from './rulebook-card';
 import { sagaProgress } from './saga-progress';
 import { SCENE_BOARD, SCENE_MAP, SCENE_RULEBOOK } from './scene-keys';
 
@@ -36,6 +43,10 @@ const BACK_SIZE = 44;
 const BACK_ARROW = 'rulebook/back';
 /** Rows beyond the view that stay drawn, so a card never pops in at the edge. */
 const VIEW_MARGIN = 150;
+/** The rules of the game the header counts; the ideas after them are good play, not rules. */
+const GAME_RULES = RULES.filter((r) => !isIdea(r.id));
+/** The chapter whose heading the Ideas heading goes above. */
+const FIRST_IDEAS = CHAPTERS.find((c) => RULES.some((r) => r.topic === c.topic && isIdea(r.id)));
 
 type RulebookContext = Pick<GameContext, 'menu' | 'progress'>;
 
@@ -83,6 +94,7 @@ export class RulebookScene extends Scene {
 		let y = safe.y + HEADER + ROW_GAP;
 		for (const chapter of CHAPTERS) {
 			for (const row of [
+				...(chapter === FIRST_IDEAS ? [ideasHeading(this)] : []),
 				chapterHeading(this, chapter),
 				...RULES.filter((r) => r.topic === chapter.topic).map((rule) => this.ruleRow(rule)),
 			]) {
@@ -148,7 +160,10 @@ export class RulebookScene extends Scene {
 		const count = makeText(this, {
 			x: DESIGN_WIDTH / 2,
 			y: HEADER * 0.74,
-			text: t('rulebook.count', { count: this.learned.size, max: RULES.length }),
+			text: t('rulebook.count', {
+				count: GAME_RULES.filter((r) => this.learned.has(r.id)).length,
+				max: GAME_RULES.length,
+			}),
 			size: 22,
 			color: PAPER_INK,
 			maxWidth: DESIGN_WIDTH - 260,

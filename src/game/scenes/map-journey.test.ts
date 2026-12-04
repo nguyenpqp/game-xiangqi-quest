@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { SAGA_SIZE } from '../config';
 import { cutsceneSeenId, markerNode, openingFocus, planJourney, WELCOME_SEEN } from './map-journey';
 import { ENDLESS_NODE, WELCOME_NODE } from './map-layout';
 
@@ -13,8 +14,8 @@ it('walks only when a level opened since the map last showed, never on the first
 	expect(planJourney(5, 8, none).walkFrom).toBe(7);
 });
 
-it('walks onto the Endless node once level 112 is cleared, and no further along the endless tail', () => {
-	expect(planJourney(112, ENDLESS_NODE, none).walkFrom).toBe(112);
+it('walks onto the Endless node once the last saga level is cleared, and no further along the endless tail', () => {
+	expect(planJourney(SAGA_SIZE, ENDLESS_NODE, none).walkFrom).toBe(SAGA_SIZE);
 	expect(planJourney(ENDLESS_NODE, ENDLESS_NODE + 1, none).walkFrom).toBeNull();
 });
 
@@ -31,8 +32,10 @@ it('plays the boss scene once per boss, only while that boss is the level just c
 	// Bosses close chapters of 8 to 14 levels, not every twelfth level.
 	expect(planJourney(50, 51, none).cutscene).toBe(50);
 	expect(planJourney(48, 49, none).cutscene).toBeNull();
-	// After level 112 the endless tail teaches nothing new.
-	expect(planJourney(112, ENDLESS_NODE, none).cutscene).toBeNull();
+	// The Mates boss opens the Opening, the first chapter of a whole game.
+	expect(planJourney(112, 113, none).cutscene).toBe(112);
+	// After the last saga level the endless tail teaches nothing new.
+	expect(planJourney(SAGA_SIZE, ENDLESS_NODE, none).cutscene).toBeNull();
 });
 
 it('starts a new player on the welcome node, and leaves it once the welcome or any level is cleared', () => {

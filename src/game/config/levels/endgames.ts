@@ -3,7 +3,7 @@ import type { Level } from '../level-types';
 
 export const ENDGAMES: Level[] = [
 	{
-		id: 114,
+		id: 124,
 		kind: 'endgame',
 		fen: '6b2/3k5/3aRa3/5P3/6c2/9/7C1/3A5/4K4/3A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -13,7 +13,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 116,
+		id: 126,
 		kind: 'endgame',
 		fen: '3a1k3/4a4/b1C5b/n8/R7N/9/9/9/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -23,7 +23,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 118,
+		id: 128,
 		kind: 'endgame',
 		fen: '3a1k3/3c5/bR3a3/3P5/9/7C1/9/3A1A3/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -33,7 +33,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 120,
+		id: 130,
 		kind: 'endgame',
 		fen: '3k5/7c1/3aba3/1P1R5/9/6C2/9/3K5/4A4/3A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -43,7 +43,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 122,
+		id: 132,
 		kind: 'endgame',
 		fen: '2bk1a3/9/5a2C/9/1n4b2/9/1N3R3/5K3/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -53,7 +53,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 124,
+		id: 134,
 		kind: 'endgame',
 		fen: '9/3ka4/5a3/N4R3/6b2/9/9/5K3/9/5A3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -63,7 +63,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 126,
+		id: 136,
 		kind: 'endgame',
 		fen: '5a3/3k5/3a5/9/2b6/9/8R/3K5/7N1/5A3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -73,7 +73,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 128,
+		id: 138,
 		kind: 'endgame',
 		fen: '6b2/4ak3/1C3a2b/9/9/9/5N3/4R4/5K3/2n6 w - - 0 1',
 		goal: { type: 'mate' },
@@ -83,7 +83,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 130,
+		id: 140,
 		kind: 'endgame',
 		fen: '1n1a1k3/6N2/4ba2b/9/9/1R4C2/9/9/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -93,7 +93,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 132,
+		id: 142,
 		kind: 'endgame',
 		fen: '2bR5/4ak1C1/3a5/3P5/9/9/9/4cA3/5K3/3A5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -103,7 +103,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 134,
+		id: 144,
 		kind: 'endgame',
 		fen: '3a5/9/b3ka2b/9/3P3P1/2R5N/9/5K3/9/5p3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -113,7 +113,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 136,
+		id: 146,
 		kind: 'endgame',
 		fen: '9/4a4/3a1k3/9/6b2/9/9/4K4/9/3RNA3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -123,7 +123,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 138,
+		id: 148,
 		kind: 'endgame',
 		fen: '3a1a3/4k2P1/4b2N1/6p2/6bP1/2R6/9/5K3/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -133,7 +133,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 140,
+		id: 150,
 		kind: 'endgame',
 		fen: '3akab2/7P1/9/9/9/5R3/C8/9/4A2c1/3AK4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -143,7 +143,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 142,
+		id: 152,
 		kind: 'endgame',
 		fen: '4Rab2/4ak1n1/4b4/9/9/C8/9/5N3/9/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -153,7 +153,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 144,
+		id: 154,
 		kind: 'endgame',
 		fen: '3k4C/9/b2aba3/9/5n3/2R6/9/8N/9/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -163,7 +163,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 146,
+		id: 156,
 		kind: 'endgame',
 		fen: '1Rbk1a3/9/3a5/9/9/9/9/9/N3A4/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -173,7 +173,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 148,
+		id: 158,
 		kind: 'endgame',
 		fen: '9/3k5/3a1a3/9/2b2N3/9/9/5A2R/4K4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -183,7 +183,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 150,
+		id: 160,
 		kind: 'endgame',
 		fen: '3a5/5k3/5a2b/9/4N4/R8/9/9/3KA4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -193,7 +193,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 152,
+		id: 162,
 		kind: 'endgame',
 		fen: '3k1a1R1/4a4/b8/9/4P4/9/9/3A5/4K4/4CA2c w - - 0 1',
 		goal: { type: 'mate' },
@@ -203,7 +203,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 154,
+		id: 164,
 		kind: 'endgame',
 		fen: '3a2b2/9/3k1a3/7C1/3P5/9/9/5c2R/5K3/3A1A3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -213,7 +213,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 156,
+		id: 166,
 		kind: 'endgame',
 		fen: '3a5/4k4/4ba3/9/9/7R1/8N/3A5/4K4/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -223,7 +223,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 158,
+		id: 168,
 		kind: 'endgame',
 		fen: '3k5/4a1N2/b2a5/9/5R3/9/9/9/9/3A1K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -233,7 +233,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 160,
+		id: 170,
 		kind: 'endgame',
 		fen: '1N3a2P/4k4/4ba3/9/4P1b1R/9/9/9/6p2/4K4 w - - 0 1',
 		goal: { type: 'mate' },
@@ -243,7 +243,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 162,
+		id: 172,
 		kind: 'endgame',
 		fen: '2bak4/2P1a4/9/9/3R2b1P/9/1N7/3K5/9/8p w - - 0 1',
 		goal: { type: 'mate' },
@@ -253,7 +253,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 164,
+		id: 174,
 		kind: 'endgame',
 		fen: '2P2k3/4a4/b2a4R/2N6/2b5P/7p1/9/9/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -263,7 +263,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 166,
+		id: 176,
 		kind: 'endgame',
 		fen: '3a1a3/9/3kb4/9/3N1nb2/9/9/5C1R1/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -273,7 +273,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 168,
+		id: 178,
 		kind: 'endgame',
 		fen: '3a5/3Nk4/3a5/9/2b6/9/2R6/3A5/3K5/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -283,7 +283,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 170,
+		id: 180,
 		kind: 'endgame',
 		fen: '2b2kb2/4a4/4na3/9/9/9/4N4/3K2C2/9/3R5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -293,7 +293,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 172,
+		id: 182,
 		kind: 'endgame',
 		fen: '3k2b2/4a4/3a4b/1PP6/1N7/6p2/9/2RK5/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -303,7 +303,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 174,
+		id: 184,
 		kind: 'endgame',
 		fen: '4ka3/2C1a4/b3b4/9/9/6n2/9/3N1R3/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -313,7 +313,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 176,
+		id: 186,
 		kind: 'endgame',
 		fen: '5ab2/4a4/4k4/9/2b3C2/9/9/1n3N3/9/3K1R3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -323,7 +323,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 178,
+		id: 188,
 		kind: 'endgame',
 		fen: '2b2k3/1P7/b2a1a3/8N/2P6/6p1R/9/9/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -333,7 +333,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 180,
+		id: 190,
 		kind: 'endgame',
 		fen: '2b1P1b2/4k4/1N1a1a3/6p1P/9/9/9/2RK5/9/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -343,7 +343,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 182,
+		id: 192,
 		kind: 'endgame',
 		fen: '3aCa3/5N3/4k4/9/2b3b2/9/9/9/3n5/R2K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -353,7 +353,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 184,
+		id: 194,
 		kind: 'endgame',
 		fen: '2bkC4/9/3aPa3/9/9/9/9/3A1AR2/5K1c1/9 w - - 0 1',
 		goal: { type: 'mate' },
@@ -363,7 +363,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 186,
+		id: 196,
 		kind: 'endgame',
 		fen: '3a4c/1P3k3/4Ca3/9/2b4R1/9/9/3A1A3/9/5K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -373,7 +373,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 188,
+		id: 198,
 		kind: 'endgame',
 		fen: '2bk2b2/9/3a1a3/1N6C/9/6n2/9/5R3/9/3K5 w - - 0 1',
 		goal: { type: 'mate' },
@@ -383,7 +383,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 190,
+		id: 200,
 		kind: 'endgame',
 		fen: '3k1a3/9/3a5/9/2b6/1R7/8N/9/9/3A1K3 w - - 0 1',
 		goal: { type: 'mate' },
@@ -393,7 +393,7 @@ export const ENDGAMES: Level[] = [
 		solution: [],
 	},
 	{
-		id: 192,
+		id: 202,
 		kind: 'endgame',
 		fen: '3P1a3/9/b2k1a3/2P6/6b2/9/9/Rp7/5K3/4N4 w - - 0 1',
 		goal: { type: 'mate' },

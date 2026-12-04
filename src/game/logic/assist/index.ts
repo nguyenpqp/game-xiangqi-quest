@@ -22,9 +22,12 @@ export const hasIdleHint = (level: Level): boolean => level.id <= IDLE_HINT_UNTI
 
 export type Guidance = 'none' | 'firstMove' | 'everyMove';
 
-/** `lostOnMoves`: the last round of this level ran out of moves, so its retry shows the first move. */
-export function guidance(failStreak: number, lostOnMoves = false): Guidance {
-	if (failStreak >= GUIDE_AFTER) return 'everyMove';
+/**
+ * `lostOnMoves`: the last round of this level ran out of moves, so its retry shows the first move. `show`: a Show row,
+ * whose quiet move the goal alone cannot pin down, guides every move from the first try.
+ */
+export function guidance(failStreak: number, lostOnMoves = false, show = false): Guidance {
+	if (show || failStreak >= GUIDE_AFTER) return 'everyMove';
 	return failStreak >= SHOW_FIRST_MOVE_AFTER || lostOnMoves ? 'firstMove' : 'none';
 }
 

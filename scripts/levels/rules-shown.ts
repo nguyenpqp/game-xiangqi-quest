@@ -1,6 +1,7 @@
 import type { Level, RuleId } from '../../src/game/config/index.ts';
 import {
 	applyMove,
+	fileOf,
 	inCheck,
 	type Kind,
 	outcome,
@@ -8,6 +9,8 @@ import {
 	parseFen,
 	parseMoveKey,
 	rankOf,
+	type Square,
+	square,
 } from '../../src/game/logic/xiangqi/index.ts';
 import type { MateEnd } from './build.ts';
 import { solutionChecks } from './early.ts';
@@ -69,6 +72,12 @@ const mateShape =
 	({ level }) =>
 		MATE_PROOFS[shape]?.(level) ?? false;
 
+const MIDDLE_FILE = 4;
+/** Red's middle Soldier at the start, and the points beside it where each Horse comes up to guard it. */
+const MIDDLE_SOLDIER = square(MIDDLE_FILE, 6);
+const HORSE_UP: readonly Square[] = [square(2, 7), square(6, 7)];
+const CHARIOT_CORNERS: readonly Square[] = [square(0, 9), square(8, 9)];
+
 /**
  * When a level shows each rule. "Line" is the stored solution; a refusal rule is shown when the fastest play meets
  * it, in its goal form (the refused move aims at the goal, `metRules`) where `tempting` asks for it.
@@ -101,4 +110,28 @@ export const SHOWN: Readonly<Record<RuleId, Shown>> = {
 	'mate.doubleChariot': mateShape('mate.doubleChariot'),
 	'mate.horseCannon': mateShape('mate.horseCannon'),
 	'mate.doubleCannon': mateShape('mate.doubleCannon'),
+	'open.cannon': ({ plies }) =>
+		plies.some(
+			({ piece, move }) =>
+				piece.kind === 'cannon' &&
+				fileOf(move.to) === MIDDLE_FILE &&
+				fileOf(move.from) !== MIDDLE_FILE,
+		),
+	// The Horse comes up beside the middle Soldier, or from there takes back on the Soldier's point.
+	'open.horse': ({ plies }) =>
+		plies.some(
+			({ piece, move, captured }) =>
+				piece.kind === 'horse' &&
+				(HORSE_UP.includes(move.to) ||
+					(HORSE_UP.includes(move.from) && captured !== null && move.to === MIDDLE_SOLDIER)),
+		),
+	'open.chariot': ({ plies }) =>
+		plies.some(
+			({ piece, move }) => piece.kind === 'chariot' && CHARIOT_CORNERS.includes(move.from),
+		),
+	'open.guard': ({ plies }) =>
+		plies.some(
+			({ piece, before }) =>
+				(piece.kind === 'advisor' || piece.kind === 'elephant') && inCheck(before, 'red'),
+		),
 };

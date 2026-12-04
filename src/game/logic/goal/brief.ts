@@ -1,6 +1,7 @@
 import {
 	endgameStrength,
 	type Goal,
+	isIdea,
 	type Level,
 	type LevelRow,
 	matchRung,
@@ -57,8 +58,11 @@ export function cardTopic(
 		return t('board.goalCard.capture', { piece: t(`intro.${row.topic as Kind}.title`) });
 	switch (row.role) {
 		case 'learn':
-		case 'familiar':
-			return t(`board.goalCard.${row.role}`, { rule: t(`rule.${row.rules[0] as RuleId}.name`) });
+		case 'familiar': {
+			const rule = row.rules[0] as RuleId;
+			const key = row.role === 'learn' && isIdea(rule) ? 'idea' : row.role;
+			return t(`board.goalCard.${key}`, { rule: t(`rule.${rule}.name`) });
+		}
 		case 'combine':
 			return t('board.goalCard.lesson', { lesson: t(`learn.${row.theme}`) });
 		case 'review':

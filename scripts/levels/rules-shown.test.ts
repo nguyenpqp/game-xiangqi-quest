@@ -6,7 +6,7 @@ import {
 	RULES,
 	type RuleId,
 } from '../../src/game/config/index.ts';
-import type { MoveKey } from '../../src/game/logic/xiangqi/index.ts';
+import { type MoveKey, START_FEN } from '../../src/game/logic/xiangqi/index.ts';
 import { redPlies } from './geometry.ts';
 import { metRules } from './hidden-rules.ts';
 import { SHOWN } from './rules-shown.ts';
@@ -133,6 +133,22 @@ const STALEMATE = puzzle('mate.noMoves', '3k5/9/9/9/9/9/9/9/R8/4K4 w - - 0 1', {
 	'a1a8',
 ]);
 
+/** The standard start: the Cannon and the Elephant both reach the middle file's e2. */
+const CENTRAL_CANNON = puzzle('open.cannon', START_FEN, reach(67), ['h2e2']);
+const ELEPHANT_TO_MIDDLE = puzzle('open.cannon', START_FEN, reach(67), ['g0e2']);
+/** Both Cannons on the middle file: the Horse comes up to g2, or the Cannon steps back there. */
+const FACING_CANNONS = 'rnbakabnr/9/1c2c4/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RNBAKABNR w - - 0 1';
+const HORSE_UP = puzzle('open.horse', FACING_CANNONS, reach(69), ['h0g2']);
+const CANNON_BACK = puzzle('open.horse', FACING_CANNONS, reach(69), ['e2g2']);
+/** The Horse left h0: the Chariot steps out to it, or the Horse goes back. */
+const HORSE_LEFT = 'rnbakabr1/9/1c4nc1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C1N2/9/RNBAKAB1R w - - 0 1';
+const CHARIOT_OUT = puzzle('open.chariot', HORSE_LEFT, reach(88), ['i0h0']);
+const HORSE_BACK = puzzle('open.chariot', HORSE_LEFT, reach(88), ['g2h0']);
+/** Black's central Cannon checks: an Advisor blocks on e1, or a Cannon on e2. */
+const MIDDLE_CHECK = 'rnbakabnr/9/1c2c4/p1p3p1p/4p4/9/P1P3P1P/1C5C1/9/RNBAKABNR w - - 0 1';
+const ADVISOR_GUARDS = puzzle('open.guard', MIDDLE_CHECK, reach(76), ['d0e1']);
+const CANNON_GUARDS = puzzle('open.guard', MIDDLE_CHECK, reach(67), ['h2e2']);
+
 /** For each rule: a level that shows it, and a level that does not, the closest miss where one exists. */
 const CASES: Readonly<Record<RuleId, readonly [shows: Level, not: Level]>> = {
 	'chariot.move': [CHARIOT_TAKES, CANNON_SLIDES],
@@ -163,6 +179,12 @@ const CASES: Readonly<Record<RuleId, readonly [shows: Level, not: Level]>> = {
 	'mate.doubleChariot': [DOUBLE_CHARIOT_MATE, DOUBLE_CANNON_MATE],
 	'mate.horseCannon': [HORSE_CANNON_MATE, DOUBLE_CHARIOT_MATE],
 	'mate.doubleCannon': [DOUBLE_CANNON_MATE, HORSE_CANNON_MATE],
+	// An idea names the piece: the same point reached by another piece does not show it.
+	'open.cannon': [CENTRAL_CANNON, ELEPHANT_TO_MIDDLE],
+	'open.horse': [HORSE_UP, CANNON_BACK],
+	'open.chariot': [CHARIOT_OUT, HORSE_BACK],
+	// A Cannon that blocks shows the central Cannon, not the guard of an Advisor or an Elephant.
+	'open.guard': [ADVISOR_GUARDS, CANNON_GUARDS],
 };
 
 const shows = (rule: RuleId, level: Level, tempting = true): boolean =>

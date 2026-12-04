@@ -36,7 +36,7 @@ describe('sceneOf', () => {
 			expect(sceneOf(chapter.first).topic).toBe(chapter.topic);
 			expect(sceneOf(chapter.last).topic).toBe(chapter.topic);
 		}
-		expect(sceneOf(SAGA_SIZE).topic).toBe('mate23');
+		expect(sceneOf(SAGA_SIZE).topic).toBe('opening');
 	});
 
 	it('varies the endless scenes so the player does not tire of one order', () => {

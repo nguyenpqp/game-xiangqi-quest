@@ -3,7 +3,7 @@ import { makeText } from '@zp/nibble/library/ui';
 import { type GameObjects, type Input, type Scene, type Tweens } from 'phaser';
 import { type Chapter, chapterOf, pieceStage, type Topic } from '../config';
 import { t } from '../i18n';
-import type { Piece } from '../logic/xiangqi';
+import type { Kind, Piece } from '../logic/xiangqi';
 import { bakePieces, pieceFrame } from '../view';
 import { label } from './map-draw';
 import { chapterOffset, focusOffset } from './map-layout';
@@ -110,17 +110,26 @@ export class BossCutscene {
 	}
 }
 
-/** A check or mate chapter teaches no new piece: the card shows the black General with its title and line. */
+const BLACK_GENERAL: Piece = { side: 'black', kind: 'general' };
+
+/** A chapter that teaches no new piece: the card shows the piece of its first lesson with its title and line. */
 const GOAL_TEXT = {
-	check: { title: 'cutscene.check.title', line: 'cutscene.check' },
-	mate1: { title: 'cutscene.mate.title', line: 'cutscene.mate1' },
-	mate23: { title: 'cutscene.mate.title', line: 'cutscene.mate23' },
-} as const;
+	check: { piece: BLACK_GENERAL, title: 'cutscene.check.title', line: 'cutscene.check' },
+	mate1: { piece: BLACK_GENERAL, title: 'cutscene.mate.title', line: 'cutscene.mate1' },
+	mate23: { piece: BLACK_GENERAL, title: 'cutscene.mate.title', line: 'cutscene.mate23' },
+	opening: {
+		piece: { side: 'red', kind: 'cannon' },
+		title: 'cutscene.opening.title',
+		line: 'cutscene.opening',
+	},
+} as const satisfies Record<Exclude<Topic, Kind>, { piece: Piece; title: string; line: string }>;
+
+const hasGoalText = (topic: Topic): topic is keyof typeof GOAL_TEXT => topic in GOAL_TEXT;
 
 function cardOf(topic: Topic): { piece: Piece; title: string; line: string } {
-	if (topic === 'check' || topic === 'mate1' || topic === 'mate23') {
+	if (hasGoalText(topic)) {
 		const text = GOAL_TEXT[topic];
-		return { piece: { side: 'black', kind: 'general' }, title: t(text.title), line: t(text.line) };
+		return { piece: text.piece, title: t(text.title), line: t(text.line) };
 	}
 	return {
 		piece: { side: 'red', kind: topic },

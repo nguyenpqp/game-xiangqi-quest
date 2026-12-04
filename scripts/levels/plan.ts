@@ -1,6 +1,5 @@
 import {
 	blackMovesAt,
-	CHAPTERS,
 	CURRICULUM,
 	chapterOn,
 	type Level,
@@ -24,9 +23,10 @@ import { GENERAL } from './course/general.ts';
 import { HORSE } from './course/horse.ts';
 import { MATE1 } from './course/mate1.ts';
 import { MATE23 } from './course/mate23.ts';
+import { OPENING } from './course/opening.ts';
 import { SOLDIER } from './course/soldier.ts';
 import { TAUGHT_AT } from './early.ts';
-import { bossRecipe, mateRecipe } from './mates.ts';
+import { BOSS_TOPICS, bossRecipe, mateRecipe } from './mates.ts';
 import {
 	type Draft,
 	type Lessoned,
@@ -47,10 +47,22 @@ export interface Job {
 
 export const FIRST_ENDLESS_ID = SAGA_SIZE + 1;
 
-const COURSES = [CHARIOT, CANNON, HORSE, SOLDIER, ELEPHANT, ADVISOR, GENERAL, CHECK, MATE1, MATE23];
+const COURSES = [
+	CHARIOT,
+	CANNON,
+	HORSE,
+	SOLDIER,
+	ELEPHANT,
+	ADVISOR,
+	GENERAL,
+	CHECK,
+	MATE1,
+	MATE23,
+	OPENING,
+];
 
 const RECIPES = new Map<RecipeKey, Lessoned>(
-	CHAPTERS.map((c) => [`boss:${c.topic}`, bossRecipe(c.topic)]),
+	BOSS_TOPICS.map((topic) => [`boss:${topic}`, bossRecipe(topic)] as const),
 );
 for (const [key, recipe] of COURSES.flatMap((c) => Object.entries(c))) {
 	if (RECIPES.has(key as RecipeKey)) throw new Error(`two recipes for ${key}`);

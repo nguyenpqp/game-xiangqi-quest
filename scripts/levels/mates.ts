@@ -117,9 +117,9 @@ interface BossSpec {
 
 /**
  * Each chapter's boss. Until mate is taught a boss chases black pieces down, with the chapter's piece in the
- * solution; from the Mate chapters on, a real endgame.
+ * solution; from the Mate chapters on, a real endgame. The opening's boss stands on a full board, in its course.
  */
-const BOSSES: Record<Topic, BossSpec> = {
+const BOSSES: Readonly<Partial<Record<Topic, BossSpec>>> = {
 	chariot: { goal: 'captureAll', red: ['chariot'], black: ['soldier', 'soldier', 'soldier'] },
 	// Soldiers on red's back rank run only along it, so the last can fall to a Cannon over the piece that took the first.
 	cannon: {
@@ -171,8 +171,11 @@ const BOSSES: Record<Topic, BossSpec> = {
 /** A red piece of `kind` may stand past the river. */
 const crosses = (kind: Kind): boolean => homeOf('red', kind).some((s) => BLACK_HALF.includes(s));
 
+/** The chapters whose boss this file draws; a course may write its own boss instead. */
+export const BOSS_TOPICS = Object.keys(BOSSES) as Topic[];
+
 export function bossRecipe(topic: Topic): Lessoned {
-	const spec = BOSSES[topic];
+	const spec = BOSSES[topic] as BossSpec;
 	return {
 		kind: 'boss',
 		goal: spec.goal,

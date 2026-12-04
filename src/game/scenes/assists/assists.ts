@@ -1,7 +1,7 @@
 import type { BoosterHandle, IdleHintHandle } from '@zp/nibble';
 import { TutorialHand } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
-import { isWelcome, type Level, matchRung } from '../../config';
+import { isShowRow, isWelcome, type Level, matchRung } from '../../config';
 import {
 	dangerTargets,
 	type Guidance,
@@ -22,7 +22,7 @@ import { type BoosterId, unlockedBoosters } from './booster-info';
 import { BoosterLessons } from './booster-lesson';
 import { boosterSlot, buttonRect } from './booster-slot';
 import { showGoalCard } from './goal-card';
-import { introduceRepeat, meetPieces } from './meet';
+import { introduceIdea, introduceRepeat, meetPieces } from './meet';
 import { showOwnedGuidance } from './owned-guidance';
 import {
 	type AssistContext,
@@ -76,7 +76,9 @@ export class Assists {
 		this.host = host;
 		// A full game teaches nothing: no guided moves, no record, no booster lessons.
 		const teaching = !matchRung(level);
-		this.guide = teaching ? guidance(streakOf(ctx, level), host.lostOnMoves) : 'none';
+		this.guide = teaching
+			? guidance(streakOf(ctx, level), host.lostOnMoves, isShowRow(level.id))
+			: 'none';
 		this.record = roundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
@@ -117,6 +119,7 @@ export class Assists {
 		if (isWelcome(level.id))
 			this.lessons.queue(() => teachBasics(scene, round, host.state().position, top, host.info));
 		this.lessons.queue(() => introduceRepeat(ctx, level));
+		this.lessons.queue(() => introduceIdea(ctx, level));
 		this.lessons.queue(() => this.showGoal());
 		this.lessons.queue(() => this.teach.run(ctx, round, level, top));
 		if (this.boosterLessons) this.lessons.start();

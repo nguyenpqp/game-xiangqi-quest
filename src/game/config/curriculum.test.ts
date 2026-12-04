@@ -20,13 +20,14 @@ const lo = (r: LevelRow): number => movesRange(r)[0];
 const hi = (r: LevelRow): number => movesRange(r)[1];
 const rowsOf = (first: number, last: number) => CURRICULUM.slice(first - 1, last);
 
-// The user asked for 112 levels in 10 chapters, one new piece or idea per chapter, in this order.
+// The user asked for 112 levels in 10 chapters, one new piece or idea per chapter, in this order; then the
+// teaching chapters toward a whole game (draft r12-r13 §2, approved), the Opening first.
 describe('the saga', () => {
-	it('numbers 112 levels, one row each, so a level id finds its row', () => {
-		expect(ids(CURRICULUM)).toEqual(Array.from({ length: 112 }, (_, i) => i + 1));
-		expect(SAGA_SIZE).toBe(112);
+	it('numbers 122 levels, one row each, so a level id finds its row', () => {
+		expect(ids(CURRICULUM)).toEqual(Array.from({ length: 122 }, (_, i) => i + 1));
+		expect(SAGA_SIZE).toBe(122);
 		expect(rowOf(0)).toBeUndefined();
-		expect(rowOf(113)).toBeUndefined();
+		expect(rowOf(123)).toBeUndefined();
 	});
 
 	it('runs its chapters in the order and bounds the user settled', () => {
@@ -41,9 +42,10 @@ describe('the saga', () => {
 			['check', 83, 92],
 			['mate1', 93, 100],
 			['mate23', 101, 112],
+			['opening', 113, 122],
 		]);
 		expect(ids(CURRICULUM.filter((r) => r.role === 'boss'))).toEqual([
-			12, 24, 36, 50, 62, 72, 82, 92, 100, 112,
+			12, 24, 36, 50, 62, 72, 82, 92, 100, 112, 122,
 		]);
 	});
 });
@@ -205,6 +207,7 @@ describe('each chapter', () => {
 			['check', [4, 5], 'flee'],
 			['mate1', [2, 2], 'fight'],
 			['mate23', [3, 3], 'fight'],
+			['opening', [3, 3], 'fight'],
 		]);
 	});
 

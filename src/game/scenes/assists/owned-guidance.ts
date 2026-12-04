@@ -1,5 +1,6 @@
 import type { GameContext } from '@zp/nibble';
 import {
+	ideaAt,
 	isWelcome,
 	type Level,
 	meetsAt,
@@ -27,6 +28,8 @@ export function ownedGuidance(level: Level): string[] {
 	if (isWelcome(level.id)) return [...ids, BASICS, WELCOME_MOVE];
 	if (level.teach) ids.push(`intro.${level.teach}`, `tutorial.${level.teach}`);
 	if (level.id === FIRST_SMALLER_PICTURE) ids.push('intro.pictures');
+	const idea = ideaAt(level.id);
+	if (idea) ids.push(`idea.${idea}`);
 	for (const id of BOOSTER_IDS)
 		if (boosters.items[id]?.unlockAt === level.id) ids.push(`tutorial.booster.${id}`);
 	return ids;

@@ -25,9 +25,20 @@ export interface BookRow {
 /** A chapter's heading: its number and region name. */
 export function chapterHeading(scene: Scene, chapter: Chapter): BookRow {
 	const n = CHAPTERS.indexOf(chapter) + 1;
+	return heading(
+		scene,
+		t('map.standing.chapter', { n, name: t(`map.region.${chapter.topic}`) }),
+		28,
+	);
+}
+
+/** The heading over the ideas: good ways to play, after the rules of the game. */
+export const ideasHeading = (scene: Scene): BookRow => heading(scene, t('rulebook.ideas'), 34);
+
+function heading(scene: Scene, label: string, size: number): BookRow {
 	const text = makeText(scene, {
-		text: t('map.standing.chapter', { n, name: t(`map.region.${chapter.topic}`) }),
-		size: 28,
+		text: label,
+		size,
 		color: PAPER_RED,
 		maxWidth: CARD_WIDTH,
 	});

@@ -1,12 +1,22 @@
 import type { IntroCard } from '@zp/nibble';
 import type { IntroArtSlot } from '@zp/nibble/phaser';
-import { type Level, meetsAt, type PieceStage, pieceStage, repeatRules } from '../../config';
+import {
+	ideaAt,
+	type Level,
+	meetsAt,
+	type PieceStage,
+	pieceStage,
+	repeatRules,
+	ruleDiagram,
+} from '../../config';
 import type { Kind } from '../../logic/xiangqi';
 import { pieceFrame } from '../../view';
+import { drawDiagram } from '../rule-diagram';
 import type { AssistContext } from './round-assists';
 
 const ART_PIECE = 120;
 const ART_GAP = 24;
+const ART_DIAGRAM = 200;
 
 /** The red piece and the black one side by side, so the card shows both characters. */
 export const bothSides =
@@ -44,5 +54,21 @@ export async function introduceRepeat(ctx: AssistContext, level: Level): Promise
 		title: 'intro.repeat.title',
 		text: 'intro.repeat.text',
 		art: pieceFrame({ side: 'red', kind: 'chariot' }, pieceStage(level.id)),
+	});
+}
+
+/** An idea's Intro card on its learn row: the idea's name and line over its Rulebook diagram. */
+export async function introduceIdea(ctx: AssistContext, level: Level): Promise<void> {
+	const idea = ideaAt(level.id);
+	if (!idea) return;
+	await ctx.introduce({
+		id: `idea.${idea}`,
+		title: `rule.${idea}.name`,
+		text: `rule.${idea}.text`,
+		art: (scene, box) =>
+			drawDiagram(scene, ruleDiagram(idea), ART_DIAGRAM, pieceStage(level.id)).setPosition(
+				box.x + box.width / 2,
+				box.y + box.height / 2,
+			),
 	});
 }

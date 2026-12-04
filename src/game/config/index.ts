@@ -4,6 +4,9 @@ export * from './chapter-scenes';
 export * from './chapters';
 export {
 	CURRICULUM,
+	ideaAt,
+	isIdea,
+	isShowRow,
 	type LevelRow,
 	movesRange,
 	type Row,

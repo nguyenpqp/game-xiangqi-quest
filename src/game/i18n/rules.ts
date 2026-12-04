@@ -53,6 +53,16 @@ export const RULE_EN = {
 	'rule.mate.doubleChariot.text': 'One Chariot holds a rank; the other checks on the next.',
 	'rule.mate.doubleCannon.name': 'Stacked Cannons mate',
 	'rule.mate.doubleCannon.text': 'Two Cannons on one file: the front one is the screen.',
+	'rulebook.ideas': 'Ideas',
+	'rule.open.cannon.name': 'Central Cannon',
+	'rule.open.cannon.text':
+		'A Cannon on the middle file aims at the middle Soldier and the General.',
+	'rule.open.horse.name': 'Horse up',
+	'rule.open.horse.text': 'A Horse beside the middle Soldier guards it.',
+	'rule.open.chariot.name': 'Chariot out early',
+	'rule.open.chariot.text': 'When the Horse leaves the corner, the Chariot takes its open file.',
+	'rule.open.guard.name': 'Guard the middle',
+	'rule.open.guard.text': 'An Advisor or an Elephant blocks a Cannon on the middle file.',
 } as const;
 
 /** The Rulebook's texts in Vietnamese. */
@@ -110,4 +120,13 @@ export const RULE_VI = {
 	'rule.mate.doubleChariot.text': 'Một Xe giữ một hàng; Xe kia chiếu ở hàng kế tiếp.',
 	'rule.mate.doubleCannon.name': 'Hai Pháo chồng chiếu hết',
 	'rule.mate.doubleCannon.text': 'Hai Pháo trên một cột: Pháo trước làm ngòi.',
+	'rulebook.ideas': 'Ý tưởng',
+	'rule.open.cannon.name': 'Pháo đầu',
+	'rule.open.cannon.text': 'Pháo ở cột giữa nhắm vào Tốt giữa và Tướng.',
+	'rule.open.horse.name': 'Mã lên',
+	'rule.open.horse.text': 'Mã đứng cạnh Tốt giữa để bảo vệ nó.',
+	'rule.open.chariot.name': 'Ra Xe',
+	'rule.open.chariot.text': 'Khi Mã rời góc, Xe chiếm cột trống của nó.',
+	'rule.open.guard.name': 'Giữ cột giữa',
+	'rule.open.guard.text': 'Sĩ hoặc Tượng chặn Pháo ở cột giữa.',
 } as const;
