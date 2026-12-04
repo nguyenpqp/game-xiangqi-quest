@@ -194,7 +194,7 @@ export class BoardScene extends Scene {
 			if (this.selected !== null && this.targets.length === 0) {
 				this.pieces?.refuse(sq, this.input.activePointer);
 				const held = heldTip(this.state, sq);
-				if (!held) this.checkCue?.locked();
+				this.checkCue?.locked(held !== null);
 				const tip = held ?? lockedTip(this.state.position, sq, this.state.trail);
 				if (tip) this.tips?.say(tip, true);
 			}

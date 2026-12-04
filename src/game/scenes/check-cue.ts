@@ -38,11 +38,11 @@ export class CheckCue {
 		this.say({ key: 'assist.checkTip' });
 	}
 
-	/** The player selected a red piece that has no allowed move. */
-	locked(): void {
+	/** The player selected a red piece that has no allowed move; `quiet` when another tip says why. */
+	locked(quiet = false): void {
 		if (this.answers.length === 0) return;
 		this.pulse();
-		this.say({ key: 'assist.checkLocked' }, true);
+		if (!quiet) this.say({ key: 'assist.checkLocked' }, true);
 	}
 
 	clear(): void {

@@ -15,6 +15,7 @@ import {
 } from '../../src/game/logic/round-state/index.ts';
 import { legalMoves, moveKey, parseFen, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
 import { MAX_REFUSED_FIRST, reachesHeld, refusedFirstMoves } from './held.ts';
+import { problemsOf } from './verify.ts';
 
 const deadEnd = (level: Level): boolean =>
 	reachesHeld(
@@ -54,7 +55,7 @@ it('passes a level where the round refuses each move that leaves black held', ()
 
 it('bounds the first moves a level refuses, as the round counts them', () => {
 	expect(refused(L9)).toBe(8);
-	expect(refused(L9)).toBeGreaterThan(MAX_REFUSED_FIRST);
+	expect(problemsOf(L9)).toContain('level 9: the round refuses 8 red first moves, more than 1');
 	for (const level of [WELCOME_LEVEL, ...sagaLevels]) {
 		const start = startRound(level);
 		const round = legalMoves(start.position).length - openMoves(start).length;
@@ -70,4 +71,5 @@ it('refuses a level where every red move leaves black held', () => {
 		fen: '3aka3/4a4/9/p8/9/9/9/9/9/4K4 w - - 0 1',
 	};
 	expect(deadEnd(boxed)).toBe(true);
+	expect(refused(boxed)).toBe(0);
 });

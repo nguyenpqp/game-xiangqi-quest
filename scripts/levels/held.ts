@@ -23,7 +23,10 @@ function afterMove(aim: Goal, pos: Position, move: Move, replies: Replies) {
 	return { position, ended, answers, held: !ended && answers.length === 0 };
 }
 
-/** The red first moves the round refuses because each leaves black held. Only a board with a still black kind has any. */
+/**
+ * The red first moves the round refuses because each leaves black held. Only a board with a still black kind has any,
+ * and none when every first move does: the round then keeps them all (`openMoves`), and `reachesHeld` refuses it.
+ */
 export function refusedFirstMoves(
 	start: Position,
 	goal: Goal,
@@ -31,7 +34,9 @@ export function refusedFirstMoves(
 	movers: ReadonlySet<Kind>,
 ): number {
 	if (!holdsStill(start, movers)) return 0;
-	return legalMoves(start).filter((m) => afterMove(goal, start, m, replies).held).length;
+	const moves = legalMoves(start);
+	const held = moves.filter((m) => afterMove(goal, start, m, replies).held).length;
+	return held < moves.length ? held : 0;
 }
 
 /**
