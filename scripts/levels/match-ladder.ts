@@ -76,7 +76,7 @@ const SEED_STEP = 7_919;
 const FLIP: Record<Result, Result> = { win: 'loss', loss: 'win', cap: 'cap', repeat: 'repeat' };
 
 /** `games` games of rung `strong` vs `weak`, half with `strong` as red; the score counts a draw as half a win. */
-function pair(strong: Rung, weak: Rung, games: number, offset: number): void {
+function pair(strong: Rung, weak: Rung, games: number, offset: number): number {
 	const played = Array.from({ length: games }, (_, g): Game => {
 		const seed = (offset + g) * SEED_STEP;
 		if (g % 2 === 0) return play(strong, weak, seed);
@@ -89,6 +89,7 @@ function pair(strong: Rung, weak: Rung, games: number, offset: number): void {
 		`R${strong} vs R${weak}: score ${win + (cap + repeat) / 2}/${games}, W ${win} L ${loss} cap ${cap} repeat ` +
 			`${repeat}, sign p ${signP(win, loss).toFixed(4)}, ${lengths} | ${marks.join(' ')}`,
 	);
+	return win;
 }
 
 /** Chapter 13's sketch of odds and even games (draft §2.5): the black rung, and the pieces black gives. */
@@ -133,10 +134,15 @@ else {
 				return [strong, weak];
 			})
 		: [...RUNGS.slice(1).map((r) => [r, r - 1]), [TOP_RUNG, 1]];
-	for (const [strong, weak] of pairs) {
+	for (const [strong, weak] of pairs)
 		if (!RUNGS.includes(strong as Rung) || !RUNGS.includes(weak as Rung))
 			throw new Error(`No such rung pair: ${strong}-${weak}; rungs are 1 to ${TOP_RUNG}`);
-		pair(strong as Rung, weak as Rung, games, offset);
+	for (const [strong, weak] of pairs) {
+		const wins = pair(strong as Rung, weak as Rung, games, offset);
+		if (strong === TOP_RUNG && weak === 1 && wins < games) {
+			console.log(`FAIL: rung ${TOP_RUNG} did not mate rung 1 inside the cap in every game`);
+			process.exitCode = 1;
+		}
 	}
 }
 for (const [rung, { ms, moves }] of [...time].sort(([a], [b]) => a - b))
