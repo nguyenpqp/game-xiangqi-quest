@@ -8,7 +8,13 @@ import type {
 import { isPickerGame, type Level } from '../../config';
 import { hasIdleHint, IDLE_HINT_MS, type Tip } from '../../logic/assist';
 import { type RoundState, stars, verdict } from '../../logic/round-state';
-import { failStreak, type Profile, withFailStreak } from '../../persistence';
+import {
+	failStreak,
+	hadFreeHint,
+	type Profile,
+	withFailStreak,
+	withFreeHint,
+} from '../../persistence';
 
 /** What the assists use of the kit's `ctx`; free of Phaser, so `runGame` tests it in Node. */
 export type AssistContext = Pick<
@@ -77,6 +83,16 @@ export class RoundRecord {
 		const id = this.level.id;
 		this.ctx.save.update((p) => withFailStreak(p, id, change(failStreak(p, id))));
 	}
+}
+
+/**
+ * The stuck rule's free Hint (`eased`): its tap is refunded on the level, and a player who owns none gets one to tap.
+ * That one is given once a streak, so leaving the level and coming back gives no second Hint.
+ */
+export function giveFreeHint(ctx: AssistContext, level: Level): void {
+	if (hadFreeHint(ctx.save.get(), level.id) || ctx.boosters.state('hint').kind === 'owned') return;
+	ctx.save.update((p) => withFreeHint(p, level.id));
+	ctx.boosters.grant('hint', 1, 'stuck');
 }
 
 /** The round's record; none on the picker's full game, which keeps no fail streak and gives no 3-star Hint. */

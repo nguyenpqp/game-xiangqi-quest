@@ -18,7 +18,7 @@ const game = defineGame({
 describe('the save of xiangqi-quest', () => {
 	it('starts a fresh device at zero plays', async () => {
 		const run = await runGame(game);
-		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 0, failStreaks: {} });
+		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 0, failStreaks: {}, freeHints: [] });
 	});
 
 	it('keeps the plays across a restart', async () => {
@@ -28,11 +28,15 @@ describe('the save of xiangqi-quest', () => {
 		expect(again.ctx.save.get().gamesPlayed).toBe(1);
 	});
 
-	it('reads a broken field as zero and drops a broken streak', async () => {
-		const data = { gamesPlayed: -4, failStreaks: { 3: 2, 4: -1, 5: 'x' } };
+	it('reads a broken field as zero and drops a broken streak or free Hint', async () => {
+		const data = {
+			gamesPlayed: -4,
+			failStreaks: { 3: 2, 4: -1, 5: 'x' },
+			freeHints: [133, -1, 'x'],
+		};
 		const storage = { [SAVE_KEY]: JSON.stringify({ v: 5, data }) };
 		const run = await runGame(game, { storage });
-		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 0, failStreaks: { 3: 2 } });
+		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 0, failStreaks: { 3: 2 }, freeHints: [133] });
 	});
 
 	// A version 1 to 4 streak counts fails on a level that the same id no longer names: A whole game moved endless
@@ -43,12 +47,12 @@ describe('the save of xiangqi-quest', () => {
 			const data = { gamesPlayed: 9, failStreaks: { 3: 2, 40: 5 } };
 			const storage = { [SAVE_KEY]: JSON.stringify({ v, data }) };
 			const run = await runGame(game, { storage });
-			expect(run.ctx.save.get()).toEqual({ gamesPlayed: 9, failStreaks: {} });
+			expect(run.ctx.save.get()).toEqual({ gamesPlayed: 9, failStreaks: {}, freeHints: [] });
 		},
 	);
 
 	it('reads a version 5 save back unchanged', async () => {
-		const data = { gamesPlayed: 9, failStreaks: { 3: 2, 40: 5 } };
+		const data = { gamesPlayed: 9, failStreaks: { 3: 2, 40: 5 }, freeHints: [40] };
 		const storage = { [SAVE_KEY]: JSON.stringify({ v: 5, data }) };
 		const run = await runGame(game, { storage });
 		expect(run.ctx.save.get()).toEqual(data);

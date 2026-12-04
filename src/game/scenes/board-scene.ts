@@ -11,6 +11,7 @@ import {
 	pieceStage,
 	type Strength,
 	sagaLevels,
+	versusBot,
 } from '../config';
 import { t } from '../i18n';
 import { eased, heldTip, lockedTip, tapTip } from '../logic/assist';
@@ -338,6 +339,7 @@ export class BoardScene extends Scene {
 			inCheck: inCheck(this.state.position, 'red'),
 			goal: this.state.goal,
 			lesson: cardTopic(this.level),
+			bot: versusBot(this.level),
 			movesLeft: this.state.movesLeft,
 			selection: this.selected,
 			pieceStage: this.pieces?.shown.iconShare,

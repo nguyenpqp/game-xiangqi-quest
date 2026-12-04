@@ -5,6 +5,7 @@ import {
 	levelById,
 	PICTURE_STAGE,
 	pieceStage,
+	REPEAT_FROM,
 	sagaLevels,
 	WELCOME_LEVEL,
 } from '../../config';
@@ -62,4 +63,14 @@ it('gives each booster lesson to its unlock level only, so it does not open on e
 		expect(ownedGuidance(level(at))).toContain(`tutorial.booster.${id}`);
 		expect(ownedGuidance(level(at + 1))).not.toContain(`tutorial.booster.${id}`);
 	}
+});
+
+const owners = (id: string) =>
+	sagaLevels.filter((l) => ownedGuidance(l).includes(id)).map((l) => l.id);
+
+// A replay of a play-out's first level must show the card of its one new thing again (the ledger names it).
+it('gives each round card and the repeat card to the first saga level that needs it only', () => {
+	expect(owners('intro.endgame')).toEqual([sagaLevels.find((l) => l.kind === 'endgame')?.id]);
+	expect(owners('intro.match')).toEqual([sagaLevels.find((l) => l.kind === 'match')?.id]);
+	expect(owners('intro.repeat')).toEqual([REPEAT_FROM]);
 });

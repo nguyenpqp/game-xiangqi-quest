@@ -13,8 +13,8 @@ import {
 import { t } from '../../i18n';
 import { playMove, type RoundState, startRound } from '../../logic/round-state';
 import { parseMoveKey } from '../../logic/xiangqi';
-import { boosters, profile } from '../../persistence';
-import { armIdleHint, RoundRecord, roundRecord, streakOf } from './round-assists';
+import { boosters, profile, withFailStreak } from '../../persistence';
+import { armIdleHint, giveFreeHint, RoundRecord, roundRecord, streakOf } from './round-assists';
 
 const game = defineGame({
 	gameSlug: GAME_SLUG,
@@ -99,6 +99,21 @@ describe('boosters', () => {
 		run.ui.tap('reward', 'take');
 		expect(await tapped).toBe('used');
 		expect(used).toEqual([1]);
+	});
+	// A Hint the stuck rule gives lands in the wallet; given again on each visit, it would be a Hint for nothing.
+	it("give a stuck level's free Hint once a streak, even when the player spent it elsewhere", async () => {
+		const { run, begin } = await boot();
+		const stuck = level(chapterOn('game').first);
+		begin(HINT_AT);
+		for (let i = 0; i < 3; i++) await run.ctx.boosters.tap('hint', () => undefined);
+		giveFreeHint(run.ctx, stuck);
+		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 1 });
+		await run.ctx.boosters.tap('hint', () => undefined);
+		giveFreeHint(run.ctx, stuck);
+		expect(run.ctx.boosters.state('hint').kind).toBe('shake');
+		run.ctx.save.update((p) => withFailStreak(p, stuck.id, 0));
+		giveFreeHint(run.ctx, stuck);
+		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 1 });
 	});
 });
 

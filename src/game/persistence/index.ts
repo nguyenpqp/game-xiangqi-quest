@@ -1,2 +1,9 @@
 export { boosters } from './boosters';
-export { failStreak, type Profile, profile, withFailStreak } from './profile';
+export {
+	failStreak,
+	hadFreeHint,
+	type Profile,
+	profile,
+	withFailStreak,
+	withFreeHint,
+} from './profile';

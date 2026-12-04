@@ -10,7 +10,7 @@ const FAILS_PER_STEP = 2;
  */
 export function eased(level: Level, fails: number): { level: Level; freeHint: boolean } {
 	const bot = versusBot(level);
-	if (bot === null) return { level, freeHint: false };
 	const steps = Math.floor(fails / FAILS_PER_STEP);
+	if (bot === null || steps === 0) return { level, freeHint: false };
 	return { level: { ...level, bot: Math.max(1, bot - steps) } as Level, freeHint: steps >= bot };
 }

@@ -29,6 +29,7 @@ import {
 	type AssistHost,
 	armIdleHint,
 	type BoardRound,
+	giveFreeHint,
 	type RoundRecord,
 	roundRecord,
 	streakOf,
@@ -82,9 +83,7 @@ export class Assists {
 		this.record = roundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
-		// The free Hint's tap needs one to take; its refund puts it back, so the player keeps at most this one.
-		if (host.freeHint && ctx.boosters.state('hint').kind !== 'owned')
-			ctx.boosters.grant('hint', 1, 'stuck');
+		if (host.freeHint) giveFreeHint(ctx, level);
 		this.boosterRow = showsBoosterRow(level);
 		this.boosterLessons = this.boosterRow && teaching;
 		const use = {
@@ -191,6 +190,7 @@ export class Assists {
 		const { position } = this.host.state();
 		return {
 			guidance: this.guide,
+			freeHint: this.host.freeHint,
 			boosterRow: this.boosterRow,
 			hint: this.found?.move ?? null,
 			searching: this.pending !== null,

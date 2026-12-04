@@ -62,7 +62,8 @@ export const matchOf = (id: number, { rung, odds = [] }: MatchPlay): Level => ({
 export const matchLevel = (d: Strength): Level => matchOf(MATCH_ID + d, { rung: PICKER_RUNGS[d] });
 
 /** A full game the picker started: it plays in the bot's own mode, apart from the saga, and keeps no fail streak. */
-export const isPickerGame = (level: Level): boolean => level.id > MATCH_ID;
+export const isPickerGame = (level: Level): boolean =>
+	level.kind === 'match' && level.id > SAGA_SIZE;
 
 /** The bot's rung on a full game; null on every other level. */
 export const matchRung = (level: Level): Rung | null => (level.kind === 'match' ? level.bot : null);
