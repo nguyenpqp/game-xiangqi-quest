@@ -1,4 +1,10 @@
-import type { Level, Strength } from '../../src/game/config/index.ts';
+import {
+	ENDGAME_MOVES,
+	type Level,
+	type LevelRow,
+	movesRange,
+	type Strength,
+} from '../../src/game/config/index.ts';
 import { startHint } from '../../src/game/logic/assist/index.ts';
 import { chooseMoveSync, runToEnd } from '../../src/game/logic/bot/index.ts';
 import { playMove, startRound, verdict } from '../../src/game/logic/round-state/index.ts';
@@ -19,8 +25,6 @@ import { BudgetExceeded, Solver } from './solver.ts';
 
 /** Starts in the bank; a multiple of 5, so each start keeps the one Strength it was proven at. */
 export const ENDGAME_COUNT = 40;
-/** The fewest and most red moves the hint's engine may need to mate: no puzzle in disguise, no long grind. */
-export const MOVES: readonly [number, number] = [5, 14];
 const QUICK_MATE = 3;
 const BLACK_THREAT = 2;
 const SOLVER_BUDGET = 200_000;
@@ -44,8 +48,45 @@ const CLASSES: readonly { red: Kind[]; black: Kind[] }[] = [
 
 /** Endgame `k` of the bank is served first at the k-th even step of the endless walk: 102, 104, ... */
 export const idOf = (k: number): number => FIRST_ENDLESS_ID + 1 + 2 * k;
-const strengthOf = (k: number): Strength => ((k % 5) + 1) as Strength;
 const moveLimitOf = (minMoves: number): number => minMoves + Math.ceil(minMoves / 2);
+
+/**
+ * What an endgame's start must be: its id and Strength, the red moves its Hint may need, the one attacker black's
+ * defence holds, and its attempts' seed. A saga row `eases`: the stuck rule may lower its bot to any weaker Strength,
+ * so the Hint must mate inside the move limit at each of them too.
+ */
+export interface EndgameSpec {
+	readonly id: number;
+	readonly strength: Strength;
+	readonly moves: readonly [number, number];
+	readonly attacker?: Kind;
+	readonly eases: boolean;
+	readonly seed: string;
+}
+
+/** Endgame `k` of the endless bank. */
+export const endlessSpec = (k: number): EndgameSpec => ({
+	id: idOf(k),
+	strength: ((k % 5) + 1) as Strength,
+	moves: ENDGAME_MOVES,
+	eases: false,
+	seed: `endgame-${k}`,
+});
+
+/** The spec of a saga endgame row, as the row says; null when the row is no endgame. */
+export function sagaSpec(row: LevelRow): EndgameSpec | null {
+	if (row.play?.kind !== 'endgame') return null;
+	const { strength, attacker } = row.play;
+	const { id } = row;
+	return {
+		id,
+		strength,
+		moves: movesRange(row),
+		...(attacker ? { attacker } : {}),
+		eases: true,
+		seed: `playout-${id}`,
+	};
+}
 
 /**
  * Plays `level` out as a player who taps every Hint would, against the level's bot; both seed from the start, so the
@@ -56,11 +97,11 @@ function playOut(level: Level): number | null {
 	for (;;) {
 		const end = verdict(state);
 		if (end) return end === 'won' ? state.redMoves : null;
-		const { position, history } = state;
+		const { position, history, trail } = state;
 		const move =
 			position.turn === 'red'
 				? runToEnd(startHint(state))
-				: chooseMoveSync(level, position, history, { seed: 0 });
+				: chooseMoveSync(level, position, history, { seed: 0, trail });
 		state = playMove(state, move);
 	}
 }
@@ -85,35 +126,43 @@ function mateWithin(pos: Position, n: number): boolean {
 }
 
 /** The red moves to mate, or the first reason the start fails. */
-function proof(fen: string, k: number): number | string {
+function proof(fen: string, spec: EndgameSpec): number | string {
 	const start = parseFen(fen);
 	if (!isFairStart(start)) return 'not a fair start with red to move';
 	if (mateWithin(start, QUICK_MATE)) return `red mates by force within ${QUICK_MATE}: a puzzle`;
 	if (mateWithin(mirror(start), BLACK_THREAT))
 		return `black would mate within ${BLACK_THREAT} if red stood still`;
-	const [fewest, most] = MOVES;
-	const red = playOut({ ...levelOf(k, fen, most), moveLimit: most });
+	const [fewest, most] = spec.moves;
+	const red = playOut({ ...levelOf(spec, fen, most), moveLimit: most });
 	if (red === null) return `the hint does not mate within ${most}`;
-	return red < fewest ? `the hint mates in ${red}, under ${fewest}` : red;
+	if (red < fewest) return `the hint mates in ${red}, under ${fewest}`;
+	const level = levelOf(spec, fen, red);
+	for (let s = spec.eases ? spec.strength - 1 : 0; s >= 1; s--)
+		if (playOut({ ...level, bot: s as Strength }) === null)
+			return `the hint does not mate within ${level.moveLimit} at the eased Strength ${s}`;
+	return red;
 }
 
-function levelOf(k: number, fen: string, minMoves: number): Level {
+function levelOf(spec: EndgameSpec, fen: string, minMoves: number): Level & { kind: 'endgame' } {
 	return {
-		id: idOf(k),
+		id: spec.id,
 		kind: 'endgame',
 		fen,
 		goal: { type: 'mate' },
 		moveLimit: moveLimitOf(minMoves),
 		minMoves,
-		bot: strengthOf(k),
+		bot: spec.strength,
 		solution: [],
 	};
 }
 
-/** Attempt `i` at endgame `k`: a random start of a random material class, kept when its proof holds. */
-export function attemptEndgame(k: number, i: number): Level | null {
-	const rng = rngOf(seedOf(`endgame-${k}-${i}`));
-	const { red, black } = rng.pick(CLASSES);
+/** Attempt `i` at `spec`: a random start of a random material class, kept when its proof holds. */
+export function attemptEndgame(spec: EndgameSpec, i: number): Level | null {
+	const rng = rngOf(seedOf(`${spec.seed}-${i}`));
+	const { attacker } = spec;
+	const { red, black } = rng.pick(
+		attacker ? CLASSES.filter((c) => c.black.includes(attacker)) : CLASSES,
+	);
 	const pieces: Placement[] = [
 		{ side: 'black', kind: 'general' },
 		...black.map((kind) => ({ side: 'black' as const, kind })),
@@ -127,19 +176,19 @@ export function attemptEndgame(k: number, i: number): Level | null {
 	const placed = place(rng, pieces);
 	if (!placed) return null;
 	const fen = toFen(placed.position);
-	const moves = proof(fen, k);
-	return typeof moves === 'string' ? null : levelOf(k, fen, moves);
+	const moves = proof(fen, spec);
+	return typeof moves === 'string' ? null : levelOf(spec, fen, moves);
 }
 
-/** What is wrong with bank entry `k`; empty when its proof still holds. */
-export function endgameProblems(level: Level, k: number): string[] {
-	const expected = levelOf(k, level.fen, level.minMoves);
+/** What is wrong with the endgame `spec` names; empty when its proof still holds. */
+export function endgameProblems(level: Level, spec: EndgameSpec): string[] {
+	const expected = levelOf(spec, level.fen, level.minMoves);
 	const out: string[] = [];
 	if (JSON.stringify(level) !== JSON.stringify(expected))
 		out.push(`fields differ from the rule: ${JSON.stringify(expected)}`);
-	const red = proof(level.fen, k);
+	const red = proof(level.fen, spec);
 	if (typeof red === 'string') out.push(red);
 	else if (red !== level.minMoves)
 		out.push(`the hint needs ${red} moves, minMoves is ${level.minMoves}`);
-	return out.map((p) => `endgame ${k} (level ${level.id}): ${p}`);
+	return out.map((p) => `endgame ${spec.seed} (level ${level.id}): ${p}`);
 }

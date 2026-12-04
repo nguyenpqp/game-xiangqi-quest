@@ -19,7 +19,7 @@ curriculum live in [SPEC.md](SPEC.md) §3 and §4. All commands run from the rep
    - `proofs*.ts` hold one proof per theme: true when a stored level shows the theme.
      `proofOf(row)` finds it.
    - `roles.ts` holds the spare moves by role and `MANY_KEYS`, the themes that keep several key moves.
-3. **Generated data**: `src/game/config/levels/saga.ts` and `endless.ts`, and `endgames.ts`. Never edit them.
+3. **Generated data**: `src/game/config/levels/saga.ts` and `endless.ts` (`pnpm levels`), and `playouts.ts`, the saga's endgame rows, and `endgames.ts` (`pnpm endgames`). The full games of A whole game are built from their rows. Never edit them.
 
 ## The checks on each level
 
@@ -63,7 +63,7 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
 |---|---|---|
 | Typecheck and test the scripts | `pnpm exec tsc -p scripts/levels`, then `pnpm exec vitest run --config scripts/levels/vitest.config.ts` | |
 | Regenerate all saga and endless levels | `pnpm levels` | 745 s on 1 thread (`main.ts 1`) for the 122-row bank; 417 s on 3 threads for the 132-row bank |
-| Regenerate the endgame bank only | `pnpm endgames [threads]` | 25 s on 1 thread |
+| Regenerate the saga's endgame rows and the endgame bank only | `pnpm endgames` | 18.5 s on 2 threads |
 | Try rows before a full run | `node --import ./scripts/levels/hooks.ts scripts/levels/probe.ts [seconds] [id ...]` | up to `seconds` a row (default 60) |
 | Redo some saga levels | `node --import ./scripts/levels/hooks.ts scripts/levels/redo.ts 7 8 21`, then `pnpm exec biome format --write src/game/config/levels` | |
 | List rules met before their learn level, and levels with two new things | `node --import ./scripts/levels/hooks.ts scripts/levels/rules-audit.ts` | |

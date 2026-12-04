@@ -14,7 +14,7 @@
 		"build": "nibi build . && vite build --outDir web-dist --emptyOutDir",
 		"pack-assets": "nibble-build pack-assets",
 		"levels": "tsc -p scripts/levels && vitest run --config scripts/levels/vitest.config.ts && node --import ./scripts/levels/hooks.ts scripts/levels/main.ts && biome format --write src/game/config/levels",
-		"endgames": "tsc -p scripts/levels && node --import ./scripts/levels/hooks.ts scripts/levels/endgames.ts && biome format --write src/game/config/levels/endgames.ts"
+		"endgames": "tsc -p scripts/levels && node --import ./scripts/levels/hooks.ts scripts/levels/endgames.ts && biome format --write src/game/config/levels/endgames.ts src/game/config/levels/playouts.ts"
 	},
 	"dependencies": {
 		"nibi": "0.10.1",

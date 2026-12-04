@@ -1,7 +1,9 @@
-import { type Kind, parseFen, START_FEN, toFen } from '../logic/xiangqi';
+import { parseFen, START_FEN, toFen } from '../logic/xiangqi';
 import { CHAPTER_SCENES, type ChapterScene, sceneOf } from './chapter-scenes';
-import { chapterOn, type Topic } from './chapters';
+import { chapterOn, SAGA_SIZE, type Topic } from './chapters';
+import { CURRICULUM } from './curriculum';
 import { endgameStrength, type Level, type Rung, type Strength } from './level-types';
+import { MATCH_STAR_MOVES, type MatchPlay, type Odds } from './playout';
 
 /**
  * The Console mode of a full game vs the bot. The kit keeps Progress and stars per mode, so a full game never moves
@@ -32,15 +34,6 @@ export const MATCH_MOVE_CAP = 100;
 export const matchOpen = (sagaNext: number): boolean =>
 	sagaNext > chapterOn(MATCH_OPENS_AFTER).last;
 
-/** Black's pieces a full game starts without: each entry takes one piece of that kind off. */
-export type Odds = readonly Exclude<Kind, 'general'>[];
-
-/** How a level is played as a full game: the bot's rung, and the pieces black gives as odds. */
-export interface MatchPlay {
-	readonly rung: Rung;
-	readonly odds?: Odds;
-}
-
 /** The start position less black's `odds`; of two pieces of a kind, the one on file a side goes first. */
 function oddsFen(odds: Odds): string {
 	const position = parseFen(START_FEN);
@@ -60,7 +53,7 @@ export const matchOf = (id: number, { rung, odds = [] }: MatchPlay): Level => ({
 	fen: odds.length ? oddsFen(odds) : START_FEN,
 	goal: { type: 'mate' },
 	moveLimit: MATCH_MOVE_CAP,
-	minMoves: 40,
+	minMoves: MATCH_STAR_MOVES,
 	bot: rung,
 	solution: [],
 });
@@ -68,18 +61,31 @@ export const matchOf = (id: number, { rung, odds = [] }: MatchPlay): Level => ({
 /** The picker's full game at the bot's level `d`, from the start position. */
 export const matchLevel = (d: Strength): Level => matchOf(MATCH_ID + d, { rung: PICKER_RUNGS[d] });
 
-/** The bot's rung on a full game; null on every other level. */
-export const matchRung = (level: Level): Rung | null =>
-	level.kind === 'match' && typeof level.bot === 'number' ? level.bot : null;
+/** A full game the picker started: it plays in the bot's own mode, apart from the saga, and keeps no fail streak. */
+export const isPickerGame = (level: Level): boolean => level.id > MATCH_ID;
 
-/** A round under the repeat rules: a third occurrence of a position draws, a third perpetual check is banned. */
-export const repeatRules = (level: Level): boolean => matchRung(level) !== null;
+/** The bot's rung on a full game; null on every other level. */
+export const matchRung = (level: Level): Rung | null => (level.kind === 'match' ? level.bot : null);
+
+/** The first saga level played out against the bot, with no stored line. */
+export const PLAYOUT_FROM = (CURRICULUM.find((r) => r.play) as { id: number }).id;
+
+/** The saga's first play-out brings its round alone; the repeat rules come one level later, their own new thing. */
+export const REPEAT_FROM = PLAYOUT_FROM + 1;
+
+/**
+ * A round under the repeat rules: a third occurrence of a position draws, a third perpetual check is banned. Every full
+ * game, and the saga's endgames from `REPEAT_FROM`. The endless endgames keep the rules their bank was proven under.
+ */
+export const repeatRules = (level: Level): boolean =>
+	level.kind === 'match' ||
+	(level.kind === 'endgame' && level.id >= REPEAT_FROM && level.id <= SAGA_SIZE);
 
 /** The bot's level on a round played out against the bot, an endgame or a full game; null on a puzzle. */
 export const versusBot = (level: Level): Rung | null => endgameStrength(level) ?? matchRung(level);
 
 const MATCH_SCENE = CHAPTER_SCENES.find((s) => s.topic === 'general') as ChapterScene;
 
-/** The scene behind a level's board: a full game plays in the palace, any other level in `sceneOf` its id. */
+/** The scene behind a level's board: the picker's full game plays in the palace, any other level in `sceneOf` its id. */
 export const boardSceneOf = (level: Level): ChapterScene =>
-	level.kind === 'match' ? MATCH_SCENE : sceneOf(level.id);
+	isPickerGame(level) ? MATCH_SCENE : sceneOf(level.id);

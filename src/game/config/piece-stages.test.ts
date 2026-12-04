@@ -3,7 +3,7 @@ import { type Kind, parseFen, type Side } from '../logic/xiangqi';
 import { BOOSTERS, boosterLessonAt } from './booster-lessons';
 import { CHAPTERS } from './chapters';
 import { CURRICULUM, rowOf } from './curriculum';
-import { isIdeaChapter } from './ideas';
+import { isFullBoardChapter } from './ideas';
 import { blackKindsAt, redKindsAt } from './kinds-at';
 import { sagaLevels } from './levels';
 import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
@@ -64,7 +64,7 @@ describe('pieceStage', () => {
 
 	// A chapter of ideas brings no new piece: it keeps the character alone the saga reached at L110.
 	it('opens every chapter but the chapters of ideas on the largest picture', () => {
-		for (const { first } of CHAPTERS.filter((c) => !isIdeaChapter(c.topic)))
+		for (const { first } of CHAPTERS.filter((c) => !isFullBoardChapter(c.topic)))
 			expect(pieceStage(first), `L${first}`).toBe(PICTURE_STAGE);
 	});
 
@@ -115,7 +115,7 @@ describe('pieceStage', () => {
 
 	// The user: the character alone is a new thing, so it never shares a level with another.
 	it('shows the character alone first on a row of its chapter that brings nothing else new', () => {
-		const steps = CHAPTERS.filter((c) => !isIdeaChapter(c.topic)).map(({ first, last }) => {
+		const steps = CHAPTERS.filter((c) => !isFullBoardChapter(c.topic)).map(({ first, last }) => {
 			const id = CURRICULUM.slice(first - 1, last).find((r) => shareOf(r.id) === 0)?.id ?? 0;
 			const row = rowOf(id);
 			const firstBot = !CURRICULUM.some((r) => r.id < id && r.bot === row?.bot);

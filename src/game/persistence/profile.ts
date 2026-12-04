@@ -34,11 +34,11 @@ function parseProfile(raw: unknown): Profile {
 }
 
 export const profile: SaveDefinition<Profile> = {
-	version: 4,
+	version: 5,
 	defaults: DEFAULT_PROFILE,
 	parse: parseProfile,
-	// Each version keyed streaks by the level ids of a shorter saga (100, 112, then 122 levels); now each id names another level.
-	migrate: (old, from) => (from < 4 ? { ...(old as object), failStreaks: {} } : old),
+	// Each version keyed streaks by the level ids of a shorter saga (100, 112, 122, then 132 levels); now each id names another level.
+	migrate: (old, from) => (from < 5 ? { ...(old as object), failStreaks: {} } : old),
 };
 
 export function failStreak(p: Profile, level: number): number {

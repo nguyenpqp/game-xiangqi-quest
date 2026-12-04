@@ -2,9 +2,9 @@ import {
 	blackMovesAt,
 	CURRICULUM,
 	chapterOn,
-	type Level,
 	type LevelRow,
 	movesRange,
+	type PuzzleLevel,
 	rowOf,
 	SAGA_SIZE,
 	type Topic,
@@ -80,9 +80,9 @@ for (const [key, recipe] of COURSES.flatMap((c) => Object.entries(c))) {
 
 const ROW_KEYS = new Set(CURRICULUM.map(recipeKeyOf));
 
-/** Rows that name no recipe yet, and recipes no row names; a full run refuses both. */
+/** Puzzle rows that name no recipe yet, and recipes no row names; a full run refuses both. */
 export const unplanned = {
-	rows: CURRICULUM.filter((r) => !RECIPES.has(recipeKeyOf(r))).map((r) => r.id),
+	rows: CURRICULUM.filter((r) => !r.play && !RECIPES.has(recipeKeyOf(r))).map((r) => r.id),
 	recipes: [...RECIPES.keys()].filter((k) => !ROW_KEYS.has(k)),
 };
 
@@ -131,7 +131,7 @@ function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 		movers: blackMovesAt(id),
 		...(row
 			? {
-					prove: (level: Omit<Level, 'id'>) => fitsRow({ id, ...level }),
+					prove: (level: Omit<PuzzleLevel, 'id'>) => fitsRow({ id, ...level }),
 					rankReply: REAL_REPLIES[row.topic] ?? replyRank(cast, row.bot === 'flee'),
 				}
 			: {}),
@@ -141,7 +141,7 @@ function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 		...(id < TAUGHT_AT || quietMiddle(id) ? { checkFree: true } : {}),
 		...(startsInCheck(id) ? { startInCheck: true } : {}),
 		...(mateEndOf(id) === 'stalemate' ? { ends: 'stalemate' } : {}),
-		...(rule ? { booster: (level: Omit<Level, 'id'>) => rule({ id, ...level }) } : {}),
+		...(rule ? { booster: (level: Omit<PuzzleLevel, 'id'>) => rule({ id, ...level }) } : {}),
 	};
 }
 

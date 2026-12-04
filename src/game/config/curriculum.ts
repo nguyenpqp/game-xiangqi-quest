@@ -1,10 +1,12 @@
 import type { Kind } from '../logic/xiangqi';
+import type { Rung, Strength } from './level-types';
+import { ENDGAME_MOVES, MATCH_STAR_MOVES, type Odds, type Play } from './playout';
 
 /**
- * What a chapter teaches: a piece kind, giving check, mate in 1, mate in 2 to 3, the opening of a game, or its
- * middle.
+ * What a chapter teaches: a piece kind, giving check, mate in 1, mate in 2 to 3, the opening of a game, its middle, or a
+ * whole game.
  */
-export type Topic = Kind | 'check' | 'mate1' | 'mate23' | 'opening' | 'middle';
+export type Topic = Kind | 'check' | 'mate1' | 'mate23' | 'opening' | 'middle' | 'game';
 
 /** Every rule the saga teaches, in teaching order; the Rulebook lists them by chapter. */
 export const RULES = [
@@ -80,6 +82,9 @@ export const COMBINE_THEMES = [
 	'mate.bottomChariot',
 	'mate.doubleCannon',
 	'mate.doubleChariot',
+	'game.finish',
+	'game.odds',
+	'game.full',
 ] as const;
 
 /** What a review level is about: it names the level's recipe. */
@@ -96,6 +101,7 @@ export const REVIEW_THEMES = [
 	'mate.horseCannon',
 	'open.review',
 	'mid.review',
+	'game.review',
 ] as const;
 
 export type CombineTheme = (typeof COMBINE_THEMES)[number];
@@ -110,6 +116,8 @@ interface Shape {
 	/** learn, familiar: the one rule taught. combine, review: the rules the level shows. boss: none, all so far. */
 	readonly rules: readonly RuleId[];
 	readonly moves: Moves;
+	/** Played out against the bot from the first move, with no stored line; its moves are those the Hint's win may take. */
+	readonly play?: Play;
 }
 
 /** How black replies when the stored line runs out; a row without one plays `line`. */
@@ -171,6 +179,22 @@ const boss = (moves: Moves, bot?: RowBot): Row => ({
 	moves,
 	...(bot ? { bot } : {}),
 });
+/** A row of A whole game: an endgame played out against the bot at `strength`. */
+const endgameRow = (strength: Strength, attacker?: Kind): Row => ({
+	role: 'combine',
+	theme: 'game.finish',
+	rules: [],
+	moves: ENDGAME_MOVES,
+	play: { kind: 'endgame', strength, ...(attacker ? { attacker } : {}) },
+});
+/** A row of A whole game: a full game against the bot at `rung`, black less its `odds`. */
+const matchRow = (role: 'combine' | 'review' | 'boss', rung: Rung, odds: Odds = []): Row => {
+	const theme = odds.length ? 'game.odds' : 'game.full';
+	const play: Play = { kind: 'match', rung, ...(odds.length ? { odds } : {}) };
+	const shape = { rules: [], moves: MATCH_STAR_MOVES, play };
+	if (role === 'review') return { role, theme: 'game.review', ...shape };
+	return role === 'boss' ? { role, ...shape } : { role, theme, ...shape };
+};
 const CAPTURE = { shows: 'capture' } as const;
 const SHOW = { show: true } as const;
 
@@ -337,6 +361,19 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		familiar('mid.discover', 2),
 		review('mid.review', 2, ['mid.discover', 'mid.loose']),
 		boss(3, 'fight'),
+	],
+	// Rungs 2 to 4 win 0.6, 0.4 and 0.2 of full games, the rates the chapter steps through (SPEC 4.7).
+	game: [
+		endgameRow(1),
+		endgameRow(2),
+		endgameRow(3, 'cannon'),
+		matchRow('combine', 2, ['chariot', 'chariot', 'cannon', 'cannon', 'horse', 'horse']),
+		matchRow('combine', 2, ['chariot', 'chariot', 'cannon', 'cannon']),
+		matchRow('combine', 2, ['chariot', 'chariot']),
+		matchRow('combine', 2, ['chariot']),
+		matchRow('combine', 2),
+		matchRow('review', 3),
+		matchRow('boss', 4),
 	],
 };
 

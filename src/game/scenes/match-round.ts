@@ -14,6 +14,9 @@ import { playableLevel } from './level-route';
 import { clearJump } from './result-jump';
 import { SCENE_MAP } from './scene-keys';
 
+/** A full game has no revive, and Home asks first: the game is not saved. */
+export const FULL_GAME_ROUND = { revives: 0, homeConfirm: 'match.leave' } as const;
+
 /** What the board scene starts with: a level id, or a full game at the bot's level `match`. */
 export interface BoardData {
 	readonly level?: number;
@@ -46,13 +49,12 @@ export function beginMatch(
 		mode: MATCH_MODE,
 		level: d,
 		label: { key: 'match.label', params: { level: PICKER_RUNGS[d], top: TOP_RUNG } },
-		revives: 0,
+		...FULL_GAME_ROUND,
 		play: (next) =>
 			MATCH_LEVELS.includes(next as Strength)
 				? scene.scene.restart({ match: next as Strength })
 				: map(),
 		home: map,
-		homeConfirm: 'match.leave',
 		busy,
 	});
 }

@@ -14,13 +14,14 @@ export {
 } from './curriculum';
 export * from './fx';
 export * from './game-config';
-export { ideaAt, isIdea, isIdeaChapter, isShowRow } from './ideas';
+export { ideaAt, isFullBoardChapter, isIdea, isIdeaChapter, isShowRow } from './ideas';
 export { blackKindsAt, blackMovesAt, captureLevelOf, redKindsAt, twinAt } from './kinds-at';
 export {
 	type BotStyle,
 	endgameStrength,
 	type Goal,
 	type Level,
+	type PuzzleLevel,
 	type Rung,
 	type Strength,
 	TOP_STRENGTH,
@@ -28,16 +29,17 @@ export {
 export { endgameLevels, endlessLevels, levelById, sagaLevels } from './levels';
 export {
 	boardSceneOf,
+	isPickerGame,
 	MATCH_LEVELS,
 	MATCH_MODE,
 	MATCH_MOVE_CAP,
-	type MatchPlay,
 	matchLevel,
 	matchOf,
 	matchOpen,
 	matchRung,
-	type Odds,
 	PICKER_RUNGS,
+	PLAYOUT_FROM,
+	REPEAT_FROM,
 	RUNGS,
 	repeatRules,
 	TOP_RUNG,
@@ -50,6 +52,7 @@ export {
 	piecePlacement,
 	pieceStage,
 } from './piece-stages';
+export { ENDGAME_MOVES, MATCH_STAR_MOVES, type MatchPlay, type Odds, type Play } from './playout';
 export { type Diagram, inWindow, ruleDiagram } from './rule-diagrams';
 export {
 	isLearned,

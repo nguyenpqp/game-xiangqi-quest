@@ -2,6 +2,7 @@ import type {
 	Goal,
 	Level,
 	LevelRow,
+	PuzzleLevel,
 	RowBot,
 	RuleId,
 	Theme,
@@ -64,14 +65,14 @@ export interface Recipe {
 	/** How a mate goal's line ends; a checkmate when unset. */
 	ends?: 'stalemate';
 	/** Set on the level a booster unlocks on: what the level must hold, and the fields it adds. */
-	booster?: (level: Omit<Level, 'id'>) => Pick<Level, 'bait'> | null;
+	booster?: (level: Omit<PuzzleLevel, 'id'>) => Pick<Level, 'bait'> | null;
 	/** How black replies off the stored line; `line` when unset. */
 	bot?: RowBot;
 	/** Solver nodes one sample may spend. */
 	budget: number;
 	accept?(start: Start): boolean;
 	/** Set on a saga level: the level, its fields all found, shows what its row teaches. */
-	prove?: (level: Omit<Level, 'id'>) => boolean;
+	prove?: (level: Omit<PuzzleLevel, 'id'>) => boolean;
 }
 
 export type Draft = Omit<

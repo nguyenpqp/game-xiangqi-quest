@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { legalMoves, parseFen, START_FEN } from '../logic/xiangqi';
 import { CHAPTERS, chapterOn } from './chapters';
-import { endgameLevels } from './levels';
+import type { Level } from './level-types';
+import { endgameLevels, levelById, sagaLevels } from './levels';
 import {
 	boardSceneOf,
+	isPickerGame,
 	MATCH_LEVELS,
 	MATCH_OPENS_AFTER,
 	matchLevel,
 	matchOf,
 	matchOpen,
 	matchRung,
-	type Odds,
 	PICKER_RUNGS,
+	PLAYOUT_FROM,
+	REPEAT_FROM,
+	repeatRules,
 	TOP_RUNG,
 	versusBot,
 } from './match';
+import type { Odds } from './playout';
 
 describe('"Play the bot" gate', () => {
 	// A full game needs check, mate and "no legal move loses": the gate follows the chapter that teaches the last of
@@ -60,6 +65,33 @@ describe('a full game', () => {
 		expect(new Set(MATCH_LEVELS.map((d) => boardSceneOf(matchLevel(d)).topic))).toEqual(
 			new Set(['general']),
 		);
+	});
+
+	// A saga full game is a level of its chapter: its painting behind it, its Progress and fail streak in the saga.
+	it("of the saga plays in its chapter, not as the picker's game", () => {
+		const level = sagaLevels.find((l) => l.kind === 'match') as Level;
+		expect(boardSceneOf(level).topic).toBe('game');
+		expect(isPickerGame(level)).toBe(false);
+		expect(MATCH_LEVELS.every((d) => isPickerGame(matchLevel(d)))).toBe(true);
+	});
+});
+
+// "Taught before met": the repeat rules' card is the one new thing of the second play-out, so the first plays without
+// them. The endless endgames keep the rules their bank was proven under.
+const at = (id: number) => levelById(id) as Level;
+
+describe('the repeat rules', () => {
+	it('hold on every full game and on the saga endgames from the one after the first', () => {
+		expect(repeatRules(at(PLAYOUT_FROM))).toBe(false);
+		expect(repeatRules(at(REPEAT_FROM))).toBe(true);
+		expect(at(REPEAT_FROM).kind).toBe('endgame');
+		expect(sagaLevels.filter((l) => l.kind === 'match').every(repeatRules)).toBe(true);
+		expect(repeatRules(matchLevel(1))).toBe(true);
+	});
+
+	it('hold on no puzzle and no endless endgame', () => {
+		expect(sagaLevels.filter((l) => l.id < PLAYOUT_FROM).some(repeatRules)).toBe(false);
+		expect(endgameLevels.some(repeatRules)).toBe(false);
 	});
 });
 

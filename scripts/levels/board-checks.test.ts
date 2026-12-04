@@ -5,6 +5,7 @@ import {
 	type Level,
 	type LevelRow,
 	learnLevelOf,
+	type PuzzleLevel,
 	redKindsAt,
 	rowOf,
 	sagaLevels,
@@ -32,7 +33,7 @@ const roleRow = (role: LevelRow['role'], topic: Topic): LevelRow =>
 	rowWhere((r) => r.role === role && r.topic === topic, `${role} of ${topic}`);
 const rowAt = (id: number): LevelRow => rowOf(id) as LevelRow;
 
-const level = (id: number, fen: string, extra: Partial<Level> = {}): Level => ({
+const level = (id: number, fen: string, extra: Partial<PuzzleLevel> = {}): Level => ({
 	id,
 	kind: 'puzzle',
 	fen,

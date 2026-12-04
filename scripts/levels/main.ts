@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib';
-import { type Level, SAGA_SIZE } from '../../src/game/config/index.ts';
+import { CURRICULUM, type Level } from '../../src/game/config/index.ts';
 import { writeBank } from './bank-file.ts';
 import type { Candidate } from './build.ts';
 import { ENDLESS_POOLS, FIRST_ENDLESS_ID, type Job, jobs, unplanned } from './plan.ts';
@@ -10,7 +10,8 @@ type Bank = { saga: Level[]; endless: Level[] };
 const levelOf = (id: number, c: Candidate): Level => ({ id, ...c.level });
 
 /**
- * Saga levels by id, then the endless pools, each sorted by search effort. A position is used
+ * Saga puzzle levels by id (`pnpm endgames` makes the rows played out against the bot), then the endless pools,
+ * each sorted by search effort. A position is used
  * once; a job that runs short of new positions is named instead.
  */
 function assemble(list: readonly Job[], found: Map<string, Candidate[]>): Bank | { short: Job } {
@@ -24,8 +25,8 @@ function assemble(list: readonly Job[], found: Map<string, Candidate[]>): Bank |
 		for (const c of fresh) used.add(c.level.fen);
 		taken.set(job.name, fresh);
 	}
-	const saga = Array.from({ length: SAGA_SIZE }, (_, i) =>
-		levelOf(i + 1, taken.get(`saga-${i + 1}`)?.[0] as Candidate),
+	const saga = CURRICULUM.filter((r) => !r.play).map(({ id }) =>
+		levelOf(id, taken.get(`saga-${id}`)?.[0] as Candidate),
 	);
 	const endless = ENDLESS_POOLS.flatMap(({ minMoves }) =>
 		(taken.get(`endless-${minMoves}`) ?? []).sort(

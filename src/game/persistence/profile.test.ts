@@ -30,13 +30,14 @@ describe('the save of xiangqi-quest', () => {
 
 	it('reads a broken field as zero and drops a broken streak', async () => {
 		const data = { gamesPlayed: -4, failStreaks: { 3: 2, 4: -1, 5: 'x' } };
-		const storage = { [SAVE_KEY]: JSON.stringify({ v: 4, data }) };
+		const storage = { [SAVE_KEY]: JSON.stringify({ v: 5, data }) };
 		const run = await runGame(game, { storage });
 		expect(run.ctx.save.get()).toEqual({ gamesPlayed: 0, failStreaks: { 3: 2 } });
 	});
 
-	// A version 1 to 3 streak counts fails on a level that the same id no longer names.
-	it.each([1, 2, 3])(
+	// A version 1 to 4 streak counts fails on a level that the same id no longer names: A whole game moved endless
+	// from 133 to 143, and a streak there now drives the stuck rule of a saga play-out.
+	it.each([1, 2, 3, 4])(
 		'starts the fail streaks of a version %i save again and keeps its plays',
 		async (v) => {
 			const data = { gamesPlayed: 9, failStreaks: { 3: 2, 40: 5 } };
@@ -46,9 +47,9 @@ describe('the save of xiangqi-quest', () => {
 		},
 	);
 
-	it('reads a version 4 save back unchanged', async () => {
+	it('reads a version 5 save back unchanged', async () => {
 		const data = { gamesPlayed: 9, failStreaks: { 3: 2, 40: 5 } };
-		const storage = { [SAVE_KEY]: JSON.stringify({ v: 4, data }) };
+		const storage = { [SAVE_KEY]: JSON.stringify({ v: 5, data }) };
 		const run = await runGame(game, { storage });
 		expect(run.ctx.save.get()).toEqual(data);
 	});

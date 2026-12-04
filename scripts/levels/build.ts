@@ -1,4 +1,4 @@
-import type { Goal, Level } from '../../src/game/config/index.ts';
+import type { Goal, PuzzleLevel } from '../../src/game/config/index.ts';
 import {
 	applyMove,
 	type Kind,
@@ -19,7 +19,7 @@ import { afterRed, BudgetExceeded, Solver } from './solver.ts';
 
 /** A level found by one sample, before it gets its id, and the nodes its fewest moves took. */
 export interface Candidate {
-	level: Omit<Level, 'id'>;
+	level: Omit<PuzzleLevel, 'id'>;
 	effort: number;
 }
 
@@ -121,7 +121,7 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 			if (mover && redKinds.some((k) => k !== mover)) continue;
 			if (recipe.uses?.some((k) => !redKinds.includes(k))) continue;
 			if (!endsAsTaught(goal, end, recipe.ends)) continue;
-			const level: Omit<Level, 'id'> = {
+			const level: Omit<PuzzleLevel, 'id'> = {
 				kind: recipe.kind,
 				fen: toFen(position),
 				goal,

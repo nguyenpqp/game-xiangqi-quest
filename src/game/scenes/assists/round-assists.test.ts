@@ -3,16 +3,18 @@ import { fakeUi, runGame } from '@zp/nibble/testing';
 import { describe, expect, it } from 'vitest';
 import {
 	BOOSTER_ROW_FROM_LEVEL,
+	chapterOn,
 	GAME_SLUG,
 	type Level,
 	learnLevelOf,
 	levelById,
+	matchLevel,
 } from '../../config';
 import { t } from '../../i18n';
 import { playMove, type RoundState, startRound } from '../../logic/round-state';
 import { parseMoveKey } from '../../logic/xiangqi';
 import { boosters, profile } from '../../persistence';
-import { armIdleHint, RoundRecord, streakOf } from './round-assists';
+import { armIdleHint, RoundRecord, roundRecord, streakOf } from './round-assists';
 
 const game = defineGame({
 	gameSlug: GAME_SLUG,
@@ -118,6 +120,14 @@ describe('the fail streak', () => {
 		expect(streakOf(again.run.ctx, level(6))).toBe(0);
 		new RoundRecord(again.run.ctx, level(5)).ended(won(5, 2));
 		expect(streakOf(again.run.ctx, level(5))).toBe(0);
+	});
+
+	// The stuck rule eases a saga play-out by its streak; the picker's game stays apart from the saga.
+	it("is kept for a saga full game, and for no game of the picker's", async () => {
+		const { run } = await boot();
+		const saga = level(chapterOn('game').last);
+		expect(roundRecord(run.ctx, saga)).not.toBeNull();
+		expect(roundRecord(run.ctx, matchLevel(1))).toBeNull();
 	});
 });
 

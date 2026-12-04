@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { endgameLevels, type Level, SAGA_SIZE } from '../../src/game/config/index.ts';
 import { parseFen, toFen } from '../../src/game/logic/xiangqi/index.ts';
-import { ENDGAME_COUNT, endgameProblems, idOf, mirror } from './endgame.ts';
+import { ENDGAME_COUNT, endgameProblems, endlessSpec, idOf, mirror } from './endgame.ts';
 
 describe('endgame bank rules', () => {
 	// The game walks puzzle, endgame, puzzle...: endgame k is first served at the saga's end + 2 + 2k.
@@ -22,8 +22,8 @@ describe('endgame bank rules', () => {
 
 	it('passes the first stored start and flags one whose minMoves no longer matches its play-outs', () => {
 		const first = endgameLevels[0] as Level;
-		expect(endgameProblems(first, 0)).toEqual([]);
+		expect(endgameProblems(first, endlessSpec(0))).toEqual([]);
 		const changed = { ...first, minMoves: first.minMoves + 1, moveLimit: first.moveLimit + 1 };
-		expect(endgameProblems(changed, 0).length).toBeGreaterThan(0);
+		expect(endgameProblems(changed, endlessSpec(0)).length).toBeGreaterThan(0);
 	}, 30_000);
 });

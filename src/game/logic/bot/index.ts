@@ -24,7 +24,7 @@ export interface BotOptions {
 	seed: number;
 	/** Total nodes a `fight` or off-line `line` search may visit; defaults to the style's own. */
 	budget?: number | undefined;
-	/** A full game's positions so far, under the repeat rules: the bot never plays a banned move. */
+	/** The positions so far of a round under the repeat rules (`repeatRules`): the bot never plays a banned move. */
 	trail?: Trail | undefined;
 }
 
@@ -91,7 +91,8 @@ export function createBot(
 		return { nodes: 0, step: () => move };
 	}
 	const strength = endgameStrength(level);
-	if (strength) return endgameBot(position, strength, endgameSeed(level.fen, history.length));
+	if (strength)
+		return endgameBot(position, strength, endgameSeed(level.fen, history.length), options.trail);
 	const rung = matchRung(level);
 	if (rung) return matchBot(position, rung, options.seed, options.trail);
 	const moves = repliesAt(level.id)(position);

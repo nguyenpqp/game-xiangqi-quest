@@ -13,7 +13,7 @@ import {
 	sagaLevels,
 } from '../config';
 import { t } from '../i18n';
-import { heldTip, lockedTip, tapTip } from '../logic/assist';
+import { eased, heldTip, lockedTip, tapTip } from '../logic/assist';
 import { type BotRun, createBot, stepFor } from '../logic/bot';
 import { cardTopic } from '../logic/goal';
 import {
@@ -29,7 +29,7 @@ import { inCheck, type Move, type Square, toFen } from '../logic/xiangqi';
 import type { Profile } from '../persistence';
 import { bakePieces, hud, playSfx, RESTART_EVENT, SFX, sceneImage } from '../view';
 import { Assists } from './assists/assists';
-import type { AssistContext, BoardRound } from './assists/round-assists';
+import { type AssistContext, type BoardRound, streakOf } from './assists/round-assists';
 import {
 	drawBackground,
 	drawBoard,
@@ -94,7 +94,9 @@ export class BoardScene extends Scene {
 	/** Phaser reuses the scene on Replay and Next, so every field is rebuilt here. */
 	create(data: BoardData = {}): void {
 		applyHostCamera(this);
-		this.level = boardLevel(data);
+		const base = boardLevel(data);
+		const { level, freeHint } = eased(base, streakOf(this.ctx, base));
+		this.level = level;
 		this.picked = data.match ?? null;
 		this.state = startRound(this.level, this.fullGame ? matchSeed() : this.level.id);
 		this.bot = null;
@@ -125,7 +127,7 @@ export class BoardScene extends Scene {
 		const busy = () => this.busy();
 		this.round = this.picked
 			? beginMatch(this, this.ctx, this.picked, busy)
-			: beginRound(this, this.ctx, this.level.id, busy);
+			: beginRound(this, this.ctx, this.level.id, busy, this.fullGame);
 		const lostOnMoves = this.lostOnMoves === this.level.id;
 		this.lostOnMoves = null;
 		this.assists = new Assists(this, this.ctx, this.round, this.level, this.top, {
@@ -136,6 +138,7 @@ export class BoardScene extends Scene {
 			// A level can open with red in check (the check.escape lesson): the cue waits for the goal card.
 			goalClosed: () => this.checkCue?.show(this.state),
 			lostOnMoves,
+			freeHint,
 			info: [info.goal, info.moves],
 		});
 		installDebugHook(this, () => this.describe());

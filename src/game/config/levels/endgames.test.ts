@@ -38,12 +38,6 @@ describe('endgame bank', () => {
 		}
 	});
 
-	// The game asks `endgameStrength`, which needs both: a level with one and not the other plays as a puzzle.
-	it('marks a level as an endgame exactly when its bot has a Strength, in every bank', () => {
-		for (const level of [...sagaLevels, ...endlessLevels, ...endgameLevels])
-			expect(level.kind === 'endgame', `level ${level.id}`).toBe(typeof level.bot === 'number');
-	});
-
 	it('repeats no start, and shares none with the puzzles', () => {
 		const puzzles = new Set([...sagaLevels, ...endlessLevels].map((l) => l.fen));
 		const fens = endgameLevels.map((l) => l.fen);

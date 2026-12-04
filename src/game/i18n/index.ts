@@ -1,5 +1,6 @@
 import { defineStrings } from '@zp/nibble/library/i18n';
 import { ENDGAME_EN, ENDGAME_VI } from './endgame';
+import { GAME_EN, GAME_VI } from './game';
 import { LESSON_EN, LESSON_VI } from './lessons';
 import { MATCH_EN, MATCH_VI } from './match';
 import { RULE_EN, RULE_VI } from './rules';
@@ -146,6 +147,7 @@ export const t = defineStrings({
 		...RULE_EN,
 		...ENDGAME_EN,
 		...MATCH_EN,
+		...GAME_EN,
 	},
 	vi: {
 		'board.goal.capture': 'Ăn quân được đánh dấu',
@@ -287,5 +289,6 @@ export const t = defineStrings({
 		...RULE_VI,
 		...ENDGAME_VI,
 		...MATCH_VI,
+		...GAME_VI,
 	},
 });

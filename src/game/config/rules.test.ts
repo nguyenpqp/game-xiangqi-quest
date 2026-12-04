@@ -8,9 +8,10 @@ describe('the rule registry behind the Rulebook', () => {
 		expect(new Set(ids).size).toBe(ids.length);
 	});
 
-	test('every chapter teaches at least one rule, so no chapter shows an empty page', () => {
+	// The Rulebook leaves out a chapter with no rule, so only A whole game, which plays the rules out, may have none.
+	test('every chapter but A whole game teaches at least one rule', () => {
 		const empty = CHAPTERS.filter((c) => !RULES.some((r) => r.topic === c.topic));
-		expect(empty.map((c) => c.topic)).toEqual([]);
+		expect(empty.map((c) => c.topic)).toEqual(['game']);
 	});
 
 	// The Rulebook pages follow the map: a player meets each rule on the page after the ones already learned.

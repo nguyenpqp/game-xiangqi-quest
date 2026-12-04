@@ -8,6 +8,7 @@ import {
 	pieceStage,
 	repeatRules,
 	ruleDiagram,
+	versusBot,
 } from '../../config';
 import type { Kind } from '../../logic/xiangqi';
 import { pieceFrame } from '../../view';
@@ -44,6 +45,17 @@ export function meetCard(kind: Kind, stage: PieceStage): IntroCard {
 /** The meet cards this level owns, one after another; a card Seen has resolves at once. */
 export async function meetPieces(ctx: AssistContext, level: Level): Promise<void> {
 	for (const kind of meetsAt(level)) await ctx.introduce(meetCard(kind, pieceStage(level.id)));
+}
+
+/** What a round played out against the bot is, on an Intro card, once, before the first round of its kind. */
+export async function introduceRound(ctx: AssistContext, level: Level): Promise<void> {
+	if (versusBot(level) === null) return;
+	await ctx.introduce({
+		id: `intro.${level.kind}`,
+		title: `intro.${level.kind}.title`,
+		text: `intro.${level.kind}.text`,
+		art: pieceFrame({ side: 'red', kind: 'general' }, pieceStage(level.id)),
+	});
 }
 
 /** The repeat rules' Intro card, once, before the first round they apply to. */

@@ -1,7 +1,7 @@
 import type { BoosterHandle, IdleHintHandle } from '@zp/nibble';
 import { TutorialHand } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
-import { isShowRow, isWelcome, type Level, matchRung } from '../../config';
+import { isShowRow, isWelcome, type Level, versusBot } from '../../config';
 import {
 	dangerTargets,
 	type Guidance,
@@ -22,7 +22,7 @@ import { type BoosterId, unlockedBoosters } from './booster-info';
 import { BoosterLessons } from './booster-lesson';
 import { boosterSlot, buttonRect } from './booster-slot';
 import { showGoalCard } from './goal-card';
-import { introduceIdea, introduceRepeat, meetPieces } from './meet';
+import { introduceIdea, introduceRepeat, introduceRound, meetPieces } from './meet';
 import { showOwnedGuidance } from './owned-guidance';
 import {
 	type AssistContext,
@@ -74,14 +74,17 @@ export class Assists {
 		this.level = level;
 		this.top = top;
 		this.host = host;
-		// A full game teaches nothing: no guided moves, no record, no booster lessons.
-		const teaching = !matchRung(level);
+		// A round against the bot from the first move has no stored line to guide: the stuck rule eases it instead.
+		const teaching = versusBot(level) === null;
 		this.guide = teaching
 			? guidance(streakOf(ctx, level), host.lostOnMoves, isShowRow(level.id))
 			: 'none';
 		this.record = roundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
+		// The free Hint's tap needs one to take; its refund puts it back, so the player keeps at most this one.
+		if (host.freeHint && ctx.boosters.state('hint').kind !== 'owned')
+			ctx.boosters.grant('hint', 1, 'stuck');
 		this.boosterRow = showsBoosterRow(level);
 		this.boosterLessons = this.boosterRow && teaching;
 		const use = {
@@ -118,6 +121,7 @@ export class Assists {
 		this.lessons.queue(() => meetPieces(ctx, level));
 		if (isWelcome(level.id))
 			this.lessons.queue(() => teachBasics(scene, round, host.state().position, top, host.info));
+		this.lessons.queue(() => introduceRound(ctx, level));
 		this.lessons.queue(() => introduceRepeat(ctx, level));
 		this.lessons.queue(() => introduceIdea(ctx, level));
 		this.lessons.queue(() => this.showGoal());
@@ -130,6 +134,7 @@ export class Assists {
 		await showGoalCard(this.scene, this.level, this.host.state().position, this.top);
 		this.goalCard = 'closed';
 		this.host.goalClosed();
+		if (this.host.freeHint) this.host.say({ key: 'assist.freeHint' });
 		this.onRedTurn();
 	}
 
@@ -205,6 +210,7 @@ export class Assists {
 		const run = (handle: BoosterHandle) => {
 			this.input();
 			use();
+			if (id === 'hint' && this.host.freeHint) handle.refund();
 			this.lessons.used(id, handle);
 		};
 		return boosterSlot(this.scene, this.ctx, id, run, canUse);

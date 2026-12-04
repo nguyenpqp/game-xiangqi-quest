@@ -70,8 +70,12 @@ function tableBot(
 }
 
 /** The endgame bot at `strength` for the side to move; at 5 it is also red's endgame hint. */
-export const endgameBot = (position: Position, strength: Strength, seed: number): BotRun =>
-	tableBot(STRENGTHS[strength], position, seed, []);
+export const endgameBot = (
+	position: Position,
+	strength: Strength,
+	seed: number,
+	trail: Trail = [],
+): BotRun => tableBot(STRENGTHS[strength], position, seed, trail);
 
 /** The full-game bot at `rung` for the side to move; at `TOP_RUNG` it is also red's full-game hint. */
 export const matchBot = (position: Position, rung: Rung, seed: number, trail: Trail = []): BotRun =>

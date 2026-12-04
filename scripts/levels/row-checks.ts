@@ -90,6 +90,8 @@ export function* rowProblems(level: Level): Generator<string> {
 	if (goalRule && !taught.has(goalRule))
 		yield `the ${level.goal.type} goal comes before ${goalRule} is taught`;
 	yield* boardProblems(level, row);
+	// A play-out has no stored line: the endgame generator proves it, and a full game is its row's start.
+	if (row.play) return;
 	const proof = proofOf(row);
 	if (proof && !proof(level)) yield `the position does not show ${recipeKeyOf(row)}`;
 	const quiet = level.id < BOT_QUIET_UNTIL;

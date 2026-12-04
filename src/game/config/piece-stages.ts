@@ -2,7 +2,7 @@ import type { Kind, Side } from '../logic/xiangqi';
 import { BOOSTERS, boosterLessonAt } from './booster-lessons';
 import { CHAPTERS, type Chapter, chapterOf } from './chapters';
 import { CURRICULUM } from './curriculum';
-import { isIdeaChapter } from './ideas';
+import { isFullBoardChapter } from './ideas';
 import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
 
 /** One look of every piece in a level. */
@@ -57,12 +57,12 @@ function characterFrom({ first, last }: Chapter): number {
 	return id;
 }
 
-// A chapter of ideas brings no new piece, so a return to the pictures would undo the step to the character alone.
+// A chapter on the full board brings no new piece, so a return to the pictures would undo the step to the character alone.
 const CHARACTER_FROM = new Map(
-	CHAPTERS.map((c) => [c, isIdeaChapter(c.topic) ? c.first : characterFrom(c)]),
+	CHAPTERS.map((c) => [c, isFullBoardChapter(c.topic) ? c.first : characterFrom(c)]),
 );
 
-/** The look of a level id by its place in its chapter; endless levels and the chapters of ideas are character only. */
+/** The look of a level id by its place in its chapter; endless levels and the full-board chapters are character only. */
 export function pieceStage(levelId: number): PieceStage {
 	// The welcome, level 0, shows the pictures that the Chariot's chapter opens on.
 	if (levelId < 1) return PICTURE_STAGE;

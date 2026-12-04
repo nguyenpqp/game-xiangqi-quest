@@ -14,10 +14,12 @@ import {
 	pieceStage,
 	type RuleId,
 	redKindsAt,
+	repeatRules,
 	rowOf,
 	SAGA_SIZE,
 	type Topic,
 	twinAt,
+	versusBot,
 	WELCOME_LEVEL,
 } from '../../src/game/config/index.ts';
 import type { kindsAt } from '../../src/game/config/kinds-at.ts';
@@ -29,10 +31,16 @@ export type BoardGates = Pick<ReturnType<typeof kindsAt>, 'redKindsAt' | 'blackK
 
 const GATES: BoardGates = { redKindsAt, blackKindsAt, twinAt };
 
+/** The bot a row's level plays: a play-out's Strength or Rung, else the row's style, `line` when it names none. */
+const rowBot = (row: LevelRow): Level['bot'] => {
+	if (row.play) return row.play.kind === 'endgame' ? row.play.strength : row.play.rung;
+	return row.bot ?? 'line';
+};
+
 /**
  * What the start board holds that its row does not allow: a red kind whose chapter has not opened, a black kind
  * not yet met, a meet row without its kind, a twin row that does not hold 1 black piece of its kind, on a start
- * point. Then a bot that is not the row's.
+ * point. Then a bot or a round kind that is not the row's.
  */
 export function* boardProblems(
 	level: Level,
@@ -57,8 +65,10 @@ export function* boardProblems(
 		if (at === undefined || more.length > 0 || !blackStartOf(twin).includes(at))
 			yield `its twin row does not hold 1 black ${twin}, on a start point`;
 	}
-	const bot = row.bot ?? 'line';
+	const bot = rowBot(row);
 	if (level.bot !== bot) yield `its bot plays ${level.bot}, its row ${bot}`;
+	if (row.play && level.kind !== row.play.kind)
+		yield `its round is ${level.kind}, its row's ${row.play.kind}`;
 }
 
 /** The rule each goal type comes with: on that rule's learn row the goal's first use is no thing of its own. */
@@ -83,7 +93,9 @@ const PICTURES_AT = Array.from({ length: SAGA_SIZE }, (_, i) => i + 1).find(
 /**
  * The new things each saga level of `levels` brings, in bank order after the welcome: its learn rule, each kind
  * first seen on its board but the one it teaches, a booster lesson, the Pictures card, the step to the character
- * alone, a goal type's or a bot style's first use. `line` is no style of its own. A smaller picture is nothing new.
+ * alone, a goal type's or a bot style's first use, a round kind's first use (an endgame, a full game), the repeat
+ * rules. `line` is no style of its own, and a Strength or a Rung is a number on one bot, not a style. A smaller
+ * picture is nothing new.
  */
 export function ledger(
 	levels: readonly Level[],
@@ -119,7 +131,10 @@ export function ledger(
 		const goal = level.goal.type;
 		if (firstUse(`goal ${goal}`) && !(learnt && GOAL_COMES_WITH[goal] === learnt))
 			things.push(`the ${goal} goal`);
-		if (firstUse(`bot ${level.bot}`)) things.push(`the ${level.bot} bot`);
+		if (versusBot(level) !== null) {
+			if (firstUse(`round ${level.kind}`)) things.push(`the ${level.kind} round`);
+		} else if (firstUse(`bot ${level.bot}`)) things.push(`the ${level.bot} bot`);
+		if (repeatRules(level) && firstUse('repeat')) things.push('the repeat rules');
 		out.set(level.id, things);
 	}
 	return out;
@@ -130,14 +145,14 @@ export interface BankProblem {
 	readonly problem: string;
 }
 
-/** A level that brings more than one new thing; a goal type or bot style first used on a review or boss row. */
+/** A level that brings more than one new thing; a goal type, bot style or round kind first used on a review or boss row. */
 export function* ledgerProblems(levels: readonly Level[]): Generator<BankProblem> {
 	for (const [id, things] of ledger(levels)) {
 		if (things.length > 1)
 			yield { id, problem: `it brings ${things.length} new things: ${things.join(', ')}` };
 		const role = rowOf(id)?.role;
 		if (role === 'review' || role === 'boss')
-			for (const thing of things.filter((t) => / (goal|bot)$/.test(t)))
+			for (const thing of things.filter((t) => / (goal|bot|round)$/.test(t)))
 				yield { id, problem: `a ${role} row is the first use of ${thing}` };
 	}
 }

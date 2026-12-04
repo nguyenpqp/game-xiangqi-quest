@@ -46,6 +46,7 @@ export type Tip =
 				| 'assist.notYours'
 				| 'assist.lastMove'
 				| 'assist.firstMove'
+				| 'assist.freeHint'
 				| 'assist.why.held'
 				| (typeof CANT_GO)[Kind]
 				| `assist.why.${Why | Ban}`

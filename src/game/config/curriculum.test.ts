@@ -21,13 +21,13 @@ const hi = (r: LevelRow): number => movesRange(r)[1];
 const rowsOf = (first: number, last: number) => CURRICULUM.slice(first - 1, last);
 
 // The user asked for 112 levels in 10 chapters, one new piece or idea per chapter, in this order; then the
-// teaching chapters toward a whole game (draft r12-r13 §2, approved): the Opening, then the Middle game.
+// teaching chapters toward a whole game (draft r12-r13 §2, approved): the Opening, the Middle game, A whole game.
 describe('the saga', () => {
-	it('numbers 132 levels, one row each, so a level id finds its row', () => {
-		expect(ids(CURRICULUM)).toEqual(Array.from({ length: 132 }, (_, i) => i + 1));
-		expect(SAGA_SIZE).toBe(132);
+	it('numbers 142 levels, one row each, so a level id finds its row', () => {
+		expect(ids(CURRICULUM)).toEqual(Array.from({ length: 142 }, (_, i) => i + 1));
+		expect(SAGA_SIZE).toBe(142);
 		expect(rowOf(0)).toBeUndefined();
-		expect(rowOf(133)).toBeUndefined();
+		expect(rowOf(143)).toBeUndefined();
 	});
 
 	it('runs its chapters in the order and bounds the user settled', () => {
@@ -44,9 +44,10 @@ describe('the saga', () => {
 			['mate23', 101, 112],
 			['opening', 113, 122],
 			['middle', 123, 132],
+			['game', 133, 142],
 		]);
 		expect(ids(CURRICULUM.filter((r) => r.role === 'boss'))).toEqual([
-			12, 24, 36, 50, 62, 72, 82, 92, 100, 112, 122, 132,
+			12, 24, 36, 50, 62, 72, 82, 92, 100, 112, 122, 132, 142,
 		]);
 	});
 });
@@ -94,8 +95,9 @@ describe('one rule at a time', () => {
 		expect(THEMES.filter((t) => !used.has(t))).toEqual([]);
 	});
 
-	it('mixes two rules or more on a combine level, none of them twice', () => {
-		const combine = CURRICULUM.filter((r) => r.role === 'combine');
+	// A row played out against the bot shows no rule by a stored line: it has none.
+	it('mixes two rules or more on a combine level with a stored line, none of them twice', () => {
+		const combine = CURRICULUM.filter((r) => r.role === 'combine' && !r.play);
 		expect(ids(combine.filter((r) => r.rules.length < 2))).toEqual([]);
 		expect(ids(CURRICULUM.filter((r) => new Set(r.rules).size !== r.rules.length))).toEqual([]);
 	});
@@ -177,6 +179,7 @@ describe('one new thing per level', () => {
 });
 
 describe('each chapter', () => {
+	// A whole game teaches no rule: it opens on the endgames that bring its round.
 	it('opens on a learn level and closes on one review, then the boss', () => {
 		for (const { topic, first, last } of CHAPTERS) {
 			const rows = rowsOf(first, last);
@@ -185,7 +188,7 @@ describe('each chapter', () => {
 				rows.map((r) => r.topic),
 				`${topic}`,
 			).toEqual(rows.map(() => topic));
-			expect(rows[0]?.role, `${topic}`).toBe('learn');
+			expect(rows[0]?.role, `${topic}`).toBe(topic === 'game' ? 'combine' : 'learn');
 			expect(
 				end.map((r) => [r.id, r.role]),
 				`${topic}`,
@@ -212,6 +215,7 @@ describe('each chapter', () => {
 			['mate23', [3, 3], 'fight'],
 			['opening', [3, 3], 'fight'],
 			['middle', [3, 3], 'fight'],
+			['game', [40, 40], undefined],
 		]);
 	});
 
@@ -229,7 +233,9 @@ describe('each chapter', () => {
 	});
 
 	it('reviews a rule of its own before a piece or check boss', () => {
-		for (const { topic, first, last } of CHAPTERS.filter((c) => !c.topic.startsWith('mate'))) {
+		for (const { topic, first, last } of CHAPTERS.filter(
+			(c) => !c.topic.startsWith('mate') && c.topic !== 'game',
+		)) {
 			const own = RULES.filter((r) => r.topic === topic).map((r) => r.id);
 			const review = rowOf(last - 1) as LevelRow;
 			expect(

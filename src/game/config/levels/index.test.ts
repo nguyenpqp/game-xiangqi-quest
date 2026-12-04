@@ -11,24 +11,28 @@ import { SAGA_SIZE } from '../chapters';
 import { endlessLevels, levelById, sagaLevels } from './index';
 
 const all = [...sagaLevels, ...endlessLevels];
+/** The levels a generator made, each from a position of its own; the full games of A whole game share the start. */
+const generated = all.filter((l) => l.kind !== 'match');
+/** The levels with a stored line: a round played out against the bot has none. */
+const lined = all.filter((l) => l.kind === 'puzzle' || l.kind === 'boss');
 
 describe('level bank', () => {
-	it('numbers the saga 1..132 and continues the endless bank from 133, so level ids map to slots', () => {
-		expect(SAGA_SIZE).toBe(132);
-		expect(sagaLevels.map((l) => l.id)).toEqual(Array.from({ length: 132 }, (_, i) => i + 1));
+	it('numbers the saga 1..142 and continues the endless bank from 143, so level ids map to slots', () => {
+		expect(SAGA_SIZE).toBe(142);
+		expect(sagaLevels.map((l) => l.id)).toEqual(Array.from({ length: 142 }, (_, i) => i + 1));
 		expect(endlessLevels.length).toBeGreaterThanOrEqual(200);
-		expect(endlessLevels.map((l) => l.id)).toEqual(endlessLevels.map((_, i) => 133 + i));
+		expect(endlessLevels.map((l) => l.id)).toEqual(endlessLevels.map((_, i) => 143 + i));
 		for (const level of all) expect(levelById(level.id)).toBe(level);
 		expect(levelById(0)).toBeUndefined();
-		expect(levelById(133 + endlessLevels.length)).toBeUndefined();
+		expect(levelById(143 + endlessLevels.length)).toBeUndefined();
 	});
 
-	it('never repeats a position', () => {
-		expect(new Set(all.map((l) => l.fen)).size).toBe(all.length);
+	it('never repeats a generated position', () => {
+		expect(new Set(generated.map((l) => l.fen)).size).toBe(generated.length);
 	});
 
 	it('replays every solution legally from its start, red first, ending on red', () => {
-		for (const level of all) {
+		for (const level of lined) {
 			let pos: Position = parseFen(level.fen);
 			expect(pos.turn, `level ${level.id}`).toBe('red');
 			for (const key of level.solution) {

@@ -1,6 +1,13 @@
 import { expect, it } from 'vitest';
-import { matchLevel, TOP_RUNG } from '../../config';
-import { matchBot, runToEnd } from '../bot';
+import {
+	type Level,
+	levelById,
+	matchLevel,
+	REPEAT_FROM,
+	TOP_RUNG,
+	TOP_STRENGTH,
+} from '../../config';
+import { endgameBot, endgameSeed, matchBot, runToEnd } from '../bot';
 import { playMove, startRound } from '../round-state';
 import { allowedMoves, moveKey, parseMoveKey } from '../xiangqi';
 import { startHint } from './hint';
@@ -19,6 +26,20 @@ it('gives a full-game Hint the repeat rules allow', () => {
 		startRound({ ...matchLevel(5), fen: PERPETUAL }),
 	);
 	expect(moveKey(runToEnd(matchBot(state.position, TOP_RUNG, state.seed + 8)))).toBe('a8a9');
+	const hint = moveKey(runToEnd(startHint(state)));
+	expect(hint).not.toBe('a8a9');
+	expect(allowedMoves(state.trail, state.position).map(moveKey)).toContain(hint);
+});
+
+// From the second play-out of A whole game, the endgame rounds run under the repeat rules too, Hint included.
+it('gives a saga endgame Hint the repeat rules allow', () => {
+	const endgame = levelById(REPEAT_FROM) as Level;
+	const state = [...CHECKS, ...CHECKS].reduce(
+		(s, key) => playMove(s, parseMoveKey(key)),
+		startRound({ ...endgame, fen: PERPETUAL }),
+	);
+	const seed = endgameSeed(PERPETUAL, state.history.length);
+	expect(moveKey(runToEnd(endgameBot(state.position, TOP_STRENGTH, seed)))).toBe('a8a9');
 	const hint = moveKey(runToEnd(startHint(state)));
 	expect(hint).not.toBe('a8a9');
 	expect(allowedMoves(state.trail, state.position).map(moveKey)).toContain(hint);

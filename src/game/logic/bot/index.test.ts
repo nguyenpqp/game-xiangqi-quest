@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { captureLevelOf, WELCOME_LEVEL } from '../../config';
+import { captureLevelOf, type Level, WELCOME_LEVEL } from '../../config';
 import {
 	applyMove,
 	attackedBy,
@@ -113,7 +113,7 @@ describe('black kinds the player has not learned', () => {
 
 	// An endgame or a full game plays every kind from its first move, whatever its id.
 	it.each(['endgame', 'match'] as const)('%s: the Chariot still takes on a low id', (kind) => {
-		const level = { ...levelOf(3, [], CHAPTER_1), kind };
+		const level: Level = { ...levelOf('line', [], CHAPTER_1), kind, bot: 3 };
 		expect(moveKey(chooseMoveSync(level, parseFen(HANGING_CHARIOT), [], { seed: 1 }))).toBe('a9a3');
 	});
 

@@ -167,6 +167,15 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 			{ kind: 'twinkle', tint: 0xffffff, count: 8, band: 'both', wander: 14 },
 		],
 	},
+	{
+		topic: 'game',
+		image: 'ch13-lantern-citadel',
+		accent: 0x41476e,
+		motions: [
+			{ kind: 'twinkle', tint: 0xff9a4a, count: 10, band: 'both', wander: 6 },
+			{ kind: 'drift', tint: 0xd8d4cc, alpha: 0.4, count: 4, band: 'top', range: 60 },
+		],
+	},
 ];
 
 /** A fixed scramble of a level id, so an endless level shows the same scene each time it loads. */

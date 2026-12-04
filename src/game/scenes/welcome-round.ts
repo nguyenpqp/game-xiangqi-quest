@@ -4,6 +4,7 @@ import { isWelcome, WELCOME_LEVEL, WELCOME_MODE } from '../config';
 import type { BoardRound } from './assists/round-assists';
 import { markerNode, WELCOME_SEEN } from './map-journey';
 import { WELCOME_NODE } from './map-layout';
+import { FULL_GAME_ROUND } from './match-round';
 import { offerJump, routeNext } from './result-jump';
 import { sagaProgress } from './saga-progress';
 import { SCENE_MAP } from './scene-keys';
@@ -13,13 +14,14 @@ type RoundContext = Pick<GameContext, 'begin' | 'seen' | 'progress'>;
 /**
  * Begins the board's round. The kit's level ids start at 1, so the welcome is a score round that ends with `leave`:
  * it records no Progress, stars or best, in a mode of its own so the saga's Progress still reads after it. A saga or endless level is a level round whose Next goes through the map, so
- * the player sees the walk (and a boss scene) before the next level.
+ * the player sees the walk (and a boss scene) before the next level. A `fullGame` plays as `FULL_GAME_ROUND`.
  */
 export function beginRound(
 	scene: Scene,
 	ctx: RoundContext,
 	level: number,
 	busy: () => boolean,
+	fullGame = false,
 ): BoardRound {
 	// Phaser keeps the map's last data when start gets none, so `{}` drops a `level` from the boot.
 	const home = () => scene.scene.start(SCENE_MAP, {});
@@ -39,6 +41,7 @@ export function beginRound(
 				: scene.scene.start(SCENE_MAP, { playAfter: routeNext(next) }),
 		home,
 		busy,
+		...(fullGame ? FULL_GAME_ROUND : {}),
 	});
 }
 

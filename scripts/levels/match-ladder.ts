@@ -1,6 +1,6 @@
 import {
+	CURRICULUM,
 	MATCH_MOVE_CAP,
-	type MatchPlay,
 	matchOf,
 	type Odds,
 	RUNGS,
@@ -14,7 +14,8 @@ import { playMove, startRound, verdict } from '../../src/game/logic/round-state/
  * Plays full games, rung against rung, under the round's own rules: red moves first, a side with no move it may play
  * loses, a third occurrence of a position is a draw unless one side checked throughout (its third check is banned),
  * and the game is a draw after red's `MATCH_MOVE_CAP`th move. Tunes `RUNG_LIMITS`: each rung must beat the one below.
- * `odds` plays the top rung as red against the odds games of chapter 13's sketch, which the Hint must win.
+ * `odds` plays the top rung as red against each full game of A whole game, as its row sets it: the Hint must win
+ * every game, or the run exits 1.
  * Run: node --import ./scripts/levels/hooks.ts scripts/levels/match-ladder.ts [games] [seed offset] [rungs | odds]
  * `rungs` lists pairs, comma-separated: `n` plays rung n against n - 1, `a-b` rung a against b. Default: each rung
  * against the one below, then the top rung against rung 1, which must mate inside the cap.
@@ -92,30 +93,25 @@ function pair(strong: Rung, weak: Rung, games: number, offset: number): number {
 	return win;
 }
 
-/** Chapter 13's sketch of odds and even games (draft §2.5): the black rung, and the pieces black gives. */
-const ODDS: readonly (MatchPlay & { readonly row: number })[] = [
-	{ row: 136, rung: 1, odds: ['chariot', 'chariot', 'cannon', 'cannon', 'horse', 'horse'] },
-	{ row: 137, rung: 1, odds: ['chariot', 'chariot', 'cannon', 'cannon'] },
-	{ row: 138, rung: 1, odds: ['chariot', 'chariot'] },
-	{ row: 139, rung: 1, odds: ['chariot'] },
-	{ row: 140, rung: 1 },
-	{ row: 141, rung: 2 },
-	{ row: 142, rung: 3 },
-];
+/** The full games of A whole game, each row's rung and odds. */
+const ROWS = CURRICULUM.flatMap((r) => (r.play?.kind === 'match' ? [{ id: r.id, ...r.play }] : []));
 
-/** `games` games of the top rung as red, the Hint's engine, against each odds row's bot. */
-function oddsGames(games: number, offset: number): void {
-	for (const row of ODDS) {
+/** `games` games of the top rung as red, the Hint's engine, against each row's bot; false if one is not a win. */
+function oddsGames(games: number, offset: number): boolean {
+	let all = true;
+	for (const row of ROWS) {
 		const played = Array.from({ length: games }, (_, g) =>
 			play(TOP_RUNG, row.rung, (offset + g) * SEED_STEP, row.odds),
 		);
 		const { win, loss, cap, repeat, lengths } = summary(played);
+		all &&= win === games;
 		console.log(
-			`L${row.row} R${row.rung} odds ${(row.odds ?? []).join('+') || 'none'}: red wins ${win}/${games}, ` +
+			`L${row.id} R${row.rung} odds ${(row.odds ?? []).join('+') || 'none'}: red wins ${win}/${games}, ` +
 				`L ${loss} cap ${cap} repeat ${repeat}, ${lengths} | ` +
 				played.map((g) => `${MARK[g.result]}${g.redMoves}`).join(' '),
 		);
 	}
+	return all;
 }
 
 const games = Number(process.argv[2]) > 0 ? Number(process.argv[2]) : 20;
@@ -126,8 +122,12 @@ console.log(
 	`cap ${MATCH_MOVE_CAP} red moves; ${games} games from seed offset ${offset}; ` +
 		'+ win, - loss, = cap draw, ~ repeat draw for the stronger rung (red in odds); r/b its colour',
 );
-if (which === 'odds') oddsGames(games, offset);
-else {
+if (which === 'odds') {
+	if (!oddsGames(games, offset)) {
+		console.log(`FAIL: rung ${TOP_RUNG} did not mate a row's bot inside the cap in every game`);
+		process.exitCode = 1;
+	}
+} else {
 	const pairs = which
 		? which.split(',').map((item) => {
 				const [strong = 0, weak = strong - 1] = item.split('-').map(Number);

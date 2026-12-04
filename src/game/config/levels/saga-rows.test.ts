@@ -12,6 +12,7 @@ import { CHAPTERS, chapterOn } from '../chapters';
 import { CURRICULUM, type LevelRow, learnLevelOf, movesRange, rowOf } from '../curriculum';
 import type { Level } from '../level-types';
 import { kindsOn } from '../piece-meetings';
+import type { Play } from '../playout';
 import { endlessLevels, sagaLevels } from './index';
 
 const PIECES: readonly Kind[] = [
@@ -25,6 +26,8 @@ const PIECES: readonly Kind[] = [
 ];
 const rowFor = (level: Level): LevelRow => rowOf(level.id) as LevelRow;
 const puzzles = sagaLevels.filter((l) => l.kind === 'puzzle');
+/** The saga levels with a stored line; the rest are played out against the bot. */
+const lined = sagaLevels.filter((l) => l.kind === 'puzzle' || l.kind === 'boss');
 
 function redMovers(level: Level): Kind[] {
 	const kinds: Kind[] = [];
@@ -49,7 +52,7 @@ const SLACK: Readonly<Record<LevelRow['role'], number>> = {
 
 describe('each saga level against its curriculum row', () => {
 	it("needs the row's fewest moves, with the row's spare moves on top", () => {
-		for (const level of sagaLevels) {
+		for (const level of lined) {
 			const row = rowFor(level);
 			const [lo, hi] = movesRange(row);
 			expect(level.minMoves, `level ${level.id}`).toBeGreaterThanOrEqual(lo);
@@ -61,7 +64,9 @@ describe('each saga level against its curriculum row', () => {
 
 	// The Opening's boss wins material on a board a few moves from the start, where a mate is out of reach.
 	it('chases every piece on a boss before mate is taught, then asks for a real mate but on the Opening', () => {
-		const bosses = sagaLevels.filter((l) => l.kind === 'boss').map((l) => [l.id, l.goal.type]);
+		const bosses = sagaLevels
+			.filter((l) => rowFor(l).role === 'boss')
+			.map((l) => [l.id, l.goal.type]);
 		const mate = learnLevelOf('mate.one');
 		const goalOf = (c: (typeof CHAPTERS)[number]) =>
 			c.topic === 'opening' ? 'capture' : c.last < mate ? 'captureAll' : 'mate';
@@ -69,8 +74,27 @@ describe('each saga level against its curriculum row', () => {
 	});
 
 	it('plays flee or fight only on a row that names that bot, and line everywhere else', () => {
-		for (const level of sagaLevels)
+		for (const level of lined)
 			expect(level.bot, `level ${level.id}`).toBe(rowFor(level).bot ?? 'line');
+	});
+
+	// The generated bank must match its row: the stuck rule and the Hint's proof read the Strength from the row.
+	it('plays each endgame row of A whole game out as its row says', () => {
+		const endgames = sagaLevels.filter((l) => rowFor(l).play?.kind === 'endgame');
+		expect(endgames.length).toBeGreaterThan(0);
+		for (const level of endgames) {
+			const play = rowFor(level).play as Play & { kind: 'endgame' };
+			const [lo, hi] = movesRange(rowFor(level));
+			expect([level.kind, level.bot, level.goal.type, level.solution]).toEqual([
+				'endgame',
+				play.strength,
+				'mate',
+				[],
+			]);
+			expect(level.minMoves).toBeGreaterThanOrEqual(lo);
+			expect(level.minMoves).toBeLessThanOrEqual(hi);
+			expect(level.moveLimit).toBe(level.minMoves + Math.ceil(level.minMoves / 2));
+		}
 	});
 
 	// A kind the player has not met yet comes with a card of its own, so it may show only where the table puts it.

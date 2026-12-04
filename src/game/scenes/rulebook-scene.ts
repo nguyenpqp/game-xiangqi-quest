@@ -45,6 +45,8 @@ const BACK_ARROW = 'rulebook/back';
 const VIEW_MARGIN = 150;
 /** The rules of the game the header counts; the ideas after them are good play, not rules. */
 const GAME_RULES = RULES.filter((r) => !isIdea(r.id));
+/** The chapters that teach a rule or an idea: A whole game teaches neither, so it has no page. */
+const PAGES = CHAPTERS.filter((c) => RULES.some((r) => r.topic === c.topic));
 /** The chapter whose heading the Ideas heading goes above. */
 const FIRST_IDEAS = CHAPTERS.find((c) => RULES.some((r) => r.topic === c.topic && isIdea(r.id)));
 
@@ -92,7 +94,7 @@ export class RulebookScene extends Scene {
 		this.safeTop = safe.y;
 		this.rows = [];
 		let y = safe.y + HEADER + ROW_GAP;
-		for (const chapter of CHAPTERS) {
+		for (const chapter of PAGES) {
 			for (const row of [
 				...(chapter === FIRST_IDEAS ? [ideasHeading(this)] : []),
 				chapterHeading(this, chapter),

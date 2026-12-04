@@ -35,7 +35,7 @@ function solutionMove({ level, history, position }: RoundState): Move | null {
 export function startHint(state: RoundState): BotRun {
 	const { level, position, history, trail } = state;
 	if (endgameStrength(level))
-		return endgameBot(position, TOP_STRENGTH, endgameSeed(level.fen, history.length));
+		return endgameBot(position, TOP_STRENGTH, endgameSeed(level.fen, history.length), trail);
 	if (matchRung(level)) return matchBot(position, TOP_RUNG, state.seed + history.length, trail);
 	const onLine = solutionMove(state);
 	if (onLine) return { nodes: 0, step: () => onLine };

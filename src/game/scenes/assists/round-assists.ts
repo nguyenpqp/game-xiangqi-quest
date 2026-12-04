@@ -5,7 +5,7 @@ import type {
 	ScoreRound,
 	TutorialObject,
 } from '@zp/nibble';
-import { type Level, matchRung } from '../../config';
+import { isPickerGame, type Level } from '../../config';
 import { hasIdleHint, IDLE_HINT_MS, type Tip } from '../../logic/assist';
 import { type RoundState, stars, verdict } from '../../logic/round-state';
 import { failStreak, type Profile, withFailStreak } from '../../persistence';
@@ -30,6 +30,8 @@ export interface AssistHost {
 	goalClosed(): void;
 	/** The last round of this level ran out of moves: this retry shows the first move. */
 	readonly lostOnMoves: boolean;
+	/** The stuck rule made the Hint free on this play-out (`eased`). */
+	readonly freeHint: boolean;
 	/** The goal line and the moves counter above the board. */
 	readonly info: readonly TutorialObject[];
 }
@@ -77,9 +79,9 @@ export class RoundRecord {
 	}
 }
 
-/** The round's record; none on a full game, which keeps no fail streak and gives no 3-star Hint. */
+/** The round's record; none on the picker's full game, which keeps no fail streak and gives no 3-star Hint. */
 export const roundRecord = (ctx: AssistContext, level: Level): RoundRecord | null =>
-	matchRung(level) ? null : new RoundRecord(ctx, level);
+	isPickerGame(level) ? null : new RoundRecord(ctx, level);
 
 /** The idle hint of the early levels; null on later levels. */
 export function armIdleHint(

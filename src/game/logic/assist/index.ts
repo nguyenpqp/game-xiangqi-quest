@@ -5,6 +5,7 @@ import { standsAttacked } from './hint';
 
 export { checkAnswers } from './check-answers';
 export { startHint } from './hint';
+export { eased } from './stuck';
 export { DANGER_TIP_HOLD_MS, isDangerTip } from './tip-hold';
 export { attackedSquares, heldTip, lockedTip, RoundTipRules, type Tip, tapTip } from './tips';
 

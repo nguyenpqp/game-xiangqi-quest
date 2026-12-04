@@ -62,8 +62,8 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
 
 - `src/game/config/curriculum.ts` holds one row per level. `chapters.ts` derives the chapter bounds from it:
   Chariot 1–12, Soldier 13–24, Cannon 25–36, Horse 37–50, Elephant 51–62, Advisor 63–72, General 73–82,
-  Check 83–92, Mate in 1 93–100, Mate in 2–3 101–112, Opening 113–122 (§4.5), Middle game 123–132 (§4.6). Endless starts at 133.
-- Bosses: 12, 24, 36, 50, 62, 72, 82, 92, 100, 112, 122, 132. The Soldier chapter is second ("Soldier chapter second").
+  Check 83–92, Mate in 1 93–100, Mate in 2–3 101–112, Opening 113–122 (§4.5), Middle game 123–132 (§4.6), A whole game 133–142 (§4.7). Endless starts at 143.
+- Bosses: 12, 24, 36, 50, 62, 72, 82, 92, 100, 112, 122, 132, 142. The Soldier chapter is second ("Soldier chapter second").
 - Each level brings at most one new thing: a piece with its move, a rule, a goal type, a bot style, a booster,
   the Pictures card, the step to character only, or a meet card. An Intro card tells only the thing its level
   teaches.
@@ -95,8 +95,8 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
   from Scan). The idle hint ends at L50, the Horse boss (`IDLE_HINT_UNTIL`, derived from the Horse chapter).
   "Play the bot" opens after the Mate-in-1 boss, L100.
 - The user chose to reset saved progress for the 112 levels, not to keep the level count. The code resets only
-  the fail streaks: the profile save is version 4 since the Middle game moved the endless ids to 133 (version 3
-  when the Opening moved them to 123), and its
+  the fail streaks: the profile save is version 5 since A whole game moved the endless ids to 143 (version 4 at
+  133 for the Middle game, version 3 at 123 for the Opening), and its
   migration drops `failStreaks`, whose keys name the old levels, and keeps `gamesPlayed`. Progress, stars, boosters and Seen are the kit's records, and the kit has no
   call that lowers them. No build was deployed, so only development devices hold a save: clear those by hand.
 - Boss moves: 4 to 5 in chapters 1 to 8, mate in 2 on L100, mate in 3 on L112. No row below a boss needs more
@@ -121,6 +121,7 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
 | 10 Classic mates | Double Chariot · Horse and Cannon · Double Cannon, each one rule; other mate shapes are themes |
 | 11 Opening (ideas) | Central Cannon · Horse up · Chariot out early · Guard the middle |
 | 12 Middle game (ideas) | A loose piece · Piece values · Check, then take · Open a line |
+| 13 A whole game | no rule: the rounds played out against the bot, and the repeat rules (§8) |
 
 ### 4.3 Taught before met (rule for every level)
 
@@ -250,8 +251,8 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 ### 4.5 The teaching chapters: Opening (L113–L122)
 
 The user approved `.nstack/notes/r12-r13-draft.md` ("ok theo đề xuất", Q1–Q13): three chapters of 10 levels lead
-from the puzzles to a whole game. Chapter 11, Opening, and chapter 12, Middle game (§4.6), are built. A whole game
-(L133–L142) is not yet; until it lands, endless starts at 133.
+from the puzzles to a whole game: chapter 11, Opening, chapter 12, Middle game (§4.6), and chapter 13, A whole game
+(§4.7). Endless starts at 143.
 
 - An **idea** is a good way to play, not a rule of the game: `RULES` entries with `idea: true` (`isIdea`). Nothing
   refuses a move by an idea, so "taught before met" skips ideas: a level may show one before its learn row. The
@@ -333,6 +334,54 @@ How the chapter is built:
 | 131 | review `mid.discover`, `mid.loose` | 22 | Horse opens the e-file with check, then takes a loose Horse | capture, 2 |
 | 132 | boss, bot `fight` | 24 | Cannon takes the Elephant with check, Chariot checks, Chariot mates | mate, 3 |
 
+### 4.7 A whole game (L133–L142)
+
+Every row is played out against the bot from the first move: no stored line (`play` on the row, draft §2.5). The rows
+step back from the end of a game to its start.
+
+| L | Row | Round | Bot | The one new thing |
+|---|---|---|---|---|
+| 133 | combine `game.finish` | endgame, red a Chariot and more ahead | Strength 1 | the endgame round (Intro card "Play it out") |
+| 134 | combine `game.finish` | endgame | Strength 2 | the repeat rules (their Intro card) |
+| 135 | combine `game.finish` | endgame, black's defence holds a Cannon | Strength 3 | nothing |
+| 136 | combine `game.odds` | full game, black without Chariots, Cannons, Horses | rung 2 | the full-game round (Intro card "A whole game") |
+| 137 | combine `game.odds` | full game, black without Chariots, Cannons | rung 2 | nothing |
+| 138 | combine `game.odds` | full game, black without Chariots | rung 2 | nothing |
+| 139 | combine `game.odds` | full game, black without one Chariot | rung 2 | nothing |
+| 140 | combine `game.full` | the first even game | rung 2 | nothing |
+| 141 | review `game.review` | even game | rung 3 | nothing |
+| 142 | boss | even game | rung 4 | nothing |
+
+- **Rungs.** The draft named rungs 1, 2 and 3 of its table: random move rates 0.50, 0.35 and 0.20 at depth 1. The
+  ladder was retuned before this chapter (`.nstack/notes/rung-ladder.md`): rung 1 is now 0.8 and rung 2 0.6, and the
+  draft's rung 1 was dropped. The rows take the rungs that keep the draft's difficulty: draft 1 → rung 2 (0.6),
+  draft 2 → rung 3 (0.4), draft 3 → rung 4 (0.2). Each is within 0.1 of the draft's rate, L140, L141 and L142 stay
+  three steps, and the boss plays the rung endless was to start on (draft §3.2). Rung 3 for L136–L140 would leave the
+  review no step above them.
+- **Endgame rows.** `pnpm endgames` makes them, with the endless bank (`scripts/levels/endgame.ts`,
+  `src/game/config/levels/playouts.ts`): its four material classes, the Hint's mate in 5 to 14 against the row's
+  Strength, and a move limit of half again. L135 draws from the class whose defence holds a Cannon. A saga row also
+  proves that the Hint mates inside the limit at every weaker Strength, since the stuck rule may lower its bot.
+- **Full-game rows** are built from the row (`matchOf`): the start less black's odds, a cap of 100 red moves, a draw
+  after it, no revive, and Home asks first. 3 stars for a win in 40 red moves or fewer with no Hint. `match-ladder
+  odds` plays the Hint's engine (rung 12) against each row's bot and exits 1 unless it wins every game. Measured at
+  seed offset 3000, 50 games a row: 350 wins of 350, no cap or repeat draw, median 15 to 18.5 red moves a row, the
+  longest 35 (Node, this PC, rung 12 at 38 ms a move). The stuck rule's rung 1 is the ladder's 12-1 pair: 100 of 100.
+- **Repeat rules** (§8) hold on every full game and on the saga endgames from L134 (`REPEAT_FROM`, one row after the
+  first play-out). L133 brings the round alone. The endless endgames keep no repeat rules: their bank was proven
+  without them, and R14 removes it.
+- **Stuck rule** (draft §3.3), on every play-out with a fail streak: every 2 fails in a row on the level lower its
+  bot one step (Strength or rung), down to 1; 2 more fails there make the Hint free on that level (a tip says so).
+  A win clears the streak. The goal card shows the bot in play. A free Hint still gives 1 star. The fail guide
+  (first move after 2 fails, every move after 3) is off on play-outs: it needs a stored line. The picker's game keeps
+  no streak, so no stuck rule. The eased endless endgames are not proven.
+- A full game of the saga plays in the saga's mode: Progress and stars move, its region's painting is behind it. The
+  picker's game (`isPickerGame`) keeps its own mode and the palace.
+- The ledger counts a round kind's first use (L133 endgame, L136 full game) and the repeat rules (L134) as new
+  things. A Strength or a rung is a number on one bot, not a bot style.
+- The Rulebook has no page for this chapter: it teaches no rule or idea.
+- Pieces show the character alone, as in the chapters of ideas.
+
 ## 5. Board and round
 
 - The board is ink wash, not wood. The user chose "Bàn thủy mặc trong suốt" (2026-12-03): ink grid lines on a
@@ -399,7 +448,7 @@ How the chapter is built:
   Scan L45 (a hidden Horse or Cannon attack). A locked booster is not drawn. No booster row on L1–3.
 - Each booster shows its name and has an info view.
 
-## 8. Endless (L133+)
+## 8. Endless (L143+)
 
 - A pregenerated, verified bank shipped in the build.
 - Background: a random chapter scene per level, never the same as the level before; stable for a given level.
@@ -429,11 +478,11 @@ How the chapter is built:
     game is a draw, a fail with a "Draw" note. A side whose every legal move is banned loses. The bot and the Hint
     never play a banned move, and a bot not behind on material keeps off a drawing move while it has another. A
     tip warns at the second occurrence, and an Intro card shows the rules before the first full game. Undo takes an
-    occurrence back. The chase rule (R12b) is not built yet: a chase loop is a draw. Puzzle and endgame levels keep
-    no repeat rules.
-  - The kit keeps a full game in its own Console mode `bot` (level 1 to 5 = the bot's level): saga progress
-    and stars never change. Boosters stay one wallet; Hint is the top rung's move. No booster lesson, idle
-    hint or fail streak in a full game. Stars: 3 for a win in 40 red moves or fewer, 2 above, 1 with a Hint.
+    occurrence back. The chase rule (R12b) is not built yet: a chase loop is a draw. Puzzles keep no repeat rules;
+    the endgames keep them from L134 on in the saga, and not in endless (§4.7).
+  - The kit keeps the picker's full game in its own Console mode `bot` (level 1 to 5 = the bot's level): saga
+    progress and stars never change. Boosters stay one wallet; Hint is the top rung's move. No booster lesson, idle
+    hint or fail streak in the picker's game. The saga's full games (§4.7) play in the saga's mode. Stars: 3 for a win in 40 red moves or fewer, 2 above, 1 with a Hint.
   - The full-game bot has 12 rungs (`RUNG_LIMITS`; the user approved 12 in the R12-R13 draft, Q9): depth 1 to 4,
     at most 6 000 nodes a move, and a random move rate. Depth 4 rarely finishes inside 6 000 nodes, so only the
     top rung sits above depth 3; the others step by the rate. The picker's levels 1 to 5 play rungs 3, 7, 9, 10
@@ -458,11 +507,12 @@ How the chapter is built:
   diagram and one line; locked rules show their chapter; a tap replays the rule's learn level. The rule
   registry lives in `src/game/config/rules.ts`; the curriculum fills each rule's learn level. The Rulebook lists
   the chapters in map order, so the Soldier's rules come second.
-- The map has 132 level nodes, then the Endless node. Its 12 regions follow the chapter order of §4.2. The Opening's
+- The map has 142 level nodes, then the Endless node. Its 13 regions follow the chapter order of §4.2. The Opening's
   region is Dawn Camp ("Trại Bình Minh"), an army camp at first light. Its pale painting keys nearer the paper
   (`scripts/region-art.py`). The Middle game's region is Border River ("Sông Giới"), a stone bridge over a wide river
-  under storm clouds, with rain and glints on the water. As the top region, its painting hangs below the progress
-  scroll.
+  under storm clouds, with rain and glints on the water. A whole game's region is Lantern Citadel ("Thành Hoa Đăng"):
+  a city gate and walls at dusk with red lanterns; lantern glows twinkle and smoke drifts. As the top region, its
+  painting hangs below the progress scroll.
 
 ## 10. Effects, scenes and sound
 
