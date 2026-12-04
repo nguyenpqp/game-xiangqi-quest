@@ -3,7 +3,7 @@
 What is built, what is in progress, and what is open. The decisions behind each part live in
 [SPEC.md](SPEC.md). Update this file in the commit that merges a branch, and when an agent starts or stops.
 
-Last update: 2026-12-04, `feat/ink-board` merged (ink-wash see-through board).
+Last update: 2026-12-04, `feat/rung-table` merged (12-rung full-game bot).
 
 ## On main
 
@@ -35,6 +35,7 @@ Last update: 2026-12-04, `feat/ink-board` merged (ink-wash see-through board).
 | The opening scene always plays to its end, no tap-to-skip (fix/opening-no-skip-first) | §6 | Played in the browser 2026-12-03: no tap zone in the opening; it ran to its end and opened level 0 |
 | The boss cutscene frames the chapter the boss opens, not the chapter after it (`chapterOffset`, fix/cutscene-pan) | §9 | Played in the browser 2026-12-03 at 540x960: bosses L10, L22, L88 (card frame), Next and Home after L10, skip on L22; the new frame is an inferred reading of the user's report |
 | 112 levels in 10 chapters, one new thing per level: Chariot 1–12, Soldier 13–24, Cannon 25–36, Horse 37–50, Elephant 51–62, Advisor 63–72, General 73–82, Check 83–92, Mate in 1 93–100, Mates in 2–3 101–112; Endless from L113; checks in `scripts/levels` refuse a rule shown early and two new things on one level; the bot keeps untaught kinds still; fail streaks start again (save v2); the Horse cutscene shows its first 12 levels (feat/level-pattern) | §4, §7, §9 | Played in the browser 2026-12-03 at 540x960 on a fresh profile: level 0 and L1–L37 in order (bosses L12, L24, L36 in that flow), then L44, L45, L50, L62, L72, L82, L92, L100, L112 by `?level=`. L1–L112 played: each won with 3 stars in `minMoves` on its stored line, L7 and L8 through their Hint and Undo lessons. Next after L112 opens Endless L113 (not played). Cutscenes after L12 (from an edited save), L24, L36. The old save on 127.0.0.1:5173 is not cleared |
+| 12-rung full-game bot (`RUNG_LIMITS`), a match level from a rung plus odds, `match-ladder` with a sign test; the picker keeps 5 levels on rungs 3, 7, 9, 10, 12 (feat/rung-table) | §8 | Ladder 2026-12-04, 100 games a pair: each rung beats the one below (5v4 and 12v11 at 59%); notes in `.nstack/notes/rung-ladder.md`. Seen in the browser at 540x960, en and vi: picker, goal line and card n/12, endgame 132 at 5/5, rung 12 replies in about 0.4 s. Bot time on a phone not measured |
 | Ink-wash see-through board: ink grid on faint paper, chapter accent on the frame and river; `res/img/board.png` removed (feat/ink-board) | §5 | Seen in the browser 2026-12-03 at 540x960 before the 112-level saga: L5, L28, L42, L60, L88, L95, a Chariot selected, the Hint arrow. After the rebase onto it, 2026-12-04: L1 (Chariot selected, move dots), L30, L100. River text uses the device font, not yet seen on a Nibi phone |
 | docs: SPEC.md, STATUS.md | | |
 
