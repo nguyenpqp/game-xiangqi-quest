@@ -1,9 +1,9 @@
 import type { LevelRound } from '@zp/nibble';
-import { endgameStrength, matchStrength } from '../config';
+import { endgameStrength, matchRung } from '../config';
 import { type RoundState, stars, stuck, stuckWin, verdict } from '../logic/round-state';
 
 function outOfMovesNote({ level }: RoundState): string {
-	if (matchStrength(level)) return 'match.draw';
+	if (matchRung(level)) return 'match.draw';
 	return endgameStrength(level) ? 'assist.endgameOutOfMoves' : 'assist.lostOutOfMoves';
 }
 

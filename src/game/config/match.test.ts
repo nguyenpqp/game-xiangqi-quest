@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { legalMoves, parseFen } from '../logic/xiangqi';
+import { legalMoves, parseFen, START_FEN } from '../logic/xiangqi';
 import { CHAPTERS, chapterOn } from './chapters';
 import { endgameLevels } from './levels';
 import {
@@ -7,8 +7,12 @@ import {
 	MATCH_LEVELS,
 	MATCH_OPENS_AFTER,
 	matchLevel,
+	matchOf,
 	matchOpen,
-	matchStrength,
+	matchRung,
+	type Odds,
+	PICKER_RUNGS,
+	TOP_RUNG,
 	versusBot,
 } from './match';
 
@@ -34,19 +38,71 @@ describe('a full game', () => {
 		expect(position.turn).toBe('red');
 		expect(position.board.filter((p) => p !== null)).toHaveLength(32);
 		expect(legalMoves(position).length).toBeGreaterThan(0);
-		expect(matchStrength(level)).toBe(d);
-		expect(versusBot(level)).toBe(d);
+		expect(matchRung(level)).toBe(PICKER_RUNGS[d]);
+		expect(versusBot(level)).toBe(PICKER_RUNGS[d]);
+	});
+
+	// A harder picker level must play a stronger bot, and Master the Hint's engine, the strongest there is.
+	it('plays the five picker levels on five rising rungs, Master on the top one', () => {
+		const rungs = MATCH_LEVELS.map((d) => PICKER_RUNGS[d]);
+		expect(rungs).toEqual([...rungs].sort((a, b) => a - b));
+		expect(new Set(rungs).size).toBe(MATCH_LEVELS.length);
+		expect(PICKER_RUNGS[5]).toBe(TOP_RUNG);
 	});
 
 	it('is not an endgame, and an endgame is not a full game', () => {
 		const endgame = endgameLevels[0];
-		expect(endgame && matchStrength(endgame)).toBeNull();
+		expect(endgame && matchRung(endgame)).toBeNull();
 		expect(endgame && versusBot(endgame)).toBe(endgame?.bot);
 	});
 
 	it('plays in the palace whatever its level', () => {
 		expect(new Set(MATCH_LEVELS.map((d) => boardSceneOf(matchLevel(d)).topic))).toEqual(
 			new Set(['general']),
+		);
+	});
+});
+
+/** Black's pieces of each kind on a level's board. */
+function blackCount(fen: string): Record<string, number> {
+	const counts: Record<string, number> = {};
+	for (const p of parseFen(fen).board)
+		if (p?.side === 'black') counts[p.kind] = (counts[p.kind] ?? 0) + 1;
+	return counts;
+}
+
+describe('a full game with odds', () => {
+	const full = blackCount(START_FEN);
+
+	// "Lacks one Chariot" and "no Chariot" are two games: each entry gives exactly one piece.
+	it.each<[string, Odds]>([
+		['no Chariot, Cannon or Horse', ['chariot', 'chariot', 'cannon', 'cannon', 'horse', 'horse']],
+		['one Chariot less', ['chariot']],
+		['no Chariot', ['chariot', 'chariot']],
+	])('%s takes exactly those black pieces off, and red starts as in a full game', (_, odds) => {
+		const level = matchOf(140, { rung: 1, odds });
+		const counts = blackCount(level.fen);
+		for (const kind of Object.keys(full)) {
+			const given = odds.filter((k) => k === kind).length;
+			expect(counts[kind] ?? 0).toBe((full[kind] as number) - given);
+		}
+		const start = parseFen(START_FEN);
+		const position = parseFen(level.fen);
+		expect(position.turn).toBe('red');
+		expect(position.board.filter((p) => p?.side === 'red')).toEqual(
+			start.board.filter((p) => p?.side === 'red'),
+		);
+		expect(legalMoves(position).length).toBeGreaterThan(0);
+		expect(level).toMatchObject({ id: 140, kind: 'match', bot: 1, goal: { type: 'mate' } });
+	});
+
+	it('with no odds is the start position', () => {
+		expect(matchOf(141, { rung: 2 }).fen).toBe(START_FEN);
+	});
+
+	it('cannot give a piece black does not have', () => {
+		expect(() => matchOf(1, { rung: 1, odds: ['chariot', 'chariot', 'chariot'] })).toThrow(
+			'Black has no chariot left to give as odds',
 		);
 	});
 });

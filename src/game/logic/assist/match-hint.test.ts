@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { endlessLevels, type Level, MATCH_LEVELS, matchLevel, pieceStage } from '../../config';
+import {
+	endlessLevels,
+	type Level,
+	MATCH_LEVELS,
+	matchLevel,
+	pieceStage,
+	TOP_RUNG,
+} from '../../config';
 import { matchBot, runToEnd } from '../bot';
 import { startRound } from '../round-state';
 import { startTrackCheck } from './hint';
@@ -17,9 +24,9 @@ it.each(MATCH_LEVELS)('a full game at %i has the booster row and no beginner aid
 
 describe('Hint and the off-track tip on a full game', () => {
 	// A full game stores no line: the Hint is the strongest full-game bot playing red, from the game's own seed.
-	it('hints the level-5 bot move for red, at any level of the bot', () => {
+	it('hints the top rung move for red, at any rung of the bot', () => {
 		const state = startRound(matchLevel(1), 77);
-		expect(runToEnd(startHint(state))).toEqual(runToEnd(matchBot(state.position, 5, 77)));
+		expect(runToEnd(startHint(state))).toEqual(runToEnd(matchBot(state.position, TOP_RUNG, 77)));
 	});
 
 	// Near the cap a proof on a full board would run 30 000 nodes and still say nothing.

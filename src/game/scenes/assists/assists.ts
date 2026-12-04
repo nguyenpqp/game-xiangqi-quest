@@ -1,7 +1,7 @@
 import type { BoosterHandle, IdleHintHandle } from '@zp/nibble';
 import { TutorialHand } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
-import { isWelcome, type Level, matchStrength } from '../../config';
+import { isWelcome, type Level, matchRung } from '../../config';
 import {
 	dangerTargets,
 	type Guidance,
@@ -75,7 +75,7 @@ export class Assists {
 		this.top = top;
 		this.host = host;
 		// A full game teaches nothing: no guided moves, no record, no booster lessons.
-		const teaching = !matchStrength(level);
+		const teaching = !matchRung(level);
 		this.guide = teaching ? guidance(streakOf(ctx, level), host.lostOnMoves) : 'none';
 		this.record = roundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;

@@ -20,7 +20,9 @@ export {
 	endgameStrength,
 	type Goal,
 	type Level,
+	type Rung,
 	type Strength,
+	TOP_STRENGTH,
 } from './level-types';
 export { endgameLevels, endlessLevels, levelById, sagaLevels } from './levels';
 export {
@@ -28,10 +30,16 @@ export {
 	MATCH_LEVELS,
 	MATCH_MODE,
 	MATCH_MOVE_CAP,
+	type MatchPlay,
 	matchLevel,
+	matchOf,
 	matchOpen,
-	matchStrength,
+	matchRung,
+	type Odds,
+	PICKER_RUNGS,
+	RUNGS,
 	repeatRules,
+	TOP_RUNG,
 	versusBot,
 } from './match';
 export { kindsOn, meetsAt } from './piece-meetings';

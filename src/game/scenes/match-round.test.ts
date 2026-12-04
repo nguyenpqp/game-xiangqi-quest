@@ -8,7 +8,9 @@ import {
 	GAME_SLUG,
 	MATCH_MODE,
 	matchLevel,
+	PICKER_RUNGS,
 	type Strength,
+	TOP_RUNG,
 } from '../config';
 import { t } from '../i18n';
 import { type RoundState, startRound, verdict } from '../logic/round-state';
@@ -139,7 +141,9 @@ describe('a full game vs the bot', () => {
 	it('names the bot`s level in place of "Level n"', async () => {
 		const { run } = await sagaPlayer();
 		beginMatch(fakeBoard().scene, run.ctx, 4, () => false);
-		expect(run.ui.open('hud')?.host.levelText?.text).toBe(t('match.label', { level: 4 }));
+		expect(run.ui.open('hud')?.host.levelText?.text).toBe(
+			t('match.label', { level: PICKER_RUNGS[4], top: TOP_RUNG }),
+		);
 	});
 
 	// Next climbs the levels; past the top there is no level 6, so it goes home to the map.

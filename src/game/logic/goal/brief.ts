@@ -3,9 +3,11 @@ import {
 	type Goal,
 	type Level,
 	type LevelRow,
-	matchStrength,
+	matchRung,
 	type RuleId,
 	rowOf,
+	TOP_RUNG,
+	TOP_STRENGTH,
 	versusBot,
 } from '../../config';
 import { t } from '../../i18n';
@@ -25,10 +27,12 @@ export function goalLabel({ id, goal }: Pick<Level, 'id' | 'goal'>): string {
 	return t(noMoves ? 'board.goal.noMoves' : GOAL_TEXT[goal.type]);
 }
 
-/** The line above the board: the goal, or vs the bot the goal with the bot's level. */
+/** The line above the board: the goal, or vs the bot the goal with the bot's level out of the top one. */
 export function infoLabel(level: Level): string {
 	const strength = versusBot(level);
-	return strength ? t('board.goal.endgame', { level: strength }) : goalLabel(level);
+	if (!strength) return goalLabel(level);
+	const top = matchRung(level) ? TOP_RUNG : TOP_STRENGTH;
+	return t('board.goal.endgame', { level: strength, top });
 }
 
 /** A review card names this many of its row's rules at most, so the line stays short enough to read. */
@@ -46,8 +50,8 @@ export function cardTopic(
 ): string | null {
 	const strength = endgameStrength(level);
 	if (strength) return t('board.goalCard.endgame', { level: strength });
-	const match = matchStrength(level);
-	if (match) return t('match.card', { level: match });
+	const rung = matchRung(level);
+	if (rung) return t('match.card', { level: rung, top: TOP_RUNG });
 	if (!row) return null;
 	if (row.role === 'learn' && row.shows)
 		return t('board.goalCard.capture', { piece: t(`intro.${row.topic as Kind}.title`) });

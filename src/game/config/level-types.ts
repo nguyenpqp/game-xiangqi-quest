@@ -10,11 +10,18 @@ export type Goal =
 /** An endgame bot's level, 1 the weakest; the goal card shows it. */
 export type Strength = 1 | 2 | 3 | 4 | 5;
 
+/** The strongest endgame bot: it also gives red's endgame hint. */
+export const TOP_STRENGTH: Strength = 5;
+
+/** A full-game bot's rung, 1 the weakest: a number on the one full-game bot, as a Strength is on an endgame. */
+export type Rung = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
 /**
  * How black plays off the solution (every style replays the stored defence on it); line: a shallow search. An
- * endgame has no solution: its bot plays at its Strength from the first move.
+ * endgame has no solution: its bot plays at its Strength from the first move, a full game at its Rung. An
+ * endgame's is a Strength, 1 to 5.
  */
-export type BotStyle = 'line' | 'flee' | 'fight' | Strength;
+export type BotStyle = 'line' | 'flee' | 'fight' | Rung;
 
 export interface Level {
 	id: number;
@@ -35,4 +42,4 @@ export interface Level {
 
 /** The bot's Strength on an endgame; null on every other level. */
 export const endgameStrength = (level: Level): Strength | null =>
-	level.kind === 'endgame' && typeof level.bot === 'number' ? level.bot : null;
+	level.kind === 'endgame' && typeof level.bot === 'number' ? (level.bot as Strength) : null;

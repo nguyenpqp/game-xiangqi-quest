@@ -5,8 +5,10 @@ import {
 	MATCH_LEVELS,
 	MATCH_MODE,
 	matchLevel,
+	PICKER_RUNGS,
 	type Strength,
 	sagaLevels,
+	TOP_RUNG,
 } from '../config';
 import { playableLevel } from './level-route';
 import { clearJump } from './result-jump';
@@ -43,7 +45,7 @@ export function beginMatch(
 	return ctx.begin({
 		mode: MATCH_MODE,
 		level: d,
-		label: { key: 'match.label', params: { level: d } },
+		label: { key: 'match.label', params: { level: PICKER_RUNGS[d], top: TOP_RUNG } },
 		revives: 0,
 		play: (next) =>
 			MATCH_LEVELS.includes(next as Strength)

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { type Level, MATCH_LEVELS, matchLevel, type Strength } from '../../config';
+import { type Level, matchOf, RUNGS, type Rung, TOP_RUNG } from '../../config';
 import {
 	allowedMoves,
 	applyMove,
@@ -14,7 +14,7 @@ import {
 	seenAt,
 } from '../xiangqi';
 import { MIDDLE_GAME } from './fixtures';
-import { type BotRun, createBot, MATCH, matchBot, runToEnd } from './index';
+import { type BotRun, createBot, matchBot, RUNG_LIMITS, runToEnd } from './index';
 
 // Counts the positions the bot creates, apart from its own `nodes` field.
 const created = vi.hoisted(() => ({ count: 0 }));
@@ -40,7 +40,7 @@ function inSlices(run: BotRun, slice: number): string {
 }
 
 describe('the full-game bot', () => {
-	it.each(MATCH_LEVELS)('at level %i gives a legal move on the full board', (d) => {
+	it.each(RUNGS)('at rung %i gives a legal move on the full board', (d) => {
 		const start = parseFen(START_FEN);
 		const black = applyMove(start, legalMoves(start)[0] as Move).position;
 		const move = runToEnd(matchBot(black, d, 1));
@@ -48,11 +48,11 @@ describe('the full-game bot', () => {
 	});
 
 	// A phone spends at most this many nodes on a move; a bigger budget would freeze the board for seconds.
-	it.each(MATCH_LEVELS)('at level %i never creates more positions than its budget', (d) => {
+	it.each(RUNGS)('at rung %i never creates more positions than its budget', (d) => {
 		created.count = 0;
 		runToEnd(matchBot(parseFen(MIDDLE_GAME), d, 2));
-		expect(created.count).toBeLessThanOrEqual(MATCH[d].budget);
-		expect(MATCH[d].budget).toBeLessThanOrEqual(CEILING);
+		expect(created.count).toBeLessThanOrEqual(RUNG_LIMITS[d].budget);
+		expect(RUNG_LIMITS[d].budget).toBeLessThanOrEqual(CEILING);
 	});
 
 	it('plays the same move from the same seed, and another game from another seed', () => {
@@ -74,13 +74,13 @@ describe('the full-game bot', () => {
 	it('is what the board gets for a full game, with the seed the board passes', () => {
 		const position = parseFen(MIDDLE_GAME);
 		for (const seed of [3, 4]) {
-			const board = createBot(matchLevel(1), position, ['h2e2'], { seed });
-			expect(moveKey(runToEnd(board))).toBe(moveKey(runToEnd(matchBot(position, 1, seed))));
+			const board = createBot(matchOf(0, { rung: 4 }), position, ['h2e2'], { seed });
+			expect(moveKey(runToEnd(board))).toBe(moveKey(runToEnd(matchBot(position, 4, seed))));
 		}
 	});
 });
 
-/** A full game at the bot's level `d` from `fen` after `line`: the board, the moves and the trail the round keeps. */
+/** A full game at the bot's rung `d` from `fen` after `line`: the board, the moves and the trail the round keeps. */
 interface Game {
 	readonly level: Level;
 	readonly position: Position;
@@ -88,14 +88,14 @@ interface Game {
 	readonly trail: readonly Seen[];
 }
 
-function game(d: Strength, fen: string, line: readonly string[]): Game {
+function game(d: Rung, fen: string, line: readonly string[]): Game {
 	let position = parseFen(fen);
 	const trail = [seenAt(position)];
 	for (const key of line) {
 		position = applyMove(position, parseMoveKey(key)).position;
 		trail.push(seenAt(position));
 	}
-	return { level: { ...matchLevel(d), fen }, position, history: line, trail };
+	return { level: { ...matchOf(0, { rung: d }), fen }, position, history: line, trail };
 }
 
 const SEEDS = Array.from({ length: 20 }, (_, seed) => seed);
@@ -113,11 +113,11 @@ const CHECKS = ['a1a0', 'e0e1', 'a0a1', 'e1e0'];
 
 describe('the full-game bot under the repeat rules', () => {
 	// A bot that broke the rule would win a lost game by checking forever, the one thing the player may not do.
-	it.each(MATCH_LEVELS)(
-		'at level %i never plays a banned check, its random move included',
+	it.each(RUNGS)(
+		'at rung %i never plays a banned check, its random move included',
 		(d) => {
 			const state = game(d, PERPETUAL, [...CHECKS, ...CHECKS]);
-			expect(moveKey(runToEnd(matchBot(state.position, 5, 0)))).toBe('a1a0');
+			expect(moveKey(runToEnd(matchBot(state.position, TOP_RUNG, 0)))).toBe('a1a0');
 			const allowed = allowedMoves(state.trail, state.position).map(moveKey);
 			expect(allowed).not.toContain('a1a0');
 			for (const seed of SEEDS) expect(allowed).toContain(botMove(state, seed));
@@ -129,13 +129,13 @@ describe('the full-game bot under the repeat rules', () => {
 	it('keeps off a drawing third occurrence while it has another move', () => {
 		const shuffle = ['f9f8', 'd0d1', 'f8f9', 'd1d0'];
 		const free = game(1, '5k3/9/9/9/9/9/9/9/9/3K5 b', [...shuffle, ...shuffle]);
-		const unruled = MATCH_LEVELS.flatMap((d) =>
+		const unruled = RUNGS.flatMap((d) =>
 			SEEDS.map((seed) => moveKey(runToEnd(matchBot(free.position, d, seed)))),
 		);
 		expect(unruled).toContain('f9f8');
-		for (const d of MATCH_LEVELS)
+		for (const d of RUNGS)
 			for (const seed of SEEDS)
-				expect(botMove({ ...free, level: matchLevel(d) }, seed)).toBe('f9e9');
+				expect(botMove({ ...free, level: matchOf(0, { rung: d }) }, seed)).toBe('f9e9');
 
 		const boxed = ['f9f8', 'e0e1', 'f8f9', 'e1e0'];
 		const only = game(1, '5k3/9/9/9/9/9/9/9/9/4K4 b', [...boxed, ...boxed]);

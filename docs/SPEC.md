@@ -306,11 +306,13 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
     occurrence back. The chase rule (R12b) is not built yet: a chase loop is a draw. Puzzle and endgame levels keep
     no repeat rules.
   - The kit keeps a full game in its own Console mode `bot` (level 1 to 5 = the bot's level): saga progress
-    and stars never change. Boosters stay one wallet; Hint is the level-5 bot's move. No booster lesson, idle
+    and stars never change. Boosters stay one wallet; Hint is the top rung's move. No booster lesson, idle
     hint or fail streak in a full game. Stars: 3 for a win in 40 red moves or fewer, 2 above, 1 with a Hint.
-  - The bot has its own table `MATCH` (depth 1 to 4, at most 6 000 nodes a move) and a new random seed per
-    game. `scripts/levels/match-ladder.ts` shows each level beats the one below and levels 4 and 5 mate
-    inside the cap.
+  - The full-game bot has 12 rungs (`RUNG_LIMITS`; the user approved 12 in the R12-R13 draft, Q9): depth 1 to 4,
+    at most 6 000 nodes a move, and a random move rate. Depth 4 rarely finishes inside 6 000 nodes, so only the
+    top rung sits above depth 3; the others step by the rate. The picker's levels 1 to 5 play rungs 3, 7, 9, 10
+    and 12, and the goal card shows the rung out of 12. A new random seed per game.
+    `scripts/levels/match-ladder.ts` shows each rung beats the one below.
   - No resume: a game lives in memory and is lost when the system closes the app.
 
 ## 9. Saga map

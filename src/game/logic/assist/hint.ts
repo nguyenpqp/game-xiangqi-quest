@@ -1,4 +1,4 @@
-import { endgameStrength, matchStrength, versusBot } from '../../config';
+import { endgameStrength, matchRung, TOP_RUNG, TOP_STRENGTH, versusBot } from '../../config';
 import { type BotRun, endgameBot, endgameSeed, matchBot, type Replies, repliesAt } from '../bot';
 import { playMove, type RoundState, verdict } from '../round-state';
 import {
@@ -35,8 +35,8 @@ function solutionMove({ level, history, position }: RoundState): Move | null {
 export function startHint(state: RoundState): BotRun {
 	const { level, position, history, trail } = state;
 	if (endgameStrength(level))
-		return endgameBot(position, 5, endgameSeed(level.fen, history.length));
-	if (matchStrength(level)) return matchBot(position, 5, state.seed + history.length, trail);
+		return endgameBot(position, TOP_STRENGTH, endgameSeed(level.fen, history.length));
+	if (matchRung(level)) return matchBot(position, TOP_RUNG, state.seed + history.length, trail);
 	const onLine = solutionMove(state);
 	if (onLine) return { nodes: 0, step: () => onLine };
 	const search = winning(state, repliesAt(level.id));

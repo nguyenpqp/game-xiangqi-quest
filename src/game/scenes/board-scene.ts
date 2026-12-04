@@ -7,7 +7,7 @@ import {
 	FINAL_SHAKE,
 	isWelcome,
 	type Level,
-	matchStrength,
+	matchRung,
 	pieceStage,
 	type Strength,
 	sagaLevels,
@@ -55,6 +55,8 @@ type BoardContext = AssistContext & Pick<GameContext<undefined, Profile>, 'begin
 export class BoardScene extends Scene {
 	private readonly ctx: BoardContext;
 	private level: Level = sagaLevels[0] as Level;
+	/** The picker's level of a full game started from the picker; null on any other round. */
+	private picked: Strength | null = null;
 	private thinking: GameObjects.Text | null = null;
 	private state: RoundState = startRound(this.level);
 	private round: BoardRound | null = null;
@@ -92,7 +94,8 @@ export class BoardScene extends Scene {
 	create(data: BoardData = {}): void {
 		applyHostCamera(this);
 		this.level = boardLevel(data);
-		this.state = startRound(this.level, this.match ? matchSeed() : this.level.id);
+		this.picked = data.match ?? null;
+		this.state = startRound(this.level, this.fullGame ? matchSeed() : this.level.id);
 		this.bot = null;
 		this.animating = false;
 		this.over = false;
@@ -116,11 +119,11 @@ export class BoardScene extends Scene {
 		this.showIcons = ShowIcons.forLevel(this, this.level.id, this.pieces, this.top, this.ctx);
 		this.tips = new RoundTips(this, this.top);
 		this.checkCue = new CheckCue(this, this.top, (tip, urgent) => this.tips?.say(tip, urgent));
-		this.thinking = this.match ? drawThinking(this, this.top) : null;
+		this.thinking = this.fullGame ? drawThinking(this, this.top) : null;
 		this.showMovesLeft();
 		const busy = () => this.busy();
-		this.round = this.match
-			? beginMatch(this, this.ctx, this.match, busy)
+		this.round = this.picked
+			? beginMatch(this, this.ctx, this.picked, busy)
 			: beginRound(this, this.ctx, this.level.id, busy);
 		const lostOnMoves = this.lostOnMoves === this.level.id;
 		this.lostOnMoves = null;
@@ -144,7 +147,7 @@ export class BoardScene extends Scene {
 	/** The HUD's restart key: a new round of this level, which `begin` records as a quit of this one. */
 	private restartLevel(): void {
 		if (this.over || this.animating || this.ctx.paused) return;
-		this.scene.restart(this.match ? { match: this.match } : { level: this.level.id });
+		this.scene.restart(this.picked ? { match: this.picked } : { level: this.level.id });
 	}
 
 	override update(_time: number, delta: number): void {
@@ -159,9 +162,8 @@ export class BoardScene extends Scene {
 		this.play(move);
 	}
 
-	/** The bot's level on a full game; null on any other level. */
-	private get match(): Strength | null {
-		return matchStrength(this.level);
+	private get fullGame(): boolean {
+		return matchRung(this.level) !== null;
 	}
 
 	private busy(): boolean {
@@ -294,7 +296,7 @@ export class BoardScene extends Scene {
 			return;
 		}
 		// A draw, by repetition or a full game out of moves: the red pieces stay standing.
-		if (ended === 'repeated' || (ended === 'outOfMoves' && this.match)) {
+		if (ended === 'repeated' || (ended === 'outOfMoves' && this.fullGame)) {
 			report();
 			return;
 		}
@@ -322,7 +324,7 @@ export class BoardScene extends Scene {
 	private describe(): unknown {
 		return {
 			level: this.level.id,
-			match: this.match,
+			match: this.picked,
 			scene: boardSceneOf(this.level).topic,
 			fen: toFen(this.state.position),
 			turn: this.state.position.turn,

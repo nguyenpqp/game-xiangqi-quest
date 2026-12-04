@@ -55,7 +55,7 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
 | Try rows before a full run | `node --import ./scripts/levels/hooks.ts scripts/levels/probe.ts [seconds] [id ...]` | up to `seconds` a row (default 60) |
 | Redo some saga levels | `node --import ./scripts/levels/hooks.ts scripts/levels/redo.ts 7 8 21`, then `pnpm exec biome format --write src/game/config/levels` | |
 | List rules met before their learn level, and levels with two new things | `node --import ./scripts/levels/hooks.ts scripts/levels/rules-audit.ts` | |
-| Tune the "Play the bot" levels | `node --import ./scripts/levels/hooks.ts scripts/levels/match-ladder.ts [games per pair]` | |
+| Tune the full-game bot's rungs | `node --import ./scripts/levels/hooks.ts scripts/levels/match-ladder.ts [games] [seed offset] [pairs \| odds]`; pairs are `n` (n against n - 1) or `a-b` | 454 s at 100 games a pair; `odds` 88 s at 20 |
 
 - `pnpm levels` runs the scripts' typecheck and tests first, then `main.ts`, then `biome format`. It uses half the
   cores. On this weak PC, run its steps by hand and pass `1` to `main.ts` to use one worker thread:

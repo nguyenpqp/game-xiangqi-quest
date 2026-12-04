@@ -8,6 +8,7 @@ import {
 	type Level,
 	type LevelRow,
 	learnLevelOf,
+	matchOf,
 	rowOf,
 } from '../../config';
 import { t } from '../../i18n';
@@ -85,6 +86,14 @@ describe('the endgame names the bot level the player faces', () => {
 		expect(infoLabel(puzzle)).toBe('Checkmate the black General');
 		expect(cardTopic(puzzle)).toBeNull();
 	});
+});
+
+// A full game counts its bot on the 12 rungs, not on the endgame's 5: "7/5" would read as a broken scale.
+it('a full game names its rung out of 12', () => {
+	setLangOverride('en');
+	const game = matchOf(0, { rung: 7 });
+	expect(infoLabel(game)).toBe('Checkmate the bot · Difficulty 7/12');
+	expect(cardTopic(game)).toBe('Full game vs the bot · Difficulty 7 of 12');
 });
 
 const saga = (id: number) => ({ id }) as Level;

@@ -1,7 +1,7 @@
-import { START_FEN } from '../logic/xiangqi';
+import { type Kind, parseFen, START_FEN, toFen } from '../logic/xiangqi';
 import { CHAPTER_SCENES, type ChapterScene, sceneOf } from './chapter-scenes';
 import { chapterOn, type Topic } from './chapters';
-import { endgameStrength, type Level, type Strength } from './level-types';
+import { endgameStrength, type Level, type Rung, type Strength } from './level-types';
 
 /**
  * The Console mode of a full game vs the bot. The kit keeps Progress and stars per mode, so a full game never moves
@@ -17,6 +17,14 @@ export const MATCH_OPENS_AFTER: Topic = 'mate1';
 
 export const MATCH_LEVELS: readonly Strength[] = [1, 2, 3, 4, 5];
 
+export const RUNGS: readonly Rung[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+/** The strongest rung: it also gives red's Hint in a full game. */
+export const TOP_RUNG = RUNGS[RUNGS.length - 1] as Rung;
+
+/** The rung each picker level plays, Novice to Master. */
+export const PICKER_RUNGS: Readonly<Record<Strength, Rung>> = { 1: 3, 2: 7, 3: 9, 4: 10, 5: 12 };
+
 /** Red moves before a full game ends in a draw: it ends a game that never repeats a position and never mates. */
 export const MATCH_MOVE_CAP = 100;
 
@@ -24,28 +32,51 @@ export const MATCH_MOVE_CAP = 100;
 export const matchOpen = (sagaNext: number): boolean =>
 	sagaNext > chapterOn(MATCH_OPENS_AFTER).last;
 
-/** A full game from the start position at the bot's level `d`; red, the player, moves first. */
-export const matchLevel = (d: Strength): Level => ({
-	id: MATCH_ID + d,
+/** Black's pieces a full game starts without: each entry takes one piece of that kind off. */
+export type Odds = readonly Exclude<Kind, 'general'>[];
+
+/** How a level is played as a full game: the bot's rung, and the pieces black gives as odds. */
+export interface MatchPlay {
+	readonly rung: Rung;
+	readonly odds?: Odds;
+}
+
+/** The start position less black's `odds`; of two pieces of a kind, the one on file a side goes first. */
+function oddsFen(odds: Odds): string {
+	const position = parseFen(START_FEN);
+	const board = [...position.board];
+	for (const kind of odds) {
+		const square = board.findIndex((p) => p?.side === 'black' && p.kind === kind);
+		if (square < 0) throw new Error(`Black has no ${kind} left to give as odds`);
+		board[square] = null;
+	}
+	return toFen({ ...position, board });
+}
+
+/** Full game `id` as `play` says: red, the player, moves first. */
+export const matchOf = (id: number, { rung, odds = [] }: MatchPlay): Level => ({
+	id,
 	kind: 'match',
-	fen: START_FEN,
+	fen: odds.length ? oddsFen(odds) : START_FEN,
 	goal: { type: 'mate' },
 	moveLimit: MATCH_MOVE_CAP,
 	minMoves: 40,
-	bot: d,
+	bot: rung,
 	solution: [],
 });
 
-/** The bot's level on a full game; null on every other level. */
-export const matchStrength = (level: Level): Strength | null =>
+/** The picker's full game at the bot's level `d`, from the start position. */
+export const matchLevel = (d: Strength): Level => matchOf(MATCH_ID + d, { rung: PICKER_RUNGS[d] });
+
+/** The bot's rung on a full game; null on every other level. */
+export const matchRung = (level: Level): Rung | null =>
 	level.kind === 'match' && typeof level.bot === 'number' ? level.bot : null;
 
 /** A round under the repeat rules: a third occurrence of a position draws, a third perpetual check is banned. */
-export const repeatRules = (level: Level): boolean => matchStrength(level) !== null;
+export const repeatRules = (level: Level): boolean => matchRung(level) !== null;
 
 /** The bot's level on a round played out against the bot, an endgame or a full game; null on a puzzle. */
-export const versusBot = (level: Level): Strength | null =>
-	endgameStrength(level) ?? matchStrength(level);
+export const versusBot = (level: Level): Rung | null => endgameStrength(level) ?? matchRung(level);
 
 const MATCH_SCENE = CHAPTER_SCENES.find((s) => s.topic === 'general') as ChapterScene;
 

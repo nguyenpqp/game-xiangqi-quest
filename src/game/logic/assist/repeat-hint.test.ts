@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { matchLevel } from '../../config';
+import { matchLevel, TOP_RUNG } from '../../config';
 import { matchBot, runToEnd } from '../bot';
 import { playMove, startRound } from '../round-state';
 import { allowedMoves, moveKey, parseMoveKey } from '../xiangqi';
@@ -18,7 +18,7 @@ it('gives a full-game Hint the repeat rules allow', () => {
 		(s, key) => playMove(s, parseMoveKey(key)),
 		startRound({ ...matchLevel(5), fen: PERPETUAL }),
 	);
-	expect(moveKey(runToEnd(matchBot(state.position, 5, state.seed + 8)))).toBe('a8a9');
+	expect(moveKey(runToEnd(matchBot(state.position, TOP_RUNG, state.seed + 8)))).toBe('a8a9');
 	const hint = moveKey(runToEnd(startHint(state)));
 	expect(hint).not.toBe('a8a9');
 	expect(allowedMoves(state.trail, state.position).map(moveKey)).toContain(hint);

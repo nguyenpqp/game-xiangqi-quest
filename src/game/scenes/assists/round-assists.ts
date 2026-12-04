@@ -5,7 +5,7 @@ import type {
 	ScoreRound,
 	TutorialObject,
 } from '@zp/nibble';
-import { type Level, matchStrength } from '../../config';
+import { type Level, matchRung } from '../../config';
 import { hasIdleHint, IDLE_HINT_MS, type Tip } from '../../logic/assist';
 import { type RoundState, stars, verdict } from '../../logic/round-state';
 import { failStreak, type Profile, withFailStreak } from '../../persistence';
@@ -79,7 +79,7 @@ export class RoundRecord {
 
 /** The round's record; none on a full game, which keeps no fail streak and gives no 3-star Hint. */
 export const roundRecord = (ctx: AssistContext, level: Level): RoundRecord | null =>
-	matchStrength(level) ? null : new RoundRecord(ctx, level);
+	matchRung(level) ? null : new RoundRecord(ctx, level);
 
 /** The idle hint of the early levels; null on later levels. */
 export function armIdleHint(

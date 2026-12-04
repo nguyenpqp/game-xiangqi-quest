@@ -1,6 +1,6 @@
 /** The endgame's lines, and the result notes on the Xiangqi rules a beginner trips on there. */
 export const ENDGAME_EN = {
-	'board.goal.endgame': 'Checkmate the bot · Difficulty {level}/5',
+	'board.goal.endgame': 'Checkmate the bot · Difficulty {level}/{top}',
 	'board.goalCard.endgame': 'Endgame vs the bot · Difficulty {level} of 5',
 	'assist.endgameOutOfMoves':
 		'Out of moves! The bot held out. Checkmate it before your moves run out to win.',
@@ -10,7 +10,7 @@ export const ENDGAME_EN = {
 } as const;
 
 export const ENDGAME_VI = {
-	'board.goal.endgame': 'Chiếu hết bot · Độ khó {level}/5',
+	'board.goal.endgame': 'Chiếu hết bot · Độ khó {level}/{top}',
 	'board.goalCard.endgame': 'Tàn cuộc đấu bot · Độ khó {level}/5',
 	'assist.endgameOutOfMoves':
 		'Hết nước đi! Bot đã cầm cự được. Hãy chiếu hết bot trước khi hết nước đi để thắng.',
