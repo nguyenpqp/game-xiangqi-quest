@@ -28,7 +28,8 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
   move that gives check is a key only when it wins in the fewest moves (`keyMoves` in `early.ts`).
 - `row-checks.ts` (`rowProblems`), cheapest first:
   - The start board holds only the kinds the level allows (`boardProblems` in `board-checks.ts`): red's
-    `redKindsAt`, black's `blackKindsAt`, the meet row's kind, and the row's bot.
+    `redKindsAt`, black's `blackKindsAt`, the meet row's kind, the twin row's black twin on a start point
+    (`twinAt`, placed by `withTwin` in `plan.ts`), and the row's bot.
   - Red moves only piece kinds already taught, and meets a check or mate goal only after its rule.
   - The bot gives red no check before `check.escape` (L87).
   - A kind captures only from its capture row on. Its move row has a quiet move by it and no capture; its

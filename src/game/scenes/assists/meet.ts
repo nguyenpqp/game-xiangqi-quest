@@ -9,7 +9,7 @@ const ART_PIECE = 120;
 const ART_GAP = 24;
 
 /** The red piece and the black one side by side, so the card shows both characters. */
-const bothSides =
+export const bothSides =
 	(kind: Kind, stage: PieceStage): IntroArtSlot =>
 	(scene, box) => {
 		const offset = (ART_PIECE + ART_GAP) / 2;

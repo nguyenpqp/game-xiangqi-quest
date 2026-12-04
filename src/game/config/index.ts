@@ -14,7 +14,7 @@ export {
 } from './curriculum';
 export * from './fx';
 export * from './game-config';
-export { blackKindsAt, blackMovesAt, captureLevelOf, redKindsAt } from './kinds-at';
+export { blackKindsAt, blackMovesAt, captureLevelOf, redKindsAt, twinAt } from './kinds-at';
 export {
 	type BotStyle,
 	endgameStrength,

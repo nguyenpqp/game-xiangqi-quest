@@ -5,13 +5,16 @@ import {
 	outcome,
 	type Piece,
 	type Position,
+	parseFen,
 	RANKS,
 	rankOf,
 	type Side,
 	SQUARES,
 	type Square,
+	START_FEN,
 	square,
 } from '../../src/game/logic/xiangqi/index.ts';
+import { squaresOf } from './geometry.ts';
 import type { Rng } from './rng.ts';
 
 export function rect(f0: number, f1: number, r0: number, r1: number): Square[] {
@@ -64,6 +67,11 @@ export function homeOf(side: Side, kind: Kind): Square[] {
 	const squares = RED_HOME[kind];
 	return side === 'red' ? squares : squares.map(flip);
 }
+
+const START = parseFen(START_FEN).board;
+
+/** The points a black piece of `kind` starts a real game on. */
+export const blackStartOf = (kind: Kind): Square[] => squaresOf(START, 'black', kind);
 
 const MAX: Record<Kind, number> = {
 	general: 1,

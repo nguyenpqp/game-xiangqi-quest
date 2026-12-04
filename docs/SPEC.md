@@ -84,6 +84,11 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
   Soldiers that stand still. The L24 boss is the first boss whose prey runs.
 - Meet cards: one, the Soldier on L2. Every other kind is first seen on the first level of its own chapter,
   with its full Intro card. Level 0 meets only the Generals and the Chariot.
+- Twin rows (R17, "để người chơi làm quen chữ cả 2 bên"): the first 4 rows of the Cannon, Horse, Elephant and
+  Advisor chapters (L25–28, L37–40, L51–54, L63–66). On them, the black twin of the new kind stands still. It
+  stands on a point where a real game starts it. The black character is no new thing of its own: one kind, two
+  characters, one card. The Chariot, Soldier and General chapters get no twin rows. Their black piece shows on
+  L0 or L2.
 - The Pictures card falls on L4. The step to character only lands on the next row of its chapter that brings
   nothing else new (L10, L23, L34, L46, L60, L69, L79, L89, L99, L110).
 - Anchors: Hint L7, Undo L8, Scan L45 (`horse.hidden`). Free danger marks end at L44 (`DANGER_UNTIL`, derived
@@ -137,16 +142,17 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
 - The black kinds that move, by level (`blackMovesAt`): each kind from the first combine row of its chapter,
   after every rule of that kind is taught. Chariot L7, Soldier L21, Cannon L29, Horse L43, Elephant L59,
   Advisor L67. The black General's quiet step is the neutral reply; it captures nothing before L75, the
-  General's capture row. A kind held early through a meet card (the Soldier, L2 to L20) stands on black's
-  half and does not move.
+  General's capture row. A kind held early stands on black's half and does not move. The Soldier is held
+  through its meet card, L2 to L20. A twin kind is held from its chapter's first row (`blackKindsAt`): Cannon
+  L25–28, Horse L37–42, Elephant L51–58, Advisor L63–66.
 - On a learn or familiar row of a refusal rule, the refused move aims at the goal square or the marked
   piece. That piece rule counts even when the line never moves the refused piece. A review's line shows at
   least 2 of its row's rules, each refusal rule in that goal form.
 - A Soldier step aimed at the goal and refused (sideways before the river, or back) is early before the
   learn row of `soldier.sideways` or `soldier.noBack`. Off the goal, both count from the Soldier's first row.
 - The start board holds only allowed kinds (`scripts/levels/board-checks.ts`). A red piece is the General or
-  of a kind in `redKindsAt`. A black piece is of a kind in `blackKindsAt`. A meet row holds its kind, and a
-  level's bot is its row's.
+  of a kind in `redKindsAt`. A black piece is of a kind in `blackKindsAt`. A meet row holds its kind, a twin row
+  (`twinAt`) holds its black twin on a start point, and a level's bot is its row's.
 - Over a bank, a level brings at most one new thing (`ledger`): a learn rule, a kind first seen, a booster
   lesson, the Pictures card, the step to character only, a goal type or a bot style used first. A goal type that comes with its rule is
   one thing with it. No review or boss row uses a goal type or bot style first. A chapter's boss stays in
@@ -242,7 +248,9 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 - Pieces: a disc with an illustration and a Hán character, red pieces with red art. One look per level by
   levels since the latest teach level: 70/30, 50/50, 30/70, then character only. Endless is character only.
   A kind the player meets for the first time shows at least 50/50 picture/character ("đảm bảo mỗi lần giới thiệu
-  quân mới thì phải ít nhất 50/50 hình/chữ"). The step to character only lands on a level with nothing else new.
+  quân mới thì phải ít nhất 50/50 hình/chữ"). This holds for each side: the black character of each kind also
+  first shows at 50/50 or more (a test reads the bank). The step to character only lands on a level with nothing
+  else new.
   A hold button "Show icons" shows 70/30 while held.
 - Every level shows its guidance again on each replay, for every player ("mọi màn đều có thể test đi test
   lại dễ dàng"). A free trial booster use does not stack on replays.
@@ -259,8 +267,8 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
   nhảy luôn"). A replayed level 0 goes back to the map.
 - No level dims the board around a lit area ("bỏ hẳn khung sáng luôn").
 - Piece intros: every piece kind gets a card the first time it appears on any board. Two kinds of card: name
-  only (e.g. "傌 / 馬 = Mã") when the piece only appears, a full guide in its own chapter. The full guide tells the
-  piece's move only. A rule it leaves out has its own learn row, and that row's goal card names it: the
+  only (e.g. "傌 / 馬 = Mã") when the piece only appears, a full guide in its own chapter. Both cards draw the red
+  and the black piece side by side. The full guide tells the piece's move only. A rule it leaves out has its own learn row, and that row's goal card names it: the
   Soldier's sideways step L17, the Cannon's screen L27, the Elephant's river L57.
 - Opening scene: remove the grey circle at the Generals' clash and make it more impressive.
 - The opening scene always plays to its end; no tap skips it ("màn 0 không cho skip ở lần đầu tiên", then "tắt luôn

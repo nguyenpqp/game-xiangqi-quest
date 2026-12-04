@@ -7,9 +7,11 @@ import {
 	movesRange,
 	rowOf,
 	SAGA_SIZE,
+	twinAt,
 } from '../../src/game/config/index.ts';
 import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import type { Kind } from '../../src/game/logic/xiangqi/index.ts';
+import { blackStartOf } from './board.ts';
 import { boosterRuleOf } from './booster.ts';
 import { castAt, EVERY, replyRank } from './cast.ts';
 import { ADVISOR } from './course/advisor.ts';
@@ -87,6 +89,15 @@ const withMeet =
 		return { ...drawn, pieces: [...drawn.pieces, piece('black', kind)] };
 	};
 
+/** A twin row's layout ends with the black twin on a point a real game starts it on. */
+const withTwin = (layout: Lessoned['layout'], kind: Kind): Lessoned['layout'] => {
+	const twin = piece('black', kind, blackStartOf(kind));
+	return (rng, cast) => {
+		const drawn = layout(rng, cast);
+		return drawn && { ...drawn, pieces: [...drawn.pieces, twin] };
+	};
+};
+
 /** A saga row draws its kinds from the row and its stored line prefers replies of taught kinds; endless keeps every kind. */
 function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 	const rule = boosterRuleOf(id);
@@ -118,7 +129,9 @@ export function sagaRecipe(id: number): Recipe | null {
 	if (!row || !recipe) return null;
 	const teach = teachOf(row);
 	const meets = row.role === 'familiar' ? row.meets : undefined;
-	const layout = meets ? withMeet(recipe.layout, meets) : recipe.layout;
+	const twin = twinAt(id);
+	const met = meets ? withMeet(recipe.layout, meets) : recipe.layout;
+	const layout = twin ? withTwin(met, twin) : met;
 	return finish(
 		id,
 		{ ...recipe, layout, moves: movesRange(row), ...(teach ? { teach } : {}) },

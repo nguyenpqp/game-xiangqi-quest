@@ -26,6 +26,7 @@ const CHECKS: readonly [string, RegExp][] = [
 	['board: red kind before its chapter (R5)', /^a red \w+ stands on the board/],
 	['board: black kind not yet met (R3)', /^a black \w+ stands on the board/],
 	['row: meet card kind missing (R3)', /^its meet row holds no /],
+	['row: twin missing or off its start point (R17)', /^its twin row holds no /],
 	['row: bot not its row (R3)', /^its bot plays /],
 	['bank: more than 1 new thing (R3)', /^it brings \d+ new things/],
 	['bank: first use on a review or boss (R3)', /row is the first use of /],

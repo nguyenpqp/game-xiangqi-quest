@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Kind, Side } from '../logic/xiangqi';
+import { type Kind, parseFen, type Side } from '../logic/xiangqi';
 import { BOOSTERS, boosterLessonAt } from './booster-lessons';
 import { CHAPTERS } from './chapters';
 import { CURRICULUM, rowOf } from './curriculum';
@@ -15,6 +15,7 @@ import {
 	piecePlacement,
 	pieceStage,
 } from './piece-stages';
+import { WELCOME_LEVEL } from './welcome-level';
 
 const SIDES: readonly Side[] = ['red', 'black'];
 const KINDS: readonly Kind[] = [
@@ -81,6 +82,17 @@ describe('pieceStage', () => {
 			}
 		}
 		expect(seen.size).toBe(KINDS.length);
+	});
+
+	// R17: the black character is learnt beside the red one, so each side's first board of a kind shows its picture too.
+	it('shows each side of each kind on its first board in the bank with at least half picture', () => {
+		const firsts = new Map<string, number>();
+		for (const level of [WELCOME_LEVEL, ...sagaLevels])
+			for (const p of parseFen(level.fen).board)
+				if (p && !firsts.has(`${p.side} ${p.kind}`)) firsts.set(`${p.side} ${p.kind}`, level.id);
+		expect(firsts.size).toBe(SIDES.length * KINDS.length);
+		for (const [piece, id] of firsts)
+			expect(shareOf(id), `the ${piece} on L${id}`).toBeGreaterThanOrEqual(0.5);
 	});
 
 	it('splits a chapter into four equal steps of a quarter of its length, the last look taking the rest', () => {

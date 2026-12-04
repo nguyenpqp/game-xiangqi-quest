@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import type { Kind } from '../logic/xiangqi';
+import { chapterOn } from './chapters';
 import type { LevelRow } from './curriculum';
 import { CURRICULUM } from './curriculum';
-import { blackKindsAt, blackMovesAt, captureLevelOf, kindsAt, redKindsAt } from './kinds-at';
+import {
+	blackKindsAt,
+	blackMovesAt,
+	captureLevelOf,
+	kindsAt,
+	redKindsAt,
+	twinAt,
+} from './kinds-at';
 import { learnLevelOf } from './rules';
 
 const sorted = (kinds: ReadonlySet<string>): string[] => [...kinds].sort();
+const firstOf = (test: (r: LevelRow) => boolean) => CURRICULUM.find(test)?.id ?? 0;
+const movesFrom = (kind: Kind) => firstOf((r) => r.role === 'combine' && r.topic === kind);
+const span = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => from + i);
+const four = (kind: Kind, first: number) => [0, 1, 2, 3].map((i) => `${kind} ${first + i}`);
 
 // A small table in the shape of the new chapters: the Soldier is met on row 2 and taught in chapter 2.
 const TABLE: readonly LevelRow[] = [
@@ -85,13 +98,30 @@ describe('the kinds a level lets on the board', () => {
 		expect(blackMovesAt(first - 1).has('chariot')).toBe(false);
 	});
 
-	it('reads the real curriculum: only the Soldier stands still on the board, from its meet row until it moves', () => {
-		const met = CURRICULUM.find((r) => r.role === 'familiar' && r.meets === 'soldier')?.id ?? 0;
-		const moves = CURRICULUM.find((r) => r.role === 'combine' && r.topic === 'soldier')?.id ?? 0;
-		const still = CURRICULUM.flatMap((r) => {
-			const kinds = [...blackKindsAt(r.id)].filter((k) => !blackMovesAt(r.id).has(k));
-			return kinds.length ? [[r.id, kinds.join()]] : [];
+	it('reads the real curriculum: the met Soldier and each twin stand still until their kind moves', () => {
+		const still = new Map<Kind, number[]>();
+		for (const { id } of CURRICULUM)
+			for (const kind of blackKindsAt(id))
+				if (!blackMovesAt(id).has(kind)) still.set(kind, [...(still.get(kind) ?? []), id]);
+		const met = firstOf((r) => r.role === 'familiar' && r.meets === 'soldier');
+		const twins: Kind[] = ['cannon', 'horse', 'elephant', 'advisor'];
+		expect(Object.fromEntries(still)).toEqual({
+			soldier: span(met, movesFrom('soldier')),
+			...Object.fromEntries(twins.map((k) => [k, span(chapterOn(k).first, movesFrom(k))])),
 		});
-		expect(still).toEqual(Array.from({ length: moves - met }, (_, i) => [met + i, 'soldier']));
+	});
+
+	// The user (R17): the player learns the black character beside the red one, while the picture is large.
+	it('reads the real curriculum: a twin stands on the first 4 rows of the Cannon, Horse, Elephant and Advisor chapters', () => {
+		const rows = CURRICULUM.flatMap(({ id }) => {
+			const kind = twinAt(id);
+			return kind ? [`${kind} ${id}`] : [];
+		});
+		expect(rows).toEqual([
+			...four('cannon', 25),
+			...four('horse', 37),
+			...four('elephant', 51),
+			...four('advisor', 63),
+		]);
 	});
 });

@@ -17,6 +17,10 @@ const CAPTURE_RULE: Partial<Record<Kind, RuleId>> = {
 	cannon: 'cannon.screen',
 };
 
+/** The kinds whose black twin stands still on the first `TWIN_ROWS` rows of their chapter; the others meet black earlier. */
+const TWIN_KINDS: readonly Kind[] = ['cannon', 'horse', 'elephant', 'advisor'];
+const TWIN_ROWS = 4;
+
 /** The kinds allowed at a level: the General, and each kind once its first row in `firsts` is reached. */
 const kindsFrom =
 	(...firsts: ReadonlyMap<Kind, number>[]) =>
@@ -37,6 +41,7 @@ export function kindsAt(rows: readonly LevelRow[]) {
 	const opens = firstRow((row, kind) => row.topic === kind);
 	const moves = firstRow((row, kind) => row.role === 'combine' && row.topic === kind);
 	const met = firstRow((row, kind) => row.role === 'familiar' && row.meets === kind);
+	const twins = new Map([...opens].filter(([kind]) => TWIN_KINDS.includes(kind)));
 	const captures = firstRow(
 		(row, kind) =>
 			row.role === 'learn' &&
@@ -49,9 +54,13 @@ export function kindsAt(rows: readonly LevelRow[]) {
 		redKindsAt: kindsFrom(opens),
 		/** Black kinds that may move: the General and each kind from its chapter's first combine row. */
 		blackMovesAt: kindsFrom(moves),
-		/** Black kinds a board may hold: those that may move, and each kind from its meet row. */
-		blackKindsAt: kindsFrom(moves, met),
+		/** Black kinds a board may hold: those that may move, and each kind from its meet row or twin rows. */
+		blackKindsAt: kindsFrom(moves, met, twins),
+		/** The kind whose black twin level `id` must hold: on the first `TWIN_ROWS` rows of its chapter. */
+		twinAt: (id: number): Kind | undefined =>
+			[...twins].find(([, first]) => id >= first && id < first + TWIN_ROWS)?.[0],
 	};
 }
 
-export const { captureLevelOf, redKindsAt, blackMovesAt, blackKindsAt } = kindsAt(CURRICULUM);
+export const { captureLevelOf, redKindsAt, blackMovesAt, blackKindsAt, twinAt } =
+	kindsAt(CURRICULUM);

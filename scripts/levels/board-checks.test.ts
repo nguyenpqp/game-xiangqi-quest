@@ -93,7 +93,11 @@ const meetRow = (meets: Kind): LevelRow => ({
 
 // A meet row exists to show its kind's card; a board without that kind shows nothing new.
 describe('boardProblems: a meet row and the row bot', () => {
-	const gates = { redKindsAt, blackKindsAt: () => new Set<Kind>(['general', 'soldier']) };
+	const gates = {
+		redKindsAt,
+		blackKindsAt: () => new Set<Kind>(['general', 'soldier']),
+		twinAt: () => undefined,
+	};
 
 	it('refuses a meet row whose board lacks the kind it meets', () => {
 		const missing = 'its meet row holds no soldier';

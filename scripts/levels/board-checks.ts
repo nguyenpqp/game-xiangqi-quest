@@ -17,25 +17,30 @@ import {
 	rowOf,
 	SAGA_SIZE,
 	type Topic,
+	twinAt,
 	WELCOME_LEVEL,
 } from '../../src/game/config/index.ts';
 import type { kindsAt } from '../../src/game/config/kinds-at.ts';
 import { parseFen } from '../../src/game/logic/xiangqi/index.ts';
+import { blackStartOf } from './board.ts';
+import { squaresOf } from './geometry.ts';
 
-export type BoardGates = Pick<ReturnType<typeof kindsAt>, 'redKindsAt' | 'blackKindsAt'>;
+export type BoardGates = Pick<ReturnType<typeof kindsAt>, 'redKindsAt' | 'blackKindsAt' | 'twinAt'>;
 
-const GATES: BoardGates = { redKindsAt, blackKindsAt };
+const GATES: BoardGates = { redKindsAt, blackKindsAt, twinAt };
 
 /**
  * What the start board holds that its row does not allow: a red kind whose chapter has not opened, a black kind
- * not yet met, a meet row without its kind. Then a bot that is not the row's.
+ * not yet met, a meet row without its kind, a twin row without its black twin on a start point. Then a bot that is
+ * not the row's.
  */
 export function* boardProblems(
 	level: Level,
 	row: LevelRow,
 	gates: BoardGates = GATES,
 ): Generator<string> {
-	const pieces = parseFen(level.fen).board.flatMap((p) => (p ? [p] : []));
+	const { board } = parseFen(level.fen);
+	const pieces = board.flatMap((p) => (p ? [p] : []));
 	const kinds = (side: 'red' | 'black') =>
 		new Set(pieces.filter((p) => p.side === side).map((p) => p.kind));
 	const red = gates.redKindsAt(level.id);
@@ -46,6 +51,9 @@ export function* boardProblems(
 		if (!black.has(kind)) yield `a black ${kind} stands on the board before the player meets it`;
 	if (row.role === 'familiar' && row.meets && !kindsOn(level).has(row.meets))
 		yield `its meet row holds no ${row.meets}`;
+	const twin = gates.twinAt(level.id);
+	if (twin && !squaresOf(board, 'black', twin).some((sq) => blackStartOf(twin).includes(sq)))
+		yield `its twin row holds no black ${twin} on a start point`;
 	const bot = row.bot ?? 'line';
 	if (level.bot !== bot) yield `its bot plays ${level.bot}, its row ${bot}`;
 }
