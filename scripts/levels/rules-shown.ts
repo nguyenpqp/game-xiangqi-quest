@@ -76,7 +76,11 @@ const MIDDLE_FILE = 4;
 /** Red's middle Soldier at the start, and the points beside it where each Horse comes up to guard it. */
 const MIDDLE_SOLDIER = square(MIDDLE_FILE, 6);
 const HORSE_UP: readonly Square[] = [square(2, 7), square(6, 7)];
-const CHARIOT_CORNERS: readonly Square[] = [square(0, 9), square(8, 9)];
+/** Each Chariot's corner, and the Horse's start point beside it that the Chariot takes once the Horse is out. */
+const CHARIOT_OUT: ReadonlyMap<Square, Square> = new Map([
+	[square(0, 9), square(1, 9)],
+	[square(8, 9), square(7, 9)],
+]);
 
 /**
  * When a level shows each rule. "Line" is the stored solution; a refusal rule is shown when the fastest play meets
@@ -127,11 +131,13 @@ export const SHOWN: Readonly<Record<RuleId, Shown>> = {
 		),
 	'open.chariot': ({ plies }) =>
 		plies.some(
-			({ piece, move }) => piece.kind === 'chariot' && CHARIOT_CORNERS.includes(move.from),
+			({ piece, move }) => piece.kind === 'chariot' && CHARIOT_OUT.get(move.from) === move.to,
 		),
 	'open.guard': ({ plies }) =>
 		plies.some(
-			({ piece, before }) =>
-				(piece.kind === 'advisor' || piece.kind === 'elephant') && inCheck(before, 'red'),
+			({ piece, move, before }) =>
+				(piece.kind === 'advisor' || piece.kind === 'elephant') &&
+				inCheck(before, 'red') &&
+				fileOf(move.to) === MIDDLE_FILE,
 		),
 };

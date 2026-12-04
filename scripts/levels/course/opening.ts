@@ -22,10 +22,11 @@ interface Opening {
 const mirrorSquare = (sq: Square): Square => square(8 - fileOf(sq), rankOf(sq));
 
 /** The opening `line` then `aim`, both given in ICCS names: "h2e2 h7e7", "g2". */
-const at = (line: string, aim: string): Opening => ({
-	line: line.split(' ').filter(Boolean),
-	aim: parseMoveKey(`${aim}${aim}`).to,
-});
+function at(line: string, aim: string): Opening {
+	const keys = line.split(' ').filter(Boolean);
+	if (keys.length % 2) throw new Error(`opening line "${line}" leaves black to move`);
+	return { line: keys, aim: parseMoveKey(`${aim}${aim}`).to };
+}
 
 /** The board after `line`, each piece held to its one point, with the goal's point marked. */
 function layoutOf({ line, aim }: Opening) {

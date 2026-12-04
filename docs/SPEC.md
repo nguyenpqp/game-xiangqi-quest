@@ -95,8 +95,8 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
   from Scan). The idle hint ends at L50, the Horse boss (`IDLE_HINT_UNTIL`, derived from the Horse chapter).
   "Play the bot" opens after the Mate-in-1 boss, L100.
 - The user chose to reset saved progress for the 112 levels, not to keep the level count. The code resets only
-  the fail streaks: the profile save is version 2, and its migration drops `failStreaks`, whose keys name the old
-  levels, and keeps `gamesPlayed`. Progress, stars, boosters and Seen are the kit's records, and the kit has no
+  the fail streaks: the profile save is version 3 since the Opening moved the endless ids to 123, and its
+  migration drops `failStreaks`, whose keys name the old levels, and keeps `gamesPlayed`. Progress, stars, boosters and Seen are the kit's records, and the kit has no
   call that lowers them. No build was deployed, so only development devices hold a save: clear those by hand.
 - Boss moves: 4 to 5 in chapters 1 to 8, mate in 2 on L100, mate in 3 on L112. No row below a boss needs more
   moves than the boss's fewest.

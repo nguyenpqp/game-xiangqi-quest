@@ -5,7 +5,7 @@ import { SAGA } from './saga';
 
 export const sagaLevels: readonly Level[] = SAGA;
 
-/** The endless puzzle bank after the saga, ids from 113; the endless walk plays it on every other step. */
+/** The endless puzzle bank after the saga, ids from SAGA_SIZE + 1; the endless walk plays it on every other step. */
 export const endlessLevels: readonly Level[] = ENDLESS;
 
 /** The endgames vs the bot, played on the endless walk's other steps; entry k plays at Strength k % 5 + 1. */

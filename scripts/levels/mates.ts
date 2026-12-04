@@ -175,7 +175,8 @@ const crosses = (kind: Kind): boolean => homeOf('red', kind).some((s) => BLACK_H
 export const BOSS_TOPICS = Object.keys(BOSSES) as Topic[];
 
 export function bossRecipe(topic: Topic): Lessoned {
-	const spec = BOSSES[topic] as BossSpec;
+	const spec = BOSSES[topic];
+	if (!spec) throw new Error(`no boss spec for ${topic}: its course writes its boss`);
 	return {
 		kind: 'boss',
 		goal: spec.goal,

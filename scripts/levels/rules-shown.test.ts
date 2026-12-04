@@ -144,6 +144,7 @@ const CANNON_BACK = puzzle('open.horse', FACING_CANNONS, reach(69), ['e2g2']);
 const HORSE_LEFT = 'rnbakabr1/9/1c4nc1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C1N2/9/RNBAKAB1R w - - 0 1';
 const CHARIOT_OUT = puzzle('open.chariot', HORSE_LEFT, reach(88), ['i0h0']);
 const HORSE_BACK = puzzle('open.chariot', HORSE_LEFT, reach(88), ['g2h0']);
+const CHARIOT_LIFT = puzzle('open.chariot', HORSE_LEFT, reach(80), ['i0i1']);
 /** Black's central Cannon checks: an Advisor blocks on e1, or a Cannon on e2. */
 const MIDDLE_CHECK = 'rnbakabnr/9/1c2c4/p1p3p1p/4p4/9/P1P3P1P/1C5C1/9/RNBAKABNR w - - 0 1';
 const ADVISOR_GUARDS = puzzle('open.guard', MIDDLE_CHECK, reach(76), ['d0e1']);
@@ -195,6 +196,11 @@ describe('SHOWN: a curriculum row passes only on a level that plays its rules', 
 		const [yes, no] = CASES[rule];
 		expect(shows(rule, yes), `L${yes.id} shows it`).toBe(true);
 		expect(shows(rule, no), `L${no.id} does not`).toBe(false);
+	});
+
+	// A Chariot that leaves its corner up its own file has not taken the file the Horse opened.
+	it('shows Chariot out early only on the step onto the open file', () => {
+		expect(shows('open.chariot', CHARIOT_LIFT)).toBe(false);
 	});
 
 	it('takes a refusal met with nothing to gain on a combine row, not on a learn row', () => {
