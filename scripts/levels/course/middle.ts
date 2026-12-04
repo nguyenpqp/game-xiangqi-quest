@@ -85,7 +85,7 @@ const board = (
 const OPEN_AND_TAKE = board('capture', (rng) => openFile(rng, true));
 const UPPER = rect(0, 8, 0, 4);
 
-/** The middle-game ideas, each on a board with 16 to 28 pieces, both armies out. */
+/** The middle-game ideas, each on a board with 22 to 26 pieces, both armies out. */
 export const MIDDLE: Course = {
 	'learn:mid.loose': board('capture', loose),
 	'familiar:mid.loose': board('capture', loose, { accept: baited }),
