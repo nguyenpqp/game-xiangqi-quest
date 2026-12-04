@@ -21,7 +21,7 @@ import {
 	POISONED_SOLDIER,
 	SOLDIER_TAKES,
 } from './fixtures';
-import { chooseMoveSync, createBot } from './index';
+import { chooseMoveSync, createBot, repliesAt } from './index';
 
 const fight = (fen: string, budget?: number): string =>
 	moveKey(chooseMoveSync(levelOf('fight'), parseFen(fen), [], { seed: 1, budget }));
@@ -94,13 +94,15 @@ describe('black kinds the player has not learned', () => {
 		}
 	});
 
+	// R17: a kind the player has not learned never moves, so black has no reply and the round ends (`verdict`).
 	it.each(['line', 'flee', 'fight'] as const)(
-		'%s: the Soldier moves when the General cannot',
+		'%s: the Soldier stands still when the General cannot move',
 		(style) => {
-			const move = chooseMoveSync(levelOf(style, [], CHAPTER_1), parseFen(GENERAL_BOXED), [], {
-				seed: 1,
-			});
-			expect(moveKey(move)).toBe('c6c5');
+			const pos = parseFen(GENERAL_BOXED);
+			expect(repliesAt(CHAPTER_1)(pos)).toEqual([]);
+			expect(() => createBot(levelOf(style, [], CHAPTER_1), pos, [], { seed: 1 })).toThrow(
+				'may play none',
+			);
 		},
 	);
 
@@ -126,7 +128,7 @@ describe('the black General before it learns to capture', () => {
 	const LOW = 4;
 	// The Chariots on d5 and f5 hold files d and f, so the capture on e8 is the General's only legal move.
 	const ONLY_CAPTURE = '4k4/4R4/9/9/3R1R3/9/9/9/9/3K5 b - - 0 1';
-	// The General's one capture is the Cannon on d9: the Chariots hold e8 and f9. The Soldier on a6 can step.
+	// The General's one capture is the Cannon on d9: the Chariots hold e8 and f9. The Soldier on a6 could step.
 	const SOLDIER_CAN_STEP = '3Ck4/R8/9/p8/5R3/9/9/9/9/5K3 b - - 0 1';
 	const seeds = Array.from({ length: 50 }, (_, i) => i + 1);
 	const taught = captureLevelOf('general') as number;
@@ -145,11 +147,11 @@ describe('the black General before it learns to capture', () => {
 		expect(moveKey(move)).toBe('e9e8');
 	});
 
-	it.each(['line', 'fight'] as const)('%s: a still Soldier moves before it takes', (style) => {
+	it.each(['line', 'fight'] as const)('%s: it takes before a still Soldier moves', (style) => {
 		const level = levelOf(style, [], LOW);
 		for (const seed of seeds) {
 			const move = moveKey(chooseMoveSync(level, parseFen(SOLDIER_CAN_STEP), [], { seed }));
-			expect(move, `seed ${seed}`).toMatch(/^a6/);
+			expect(move, `seed ${seed}`).toBe('e9d9');
 		}
 	});
 

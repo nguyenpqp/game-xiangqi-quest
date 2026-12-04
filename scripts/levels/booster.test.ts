@@ -49,17 +49,17 @@ const HINT_FIT: Level = {
 	solution: ['e1i1', 'f8e8', 'i1i5'],
 };
 
-/** The v2 bank's Undo level. */
+/** The Undo level of the bank at R17: taking the Soldier on a5 loses the Chariot to the black Chariot. */
 const UNDO_FIT: Level = {
 	id: UNDO_AT,
 	kind: 'puzzle',
-	fen: '6b2/4aR3/4ka3/9/8n/6B2/9/3K5/9/9 w - - 0 1',
-	goal: { type: 'capture', square: 6 },
-	moveLimit: 4,
-	minMoves: 4,
+	fen: '9/5k3/9/r1p6/p8/9/9/R2K5/9/9 w - - 0 1',
+	goal: { type: 'capture', square: 29 },
+	moveLimit: 3,
+	minMoves: 2,
 	bot: 'line',
-	solution: ['f8g8', 'g9i7', 'g8i8', 'i7g5', 'i8i5', 'e8d7', 'i5g5'],
-	bait: 'f8e8',
+	solution: ['a2c2', 'f8e8', 'c2c6'],
+	bait: 'a2a5',
 };
 
 /** The v2 bank's Scan level. */

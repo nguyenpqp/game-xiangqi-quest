@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CURRICULUM, type Level, learnLevelOf, levelById } from '../../src/game/config/index.ts';
+import {
+	blackMovesAt,
+	CURRICULUM,
+	type Level,
+	learnLevelOf,
+	levelById,
+} from '../../src/game/config/index.ts';
 import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import { parseFen, square } from '../../src/game/logic/xiangqi/index.ts';
 import {
@@ -13,7 +19,7 @@ import { sagaRecipe } from './plan.ts';
 import { Solver } from './solver.ts';
 import { problemsOf } from './verify.ts';
 
-/** A Chariot level before this rule: its only fast win checks, and the bot checks after c3c9. */
+/** A Chariot level before this rule: its only fast win checks, and its Chariot, once it may move, checks. */
 const OLD_CHECKING_LEVEL: Level = {
 	id: learnLevelOf('chariot.move') + 1,
 	kind: 'puzzle',
@@ -35,7 +41,8 @@ describe('levels before check is taught', () => {
 	it('rejects a level whose fastest win or bot reply needs a check', () => {
 		expect(solutionChecks(OLD_CHECKING_LEVEL)).toBe(true);
 		expect(fewestMoves(OLD_CHECKING_LEVEL, checkFree)).not.toBe(fewestMoves(OLD_CHECKING_LEVEL));
-		expect(botChecksAfterFirstMove(OLD_CHECKING_LEVEL)).toBe(true);
+		const moves = CURRICULUM.find((r) => blackMovesAt(r.id).has('chariot'))?.id as number;
+		expect(botChecksAfterFirstMove({ ...OLD_CHECKING_LEVEL, id: moves })).toBe(true);
 	});
 
 	// Combine and review levels have the longest lines and the most bot replies before check is taught.

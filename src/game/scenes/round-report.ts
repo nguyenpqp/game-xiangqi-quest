@@ -21,8 +21,8 @@ const LOSS_NOTE = {
 
 /**
  * Tells the kit how the round stands: a win with its stars, out of moves with the revive offer (a draw with none on a
- * full game), a draw by repetition, or red with no move it may play. True once the round is over or waits on the
- * revive gate; `revive` runs if the player takes it. A win's result waits on `celebration`.
+ * full game), a draw by repetition, black held, or red with no move it may play. True once the round is over or waits
+ * on the revive gate; `revive` runs if the player takes it. A win's result waits on `celebration`.
  */
 export function reportVerdict(
 	round: LevelRound,
@@ -43,6 +43,9 @@ export function reportVerdict(
 		}
 		case 'repeated':
 			round.fail('objective_unmet', { notes: ['round.drawRepeat'] });
+			return true;
+		case 'held':
+			round.fail('objective_unmet', { notes: ['round.held'] });
 			return true;
 		case 'outOfMoves':
 			// A full game begins with no revive, so this ends it: the kit has no draw, and the note says it is one.

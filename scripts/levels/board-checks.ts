@@ -31,8 +31,8 @@ const GATES: BoardGates = { redKindsAt, blackKindsAt, twinAt };
 
 /**
  * What the start board holds that its row does not allow: a red kind whose chapter has not opened, a black kind
- * not yet met, a meet row without its kind, a twin row without its black twin on a start point. Then a bot that is
- * not the row's.
+ * not yet met, a meet row without its kind, a twin row that does not hold 1 black piece of its kind, on a start
+ * point. Then a bot that is not the row's.
  */
 export function* boardProblems(
 	level: Level,
@@ -52,8 +52,11 @@ export function* boardProblems(
 	if (row.role === 'familiar' && row.meets && !kindsOn(level).has(row.meets))
 		yield `its meet row holds no ${row.meets}`;
 	const twin = gates.twinAt(level.id);
-	if (twin && !squaresOf(board, 'black', twin).some((sq) => blackStartOf(twin).includes(sq)))
-		yield `its twin row holds no black ${twin} on a start point`;
+	if (twin) {
+		const [at, ...more] = squaresOf(board, 'black', twin);
+		if (at === undefined || more.length > 0 || !blackStartOf(twin).includes(at))
+			yield `its twin row does not hold 1 black ${twin}, on a start point`;
+	}
 	const bot = row.bot ?? 'line';
 	if (level.bot !== bot) yield `its bot plays ${level.bot}, its row ${bot}`;
 }

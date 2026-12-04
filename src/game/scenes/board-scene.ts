@@ -295,8 +295,8 @@ export class BoardScene extends Scene {
 			report(this.fx?.win());
 			return;
 		}
-		// A draw, by repetition or a full game out of moves: the red pieces stay standing.
-		if (ended === 'repeated' || (ended === 'outOfMoves' && this.fullGame)) {
+		// No loss on the board, a draw or black held: the red pieces stay standing.
+		if (ended === 'repeated' || ended === 'held' || (ended === 'outOfMoves' && this.fullGame)) {
 			report();
 			return;
 		}

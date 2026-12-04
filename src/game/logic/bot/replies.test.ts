@@ -31,15 +31,15 @@ describe("repliesAt, black's replies the solver and the Hint judge a level by", 
 		expect(replies(FREE_CHARIOT)).toEqual(['e9f9']);
 	});
 
-	it('gives the Soldier its step when the General is boxed in', () => {
-		expect(replies(GENERAL_BOXED)).toEqual(['c6c5']);
+	it('gives no reply when the General is boxed in: the still Soldier has the only legal move', () => {
+		expect(replies(GENERAL_BOXED)).toEqual([]);
 	});
 
 	it.each(['line', 'flee', 'fight'] as const)(
 		'%s: the bot plays only a move in the list',
 		(style) => {
 			const level = levelOf(style, [], LOW);
-			for (const fen of [SOLDIER_TAKES, FREE_CHARIOT, GENERAL_BOXED, MIDDLE_GAME]) {
+			for (const fen of [SOLDIER_TAKES, FREE_CHARIOT, MIDDLE_GAME]) {
 				const list = replies(fen);
 				for (let seed = 1; seed <= 20; seed++) {
 					const move = moveKey(chooseMoveSync(level, parseFen(fen), [], { seed }));

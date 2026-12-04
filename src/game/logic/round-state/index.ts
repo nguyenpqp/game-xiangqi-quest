@@ -1,4 +1,5 @@
-import { type Goal, type Level, repeatRules } from '../../config';
+import { type Goal, type Level, repeatRules, versusBot } from '../../config';
+import { repliesAt } from '../bot';
 import { type Capture, goalMet } from '../goal';
 import {
 	allowedMoves,
@@ -39,8 +40,11 @@ export interface RoundState extends Snapshot {
 	readonly seed: number;
 }
 
-/** How the round stands: won, red out of moves, red with no move it may play, a draw by repetition, or still on. */
-export type Verdict = 'won' | 'outOfMoves' | 'mated' | 'repeated' | null;
+/**
+ * How the round stands: won, red out of moves, red with no move it may play, a draw by repetition, black held (only
+ * a kind the player has not learned could move, and it never does), or still on.
+ */
+export type Verdict = 'won' | 'outOfMoves' | 'mated' | 'repeated' | 'held' | null;
 
 export function startRound(level: Level, seed = level.id): RoundState {
 	const position = parseFen(level.fen);
@@ -108,8 +112,15 @@ export function verdict(state: RoundState): Verdict {
 	if (drawnByRepeat(trail)) return 'repeated';
 	// A side with no move it may play loses in Xiangqi.
 	if (stuck(state)) return position.turn === 'black' ? 'won' : 'mated';
+	if (blackHeld(state)) return 'held';
 	return state.movesLeft <= 0 && position.turn === 'black' ? 'outOfMoves' : null;
 }
+
+/** Black is to move on a puzzle or boss and none of the bot's replies (`repliesAt`) is left: no win, the goal is unmet. */
+const blackHeld = ({ level, position }: RoundState): boolean =>
+	position.turn === 'black' &&
+	versusBot(level) === null &&
+	repliesAt(level.id)(position).length === 0;
 
 /** Why the side to move has no move it may play: mate, stalemate, or the repeat rules ban every legal move. */
 export function stuck({

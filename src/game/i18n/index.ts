@@ -23,6 +23,8 @@ export const t = defineStrings({
 		'board.movesLeft': { one: '{count} move left', other: '{count} moves left' },
 		'board.showIcons': 'Show icons',
 		'round.revive': '+2 Moves',
+		'round.held':
+			'The bot can move only pieces you have not learned yet. They stand still, so the round stops here.',
 		'map.endless': 'Endless',
 		'map.chapter': 'Chapter {n}',
 		'map.standing.chapter': 'Chapter {n} · {name}',
@@ -154,6 +156,8 @@ export const t = defineStrings({
 		'board.movesLeft': 'Còn {count} nước',
 		'board.showIcons': 'Hiện hình',
 		'round.revive': '+2 nước đi',
+		'round.held':
+			'Bot chỉ còn đi được những quân bạn chưa học. Các quân đó đứng yên, nên ván dừng ở đây.',
 		'map.endless': 'Vô tận',
 		'map.chapter': 'Chương {n}',
 		'map.standing.chapter': 'Chương {n} · {name}',

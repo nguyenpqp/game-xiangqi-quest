@@ -110,6 +110,17 @@ it('names the rule when a round ends with a side out of legal moves, in check or
 	]);
 });
 
+it('fails a round where black is held, with the note that says why', async () => {
+	const { run, round } = await boot();
+	const held = playMove(
+		startRound({ ...(levelById(4) as Level), fen: '4k4/9/9/2p6/9/9/9/9/R4R3/3K5 w - - 0 1' }),
+		parseMoveKey('a1a8'),
+	);
+	reportVerdict(round, held, () => undefined);
+	expect(run.ui.open('result')?.host.outcome).toBe('failed');
+	expect(run.ui.open('result')?.host.notes).toEqual([t('round.held')]);
+});
+
 // The player won by the capture; a note that the bot ran out of moves would credit the wrong thing.
 it('adds no stuck note to a capture win that also leaves black no legal move (level 23)', async () => {
 	const { run, round } = await boot();

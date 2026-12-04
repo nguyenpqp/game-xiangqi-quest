@@ -1,5 +1,6 @@
 import { blackMovesAt, captureLevelOf, endgameStrength, type Level, matchRung } from '../../config';
 import {
+	legalMoves,
 	type Move,
 	type MoveKey,
 	outcome,
@@ -47,38 +48,35 @@ function storedReply(level: Level, history: readonly MoveKey[]): MoveKey | null 
 	return history.every((key, i) => key === level.solution[i]) ? reply : null;
 }
 
-/**
- * What the root of a saga level's bot keeps, strongest first: no General capture until the level that teaches it,
- * then only the kinds the player has learned (`blackMovesAt`). Each yields when it would leave no move.
- */
-function untaughtKeeps(id: number): Keep[] {
-	const movers = blackMovesAt(id);
-	const keeps: Keep[] = [(pos, m) => movers.has((pos.board[m.from] as Piece).kind)];
-	if (id < (captureLevelOf('general') ?? 0)) {
-		keeps.unshift((pos, m) => pos.board[m.from]?.kind !== 'general' || !pos.board[m.to]);
-	}
-	return keeps;
-}
-
 /** The black moves a search answers red with. */
 export type Replies = (pos: Position) => Move[];
 
 /**
  * The moves black's bot chooses among on puzzle or boss level `id`: the solver and the Hint judge a level against
- * these, not every legal move. An endgame or a full game plays every legal move.
+ * these, not every legal move. Only the kinds the player has learned move (`blackMovesAt`): none when only another
+ * kind has a legal move, and the round ends there (`verdict`). Among those, the General captures nothing before the
+ * level that teaches it, while black has another move. An endgame or a full game plays every legal move.
  */
 export function repliesAt(id: number): Replies {
-	const keeps = untaughtKeeps(id);
-	return (pos) => movesOf(pos, keeps);
+	const movers = blackMovesAt(id);
+	const keeps: Keep[] =
+		id < (captureLevelOf('general') ?? 0)
+			? [(pos, m) => pos.board[m.from]?.kind !== 'general' || !pos.board[m.to]]
+			: [];
+	return (pos) =>
+		movesOf(
+			pos,
+			keeps,
+			legalMoves(pos).filter((m) => movers.has((pos.board[m.from] as Piece).kind)),
+		);
 }
 
 /**
  * Starts the choice of a move for the side to move in `position`: the stored reply while `history`
  * follows the solution, so a player who follows every hint wins; off it, the level's bot style. On a puzzle
- * or boss, black moves only the kinds the player has learned (`blackMovesAt`), and its General captures nothing
- * before the level that teaches it, while it has another move.
+ * or boss, black plays one of `repliesAt`.
  * `history` holds the moves played since the level's start, red first. Throws when the side to
- * move has no legal move: the round is already over.
+ * move has no move it may play: the round is already over.
  */
 export function createBot(
 	level: Level,
@@ -96,12 +94,13 @@ export function createBot(
 	if (strength) return endgameBot(position, strength, endgameSeed(level.fen, history.length));
 	const rung = matchRung(level);
 	if (rung) return matchBot(position, rung, options.seed, options.trail);
+	const moves = repliesAt(level.id)(position);
+	if (moves.length === 0) throw new Error('The side to move may play none of its moves');
 	const random = seeded(options.seed);
-	const keeps = untaughtKeeps(level.id);
-	if (level.bot === 'flee') return new Flee(position, random, keeps);
+	if (level.bot === 'flee') return new Flee(position, random, moves);
 	const limits = level.bot === 'fight' ? FIGHT : OFF_LINE;
 	const budget = options.budget ?? limits.budget;
-	return new Search(position, budget, limits.maxDepth, random, evaluate, movesOf(position, keeps));
+	return new Search(position, budget, limits.maxDepth, random, evaluate, moves);
 }
 
 /** Runs `run` to its move in one call: for tests and offline tools, never during play. */

@@ -269,12 +269,12 @@ export const SAGA: Level[] = [
 	{
 		id: 27,
 		kind: 'puzzle',
-		fen: '4k4/9/7c1/p2c4C/9/9/9/9/3K5/9 w - - 0 1',
-		goal: { type: 'capture', square: 27 },
+		fen: '9/9/3k3c1/9/9/9/9/9/1p1C2C2/5K3 w - - 0 1',
+		goal: { type: 'capture', square: 73 },
 		moveLimit: 3,
 		minMoves: 1,
 		bot: 'line',
-		solution: ['i6a6'],
+		solution: ['g1b1'],
 	},
 	{
 		id: 28,

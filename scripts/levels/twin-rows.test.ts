@@ -19,12 +19,15 @@ const problemsOn = (rank2: string, rank3: string): string[] => {
 	return [...boardProblems(level, rowOf(learn) as LevelRow)];
 };
 
-// The user (R17): the twin rows teach the black character, and the point a real game starts it on.
-it('refuses a twin row whose black twin is missing or off its start points', () => {
-	const missing = 'its twin row holds no black cannon on a start point';
+// The user (R17): the twin rows teach the black character, and the point a real game starts it on. A second black
+// piece of the kind, as the screen of L27 was, hides which one is the twin.
+it('refuses a twin row that does not hold 1 black twin, on a start point', () => {
+	const missing = 'its twin row does not hold 1 black cannon, on a start point';
 	expect(problemsOn('9', '9')).toEqual([missing]);
 	expect(problemsOn('9', '1c7')).toEqual([missing]);
 	expect(problemsOn('1C7', '9')).toEqual([missing]);
+	expect(problemsOn('7c1', '3c5')).toEqual([missing]);
+	expect(problemsOn('1c5c1', '9')).toEqual([missing]);
 	expect(problemsOn('7c1', '9')).toEqual([]);
 	expect(problemsOn('1c7', '9')).toEqual([]);
 });

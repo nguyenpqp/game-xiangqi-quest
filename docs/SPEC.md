@@ -135,10 +135,19 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
   still kind can capture on the line, except on its last position, or after a red first capture that does
   not end the round. Below the Check chapter, black cannot take the piece red just moved, except after
   red's last move. Past the last level with danger marks, black may take it when red can take back.
-  Off the line, the game's bot also moves only those kinds while one of them has a legal move
-  (`logic/bot`), and its General captures nothing before the level that teaches the General's capture, unless it
-  has no other legal move. Endgames and full games move every kind. The level solver, the Hint and the
-  off-track check prove a saga win against these bot replies only (`repliesAt`), not every legal move.
+  Off the line, the game's bot also moves only those kinds (`logic/bot`), and its General captures nothing
+  before the level that teaches the General's capture, unless black has no other move it may play. Endgames and
+  full games move every kind. The level solver, the Hint and the off-track check prove a saga win against these
+  bot replies only (`repliesAt`), not every legal move.
+- A held kind never moves, off the line too (R17). When only a held
+  kind has a legal move, black has no reply and the round ends there as `held` (`verdict` in
+  `logic/round-state`): a fail with the note `round.held`, no revive, and the red pieces stay standing. On the
+  welcome the board starts again. Reasons:
+  - The bot rule holds for every position, with no bound on moves. A generator check would not: a revive adds
+    moves past the limit, and 14 bank rows from L2 to L37 and the welcome reach such a position.
+  - It is no win. The solver gives red no win when black has no reply, so `minMoves`, the stars and the key
+    moves stay as proven. Counted as a win, L9 would fall in 1 move and L10 to L12 in 2.
+  - No stored proof used a held move: the bank verifies unchanged under this rule.
 - The black kinds that move, by level (`blackMovesAt`): each kind from the first combine row of its chapter,
   after every rule of that kind is taught. Chariot L7, Soldier L21, Cannon L29, Horse L43, Elephant L59,
   Advisor L67. The black General's quiet step is the neutral reply; it captures nothing before L75, the
@@ -152,7 +161,7 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
   learn row of `soldier.sideways` or `soldier.noBack`. Off the goal, both count from the Soldier's first row.
 - The start board holds only allowed kinds (`scripts/levels/board-checks.ts`). A red piece is the General or
   of a kind in `redKindsAt`. A black piece is of a kind in `blackKindsAt`. A meet row holds its kind, a twin row
-  (`twinAt`) holds its black twin on a start point, and a level's bot is its row's.
+  (`twinAt`) holds exactly 1 black piece of its kind, on a start point, and a level's bot is its row's.
 - Over a bank, a level brings at most one new thing (`ledger`): a learn rule, a kind first seen, a booster
   lesson, the Pictures card, the step to character only, a goal type or a bot style used first. A goal type that comes with its rule is
   one thing with it. No review or boss row uses a goal type or bot style first. A chapter's boss stays in
