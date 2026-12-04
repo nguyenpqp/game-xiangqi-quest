@@ -142,7 +142,7 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
 - A held kind never moves, off the line too (R17). When only a held kind has a legal move, black has no reply
   (`repliesAt`). The round refuses a red move that leaves black so, while red has another move (`openMoves` in
   `logic/round-state`): the square shows no target mark, and a tap on it says why (`assist.why.held`). The Hint
-  never plays such a move. Reasons:
+  plays such a move only when red has no other. Reasons:
   - It is the one exception to the first bullet: the round refuses a move that Xiangqi allows, by no rule the
     player learns. The other choices each lose more. Black moving a held kind breaks the user's rule. A fail of
     the round is an unfair loss: a beginner's first move ended L9 and L37. A win teaches a wrong goal: the old
