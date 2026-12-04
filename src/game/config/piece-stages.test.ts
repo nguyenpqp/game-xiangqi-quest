@@ -3,6 +3,7 @@ import { type Kind, parseFen, type Side } from '../logic/xiangqi';
 import { BOOSTERS, boosterLessonAt } from './booster-lessons';
 import { CHAPTERS } from './chapters';
 import { CURRICULUM, rowOf } from './curriculum';
+import { isIdeaChapter } from './ideas';
 import { blackKindsAt, redKindsAt } from './kinds-at';
 import { sagaLevels } from './levels';
 import { INK_BOXES, INK_HULLS, LAYER_SIZE, RING_RADIUS } from './piece-art';
@@ -61,9 +62,9 @@ describe('pieceStage', () => {
 		expect(PICTURE_STAGE.iconShare).toBe(Math.max(...PIECE_STAGES.map((s) => s.iconShare)));
 	});
 
-	// The Opening brings no new piece: it keeps the character alone the saga reached at L110.
-	it('opens every chapter but the Opening on the largest picture', () => {
-		for (const { first } of CHAPTERS.filter((c) => c.topic !== 'opening'))
+	// A chapter of ideas brings no new piece: it keeps the character alone the saga reached at L110.
+	it('opens every chapter but the chapters of ideas on the largest picture', () => {
+		for (const { first } of CHAPTERS.filter((c) => !isIdeaChapter(c.topic)))
 			expect(pieceStage(first), `L${first}`).toBe(PICTURE_STAGE);
 	});
 
@@ -114,7 +115,7 @@ describe('pieceStage', () => {
 
 	// The user: the character alone is a new thing, so it never shares a level with another.
 	it('shows the character alone first on a row of its chapter that brings nothing else new', () => {
-		const steps = CHAPTERS.filter((c) => c.topic !== 'opening').map(({ first, last }) => {
+		const steps = CHAPTERS.filter((c) => !isIdeaChapter(c.topic)).map(({ first, last }) => {
 			const id = CURRICULUM.slice(first - 1, last).find((r) => shareOf(r.id) === 0)?.id ?? 0;
 			const row = rowOf(id);
 			const firstBot = !CURRICULUM.some((r) => r.id < id && r.bot === row?.bot);
@@ -134,8 +135,8 @@ describe('pieceStage', () => {
 		expect(shares).toEqual([0.7, 0.7, 0.7, 0.5, 0.5, 0.5, 0.3, 0.3, 0.3, 0.3, 0, 0]);
 	});
 
-	it('ends the piece chapters, the Opening and the endless tail on the character alone', () => {
-		expect([112, 113, 122, 123, 500].map(shareOf)).toEqual([0, 0, 0, 0, 0]);
+	it('ends the piece chapters, the chapters of ideas and the endless tail on the character alone', () => {
+		expect([112, 113, 122, 123, 132, 133, 500].map(shareOf)).toEqual([0, 0, 0, 0, 0, 0, 0]);
 	});
 });
 

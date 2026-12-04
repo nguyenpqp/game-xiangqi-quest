@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { CURRICULUM, RULES } from './curriculum';
-import { ideaAt, isIdea, isShowRow } from './ideas';
+import { ideaAt, isIdea, isIdeaChapter, isShowRow } from './ideas';
 
 describe('ideas', () => {
 	// The Rulebook counts the rules of the game; an idea refuses no move, so it never counts as one.
-	it('keeps the 24 rules of the game apart from the Opening ideas', () => {
+	it('keeps the 24 rules of the game apart from the ideas of the Opening and the Middle game', () => {
 		expect(RULES.filter((r) => !isIdea(r.id))).toHaveLength(24);
-		expect(RULES.filter((r) => isIdea(r.id)).every((r) => r.topic === 'opening')).toBe(true);
+		expect(new Set(RULES.filter((r) => isIdea(r.id)).map((r) => r.topic))).toEqual(
+			new Set(['opening', 'middle']),
+		);
+		expect(isIdeaChapter('middle')).toBe(true);
+		expect(isIdeaChapter('mate23')).toBe(false);
 	});
 
 	// The idea card shows once per idea, on its learn row and on no practice or review.
@@ -17,6 +21,10 @@ describe('ideas', () => {
 			[115, 'open.horse'],
 			[117, 'open.chariot'],
 			[119, 'open.guard'],
+			[123, 'mid.loose'],
+			[125, 'mid.value'],
+			[127, 'mid.checkTake'],
+			[129, 'mid.discover'],
 		]);
 	});
 

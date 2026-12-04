@@ -34,6 +34,7 @@ it('plays the boss scene once per boss, only while that boss is the level just c
 	expect(planJourney(48, 49, none).cutscene).toBeNull();
 	// The Mates boss opens the Opening, the first chapter of a whole game.
 	expect(planJourney(112, 113, none).cutscene).toBe(112);
+	expect(planJourney(122, 123, none).cutscene).toBe(122);
 	// After the last saga level the endless tail teaches nothing new.
 	expect(planJourney(SAGA_SIZE, ENDLESS_NODE, none).cutscene).toBeNull();
 });

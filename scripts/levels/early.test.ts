@@ -16,6 +16,7 @@ import {
 	TAUGHT_AT,
 } from './early.ts';
 import { sagaRecipe } from './plan.ts';
+import { quietMiddle } from './row-checks.ts';
 import { Solver } from './solver.ts';
 import { problemsOf } from './verify.ts';
 
@@ -66,10 +67,12 @@ describe('levels before check is taught', () => {
 		);
 	});
 
-	it('applies to every saga slot before check is taught, so a full rerun keeps it', () => {
+	// The Middle game's rows before its check that takes also win quietly, so no line shows that idea early.
+	it('applies to every saga slot before check is taught, and before mid.checkTake, so a full rerun keeps it', () => {
 		const planned = CURRICULUM.filter((r) => sagaRecipe(r.id)).map((r) => r.id);
 		const ruled = planned.filter((id) => sagaRecipe(id)?.checkFree);
-		expect(ruled).toEqual(planned.filter((id) => id < TAUGHT_AT));
+		expect(ruled).toEqual(planned.filter((id) => id < TAUGHT_AT || quietMiddle(id)));
+		expect(planned.filter(quietMiddle)).toEqual([123, 124, 125, 126]);
 	});
 });
 

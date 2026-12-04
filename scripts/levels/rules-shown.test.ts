@@ -151,7 +151,9 @@ const ADVISOR_GUARDS = puzzle('open.guard', MIDDLE_CHECK, reach(76), ['d0e1']);
 const CANNON_GUARDS = puzzle('open.guard', MIDDLE_CHECK, reach(67), ['h2e2']);
 
 /** For each rule: a level that shows it, and a level that does not, the closest miss where one exists. */
-const CASES: Readonly<Record<RuleId, readonly [shows: Level, not: Level]>> = {
+/** The middle-game ideas have their cases in middle-shown.test.ts. */
+type OldRule = Exclude<RuleId, `mid.${string}`>;
+const CASES: Readonly<Record<OldRule, readonly [shows: Level, not: Level]>> = {
 	'chariot.move': [CHARIOT_TAKES, CANNON_SLIDES],
 	// A check with no capture moves the Chariot but does not show its capture.
 	'chariot.capture': [CHARIOT_TAKES, CHARIOT_CHECKS],
@@ -192,11 +194,14 @@ const shows = (rule: RuleId, level: Level, tempting = true): boolean =>
 	SHOWN[rule]({ level, plies: redPlies(level), met: () => metRules(level), tempting });
 
 describe('SHOWN: a curriculum row passes only on a level that plays its rules', () => {
-	it.each(RULES.map((r) => r.id))('%s holds on one level and not on its near miss', (rule) => {
-		const [yes, no] = CASES[rule];
-		expect(shows(rule, yes), `L${yes.id} shows it`).toBe(true);
-		expect(shows(rule, no), `L${no.id} does not`).toBe(false);
-	});
+	it.each(RULES.map((r) => r.id).filter((id): id is OldRule => !id.startsWith('mid.')))(
+		'%s holds on one level and not on its near miss',
+		(rule) => {
+			const [yes, no] = CASES[rule];
+			expect(shows(rule, yes), `L${yes.id} shows it`).toBe(true);
+			expect(shows(rule, no), `L${no.id} does not`).toBe(false);
+		},
+	);
 
 	it('shows Chariot out early only on the step onto the open file', () => {
 		expect(shows('open.chariot', CHARIOT_LIFT)).toBe(false);

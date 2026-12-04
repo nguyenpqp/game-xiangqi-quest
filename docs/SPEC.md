@@ -62,8 +62,8 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
 
 - `src/game/config/curriculum.ts` holds one row per level. `chapters.ts` derives the chapter bounds from it:
   Chariot 1–12, Soldier 13–24, Cannon 25–36, Horse 37–50, Elephant 51–62, Advisor 63–72, General 73–82,
-  Check 83–92, Mate in 1 93–100, Mate in 2–3 101–112, Opening 113–122 (§4.5). Endless starts at 123.
-- Bosses: 12, 24, 36, 50, 62, 72, 82, 92, 100, 112, 122. The Soldier chapter is second ("Soldier chapter second").
+  Check 83–92, Mate in 1 93–100, Mate in 2–3 101–112, Opening 113–122 (§4.5), Middle game 123–132 (§4.6). Endless starts at 133.
+- Bosses: 12, 24, 36, 50, 62, 72, 82, 92, 100, 112, 122, 132. The Soldier chapter is second ("Soldier chapter second").
 - Each level brings at most one new thing: a piece with its move, a rule, a goal type, a bot style, a booster,
   the Pictures card, the step to character only, or a meet card. An Intro card tells only the thing its level
   teaches.
@@ -95,7 +95,8 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
   from Scan). The idle hint ends at L50, the Horse boss (`IDLE_HINT_UNTIL`, derived from the Horse chapter).
   "Play the bot" opens after the Mate-in-1 boss, L100.
 - The user chose to reset saved progress for the 112 levels, not to keep the level count. The code resets only
-  the fail streaks: the profile save is version 3 since the Opening moved the endless ids to 123, and its
+  the fail streaks: the profile save is version 4 since the Middle game moved the endless ids to 133 (version 3
+  when the Opening moved them to 123), and its
   migration drops `failStreaks`, whose keys name the old levels, and keeps `gamesPlayed`. Progress, stars, boosters and Seen are the kit's records, and the kit has no
   call that lowers them. No build was deployed, so only development devices hold a save: clear those by hand.
 - Boss moves: 4 to 5 in chapters 1 to 8, mate in 2 on L100, mate in 3 on L112. No row below a boss needs more
@@ -119,6 +120,7 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
 | 9 Mate | mate in 1 · a side with no legal move loses |
 | 10 Classic mates | Double Chariot · Horse and Cannon · Double Cannon, each one rule; other mate shapes are themes |
 | 11 Opening (ideas) | Central Cannon · Horse up · Chariot out early · Guard the middle |
+| 12 Middle game (ideas) | A loose piece · Piece values · Check, then take · Open a line |
 
 ### 4.3 Taught before met (rule for every level)
 
@@ -198,7 +200,7 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 - D2 No chapter has fewer than 8 levels, so map bands do not overlap more than in v2.
 - D3 Hint L7 and Undo L8 stay. The bosses move to 12, 24, 36, 50, 62, 72, 82, 92, 100, 112. Scan moves to L45 and
   `DANGER_UNTIL` to 44, both derived from the `horse.hidden` row.
-- D4 The rule ids are the Rulebook's 24. No rule is added. The Opening adds 4 ideas, which are not rules (§4.5).
+- D4 The rule ids are the Rulebook's 24. No rule is added. The Opening and the Middle game add 4 ideas each, which are not rules (§4.5, §4.6).
 - D5 Hint unlocks at L7, the first combine row, and L7 brings the Hint only: a black Chariot guards one of two
   Soldiers. L5 is the learn row of `chariot.block`.
 - D6 A booster lesson sits on a combine row with few rules (L7, L8, L45): a new booster and a hard level never
@@ -248,8 +250,8 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 ### 4.5 The teaching chapters: Opening (L113–L122)
 
 The user approved `.nstack/notes/r12-r13-draft.md` ("ok theo đề xuất", Q1–Q13): three chapters of 10 levels lead
-from the puzzles to a whole game. Chapter 11, Opening, is built. Middle game (L123–L132) and A whole game (L133–L142)
-are not yet; until they land, endless starts at 123.
+from the puzzles to a whole game. Chapter 11, Opening, and chapter 12, Middle game (§4.6), are built. A whole game
+(L133–L142) is not yet; until it lands, endless starts at 133.
 
 - An **idea** is a good way to play, not a rule of the game: `RULES` entries with `idea: true` (`isIdea`). Nothing
   refuses a move by an idea, so "taught before met" skips ideas: a level may show one before its learn row. The
@@ -262,7 +264,7 @@ are not yet; until they land, endless starts at 123.
   as it does after 3 fails. A quiet opening move to a point can be made by another piece (the Elephant also reaches
   e2), so the goal alone cannot teach which piece the idea moves.
 - A capture on a full board teaches a free piece only if black cannot take back: on the stored line, no black piece
-  may take the capturing piece (`row-checks.ts`, the Opening's chapter only).
+  may take the capturing piece (`row-checks.ts`, the chapters of ideas only).
 - The learn and practice rows of `open.guard` start with red in check from a black Cannon on the middle file.
 - A stored black reply is a move of a real game: of the replies that resist as long, a development move first
   (Horse out h9g7 or b9c7, a Cannon to the middle, the 3rd or 7th Soldier up), and a General step last
@@ -285,6 +287,51 @@ are not yet; until they land, endless starts at 123.
 
 The draft sketched L116 at 1 to 2 moves, the review at 2 and the boss at 2 to 3. Measured: no 2-move capture on
 these boards shows two ideas, so the review takes 3 moves, and the boss with it.
+
+### 4.6 Middle game (L123–L132)
+
+Four ideas of a crowded board, each a `RULES` entry with `idea: true` as in §4.5. A level shows each by its stored
+line (`scripts/levels/middle-shown.ts`):
+
+- **A loose piece** (`mid.loose`): a capture that black cannot take back.
+- **Piece values** (`mid.value`): a cheaper piece takes a dearer one that black can take back. The values are the
+  bot's: Chariot 9, Cannon 4.5, Horse 4, Advisor 2, Elephant 2, Soldier 1, 2 across the river. The Intro card lists
+  them.
+- **Check, then take** (`mid.checkTake`): a quiet move whose piece gives check, then that piece takes a piece it
+  attacked. A check that also takes is a second gain, so it does not count.
+- **Open a line** (`mid.discover`): a quiet move after which the check stays with the moved piece taken off the
+  board. A piece that steps in as a Cannon's screen makes the check, so it opens nothing. On a capture row the piece
+  that opened the line takes next.
+
+How the chapter is built:
+
+- Boards are drawn, not written (`scripts/levels/course/middle.ts`). Both Generals stand at home behind their
+  Advisors and Elephants, on points a real game keeps them. Each side has 3 or 4 Soldiers at home or one step up.
+  Then the row's motif, then as many Chariots, Horses and Cannons for each side, 3 or 4. A board holds 16 to 28
+  pieces; the helper throws outside that.
+- Black cannot take back the last capture, as in the Opening, except on the rows of `mid.value`: there the trade is
+  the lesson.
+- No stored black reply takes a red piece: the lesson is the piece red wins, and a black capture hides it.
+- L123 to L126 win with no check (`quietMiddle` in `row-checks.ts`), so no line shows check-then-take before L127.
+- A stored black reply that resists as long as another moves a Chariot, Horse or Cannon first, a Soldier next, an
+  Advisor or Elephant next, and the General last (`middleReply`).
+- L124 holds a bait: a black piece red can take now and black takes back. L125's fastest wins are all the Horse's.
+  L127 checks with the Chariot, L128 with the Horse. On L129 every check red has opens a line.
+- L127 is a learn row of 2 moves: the idea needs the check and the capture after it.
+- The draft gave the review 2 to 3 moves and the boss 2 to 3. Measured: the review is 2, the boss a mate in 3.
+
+| L | Row | Pieces | Stored line | Goal |
+|---|---|---|---|---|
+| 123 | learn `mid.loose` | 24 | Chariot takes the Cannon | capture, 1 |
+| 124 | familiar `mid.loose` | 24 | Chariot to the i-file, then takes the cornered Horse | capture, 2 |
+| 125 | learn `mid.value` | 24 | Horse takes the guarded Chariot | capture, 1 |
+| 126 | familiar `mid.value` | 26 | Chariot attacks the Chariot, which runs onto the Cannon's file; the Cannon takes it | capture, 2 |
+| 127 | learn `mid.checkTake`, 2 moves | 22 | Chariot checks on the e-file, then takes the Horse below it | capture, 2 |
+| 128 | familiar `mid.checkTake` | 24 | Horse checks, then takes the Cannon | capture, 2 |
+| 129 | learn `mid.discover` | 23 | Cannon steps off the e-file; the Chariot behind checks | check, 1 |
+| 130 | familiar `mid.discover` | 23 | Cannon steps off the e-file; the Chariot behind checks; the Cannon takes a Cannon | capture, 2 |
+| 131 | review `mid.discover`, `mid.loose` | 23 | Horse opens the e-file with check, then takes a loose Cannon | capture, 2 |
+| 132 | boss, bot `fight` | 24 | Horse checks, Chariot checks, Chariot takes the Advisor: mate | mate, 3 |
 
 ## 5. Board and round
 
@@ -316,8 +363,8 @@ these boards shows two ideas, so the review takes 3 moves, and the boss with it.
 - Free danger squares L1–44, up to the Scan lesson. Idle hint up to L50, the Horse boss (`IDLE_HINT_UNTIL`). After 2 fails the first move is shown;
   after 3 the game guides each move.
 - Pieces: a disc with an illustration and a Hán character, red pieces with red art. One look per level by
-  levels since the latest teach level: 70/30, 50/50, 30/70, then character only. Endless and the Opening chapter
-  are character only.
+  levels since the latest teach level: 70/30, 50/50, 30/70, then character only. Endless and the chapters of ideas
+  (Opening, Middle game) are character only.
   A kind the player meets for the first time shows at least 50/50 picture/character ("đảm bảo mỗi lần giới thiệu
   quân mới thì phải ít nhất 50/50 hình/chữ"). This holds for each side: the black character of each kind also
   first shows at 50/50 or more (a test reads the bank). The step to character only lands on a level with nothing
@@ -352,7 +399,7 @@ these boards shows two ideas, so the review takes 3 moves, and the boss with it.
   Scan L45 (a hidden Horse or Cannon attack). A locked booster is not drawn. No booster row on L1–3.
 - Each booster shows its name and has an info view.
 
-## 8. Endless (L123+)
+## 8. Endless (L133+)
 
 - A pregenerated, verified bank shipped in the build.
 - Background: a random chapter scene per level, never the same as the level before; stable for a given level.
@@ -411,9 +458,11 @@ these boards shows two ideas, so the review takes 3 moves, and the boss with it.
   diagram and one line; locked rules show their chapter; a tap replays the rule's learn level. The rule
   registry lives in `src/game/config/rules.ts`; the curriculum fills each rule's learn level. The Rulebook lists
   the chapters in map order, so the Soldier's rules come second.
-- The map has 122 level nodes, then the Endless node. Its 11 regions follow the chapter order of §4.2. The Opening's
+- The map has 132 level nodes, then the Endless node. Its 12 regions follow the chapter order of §4.2. The Opening's
   region is Dawn Camp ("Trại Bình Minh"), an army camp at first light. Its pale painting keys nearer the paper
-  (`scripts/region-art.py`), and as the top region its painting hangs below the progress scroll.
+  (`scripts/region-art.py`). The Middle game's region is Border River ("Sông Giới"), a stone bridge over a wide river
+  under storm clouds, with rain and glints on the water. As the top region, its painting hangs below the progress
+  scroll.
 
 ## 10. Effects, scenes and sound
 

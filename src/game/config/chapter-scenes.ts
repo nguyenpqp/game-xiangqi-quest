@@ -158,6 +158,15 @@ export const CHAPTER_SCENES: readonly ChapterScene[] = [
 			{ kind: 'cross', shape: 'bird', tint: 0x6b5a4a, count: 3, everyMs: 10000, durationMs: 9000 },
 		],
 	},
+	{
+		topic: 'middle',
+		image: 'ch12-border-river',
+		accent: 0x3f5566,
+		motions: [
+			{ kind: 'fall', shape: 'drop', tint: 0x6a7d8c, count: 18, speed: 400, sway: 30 },
+			{ kind: 'twinkle', tint: 0xffffff, count: 8, band: 'both', wander: 14 },
+		],
+	},
 ];
 
 /** A fixed scramble of a level id, so an endless level shows the same scene each time it loads. */

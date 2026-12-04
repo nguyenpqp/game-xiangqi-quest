@@ -1,9 +1,15 @@
-import { RULES, type RuleId, rowOf } from './curriculum';
+import { RULES, type RuleId, rowOf, type Topic } from './curriculum';
 
-const IDEAS: ReadonlySet<RuleId> = new Set(RULES.filter((r) => 'idea' in r).map((r) => r.id));
+const IDEA_RULES = RULES.filter((r) => 'idea' in r);
+const IDEAS: ReadonlySet<RuleId> = new Set(IDEA_RULES.map((r) => r.id));
 
 /** An idea is a good way to play, not a rule of the game: no move is refused by it, so no level shows it too early. */
 export const isIdea = (id: RuleId): boolean => IDEAS.has(id);
+
+const IDEA_TOPICS: ReadonlySet<Topic> = new Set(IDEA_RULES.map((r) => r.topic));
+
+/** A chapter that teaches ideas on a full board: it brings no new piece and no new rule. */
+export const isIdeaChapter = (topic: Topic): boolean => IDEA_TOPICS.has(topic);
 
 /** The idea a learn row teaches; undefined on every other level. */
 export const ideaAt = (id: number): RuleId | undefined => {

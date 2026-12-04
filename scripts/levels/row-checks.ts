@@ -1,6 +1,7 @@
 import {
 	type Goal,
 	isIdea,
+	isIdeaChapter,
 	type Level,
 	learnLevelOf,
 	RULES,
@@ -8,11 +9,11 @@ import {
 	rowOf,
 	taughtBy,
 } from '../../src/game/config/index.ts';
-import { inCheck, type Kind, legalMoves, type Square } from '../../src/game/logic/xiangqi/index.ts';
+import { inCheck, type Kind, type Square } from '../../src/game/logic/xiangqi/index.ts';
 import { boardProblems } from './board-checks.ts';
 import type { MateEnd } from './build.ts';
-import { BOT_QUIET_UNTIL, botChecksAfterFirstMove } from './early.ts';
-import { type Ply, redPlies } from './geometry.ts';
+import { BOT_QUIET_UNTIL, botChecksAfterFirstMove, solutionChecks } from './early.ts';
+import { type Ply, redPlies, retakable } from './geometry.ts';
 import { earlyRules, metRules, type RedWalk, type Rule, redTurns } from './hidden-rules.ts';
 import {
 	blackLineProblems,
@@ -42,6 +43,10 @@ export const startsInCheck = (id: number): boolean => {
 	return teaches(id, 'check.escape') || guards;
 };
 
+/** The Middle game's rows before its check that takes win with no check, so no line shows that idea early. */
+export const quietMiddle = (id: number): boolean =>
+	rowOf(id)?.topic === 'middle' && id < learnLevelOf('mid.checkTake');
+
 /** A level that teaches a win with no moves left ends on a stalemate; every other mate on a checkmate. */
 export const mateEndOf = (id: number): MateEnd =>
 	teaches(id, 'mate.noMoves') ? 'stalemate' : 'checkmate';
@@ -61,7 +66,7 @@ function returnOf(plies: readonly Ply[]): Kind | null {
 /** Black can take the piece that made the line's last capture: the capture won no free piece. */
 function retaken(plies: readonly Ply[]): boolean {
 	const last = plies.at(-1);
-	return !!last?.captured && legalMoves(last.after).some((m) => m.to === last.move.to);
+	return !!last?.captured && retakable(last);
 }
 
 /**
@@ -102,8 +107,12 @@ export function* rowProblems(level: Level): Generator<string> {
 		if (!taught.has(id) && id !== 'general.face' && !isIdea(id) && SHOWN[id](byLine))
 			yield `it shows ${id} before it is taught`;
 	yield* captureRowProblems(row, plies);
-	// A sparse board may trade a piece on purpose; on the Opening's full board a traded capture teaches nothing.
-	if (row.topic === 'opening' && level.goal.type === 'capture' && retaken(plies))
+	if (quietMiddle(level.id) && solutionChecks(level))
+		yield 'its line gives check before mid.checkTake is taught';
+	// A sparse board may trade a piece on purpose; on a full board a traded capture teaches nothing, unless the
+	// trade is the lesson.
+	const trades = row.rules.includes('mid.value');
+	if (isIdeaChapter(row.topic) && !trades && level.goal.type === 'capture' && retaken(plies))
 		yield 'black takes back the piece that made the capture';
 	yield* blackLineProblems(level);
 	let walk: RedWalk | undefined;

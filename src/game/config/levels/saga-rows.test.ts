@@ -59,8 +59,8 @@ describe('each saga level against its curriculum row', () => {
 		for (const level of endlessLevels) expect(level.moveLimit).toBe(level.minMoves + 1);
 	});
 
-	// The Opening's boss wins material on a full board, where a mate is out of reach in a few moves.
-	it('chases every piece on a boss before mate is taught, then asks for a real mate until the Opening', () => {
+	// The Opening's boss wins material on a board a few moves from the start, where a mate is out of reach.
+	it('chases every piece on a boss before mate is taught, then asks for a real mate but on the Opening', () => {
 		const bosses = sagaLevels.filter((l) => l.kind === 'boss').map((l) => [l.id, l.goal.type]);
 		const mate = learnLevelOf('mate.one');
 		const goalOf = (c: (typeof CHAPTERS)[number]) =>

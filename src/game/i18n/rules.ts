@@ -63,6 +63,16 @@ export const RULE_EN = {
 	'rule.open.chariot.text': 'When the Horse leaves the corner, the Chariot takes its open file.',
 	'rule.open.guard.name': 'Guard the middle',
 	'rule.open.guard.text': 'An Advisor or an Elephant blocks a Cannon on the middle file.',
+	'rule.mid.loose.name': 'A loose piece',
+	'rule.mid.loose.text': 'A piece that nothing guards is free: take it, and nothing takes back.',
+	'rule.mid.value.name': 'Piece values',
+	'rule.mid.value.text':
+		'Chariot 9, Cannon 4.5, Horse 4, Advisor 2, Elephant 2, Soldier 1 (2 across the river). Give less to take more.',
+	'rule.mid.checkTake.name': 'Check, then take',
+	'rule.mid.checkTake.text':
+		'One move gives check and attacks a piece. Black saves the General, you take the piece.',
+	'rule.mid.discover.name': 'Open a line',
+	'rule.mid.discover.text': 'The piece in front steps away, and the piece behind it gives check.',
 } as const;
 
 /** The Rulebook's texts in Vietnamese. */
@@ -129,4 +139,14 @@ export const RULE_VI = {
 	'rule.open.chariot.text': 'Khi Mã rời góc, Xe chiếm cột trống của nó.',
 	'rule.open.guard.name': 'Giữ cột giữa',
 	'rule.open.guard.text': 'Sĩ hoặc Tượng chặn Pháo ở cột giữa.',
+	'rule.mid.loose.name': 'Quân không được bảo vệ',
+	'rule.mid.loose.text': 'Quân không ai bảo vệ là quân ăn miễn phí: hãy ăn nó, và không ai ăn lại.',
+	'rule.mid.value.name': 'Giá trị quân',
+	'rule.mid.value.text':
+		'Xe 9, Pháo 4,5, Mã 4, Sĩ 2, Tượng 2, Tốt 1 (2 khi qua sông). Hãy đổi quân nhỏ để ăn quân lớn.',
+	'rule.mid.checkTake.name': 'Chiếu bắt quân',
+	'rule.mid.checkTake.text':
+		'Một nước vừa chiếu vừa tấn công một quân. Đen phải cứu Tướng, và bạn ăn quân đó.',
+	'rule.mid.discover.name': 'Chiếu mở',
+	'rule.mid.discover.text': 'Quân đứng trước tránh đi, và quân đứng sau chiếu Tướng.',
 } as const;

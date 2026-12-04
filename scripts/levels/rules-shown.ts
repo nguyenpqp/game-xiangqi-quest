@@ -16,6 +16,7 @@ import type { MateEnd } from './build.ts';
 import { solutionChecks } from './early.ts';
 import type { Ply } from './geometry.ts';
 import type { Rule } from './hidden-rules.ts';
+import { MIDDLE_SHOWN } from './middle-shown.ts';
 import { blackFacing, MATE_PROOFS } from './proofs-mate.ts';
 
 /** What one level's stored line and fastest play hold, for the rule predicates. */
@@ -140,4 +141,5 @@ export const SHOWN: Readonly<Record<RuleId, Shown>> = {
 				fileOf(move.to) === MIDDLE_FILE &&
 				inCheck(before, 'red'),
 		),
+	...MIDDLE_SHOWN,
 };

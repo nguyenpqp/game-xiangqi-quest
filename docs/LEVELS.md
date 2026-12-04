@@ -12,7 +12,9 @@ curriculum live in [SPEC.md](SPEC.md) §3 and §4. All commands run from the rep
    - `plan.ts` maps each row to a recipe key: `learn:<rule>`, `familiar:<rule>`, the theme, or the boss.
    - `course/<topic>.ts` holds the recipes. A recipe is a drill or a mate shape built from a motif.
      `course/opening.ts` is the exception: each Opening row stands on a fixed board, the standard start and the moves
-     written in the recipe, or its mirror image.
+     written in the recipe, or its mirror image (`course/fixed-board.ts`). `course/middle.ts` draws a middle-game
+     board: both Generals behind their guard, a few Soldiers, the row's motif, then as many Chariots, Horses and
+     Cannons for each side.
    - `motifs*.ts` place the pieces: the target, the red pieces, the walls.
    - `proofs*.ts` hold one proof per theme: true when a stored level shows the theme.
      `proofOf(row)` finds it.
@@ -44,7 +46,9 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
     `blackMovesAt` move, and below the Check chapter black captures nothing on the line. SPEC §4.3 has the
     exact rules.
   - The theme's proof holds.
-  - In the Opening chapter, black cannot take back the piece that made the stored line's last capture (`retaken`).
+  - In the Opening and Middle game chapters, black cannot take back the piece that made the stored line's last
+    capture (`retaken`), except on the rows of `mid.value`, where the trade is the lesson. In the Middle game no
+    stored black reply takes a red piece, and the rows before `mid.checkTake` give no check.
   - Below the boss, no red piece of the stored line goes back to a square it left (`returnOf`).
   - Each rule of the row is shown: `rules-shown.ts` has one predicate per rule (`SHOWN`).
   - Taught before met: on red's fastest play and every bot reply, no move is refused by a rule that is not
@@ -58,7 +62,7 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
 | Task | Command | Time on this PC |
 |---|---|---|
 | Typecheck and test the scripts | `pnpm exec tsc -p scripts/levels`, then `pnpm exec vitest run --config scripts/levels/vitest.config.ts` | |
-| Regenerate all saga and endless levels | `pnpm levels` | 745 s on 1 thread (`main.ts 1`) for the 122-row bank |
+| Regenerate all saga and endless levels | `pnpm levels` | 745 s on 1 thread (`main.ts 1`) for the 122-row bank; 392 s on 3 threads for the 132-row bank |
 | Regenerate the endgame bank only | `pnpm endgames [threads]` | 25 s on 1 thread |
 | Try rows before a full run | `node --import ./scripts/levels/hooks.ts scripts/levels/probe.ts [seconds] [id ...]` | up to `seconds` a row (default 60) |
 | Redo some saga levels | `node --import ./scripts/levels/hooks.ts scripts/levels/redo.ts 7 8 21`, then `pnpm exec biome format --write src/game/config/levels` | |

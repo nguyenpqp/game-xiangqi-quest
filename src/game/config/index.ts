@@ -14,7 +14,7 @@ export {
 } from './curriculum';
 export * from './fx';
 export * from './game-config';
-export { ideaAt, isIdea, isShowRow } from './ideas';
+export { ideaAt, isIdea, isIdeaChapter, isShowRow } from './ideas';
 export { blackKindsAt, blackMovesAt, captureLevelOf, redKindsAt, twinAt } from './kinds-at';
 export {
 	type BotStyle,

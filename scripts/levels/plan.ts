@@ -7,13 +7,14 @@ import {
 	movesRange,
 	rowOf,
 	SAGA_SIZE,
+	type Topic,
 	twinAt,
 } from '../../src/game/config/index.ts';
 import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import type { Kind } from '../../src/game/logic/xiangqi/index.ts';
 import { blackStartOf } from './board.ts';
 import { boosterRuleOf } from './booster.ts';
-import { castAt, EVERY, replyRank } from './cast.ts';
+import { castAt, EVERY, type ReplyRank, replyRank } from './cast.ts';
 import { ADVISOR } from './course/advisor.ts';
 import { CANNON } from './course/cannon.ts';
 import { CHARIOT } from './course/chariot.ts';
@@ -23,6 +24,7 @@ import { GENERAL } from './course/general.ts';
 import { HORSE } from './course/horse.ts';
 import { MATE1 } from './course/mate1.ts';
 import { MATE23 } from './course/mate23.ts';
+import { MIDDLE, middleReply } from './course/middle.ts';
 import { OPENING, openingReply } from './course/opening.ts';
 import { SOLDIER } from './course/soldier.ts';
 import { TAUGHT_AT } from './early.ts';
@@ -36,7 +38,7 @@ import {
 	recipeKeyOf,
 } from './recipe.ts';
 import { needsUniqueKey, slackOf } from './roles.ts';
-import { fitsRow, mateEndOf, startsInCheck } from './row-checks.ts';
+import { fitsRow, mateEndOf, quietMiddle, startsInCheck } from './row-checks.ts';
 
 /** One job of the generator: `count` levels from one recipe, attempt `i` seeded by `${name}-${i}`. */
 export interface Job {
@@ -59,7 +61,14 @@ const COURSES = [
 	MATE1,
 	MATE23,
 	OPENING,
+	MIDDLE,
 ];
+
+/** The chapters on a full board rank black's stored replies as a real game plays them. */
+const REAL_REPLIES: Readonly<Partial<Record<Topic, ReplyRank>>> = {
+	opening: openingReply,
+	middle: middleReply,
+};
 
 const RECIPES = new Map<RecipeKey, Lessoned>(
 	BOSS_TOPICS.map((topic) => [`boss:${topic}`, bossRecipe(topic)] as const),
@@ -123,13 +132,13 @@ function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 		...(row
 			? {
 					prove: (level: Omit<Level, 'id'>) => fitsRow({ id, ...level }),
-					rankReply: row.topic === 'opening' ? openingReply : replyRank(cast, row.bot === 'flee'),
+					rankReply: REAL_REPLIES[row.topic] ?? replyRank(cast, row.bot === 'flee'),
 				}
 			: {}),
 		...(row?.bot ? { bot: row.bot } : {}),
 		slack: slackOf(id),
 		unique: needsUniqueKey(id, draft.kind, draft.goal),
-		...(id < TAUGHT_AT ? { checkFree: true } : {}),
+		...(id < TAUGHT_AT || quietMiddle(id) ? { checkFree: true } : {}),
 		...(startsInCheck(id) ? { startInCheck: true } : {}),
 		...(mateEndOf(id) === 'stalemate' ? { ends: 'stalemate' } : {}),
 		...(rule ? { booster: (level: Omit<Level, 'id'>) => rule({ id, ...level }) } : {}),

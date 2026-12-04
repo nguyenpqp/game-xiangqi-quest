@@ -21,13 +21,13 @@ const hi = (r: LevelRow): number => movesRange(r)[1];
 const rowsOf = (first: number, last: number) => CURRICULUM.slice(first - 1, last);
 
 // The user asked for 112 levels in 10 chapters, one new piece or idea per chapter, in this order; then the
-// teaching chapters toward a whole game (draft r12-r13 §2, approved), the Opening first.
+// teaching chapters toward a whole game (draft r12-r13 §2, approved): the Opening, then the Middle game.
 describe('the saga', () => {
-	it('numbers 122 levels, one row each, so a level id finds its row', () => {
-		expect(ids(CURRICULUM)).toEqual(Array.from({ length: 122 }, (_, i) => i + 1));
-		expect(SAGA_SIZE).toBe(122);
+	it('numbers 132 levels, one row each, so a level id finds its row', () => {
+		expect(ids(CURRICULUM)).toEqual(Array.from({ length: 132 }, (_, i) => i + 1));
+		expect(SAGA_SIZE).toBe(132);
 		expect(rowOf(0)).toBeUndefined();
-		expect(rowOf(123)).toBeUndefined();
+		expect(rowOf(133)).toBeUndefined();
 	});
 
 	it('runs its chapters in the order and bounds the user settled', () => {
@@ -43,9 +43,10 @@ describe('the saga', () => {
 			['mate1', 93, 100],
 			['mate23', 101, 112],
 			['opening', 113, 122],
+			['middle', 123, 132],
 		]);
 		expect(ids(CURRICULUM.filter((r) => r.role === 'boss'))).toEqual([
-			12, 24, 36, 50, 62, 72, 82, 92, 100, 112, 122,
+			12, 24, 36, 50, 62, 72, 82, 92, 100, 112, 122, 132,
 		]);
 	});
 });
@@ -62,11 +63,13 @@ describe('one rule at a time', () => {
 		expect(elsewhere.map((r) => r.id)).toEqual([]);
 	});
 
+	// Check, then take is one idea of two moves: the check, and the capture it sets up (draft r12-r13 §2.4).
 	it('makes a learn level one move, and follows it with its practice level of one or two moves', () => {
 		for (const row of learnRows) {
 			const next = rowOf(row.id + 1);
 			const practice = next?.role === 'familiar' ? [next.rules, next.shows] : [];
-			expect(movesRange(row), `L${row.id}`).toEqual([1, 1]);
+			const moves = row.rules[0] === 'mid.checkTake' ? 2 : 1;
+			expect(movesRange(row), `L${row.id}`).toEqual([moves, moves]);
 			expect(practice, `L${row.id + 1}`).toEqual([row.rules, row.shows]);
 			expect(lo(next as LevelRow) >= 1 && hi(next as LevelRow) <= 2, `L${row.id + 1}`).toBe(true);
 		}
@@ -208,6 +211,7 @@ describe('each chapter', () => {
 			['mate1', [2, 2], 'fight'],
 			['mate23', [3, 3], 'fight'],
 			['opening', [3, 3], 'fight'],
+			['middle', [3, 3], 'fight'],
 		]);
 	});
 

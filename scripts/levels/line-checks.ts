@@ -6,6 +6,7 @@ import {
 	type LevelRow,
 	learnLevelOf,
 	type RuleId,
+	rowOf,
 } from '../../src/game/config/index.ts';
 import type { kindsAt } from '../../src/game/config/kinds-at.ts';
 import { showsDanger } from '../../src/game/logic/assist/index.ts';
@@ -118,6 +119,7 @@ export function* blackLineProblems(level: Level, gates: Gates = GATES): Generato
 		if (gates.blackKindsAt(id).has(kindAt(start, sq)) && !ownHalf('black', rankOf(sq)))
 			out.add(`a black ${kindAt(start, sq)} that may not move yet starts on red's half`);
 	const early = id < TAUGHT_AT;
+	const middle = rowOf(id)?.topic === 'middle';
 	const generalCapture = gates.captureLevelOf('general');
 	for (const [i, key] of level.solution.entries()) {
 		const pos = positions[i] as Position;
@@ -127,7 +129,8 @@ export function* blackLineProblems(level: Level, gates: Gates = GATES): Generato
 			const taken = pos.board[move.to];
 			if (!moving.has(kind))
 				out.add(`black's stored line moves its ${kind} before that kind may move`);
-			if (taken && early) out.add(`black's stored reply takes a red ${taken.kind}`);
+			// In the Middle game the lesson is the piece red wins, and a black capture would hide it.
+			if (taken && (early || middle)) out.add(`black's stored reply takes a red ${taken.kind}`);
 			if (taken && kind === 'general' && generalCapture !== undefined && id < generalCapture)
 				out.add(`black's General captures before L${generalCapture}`);
 			continue;

@@ -122,6 +122,11 @@ const GOAL_TEXT = {
 		title: 'cutscene.opening.title',
 		line: 'cutscene.opening',
 	},
+	middle: {
+		piece: { side: 'red', kind: 'horse' },
+		title: 'cutscene.middle.title',
+		line: 'cutscene.middle',
+	},
 } as const satisfies Record<Exclude<Topic, Kind>, { piece: Piece; title: string; line: string }>;
 
 const hasGoalText = (topic: Topic): topic is keyof typeof GOAL_TEXT => topic in GOAL_TEXT;

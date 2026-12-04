@@ -2,7 +2,9 @@ import type { Level } from '../../src/game/config/index.ts';
 import {
 	applyMove,
 	fileOf,
+	inCheck,
 	type Kind,
+	legalMoves,
 	type Move,
 	type Piece,
 	type Position,
@@ -83,3 +85,18 @@ export function redPlies(level: Pick<Level, 'fen' | 'solution'>): Ply[] {
 
 export const redKinds = (level: Pick<Level, 'fen' | 'solution'>): Set<Kind> =>
 	new Set(redPlies(level).map((p) => p.piece.kind));
+
+/** Black can take back on the point where `ply` captured. */
+export const retakable = ({ after, move }: Ply): boolean =>
+	legalMoves(after).some((m) => m.to === move.to);
+
+/**
+ * The move to `to` opened a line onto the black General: the check stays with the moved piece taken off the board.
+ * A piece that steps onto a Cannon's file as its screen makes the check, so it opens nothing.
+ */
+export function opensCheck(after: Position, to: Square): boolean {
+	if (!inCheck(after, 'black')) return false;
+	const board = after.board.slice();
+	board[to] = null;
+	return inCheck({ ...after, board }, 'black');
+}

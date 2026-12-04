@@ -146,6 +146,26 @@ const SOURCES: Readonly<Record<RuleId, DiagramSource>> = {
 		rows: ['.c.', '.p.', '...', '...', '...', '...', '.*.', 'AK.'],
 		arrows: [{ from: [0, 7], to: [1, 6] }],
 	},
+	'mid.loose': {
+		at: [2, 3],
+		rows: ['.n...', '....p', '.R..c'],
+		arrows: [{ from: [1, 2], to: [1, 0] }],
+	},
+	'mid.value': {
+		at: [3, 2],
+		rows: ['p..', 'r..', '...', '.N.'],
+		arrows: [{ from: [1, 3], to: [0, 1] }],
+	},
+	'mid.checkTake': {
+		at: [3, 0],
+		rows: ['k...n', '.....', '..R..'],
+		arrows: [{ from: [2, 2], to: [2, 0] }],
+	},
+	'mid.discover': {
+		at: [3, 0],
+		rows: ['.k.', '...', '...', '.N.', '...', '.R.'],
+		arrows: [{ from: [1, 3], to: [0, 1] }],
+	},
 };
 
 /** Reads a diagram's rows into board points; a row of the wrong length or an unknown character throws. */

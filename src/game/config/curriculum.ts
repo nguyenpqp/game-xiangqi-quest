@@ -1,7 +1,10 @@
 import type { Kind } from '../logic/xiangqi';
 
-/** What a chapter teaches: a piece kind, giving check, mate in 1, mate in 2 to 3, or the opening of a game. */
-export type Topic = Kind | 'check' | 'mate1' | 'mate23' | 'opening';
+/**
+ * What a chapter teaches: a piece kind, giving check, mate in 1, mate in 2 to 3, the opening of a game, or its
+ * middle.
+ */
+export type Topic = Kind | 'check' | 'mate1' | 'mate23' | 'opening' | 'middle';
 
 /** Every rule the saga teaches, in teaching order; the Rulebook lists them by chapter. */
 export const RULES = [
@@ -33,6 +36,10 @@ export const RULES = [
 	{ id: 'open.horse', topic: 'opening', idea: true },
 	{ id: 'open.chariot', topic: 'opening', idea: true },
 	{ id: 'open.guard', topic: 'opening', idea: true },
+	{ id: 'mid.loose', topic: 'middle', idea: true },
+	{ id: 'mid.value', topic: 'middle', idea: true },
+	{ id: 'mid.checkTake', topic: 'middle', idea: true },
+	{ id: 'mid.discover', topic: 'middle', idea: true },
 ] as const satisfies readonly { id: string; topic: Topic; idea?: true }[];
 
 export type Rule = (typeof RULES)[number];
@@ -88,6 +95,7 @@ export const REVIEW_THEMES = [
 	'mate.soldier',
 	'mate.horseCannon',
 	'open.review',
+	'mid.review',
 ] as const;
 
 export type CombineTheme = (typeof COMBINE_THEMES)[number];
@@ -133,7 +141,7 @@ export type Role = Row['role'];
 
 const learn = (
 	rule: RuleId,
-	more: { readonly shows?: 'capture'; readonly show?: true } = {},
+	more: { readonly shows?: 'capture'; readonly show?: true; readonly moves?: Moves } = {},
 ): Row => ({
 	role: 'learn',
 	rules: [rule],
@@ -315,6 +323,19 @@ export const CHAPTER_ROWS: Readonly<Record<Topic, readonly Row[]>> = {
 		learn('open.guard'),
 		familiar('open.guard', 2),
 		review('open.review', 3, ['open.chariot', 'open.guard']),
+		boss(3, 'fight'),
+	],
+	middle: [
+		learn('mid.loose'),
+		familiar('mid.loose', 2),
+		learn('mid.value'),
+		familiar('mid.value', 2),
+		// The idea needs a check and the capture after it.
+		learn('mid.checkTake', { moves: 2 }),
+		familiar('mid.checkTake', 2),
+		learn('mid.discover'),
+		familiar('mid.discover', 2),
+		review('mid.review', 2, ['mid.discover', 'mid.loose']),
 		boss(3, 'fight'),
 	],
 };
