@@ -62,6 +62,8 @@ export const t = defineStrings({
 		'assist.cantGo.soldier': 'Soldier: one step forward; sideways after the river.',
 		'assist.why.facing': "The two Generals can't face each other with nothing between.",
 		'assist.why.selfCheck': 'Not allowed: it leaves your General in check.',
+		'assist.why.held':
+			'Not allowed: the bot would have only pieces that stand still on this level. Choose another move.',
 		'assist.why.horseLeg': 'Horse blocked: a piece stands on its first step.',
 		'assist.why.elephantEye': 'Elephant blocked: a piece sits on the middle point.',
 		'assist.why.river': 'An Elephant never crosses the river.',
@@ -194,6 +196,8 @@ export const t = defineStrings({
 		'assist.cantGo.soldier': 'Tốt: đi một ô về trước; qua sông thì được đi ngang.',
 		'assist.why.facing': 'Không được lộ mặt Tướng: hai Tướng không được nhìn thẳng nhau.',
 		'assist.why.selfCheck': 'Không được đi: Tướng của bạn sẽ bị chiếu.',
+		'assist.why.held':
+			'Không được đi: Bot sẽ chỉ còn quân đứng yên ở màn này. Hãy chọn nước đi khác.',
 		'assist.why.horseLeg': 'Mã bị cản chân: có quân đứng ngay bước đầu tiên.',
 		'assist.why.elephantEye': 'Tượng bị chặn mắt: có quân ở điểm giữa.',
 		'assist.why.river': 'Tượng không bao giờ qua sông.',

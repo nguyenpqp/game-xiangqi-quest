@@ -6,7 +6,7 @@ import { standsAttacked } from './hint';
 export { checkAnswers } from './check-answers';
 export { startHint } from './hint';
 export { DANGER_TIP_HOLD_MS, isDangerTip } from './tip-hold';
-export { attackedSquares, lockedTip, RoundTipRules, type Tip, tapTip } from './tips';
+export { attackedSquares, heldTip, lockedTip, RoundTipRules, type Tip, tapTip } from './tips';
 
 /** The free danger marks end where the Scan booster takes over. */
 const DANGER_UNTIL = boosterLessonAt('scan') - 1;

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { type Level, levelById, sagaLevels } from '../../config';
 import { chooseMoveSync } from '../bot';
-import { legalMoves, parseFen, parseMoveKey } from '../xiangqi';
+import { legalMoves, moveKey, parseFen, parseMoveKey } from '../xiangqi';
 import {
 	markHintUsed,
+	openMoves,
 	playMove,
 	type RoundState,
 	revive,
@@ -126,6 +127,21 @@ describe('black with only a move of a kind that may not move yet', () => {
 			'soldier',
 		]);
 		expect(verdict(state)).toBe('held');
+	});
+
+	// A beginner must not lose the round to a move that looks fine: the round refuses it while red has another.
+	it('leaves the move that holds black out of the moves red may play', () => {
+		const start = startRound({ ...level(4), fen: BOXED, moveLimit: 5 });
+		const open = openMoves(start).map(moveKey);
+		expect(open).not.toContain('a1a8');
+		expect(open).toContain('a1a7');
+		expect(openMoves(start, parseMoveKey('a1a8').from).map(moveKey)).not.toContain('a1a8');
+	});
+
+	// The black General is boxed by its own still Advisors, and the still Soldier can move: red must still have a move, so the round can end.
+	it('keeps every move when each one holds black', () => {
+		const start = startRound({ ...level(4), fen: '3aka3/4a4/9/p8/9/9/9/9/9/4K4 w - - 0 1' });
+		expect(openMoves(start).map(moveKey).sort()).toEqual(['e0d0', 'e0e1', 'e0f0']);
 	});
 
 	// More moves cannot help: black can never answer, so the revive is not offered.

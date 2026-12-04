@@ -44,6 +44,8 @@ export interface Recipe {
 	rankReply?: ReplyRank;
 	/** The black moves the solver answers red with: the bot's at the level's id. */
 	replies: Replies;
+	/** The black kinds that move at the level's id (`blackMovesAt`); the rest stand still. */
+	movers: ReadonlySet<Kind>;
 	/** Accepted range of the fewest red moves that force the goal. */
 	moves: readonly [number, number];
 	/** moveLimit = minMoves + slack. */
@@ -85,6 +87,7 @@ export type Draft = Omit<
 	| 'cast'
 	| 'rankReply'
 	| 'replies'
+	| 'movers'
 >;
 
 /** A saga puzzle or boss before its curriculum row gives it its move count. */

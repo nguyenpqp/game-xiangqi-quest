@@ -1,4 +1,4 @@
-import { type Goal, type Level, repeatRules, versusBot } from '../../config';
+import { blackMovesAt, type Goal, type Level, repeatRules, versusBot } from '../../config';
 import { repliesAt } from '../bot';
 import { type Capture, goalMet } from '../goal';
 import {
@@ -12,6 +12,7 @@ import {
 	outcome,
 	type Position,
 	parseFen,
+	type Square,
 	seenAt,
 	type Trail,
 } from '../xiangqi';
@@ -121,6 +122,23 @@ const blackHeld = ({ level, position }: RoundState): boolean =>
 	position.turn === 'black' &&
 	versusBot(level) === null &&
 	repliesAt(level.id)(position).length === 0;
+
+const leavesHeld = (state: RoundState, move: Move): boolean =>
+	verdict(playMove(state, move)) === 'held';
+
+/**
+ * The moves red may play, of the piece on `from` when given: the allowed ones, less those that leave black held, which
+ * only a board with a still black kind can. When every move does, all stay, and the round ends as `held`.
+ */
+export function openMoves(state: RoundState, from?: Square): Move[] {
+	const { level, trail, position } = state;
+	const movers = blackMovesAt(level.id);
+	const anyStill = position.board.some((p) => p?.side === 'black' && !movers.has(p.kind));
+	if (versusBot(level) !== null || !anyStill) return allowedMoves(trail, position, from);
+	const all = allowedMoves(trail, position);
+	const open = all.filter((m) => !leavesHeld(state, m));
+	return (open.length > 0 ? open : all).filter((m) => from === undefined || m.from === from);
+}
 
 /** Why the side to move has no move it may play: mate, stalemate, or the repeat rules ban every legal move. */
 export function stuck({

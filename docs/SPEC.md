@@ -139,15 +139,27 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
   before the level that teaches the General's capture, unless black has no other move it may play. Endgames and
   full games move every kind. The level solver, the Hint and the off-track check prove a saga win against these
   bot replies only (`repliesAt`), not every legal move.
-- A held kind never moves, off the line too (R17). When only a held
-  kind has a legal move, black has no reply and the round ends there as `held` (`verdict` in
-  `logic/round-state`): a fail with the note `round.held`, no revive, and the red pieces stay standing. On the
-  welcome the board starts again. The Hint's last-resort move avoids such an end. Reasons:
-  - The bot rule holds for every position, with no bound on moves. A generator check would not: a revive adds
-    moves past the limit, and 14 bank rows from L2 to L37 and the welcome reach such a position.
-  - It is no win. The solver gives red no win when black has no reply, so `minMoves`, the stars and the key
-    moves stay as proven. Counted as a win, L9 would fall in 1 move and L10 to L12 in 2.
-  - No stored proof used a held move: the bank verifies unchanged under this rule.
+- A held kind never moves, off the line too (R17). When only a held kind has a legal move, black has no reply
+  (`repliesAt`). The round refuses a red move that leaves black so, while red has another move (`openMoves` in
+  `logic/round-state`): the square shows no target mark, and a tap on it says why (`assist.why.held`). The Hint
+  never plays such a move. Reasons:
+  - It is the one exception to the first bullet: the round refuses a move that Xiangqi allows, by no rule the
+    player learns. The other choices each lose more. Black moving a held kind breaks the user's rule. A fail of
+    the round is an unfair loss: a beginner's first move ended L9 and L37. A win teaches a wrong goal: the old
+    L9 fell in 1 move and L10 to L12 in 2.
+  - A generator check alone cannot do it. A red Chariot boxes a lone black General in 2 moves: a check drives
+    it to the palace edge, then the Chariot takes the point diagonal to it. Measured on L2 to L12 under a check
+    that refuses every board with a held position within the move limit: 0 boards in 200 000 samples on L2 to
+    L6, L9 and L10, and none in 120 s on L7, L8, L11 and L12. Against the best possible bot (held only when
+    every reply leads there), L7 and L8 alone found a board. So a wiser bot General does not
+    help either: after the check its step is forced, or each of its steps can be boxed.
+  - The refusal holds for every position, with no bound on moves: a revive adds moves past the limit.
+  - No stored level changes. The solver gives red no win when black has no reply, so `minMoves`, the stars and
+    the key moves stay as proven, and no stored proof used such a move.
+  - When every red move leaves black held, red plays one and the round ends as `held` (`verdict`): a fail with
+    the note `round.held`, no revive, and the red pieces stay standing. On the welcome the board starts again.
+    The generator and the verify refuse a level that can reach such a position within its move limit
+    (`reachesHeld` in `scripts/levels/build.ts`). No stored level does, nor the welcome.
 - The black kinds that move, by level (`blackMovesAt`): each kind from the first combine row of its chapter,
   after every rule of that kind is taught. Chariot L7, Soldier L21, Cannon L29, Horse L43, Elephant L59,
   Advisor L67. The black General's quiet step is the neutral reply; it captures nothing before L75, the

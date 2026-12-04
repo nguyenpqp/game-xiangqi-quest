@@ -1,4 +1,6 @@
 import type { Goal, Level } from '../../src/game/config/index.ts';
+import type { Replies } from '../../src/game/logic/bot/index.ts';
+import { followTarget } from '../../src/game/logic/round-state/index.ts';
 import {
 	applyMove,
 	type Kind,
@@ -49,6 +51,53 @@ export function canStallBlack(pos: Position, goal: Goal): boolean {
 		const { position, met } = afterRed(goal, pos, move);
 		return !met && outcome(position) !== null;
 	});
+}
+
+/**
+ * Whether red, within `moves` red moves and against any of `replies`, can reach a position where each of its moves
+ * leaves black held: black to move, not mated or stalemated, with no reply. The round refuses such a move while red
+ * has another (`openMoves`), so only there does a round end as `held`. A branch stops where the goal is met or the
+ * game ends. Like the solver, it gives up past `budget` nodes with BudgetExceeded.
+ */
+export function reachesHeld(
+	start: Position,
+	goal: Goal,
+	replies: Replies,
+	movers: ReadonlySet<Kind>,
+	moves: number,
+	budget = Number.POSITIVE_INFINITY,
+): boolean {
+	const anyStill = (pos: Position) =>
+		pos.board.some((p) => p?.side === 'black' && !movers.has(p.kind));
+	/** The most red moves left with which a position was searched and no such position found. */
+	const cleared = new Map<string, number>();
+	let nodes = 0;
+	const reaches = (pos: Position, aim: Goal, left: number): boolean => {
+		if (left <= 0 || !anyStill(pos)) return false;
+		const key = `${aim.type === 'capture' ? aim.square : ''}|${toFen(pos)}`;
+		if ((cleared.get(key) ?? 0) >= left) return false;
+		if (++nodes > budget) throw new BudgetExceeded();
+		const tries = legalMoves(pos);
+		let open = false;
+		for (const move of tries) {
+			const { position, met } = afterRed(aim, pos, move);
+			if (met || outcome(position) !== null) {
+				open = true;
+				continue;
+			}
+			const answers = replies(position);
+			if (answers.length === 0) continue;
+			open = true;
+			const next = followTarget(aim, move);
+			for (const reply of answers)
+				if (reaches(applyMove(position, reply).position, followTarget(next, reply), left - 1))
+					return true;
+		}
+		if (tries.length > 0 && !open) return true;
+		cleared.set(key, left);
+		return false;
+	};
+	return reaches(start, goal, moves);
 }
 
 /** How a mate line ends: a checkmate, or a stalemate on the rows that teach a win with no moves left. */
@@ -131,7 +180,10 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 			const extra = recipe.booster ? recipe.booster(level) : {};
 			if (!extra) continue;
 			const full = { ...level, ...extra };
-			if (!recipe.prove || recipe.prove(full)) return { level: full, effort };
+			if (recipe.prove && !recipe.prove(full)) continue;
+			return reachesHeld(position, goal, recipe.replies, recipe.movers, moveLimit, recipe.budget)
+				? null
+				: { level: full, effort };
 		}
 		return null;
 	} catch (err) {

@@ -62,9 +62,7 @@ const botReply = (level: Level, red: RoundState): Move =>
 /** Red plays `move` from the start and the game's bot replies. */
 function firstTurn(level: Level, move: Move): Turn | null {
 	const red = playMove(startRound(level), move);
-	const end = verdict(red);
-	if (end === 'held') return { move, takesMover: false, canWin: false };
-	if (end) return null;
+	if (verdict(red)) return null;
 	const reply = botReply(level, red);
 	return { move, takesMover: reply.to === move.to, canWin: stillWins(playMove(red, reply)) };
 }

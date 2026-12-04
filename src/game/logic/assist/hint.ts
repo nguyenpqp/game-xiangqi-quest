@@ -1,6 +1,6 @@
 import { endgameStrength, matchRung, TOP_RUNG, TOP_STRENGTH, versusBot } from '../../config';
 import { type BotRun, endgameBot, endgameSeed, matchBot, type Replies, repliesAt } from '../bot';
-import { playMove, type RoundState, verdict } from '../round-state';
+import { openMoves, playMove, type RoundState, verdict } from '../round-state';
 import {
 	applyMove,
 	attackedBy,
@@ -125,10 +125,8 @@ function* wins(state: RoundState, depth: number, replies: Replies): Generator<vo
 
 function fallback(state: RoundState): Move {
 	const { position } = state;
-	const moves = legalMoves(position);
-	// A move that leaves black held fails the round at once: the last choice.
-	const open = moves.filter((m) => verdict(playMove(state, m)) !== 'held');
+	const open = openMoves(state);
 	const safe = open.filter((m) => !standsAttacked(position, m));
 	const capture = safe.find((m) => position.board[m.to] !== null);
-	return capture ?? safe[0] ?? open[0] ?? (moves[0] as Move);
+	return capture ?? safe[0] ?? (open[0] as Move);
 }

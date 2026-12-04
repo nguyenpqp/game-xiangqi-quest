@@ -13,10 +13,11 @@ import {
 	sagaLevels,
 } from '../config';
 import { t } from '../i18n';
-import { lockedTip, tapTip } from '../logic/assist';
+import { heldTip, lockedTip, tapTip } from '../logic/assist';
 import { type BotRun, createBot, stepFor } from '../logic/bot';
 import { cardTopic } from '../logic/goal';
 import {
+	openMoves,
 	playMove,
 	type RoundState,
 	revive,
@@ -24,7 +25,7 @@ import {
 	type Verdict,
 	verdict,
 } from '../logic/round-state';
-import { allowedMoves, inCheck, type Move, type Square, toFen } from '../logic/xiangqi';
+import { inCheck, type Move, type Square, toFen } from '../logic/xiangqi';
 import type { Profile } from '../persistence';
 import { bakePieces, hud, playSfx, RESTART_EVENT, SFX, sceneImage } from '../view';
 import { Assists } from './assists/assists';
@@ -193,12 +194,14 @@ export class BoardScene extends Scene {
 			if (this.selected !== null && this.targets.length === 0) {
 				this.checkCue?.locked();
 				this.pieces?.refuse(sq, this.input.activePointer);
-				const tip = lockedTip(this.state.position, sq, this.state.trail);
+				const tip = heldTip(this.state, sq) ?? lockedTip(this.state.position, sq, this.state.trail);
 				if (tip) this.tips?.say(tip, true);
 			}
 		} else {
 			this.pieces?.refuse(sq, this.input.activePointer);
-			const tip = tapTip(this.state.position, this.selected, sq, this.state.trail);
+			const tip =
+				tapTip(this.state.position, this.selected, sq, this.state.trail) ??
+				(this.selected === null ? null : heldTip(this.state, this.selected, sq));
 			if (tip) this.tips?.say(tip, true);
 		}
 	}
@@ -207,7 +210,7 @@ export class BoardScene extends Scene {
 		for (const mark of this.marks) mark.destroy();
 		this.selected = sq;
 		this.pieces?.lift(sq);
-		this.targets = sq === null ? [] : allowedMoves(this.state.trail, this.state.position, sq);
+		this.targets = sq === null ? [] : openMoves(this.state, sq);
 		this.marks =
 			sq === null
 				? []

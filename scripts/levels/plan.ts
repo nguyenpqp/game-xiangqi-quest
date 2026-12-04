@@ -1,4 +1,5 @@
 import {
+	blackMovesAt,
 	CHAPTERS,
 	CURRICULUM,
 	chapterOn,
@@ -106,6 +107,7 @@ function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 		...draft,
 		cast,
 		replies: repliesAt(id),
+		movers: blackMovesAt(id),
 		...(row
 			? {
 					prove: (level: Omit<Level, 'id'>) => fitsRow({ id, ...level }),

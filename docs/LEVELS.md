@@ -24,6 +24,9 @@ the checks below. `verify.ts` (`problemsOf`) runs the same checks on the whole b
 
 - The solver proves the fewest moves against black's replies at the level (`repliesAt` in `logic/bot`), the
   replies the game's bot can play. The move limit is the fewest moves plus the spare moves of the role.
+- No red play within the move limit reaches a position where each red move leaves black held: to move, with
+  legal moves of still kinds only (`reachesHeld` in `build.ts`). The round refuses such a move while red has
+  another.
 - Combine and review rows have one key move, except the `MANY_KEYS` themes. Before the Check chapter, a first
   move that gives check is a key only when it wins in the fewest moves (`keyMoves` in `early.ts`).
 - `row-checks.ts` (`rowProblems`), cheapest first:

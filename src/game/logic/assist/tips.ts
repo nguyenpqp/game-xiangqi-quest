@@ -1,5 +1,5 @@
 import { stepFor } from '../bot';
-import type { RoundState } from '../round-state';
+import { openMoves, type RoundState } from '../round-state';
 import {
 	allowedMoves,
 	applyMove,
@@ -46,6 +46,7 @@ export type Tip =
 				| 'assist.notYours'
 				| 'assist.lastMove'
 				| 'assist.firstMove'
+				| 'assist.why.held'
 				| (typeof CANT_GO)[Kind]
 				| `assist.why.${Why | Ban}`
 				| `assist.repeat.${Repeat}`;
@@ -96,6 +97,18 @@ export function lockedTip(position: Position, sq: Square, trail: Trail): Tip | n
 	if (inCheck(position, 'red')) return null;
 	const why = safetyRefusals(position, sq)[0]?.why;
 	return why ? { key: `assist.why.${why}` } : null;
+}
+
+/**
+ * The tip for a tap that asks for a move the round refuses because it leaves black held (`openMoves`): the move
+ * from `from` to `to`, or with no `to`, any move of a piece that has none left.
+ */
+export function heldTip(state: RoundState, from: Square, to?: Square): Tip | null {
+	const open = openMoves(state, from);
+	const refused = allowedMoves(state.trail, state.position, from).some(
+		(m) => (to === undefined || m.to === to) && !open.some((o) => o.to === m.to),
+	);
+	return refused ? { key: 'assist.why.held' } : null;
 }
 
 /** Squares black attacks that black does not stand on, for the piece-lost flash. */
