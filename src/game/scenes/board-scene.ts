@@ -192,9 +192,10 @@ export class BoardScene extends Scene {
 			playSfx(SFX.tap);
 			this.select(sq === this.selected ? null : sq);
 			if (this.selected !== null && this.targets.length === 0) {
-				this.checkCue?.locked();
 				this.pieces?.refuse(sq, this.input.activePointer);
-				const tip = heldTip(this.state, sq) ?? lockedTip(this.state.position, sq, this.state.trail);
+				const held = heldTip(this.state, sq);
+				if (!held) this.checkCue?.locked();
+				const tip = held ?? lockedTip(this.state.position, sq, this.state.trail);
 				if (tip) this.tips?.say(tip, true);
 			}
 		} else {

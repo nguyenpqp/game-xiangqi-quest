@@ -122,6 +122,7 @@ export function verdict(state: RoundState): Verdict {
 const blackHeld = ({ level, position }: RoundState): boolean =>
 	position.turn === 'black' &&
 	versusBot(level) === null &&
+	holdsStill(position, blackMovesAt(level.id)) &&
 	repliesAt(level.id)(position).length === 0;
 
 /** Whether black holds a piece of a kind that may not move yet: only then can black be held. */
