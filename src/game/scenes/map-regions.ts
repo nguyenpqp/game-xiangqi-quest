@@ -1,4 +1,4 @@
-import { designView } from '@zp/nibble/library/platform';
+import { designView, safeInsets } from '@zp/nibble/library/platform';
 import { makeText } from '@zp/nibble/library/ui';
 import type { GameObjects, Scene } from 'phaser';
 import { CHAPTER_SCENES, type Topic } from '../config';
@@ -7,6 +7,7 @@ import { MAP_BG_IMAGE, regionImage } from '../view';
 import { ambienceKey } from './ambience-textures';
 import { regionSpan, TITLE_SIZE, titleDepth, titleSpot, WORLD_HEIGHT } from './map-layout';
 import { lantern, PAPER_INK, PAPER_RED, paperScroll, sway } from './map-paper';
+import { STANDING_BOTTOM } from './map-standing';
 
 export const MAP_DEPTH = {
 	bg: 0,
@@ -89,7 +90,9 @@ export function drawRegions(scene: Scene, bgScale: number): Block[] {
 				.setDepth(MAP_DEPTH.region);
 			return { top: shownTop, bottom: shownTop + shown, object: image };
 		};
-		const blocks = [band(top, 0), band(bottom - shown, cut)];
+		// At full scroll the standing scroll covers the map's top, so the top region's painting hangs below it.
+		const hang = i === CHAPTER_SCENES.length - 1 ? safeInsets(scene).top + STANDING_BOTTOM : 0;
+		const blocks = [band(top + hang, 0), band(bottom - shown, cut)];
 		if (i > 0) blocks.push(seamMist(scene, bottom));
 		blocks.push(title(scene, i, painting.topic));
 		return blocks;

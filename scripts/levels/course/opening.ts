@@ -11,6 +11,7 @@ import {
 	square,
 } from '../../../src/game/logic/xiangqi/index.ts';
 import type { Placement } from '../board.ts';
+import type { ReplyRank } from '../cast.ts';
 import { type Course, type Lessoned, piece } from '../recipe.ts';
 
 /** A board some moves into a real game: the moves from the start, red first, and the goal's point. */
@@ -57,6 +58,16 @@ function opening(goal: 'capture' | 'reach', ...boards: Opening[]): Lessoned {
 	const layouts = both.map(layoutOf);
 	return { kind: 'puzzle', goal, layout: (rng) => rng.pick(layouts), budget: 400_000 };
 }
+
+/** Black's development moves of a real game, most usual first: a Horse out, a Cannon to the middle, a Soldier up. */
+const DEVELOPING: readonly MoveKey[] = ['h9g7', 'b9c7', 'h7e7', 'b7e7', 'g6g5', 'c6c5'];
+
+/** A stored reply that resists as long as another is a development move first, any move next, a General step last. */
+export const openingReply: ReplyRank = (pos, move) => {
+	const usual = DEVELOPING.indexOf(moveKey(move));
+	if (usual >= 0) return usual;
+	return DEVELOPING.length + (pos.board[move.from]?.kind === 'general' ? 1 : 0);
+};
 
 /** The opening ideas, each on boards a few moves from the start. Red to move after each line. */
 export const OPENING: Course = {

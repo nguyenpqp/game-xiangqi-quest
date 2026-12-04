@@ -15,6 +15,8 @@ const TOP_GAP = 8;
 const ROD_OVER = 8;
 const STAR = 'ui/star';
 const STAR_SIZE = 30;
+/** How far below the safe area's top the scroll and its rods reach. */
+export const STANDING_BOTTOM = TOP_GAP + ROD_OVER * 2 + SIZE.height;
 /** Air between the star count and the Boss line. */
 const BOSS_GAP = 16;
 

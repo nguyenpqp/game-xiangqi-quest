@@ -6,14 +6,15 @@ import { problemsOf } from './verify.ts';
 
 /**
  * Generates new levels for the saga ids given, on one worker thread, from the same recipes as
- * `pnpm levels`, and replaces only those entries in saga.ts. A position already in the bank is
- * skipped. Run biome format on saga.ts after it.
+ * `pnpm levels`, and replaces only those entries in saga.ts. A position another level of the bank
+ * holds is skipped. Run biome format on saga.ts after it.
  * Run: node --import ./scripts/levels/hooks.ts scripts/levels/redo.ts 7 8 21
  */
 const SAGA_FILE = new URL('../../src/game/config/levels/saga.ts', import.meta.url);
 
 const ids = process.argv.slice(2).map(Number);
-const used = new Set([...sagaLevels, ...endlessLevels].map((l) => l.fen));
+const others = sagaLevels.filter((l) => !ids.includes(l.id));
+const used = new Set([...others, ...endlessLevels].map((l) => l.fen));
 const pool = createPool(1);
 const fresh: Level[] = [];
 try {

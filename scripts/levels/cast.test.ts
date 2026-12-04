@@ -13,7 +13,7 @@ import { CHARIOT } from './course/chariot.ts';
 import { bossRecipe } from './mates.ts';
 import { twoPrey } from './motifs.ts';
 import { jobs, sagaRecipe } from './plan.ts';
-import { type Layout, type Lessoned, piece } from './recipe.ts';
+import { type Layout, type Lessoned, piece, type Recipe } from './recipe.ts';
 import { rngOf, seedOf } from './rng.ts';
 import { Solver } from './solver.ts';
 
@@ -142,5 +142,13 @@ describe('the stored reply among replies that resist as long', () => {
 			'g0f0',
 			'b0f0',
 		]);
+	});
+
+	// A General step a few moves into a game reads as a blunder; the Opening shows a reply a real game makes.
+	it('is a Horse out, not a General step, on an Opening row', () => {
+		const recipe = sagaRecipe(114) as Recipe;
+		const board = parseFen('rnbakabnr/9/1c5c1/p1p3p1p/4p4/6P2/P1P1P3P/1C5C1/9/RNBAKABNR w - - 0 1');
+		const solver = new Solver({ type: 'capture', square: sq('e5') }, recipe.replies);
+		expect(solver.line(board, 2, undefined, recipe.rankReply)).toEqual(['b2e2', 'h9g7', 'e2e5']);
 	});
 });

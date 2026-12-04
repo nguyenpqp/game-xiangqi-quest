@@ -23,7 +23,7 @@ import { GENERAL } from './course/general.ts';
 import { HORSE } from './course/horse.ts';
 import { MATE1 } from './course/mate1.ts';
 import { MATE23 } from './course/mate23.ts';
-import { OPENING } from './course/opening.ts';
+import { OPENING, openingReply } from './course/opening.ts';
 import { SOLDIER } from './course/soldier.ts';
 import { TAUGHT_AT } from './early.ts';
 import { BOSS_TOPICS, bossRecipe, mateRecipe } from './mates.ts';
@@ -123,7 +123,7 @@ function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 		...(row
 			? {
 					prove: (level: Omit<Level, 'id'>) => fitsRow({ id, ...level }),
-					rankReply: replyRank(cast, row.bot === 'flee'),
+					rankReply: row.topic === 'opening' ? openingReply : replyRank(cast, row.bot === 'flee'),
 				}
 			: {}),
 		...(row?.bot ? { bot: row.bot } : {}),

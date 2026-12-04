@@ -264,6 +264,9 @@ are not yet; until they land, endless starts at 123.
 - A capture on a full board teaches a free piece only if black cannot take back: on the stored line, no black piece
   may take the capturing piece (`row-checks.ts`, the Opening's chapter only).
 - The learn and practice rows of `open.guard` start with red in check from a black Cannon on the middle file.
+- A stored black reply is a move of a real game: of the replies that resist as long, a development move first
+  (Horse out h9g7 or b9c7, a Cannon to the middle, the 3rd or 7th Soldier up), and a General step last
+  (`openingReply` in `course/opening.ts`). Every Opening line replies h9g7; the boss then b9c7.
 - Pieces show the character alone on every Opening level, as at the end of L112 and in endless. Its pieces are not
   new, and a chapter that opened on 70/30 again would undo the step to the character alone (R17 draft §7).
 
@@ -409,7 +412,8 @@ these boards shows two ideas, so the review takes 3 moves, and the boss with it.
   registry lives in `src/game/config/rules.ts`; the curriculum fills each rule's learn level. The Rulebook lists
   the chapters in map order, so the Soldier's rules come second.
 - The map has 122 level nodes, then the Endless node. Its 11 regions follow the chapter order of §4.2. The Opening's
-  region is Dawn Camp ("Trại Bình Minh"), an army camp at first light.
+  region is Dawn Camp ("Trại Bình Minh"), an army camp at first light. Its pale painting keys nearer the paper
+  (`scripts/region-art.py`), and as the top region its painting hangs below the progress scroll.
 
 ## 10. Effects, scenes and sound
 

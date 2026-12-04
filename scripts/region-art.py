@@ -10,8 +10,12 @@ SRC = ROOT / "res/img/scenes"
 OUT = ROOT / "res/img/regions"
 # A pixel this far (max channel) from the paper colour is fully opaque; nearer ones fade out from KEY_FROM.
 KEY_FROM, KEY_TO = 8, 46
-# Per scene: (KEY_TO, colour gain) for the pale paintings.
-PALE = {"ch01-spring-village": (30, 1.8), "ch05-bamboo": (30, 1.8)}
+# Per scene: (KEY_FROM, KEY_TO, colour gain) for the pale paintings, so their motifs stand as strong as the others'.
+PALE = {
+    "ch01-spring-village": (KEY_FROM, 30, 1.8),
+    "ch05-bamboo": (KEY_FROM, 30, 1.8),
+    "ch11-dawn-camp": (5, 24, 1),
+}
 # Rows at the very top and bottom fade in, so two chapters' bands never meet on a hard line.
 EDGE = 60
 COLORS = 128
@@ -24,12 +28,12 @@ def paper(im: Image.Image) -> tuple[int, int, int]:
 
 
 def bake(path: Path) -> Image.Image:
+    key_from, key_to, gain = PALE.get(path.stem, (KEY_FROM, KEY_TO, 1))
     im = Image.open(path).convert("RGB")
-    key_to, gain = PALE.get(path.stem, (KEY_TO, 1))
     base = paper(im)
     diff = ImageChops.difference(im, Image.new("RGB", im.size, base))
     far = ImageChops.lighter(ImageChops.lighter(*diff.split()[:2]), diff.split()[2])
-    alpha = far.point(lambda d: max(0, min(255, (d - KEY_FROM) * 255 // (key_to - KEY_FROM))))
+    alpha = far.point(lambda d: max(0, min(255, (d - key_from) * 255 // (key_to - key_from))))
     alpha = alpha.filter(ImageFilter.GaussianBlur(1.5))
     if gain != 1:
         # A pale painting sits too close to the map's own colours.

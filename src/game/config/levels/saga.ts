@@ -1148,7 +1148,7 @@ export const SAGA: Level[] = [
 		moveLimit: 4,
 		minMoves: 2,
 		bot: 'line',
-		solution: ['b2e2', 'e9e8', 'e2e5'],
+		solution: ['b2e2', 'h9g7', 'e2e5'],
 	},
 	{
 		id: 115,
@@ -1188,7 +1188,7 @@ export const SAGA: Level[] = [
 		moveLimit: 4,
 		minMoves: 2,
 		bot: 'line',
-		solution: ['a0b0', 'e9e8', 'b0b6'],
+		solution: ['a0b0', 'h9g7', 'b0b6'],
 	},
 	{
 		id: 119,
@@ -1208,7 +1208,7 @@ export const SAGA: Level[] = [
 		moveLimit: 4,
 		minMoves: 2,
 		bot: 'line',
-		solution: ['c0e2', 'e9e8', 'b0d1'],
+		solution: ['c0e2', 'h9g7', 'b0d1'],
 	},
 	{
 		id: 121,
@@ -1218,7 +1218,7 @@ export const SAGA: Level[] = [
 		moveLimit: 4,
 		minMoves: 3,
 		bot: 'line',
-		solution: ['i0h0', 'e7e3', 'd0e1', 'e9e8', 'h0h3'],
+		solution: ['i0h0', 'e7e3', 'd0e1', 'h9g7', 'h0h3'],
 	},
 	{
 		id: 122,
@@ -1228,6 +1228,6 @@ export const SAGA: Level[] = [
 		moveLimit: 5,
 		minMoves: 3,
 		bot: 'fight',
-		solution: ['a0b0', 'e9e8', 'b2a2', 'e8d8', 'b0b3'],
+		solution: ['a0b0', 'h9g7', 'b2a2', 'b9c7', 'b0b3'],
 	},
 ];
