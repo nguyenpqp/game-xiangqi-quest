@@ -123,9 +123,12 @@ function* wins(state: RoundState, depth: number, replies: Replies): Generator<vo
 	return true;
 }
 
-function fallback({ position }: RoundState): Move {
+function fallback(state: RoundState): Move {
+	const { position } = state;
 	const moves = legalMoves(position);
-	const safe = moves.filter((m) => !standsAttacked(position, m));
+	// A move that leaves black held fails the round at once: the last choice.
+	const open = moves.filter((m) => verdict(playMove(state, m)) !== 'held');
+	const safe = open.filter((m) => !standsAttacked(position, m));
 	const capture = safe.find((m) => position.board[m.to] !== null);
-	return capture ?? safe[0] ?? (moves[0] as Move);
+	return capture ?? safe[0] ?? open[0] ?? (moves[0] as Move);
 }

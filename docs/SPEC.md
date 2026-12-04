@@ -142,7 +142,7 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
 - A held kind never moves, off the line too (R17). When only a held
   kind has a legal move, black has no reply and the round ends there as `held` (`verdict` in
   `logic/round-state`): a fail with the note `round.held`, no revive, and the red pieces stay standing. On the
-  welcome the board starts again. Reasons:
+  welcome the board starts again. The Hint's last-resort move avoids such an end. Reasons:
   - The bot rule holds for every position, with no bound on moves. A generator check would not: a revive adds
     moves past the limit, and 14 bank rows from L2 to L37 and the welcome reach such a position.
   - It is no win. The solver gives red no win when black has no reply, so `minMoves`, the stars and the key

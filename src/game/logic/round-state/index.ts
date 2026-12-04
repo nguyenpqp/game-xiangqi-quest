@@ -42,7 +42,7 @@ export interface RoundState extends Snapshot {
 
 /**
  * How the round stands: won, red out of moves, red with no move it may play, a draw by repetition, black held (only
- * a kind the player has not learned could move, and it never does), or still on.
+ * a kind that may not move yet has a legal move, and it never moves), or still on.
  */
 export type Verdict = 'won' | 'outOfMoves' | 'mated' | 'repeated' | 'held' | null;
 

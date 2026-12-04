@@ -90,6 +90,19 @@ describe('the hint', () => {
 			expect(verdict(state)).toBe('won');
 		}
 	});
+	// A paid Hint must not end the round: a1a8 is the only safe capture, and it leaves black held.
+	it('does not fall back on a move that leaves black only a held kind to move', () => {
+		const state = startRound({
+			...level(4),
+			fen: '4ka3/p8/9/2p6/9/9/9/9/R8/3K5 w - - 0 1',
+			goal: { type: 'reach', square: at('e9') },
+			moveLimit: 5,
+			solution: [],
+		});
+		expect(verdict(playMove(state, parseMoveKey('a1a8')))).toBe('held');
+		const { move } = runHint(state);
+		expect(verdict(playMove(state, move))).toBeNull();
+	});
 });
 
 describe('undo', () => {

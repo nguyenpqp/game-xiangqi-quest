@@ -98,7 +98,7 @@ const withTwin = (layout: Lessoned['layout'], kind: Kind): Lessoned['layout'] =>
 	};
 };
 
-/** A saga row draws its kinds from the row and its stored line prefers replies of taught kinds; endless keeps every kind. */
+/** A saga row draws its kinds from the row and ranks its stored replies (`replyRank`); endless keeps every kind. */
 function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
 	const rule = boosterRuleOf(id);
 	const cast = row ? castAt(id) : EVERY;

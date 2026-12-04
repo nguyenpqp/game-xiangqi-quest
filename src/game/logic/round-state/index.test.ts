@@ -113,12 +113,12 @@ describe('the end of the game by Xiangqi rules', () => {
 	});
 });
 
-// R17: a kind the player has not learned never moves, whatever red plays; the round ends, and not as a win.
-describe('black with only a move of a kind the player has not learned', () => {
+// R17: a black kind that may not move yet never moves, whatever red plays; the round ends, and not as a win.
+describe('black with only a move of a kind that may not move yet', () => {
 	// After a1a8 the General on e9 has no step, and the Soldier on c6 has black's only legal move.
 	const BOXED = '4k4/9/9/2p6/9/9/9/9/R4R3/3K5 w - - 0 1';
-	const boxed = (id: number): RoundState =>
-		play(startRound({ ...level(id), fen: BOXED, moveLimit: 5 }), ['a1a8']);
+	const boxed = (id: number, moveLimit = 5): RoundState =>
+		play(startRound({ ...level(id), fen: BOXED, moveLimit }), ['a1a8']);
 
 	it('ends the round while the Soldier is held, as no win', () => {
 		const state = boxed(4);
@@ -126,6 +126,11 @@ describe('black with only a move of a kind the player has not learned', () => {
 			'soldier',
 		]);
 		expect(verdict(state)).toBe('held');
+	});
+
+	// More moves cannot help: black can never answer, so the revive is not offered.
+	it('ends as held, not out of moves, on the last move', () => {
+		expect(verdict(boxed(4, 1))).toBe('held');
 	});
 
 	it('goes on once the Soldier may move', () => {

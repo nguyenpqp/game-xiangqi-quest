@@ -94,7 +94,7 @@ describe('black kinds the player has not learned', () => {
 		}
 	});
 
-	// R17: a kind the player has not learned never moves, so black has no reply and the round ends (`verdict`).
+	// R17: a kind that may not move yet never moves, so black has no reply and the round ends (`verdict`).
 	it.each(['line', 'flee', 'fight'] as const)(
 		'%s: the Soldier stands still when the General cannot move',
 		(style) => {

@@ -53,8 +53,8 @@ export type Replies = (pos: Position) => Move[];
 
 /**
  * The moves black's bot chooses among on puzzle or boss level `id`: the solver and the Hint judge a level against
- * these, not every legal move. Only the kinds the player has learned move (`blackMovesAt`): none when only another
- * kind has a legal move, and the round ends there (`verdict`). Among those, the General captures nothing before the
+ * these, not every legal move. Only the kinds in `blackMovesAt` move: none when only another kind has a legal move,
+ * and the round ends there (`verdict`). Among those, the General captures nothing before the
  * level that teaches it, while black has another move. An endgame or a full game plays every legal move.
  */
 export function repliesAt(id: number): Replies {
