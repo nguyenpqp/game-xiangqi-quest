@@ -89,9 +89,8 @@ describe('a full game with odds', () => {
 		const start = parseFen(START_FEN);
 		const position = parseFen(level.fen);
 		expect(position.turn).toBe('red');
-		expect(position.board.filter((p) => p?.side === 'red')).toEqual(
-			start.board.filter((p) => p?.side === 'red'),
-		);
+		const red = (board: typeof start.board) => board.map((p) => (p?.side === 'red' ? p : null));
+		expect(red(position.board)).toEqual(red(start.board));
 		expect(legalMoves(position).length).toBeGreaterThan(0);
 		expect(level).toMatchObject({ id: 140, kind: 'match', bot: 1, goal: { type: 'mate' } });
 	});

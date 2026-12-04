@@ -16,7 +16,8 @@ import { playMove, startRound, verdict } from '../../src/game/logic/round-state/
  * and the game is a draw after red's `MATCH_MOVE_CAP`th move. Tunes `RUNG_LIMITS`: each rung must beat the one below.
  * `odds` plays the top rung as red against the odds games of chapter 13's sketch, which the Hint must win.
  * Run: node --import ./scripts/levels/hooks.ts scripts/levels/match-ladder.ts [games] [seed offset] [rungs | odds]
- * `rungs` lists pairs, comma-separated: `n` plays rung n against n - 1, `a-b` rung a against b. Default: 2 to 12.
+ * `rungs` lists pairs, comma-separated: `n` plays rung n against n - 1, `a-b` rung a against b. Default: each rung
+ * against the one below, then the top rung against rung 1, which must mate inside the cap.
  */
 /** How a game ended for one side: the red side in `play`, the stronger rung in `pair`. */
 type Result = 'win' | 'loss' | 'cap' | 'repeat';
@@ -131,8 +132,12 @@ else {
 				const [strong = 0, weak = strong - 1] = item.split('-').map(Number);
 				return [strong, weak];
 			})
-		: RUNGS.slice(1).map((r) => [r, r - 1]);
-	for (const [strong, weak] of pairs) pair(strong as Rung, weak as Rung, games, offset);
+		: [...RUNGS.slice(1).map((r) => [r, r - 1]), [TOP_RUNG, 1]];
+	for (const [strong, weak] of pairs) {
+		if (!RUNGS.includes(strong as Rung) || !RUNGS.includes(weak as Rung))
+			throw new Error(`No such rung pair: ${strong}-${weak}; rungs are 1 to ${TOP_RUNG}`);
+		pair(strong as Rung, weak as Rung, games, offset);
+	}
 }
 for (const [rung, { ms, moves }] of [...time].sort(([a], [b]) => a - b))
 	console.log(

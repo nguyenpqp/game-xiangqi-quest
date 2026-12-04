@@ -49,7 +49,7 @@ export function cardTopic(
 	row: LevelRow | undefined = rowOf(level.id),
 ): string | null {
 	const strength = endgameStrength(level);
-	if (strength) return t('board.goalCard.endgame', { level: strength });
+	if (strength) return t('board.goalCard.endgame', { level: strength, top: TOP_STRENGTH });
 	const rung = matchRung(level);
 	if (rung) return t('match.card', { level: rung, top: TOP_RUNG });
 	if (!row) return null;

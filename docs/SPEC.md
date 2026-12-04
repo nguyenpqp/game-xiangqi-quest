@@ -312,7 +312,8 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
     at most 6 000 nodes a move, and a random move rate. Depth 4 rarely finishes inside 6 000 nodes, so only the
     top rung sits above depth 3; the others step by the rate. The picker's levels 1 to 5 play rungs 3, 7, 9, 10
     and 12, and the goal card shows the rung out of 12. A new random seed per game.
-    `scripts/levels/match-ladder.ts` shows each rung beats the one below.
+    `scripts/levels/match-ladder.ts` shows each rung beats the one below and the top rung mates rung 1 inside the
+    cap.
   - No resume: a game lives in memory and is lost when the system closes the app.
 
 ## 9. Saga map
