@@ -15,7 +15,7 @@ Last update: 2026-12-07, `feat/teach-chapters` merged (chapters 11–13: the ope
 | Piece look per level, Show icons, restart key | §5 | |
 | Level 0, basics, piece intro cards | §6 | |
 | Boosters with lessons at L7 (Hint), L8 (Undo), L45 (Scan); locked ones hidden | §7 | |
-| Endless bank; random scene per endless level | §8 | |
+| Endless levels: a full game from the start per level, no bank (feat/endless-games); random scene per endless level | §8 | |
 | Saga map: living scene, node states, chapter regions, gate bosses, progress scroll, walk, cutscenes | §9 | Walk onto and off a gate node not seen in motion |
 | Map opens on the level Next starts | §9 | |
 | Capture effect, 勝 seal, chapter board scenes, music and SFX | §10 | |
@@ -23,10 +23,10 @@ Last update: 2026-12-07, `feat/teach-chapters` merged (chapters 11–13: the ope
 | "Why can't this move" tips (`refusalOf`), rules audit `scripts/levels/rules-audit.ts`, taught before met, wired into the generator and `verify.ts` | §4.3, §5 | Tip on the first tap sometimes missing in the browser; cause not found |
 | Opening clash: flash, shock rings, ink that fades | §6 | |
 | Rulebook ("Sổ tay luật"): map button, 24 rules with diagrams, replay a learn level; registry `src/game/config/rules.ts` | §9 | check.pin (L73), check.escape (L75) and mate.noMoves (L83) learned and replayed from the Rulebook in the browser |
-| Endless "Tàn cuộc": every even endless level an endgame vs the bot, difficulty 1–5 (bank of 40, `pnpm endgames`), stalemate and mate notes | §8 | Hermes speed unknown (node counts only); in-game Hint on an endgame covered by tests only; existing saves past L101 get new content |
-| "Play the bot": full game vs the bot, 5 difficulties, opens after the Mate-in-1 boss; mode `bot`; level 0 in mode `welcome` (fixes the map locking after a welcome replay) | §8 | Next after a level-5 win and Home mid-game not played |
+| Endless "Tàn cuộc": every even endless level an endgame vs the bot, difficulty 1–5 (bank of 40, `pnpm endgames`), stalemate and mate notes; feat/endless-games removed the bank and these endless levels, `pnpm endgames` now writes only the saga play-outs, and the endgame bot stays for L133–L135 | §8 | Hermes speed unknown (node counts only) |
+| Level 0 in mode `welcome` (fixes the map locking after a welcome replay). "Play the bot", its picker and mode `bot` were removed by feat/endless-games: endless full games replace them | §8 | |
 | Beginner polish: pennant inside its target's point, review goal card names its rules, retrace gate (`returnOf`, L33 redone), every vi text translated | §4.3, §5 | |
-| Plate buttons (map Home, Settings, Rules, Play the bot; Rulebook Back) hit the whole plate: about 42 px on a 390-px phone | §9 | |
+| Plate buttons (map Home, Settings, Rules; Rulebook Back) hit the whole plate: about 42 px on a 390-px phone | §9 | |
 | Map top scroll: Boss line kept 16 px clear of the star count (vi overlap); booster lessons queued in one round each end with their card | §7, §9 | Played in the browser 2026-12-03: boss cutscenes L44 and L88, gate walk on and off, Mate region, booster lessons on replay, Play the bot loss, draw at 100 moves and levels 3–5 to a result, vi fit of map names, Đấu với máy label and goal cards |
 | Goal ring (red, gold edge, slow breath) replaces the pennant on the board and the goal card (fix/goal-ring) | §5 | Played in the browser 2026-12-03 on L5, L11 (empty point), L31 |
 | L12 wins by quiet Cannon moves; `rowProblems` refuses a rule shown before its learn row (fix/l12-cannon-quiet) | §4.4 D28 | `row-checks.test.ts` 11/11; L12 not yet played in the browser |
@@ -35,7 +35,7 @@ Last update: 2026-12-07, `feat/teach-chapters` merged (chapters 11–13: the ope
 | The opening scene always plays to its end, no tap-to-skip (fix/opening-no-skip-first) | §6 | Played in the browser 2026-12-03: no tap zone in the opening; it ran to its end and opened level 0 |
 | The boss cutscene frames the chapter the boss opens, not the chapter after it (`chapterOffset`, fix/cutscene-pan) | §9 | Played in the browser 2026-12-03 at 540x960: bosses L10, L22, L88 (card frame), Next and Home after L10, skip on L22; the new frame is an inferred reading of the user's report |
 | 112 levels in 10 chapters, one new thing per level: Chariot 1–12, Soldier 13–24, Cannon 25–36, Horse 37–50, Elephant 51–62, Advisor 63–72, General 73–82, Check 83–92, Mate in 1 93–100, Mates in 2–3 101–112; Endless from L113; checks in `scripts/levels` refuse a rule shown early and two new things on one level; the bot keeps untaught kinds still; fail streaks start again (save v2); the Horse cutscene shows its first 12 levels (feat/level-pattern) | §4, §7, §9 | Played in the browser 2026-12-03 at 540x960 on a fresh profile: level 0 and L1–L37 in order (bosses L12, L24, L36 in that flow), then L44, L45, L50, L62, L72, L82, L92, L100, L112 by `?level=`. L1–L112 played: each won with 3 stars in `minMoves` on its stored line, L7 and L8 through their Hint and Undo lessons. Next after L112 opens Endless L113 (not played). Cutscenes after L12 (from an edited save), L24, L36. The old save on 127.0.0.1:5173 is not cleared |
-| 12-rung full-game bot (`RUNG_LIMITS`), a match level from a rung plus odds, `match-ladder` with a sign test; the picker keeps 5 levels on rungs 3, 7, 9, 10, 12 (feat/rung-table) | §8 | Ladder 2026-12-04, 100 games a pair: each rung beats the one below (5v4 and 12v11 at 59%); notes in `.nstack/notes/rung-ladder.md`. Seen in the browser at 540x960, en and vi: picker, goal line and card n/12, endgame 132 at 5/5, rung 12 replies in about 0.4 s. Bot time on a phone not measured |
+| 12-rung full-game bot (`RUNG_LIMITS`), a match level from a rung plus odds, `match-ladder` with a sign test (feat/rung-table); the picker it tuned was removed by feat/endless-games | §8 | Ladder 2026-12-04, 100 games a pair: each rung beats the one below (5v4 and 12v11 at 59%); notes in `.nstack/notes/rung-ladder.md`. Seen in the browser at 540x960, en and vi: picker, goal line and card n/12, endgame 132 at 5/5, rung 12 replies in about 0.4 s. Bot time on a phone not measured |
 | Ink-wash see-through board: ink grid on faint paper, chapter accent on the frame and river; `res/img/board.png` removed (feat/ink-board) | §5 | Seen in the browser 2026-12-03 at 540x960 before the 112-level saga: L5, L28, L42, L60, L88, L95, a Chariot selected, the Hint arrow. After the rebase onto it, 2026-12-04: L1 (Chariot selected, move dots), L30, L100. River text uses the device font, not yet seen on a Nibi phone |
 | The black characters: a still black twin of the new kind on the first 4 rows of the Cannon, Horse, Elephant and Advisor chapters (L25–28, L37–40, L51–54, L63–66), both sides on the Intro card; a held black kind never moves, and the round refuses a red move that leaves black held, with the tip `assist.why.held`; a level refuses at most 1 red first move, and L9 is made again under that bound (feat/black-glyphs) | §4 | Checks 2026-12-04: `pnpm check` 5/5, scripts vitest 152, rules-audit clean, no row reaches a held end within its move limit, 17 rows differ from before the branch (the 16 twin rows and L9). Played in the browser at 720x1280: L9 through its Hint and Undo lessons, off-line first moves g2d2, f1e1, g2a2 and g2h2, each ending as a win or out of moves, never `held`; a refused g5g8 shows no mark and its tip. |
 | The held check covers a revive: the generator and verify refuse a held end within the move limit plus a revive's moves but the last (`HELD_PAST_LIMIT`); `HELD_SWEEP=1` sweeps the whole bank. The chapter 1 and chapter 5 regions get a colour gain (`PALE` in `scripts/region-art.py`) (fix/held-pale) | §4 | Checks 2026-12-07: `pnpm check` 5/5, scripts vitest 153 in about 10 s, a full sweep at the raised bound finds no held row, no level data changed. Regions seen at 1:1 over the map background in a preview, not yet in the game |
@@ -50,7 +50,7 @@ Last update: 2026-12-07, `feat/teach-chapters` merged (chapters 11–13: the ope
 
 ## Next, in order
 
-1. Self-review done 2026-12-03 (only fail, tap size, fixed). `packageId` set to `zps.nguyenpqp.xiangqi-quest` (the user's choice, 2026-12-03). Left for the user: the ranks of modes `bot` and `welcome` on Portal dev after deploy, a phone check of CJK glyphs and sound. No submit without the user's go-ahead.
+1. Self-review done 2026-12-03 (only fail, tap size, fixed). `packageId` set to `zps.nguyenpqp.xiangqi-quest` (the user's choice, 2026-12-03). Left for the user: the rank of mode `welcome` on Portal dev after deploy, a phone check of CJK glyphs and sound. No submit without the user's go-ahead.
 
 ## Open items
 
@@ -66,8 +66,8 @@ Last update: 2026-12-07, `feat/teach-chapters` merged (chapters 11–13: the ope
 - In the boss cutscene the opened chapter's own boss gate sits under the top progress scroll (seen after L12, L24, L36).
 - The repeat tip misses one case: black checks through the first loop and the second loop is quiet, so the game draws with no tip (`repeatWarning` judges only the first loop).
 - A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
-- Modes `bot` and `welcome`: the kit sends each as its exact string and the Server stores under it (kit
-  `define-game.md` "Mode"); no Console doc has a step to register a mode. Check their ranks on Portal dev after the first deploy.
+- Mode `welcome`: the kit sends it as its exact string and the Server stores under it (kit
+  `define-game.md` "Mode"); no Console doc has a step to register a mode. Check its rank on Portal dev after the first deploy.
 - Bot speed on Hermes, measured 2026-12-03 in the headless sim (desktop Hermes): level 5 thinks about 0.9–1.1 s a move
   (350–400 ms of search in 6 ms slices, about 9x Node); the hardest endgame 0.5–0.8 s early, 0.1 s near the end. No frame
   gap over 41 ms while the bot thinks. A phone will wait longer by its Hermes speed; frames stay smooth.
