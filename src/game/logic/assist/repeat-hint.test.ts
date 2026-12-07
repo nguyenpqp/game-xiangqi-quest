@@ -2,12 +2,11 @@ import { expect, it } from 'vitest';
 import { type Level, levelById, matchOf, REPEAT_FROM, TOP_RUNG, TOP_STRENGTH } from '../../config';
 import { endgameBot, endgameSeed, matchBot, runToEnd } from '../bot';
 import { playMove, startRound } from '../round-state';
-import { allowedMoves, moveKey, parseMoveKey } from '../xiangqi';
+import { allowedMoves, moveKey, parseMoveKey, type Seen, seenAfter, seenAt } from '../xiangqi';
 import { startHint } from './hint';
 
-/** Red's Chariot follows a loose black Horse between c7 and a6, up to red's third same chase (a0c0). */
-const CHASE_FEN = '4k4/9/2n6/9/9/9/9/9/9/1R1K5 w';
-const CHASE_LINE = ['b0c0', 'c7a6', 'c0a0', 'a6c7', 'a0c0', 'c7a6', 'c0a0', 'a6c7'];
+const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
+const seen = (key: string): Seen => ({ key, check: false, chased: [], move: null });
 
 /**
  * Red's Chariot checks from a8 and a9 while the black General steps between e9 and e8. Black mates with i2-i0 once
@@ -42,13 +41,35 @@ it('gives a saga endgame Hint the repeat rules allow', () => {
 	expect(allowedMoves(state.trail, state.position).map(moveKey)).toContain(hint);
 });
 
-// Red's Chariot follows a loose black Horse: the Hint must not show the third same chase.
+/**
+ * From a rung-12 game: the Hint's search wants i2g4, which opens the i-file and lets the Chariot on i0 attack the loose
+ * black Cannon on i3.
+ */
+const OPENS_CHASE = '1rbakabnr/9/1c7/p1p1p1p1p/9/4P4/P1P3P1c/7CB/9/RNBAKA1NR w - - 0 1';
+
+// The Hint must not show the third same chase, even when it is the move its search likes best.
 it('gives a full-game Hint that is no banned chase', () => {
-	const state = CHASE_LINE.reduce(
-		(s, key) => playMove(s, parseMoveKey(key)),
-		startRound({ ...matchOf(143, { rung: TOP_RUNG }), fen: CHASE_FEN }),
-	);
-	const allowed = allowedMoves(state.trail, state.position).map(moveKey);
-	expect(allowed).not.toContain('a0c0');
-	expect(allowed).toContain(moveKey(runToEnd(startHint(state))));
+	const start = startRound({ ...matchOf(143, { rung: TOP_RUNG }), fen: OPENS_CHASE });
+	const best = parseMoveKey('i2g4');
+	expect(moveKey(runToEnd(matchBot(start.position, TOP_RUNG, start.seed)))).toBe('i2g4');
+	// Hand-built: red chased the Cannon through two loops (it stood on i4 before black's last move), black only fled.
+	const into = seenAfter(start.position, best);
+	const fled = { ...seenAt(start.position), move: { from: at('i4'), to: at('i3') } };
+	const trail = [
+		seen('s'),
+		into,
+		seen('b1'),
+		{ ...seen('r1'), chased: [at('i4')] },
+		{ ...seen('b2'), move: { from: at('i4'), to: at('i3') } },
+		into,
+		seen('b3'),
+		{ ...seen('r2'), chased: [at('i4')] },
+		fled,
+	];
+	const state = { ...start, trail };
+	const allowed = allowedMoves(trail, start.position).map(moveKey);
+	expect(allowed).not.toContain('i2g4');
+	const hint = moveKey(runToEnd(startHint(state)));
+	expect(hint).not.toBe('i2g4');
+	expect(allowed).toContain(hint);
 });
