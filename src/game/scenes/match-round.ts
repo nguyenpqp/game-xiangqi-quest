@@ -1,7 +1,7 @@
 import type { GameContext } from '@zp/nibble';
 import type { Level } from '../config';
 import { markHintUsed, playMove, type RoundState, startRound, verdict } from '../logic/round-state';
-import { allowedMoves, moveKey, parseMoveKey } from '../logic/xiangqi';
+import { allowedMoves, isMoveKey, moveKey, parseMoveKey } from '../logic/xiangqi';
 import { type KeptGame, type Profile, withGame } from '../persistence';
 
 /** A full game has no revive: two more moves mean nothing in a game of a hundred. The Save keeps it after each move (`keepGame`). */
@@ -21,6 +21,7 @@ export function resumeRound(level: Level, kept: KeptGame): RoundState | null {
 	if (level.kind !== 'match' || kept.level !== level.id) return null;
 	let state = startRound(level, kept.seed);
 	for (const key of kept.moves) {
+		if (!isMoveKey(key)) return null;
 		const { from } = parseMoveKey(key);
 		const move = allowedMoves(state.trail, state.position, from).find((m) => moveKey(m) === key);
 		if (!move) return null;

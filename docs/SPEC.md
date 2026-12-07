@@ -480,12 +480,12 @@ step back from the end of a game to its start.
 - **Resume** (draft §3.6, the user's Q6). The profile keeps the full game in play (`game`: level, seed, moves, Hint
   used), written when the game starts, as each red move lands (before the bot's reply, so a Home tap during the reply
   takes nothing back; a move that ends the game is not written, so it can be played again), on each red turn, after an
-  Undo and after a Hint; cleared when the game ends and by the restart key. A tap on the level plays the moves again
-  through the round's own rules, with no search, and the game goes on where it stood; with black to move, the bot plays
-  its seeded reply again once the goal card closes. A kept game that does not replay (another
-  build, a hand edit, a game that ended) starts a new game and gets no "Continue". Home keeps the game, so it asks
-  nothing. The map writes "Continue" under the node a tap resumes. Every full game keeps its game this way, the
-  saga's L136–L142 too. One slot: a new full game replaces the kept one.
+  Undo and after a Hint; cleared when the game ends, by the restart key and by the kit's Restart and Replay. A tap on
+  the level plays the moves again through the round's own rules, with no search, and the game goes on where it stood;
+  with black to move, the bot plays its seeded reply again once the goal card closes. A kept game that does not replay
+  (another build, a hand edit, a game that ended) starts a new game and gets no "Continue". Home keeps the game, so
+  it asks nothing. The map writes "Continue" under the node a tap resumes. Every full game keeps its game this way,
+  the saga's L136–L142 too. One slot: a new full game replaces the kept one.
 - Repeat rules, a simple form of the real ones (the user approved `.nstack/notes/r12-r13-draft.md` §1: "ok theo
   đề xuất"). A position is the board and the side to move. When a move makes a position for the third time,
   each side's moves in the loop since its last occurrence are judged: a side that gave check with every move
