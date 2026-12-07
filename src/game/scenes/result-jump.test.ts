@@ -4,6 +4,7 @@ import type { Scene } from 'phaser';
 import { expect, it } from 'vitest';
 import { GAME_MODE, GAME_SLUG } from '../config';
 import { t } from '../i18n';
+import { profile } from '../persistence';
 import { jumpOf, jumpTarget, takeJump } from './result-jump';
 import { SCENE_MAP } from './scene-keys';
 import { beginRound } from './welcome-round';
@@ -29,6 +30,7 @@ async function clearedThree() {
 			strings: t,
 			ui: fakeUi(),
 			start: () => null,
+			save: profile,
 		}),
 	);
 	const { scene, went } = fakeBoard();

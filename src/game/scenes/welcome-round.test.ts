@@ -4,6 +4,7 @@ import type { Scene } from 'phaser';
 import { expect, it } from 'vitest';
 import { GAME_MODE, GAME_SLUG } from '../config';
 import { t } from '../i18n';
+import { profile } from '../persistence';
 import { SCENE_MAP } from './scene-keys';
 import { beginRound, endWelcome } from './welcome-round';
 
@@ -28,6 +29,7 @@ it('plays the welcome without touching Progress or the best; only the first win 
 			strings: t,
 			ui: fakeUi(),
 			start: () => null,
+			save: profile,
 		}),
 	);
 	const { scene, went } = fakeBoard();
@@ -46,7 +48,7 @@ it('plays the welcome without touching Progress or the best; only the first win 
 
 it('starts the welcome again after a loss, so it cannot leave the player stuck', async () => {
 	const run = await runGame(
-		defineGame({ gameSlug: GAME_SLUG, strings: t, ui: fakeUi(), start: () => null }),
+		defineGame({ gameSlug: GAME_SLUG, strings: t, ui: fakeUi(), start: () => null, save: profile }),
 	);
 	const { scene, went } = fakeBoard();
 	await endWelcome(
