@@ -132,14 +132,16 @@ export class BoardScene extends Scene {
 			restore: (state) => this.restore(state),
 			say: (tip) => this.tips?.say(tip),
 			// A level can open with red in check (the check.escape lesson): the cue waits for the goal card.
-			goalClosed: () => this.checkCue?.show(this.state),
+			// A game kept as red's move landed gets the bot's reply, as it would have, once the card closes.
+			goalClosed: () => {
+				this.checkCue?.show(this.state);
+				if (this.state.position.turn === 'black') this.advance();
+			},
 			lostOnMoves,
 			freeHint,
 			info: [info.goal, info.moves],
 		});
 		installDebugHook(this, () => this.describe());
-		// A game kept as red's move landed: the bot's reply comes, as it would have.
-		if (this.state.position.turn === 'black') this.advance();
 		this.game.events.on(RESTART_EVENT, this.restartLevel, this);
 		this.events.once('shutdown', () =>
 			this.game.events.off(RESTART_EVENT, this.restartLevel, this),
@@ -241,8 +243,9 @@ export class BoardScene extends Scene {
 		const before = this.state.position;
 		const taken = before.board[move.to];
 		this.state = playMove(this.state, move);
-		// Kept before the move's animation and the reply: a Home tap during them must not take red's move back.
-		keepGame(this.ctx, this.state);
+		// Kept before the move's animation and the reply: a Home tap during them must not take red's move back. A move
+		// that ends the game is not kept, so a Home tap before its end is reported leaves the move to play again.
+		if (!verdict(this.state)) keepGame(this.ctx, this.state);
 		this.tips?.onMove(before, move, this.state.trail);
 		this.checkCue?.clear();
 		this.assists?.onMove(move);
