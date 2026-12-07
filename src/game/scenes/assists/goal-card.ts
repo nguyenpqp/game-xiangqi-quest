@@ -15,7 +15,7 @@ const ART_SIZE = 120;
 
 /**
  * The goal card: over a light dim, the target's art, the level's lesson or an endgame's bot level on one small line,
- * the goal in one big line with its move limit, and red rings on the squares the goal points at. It sits
+ * the goal in one big line with the moves left, and red rings on the squares the goal points at. It sits
  * in the board's half away from them. A tap anywhere closes it and resolves; a tap's release from the screen before
  * (the map's node, Replay) does not.
  */
@@ -23,6 +23,7 @@ export function showGoalCard(
 	scene: Phaser.Scene,
 	level: Level,
 	position: Position,
+	movesLeft: number,
 	top: number,
 ): Promise<void> {
 	const squares = goalSquares(level.goal, position);
@@ -34,7 +35,7 @@ export function showGoalCard(
 	const target = squares.length === 1 ? position.board[squares[0] as number] : null;
 	const art = target ? scene.add.image(0, 0, pieceFrame(target, pieceStage(level.id))) : null;
 	art?.setDisplaySize(ART_SIZE, ART_SIZE);
-	const brief = goalBrief(level, position);
+	const brief = goalBrief(level, position, movesLeft);
 	const line = makeText(scene, { text: brief, size: 46, color: '#3b2614' });
 	line.setWordWrapWidth(CARD.width - CARD.pad * 2);
 	const topic = cardTopic(level);

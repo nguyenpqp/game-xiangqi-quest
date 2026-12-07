@@ -32,19 +32,26 @@ const goals: Record<Goal['type'], Goal> = {
 describe('goalBrief: the card tells the player what to do before play starts', () => {
 	it('names the black piece to capture and counts the moves', () => {
 		setLangOverride('en');
-		expect(goalBrief({ id: 0, goal: goals.capture, moveLimit: 2 }, position)).toBe(
+		expect(goalBrief({ id: 0, goal: goals.capture }, position, 2)).toBe(
 			'Capture the black Horse in 2 moves',
 		);
-		expect(goalBrief({ id: 0, goal: goals.mate, moveLimit: 1 }, position)).toBe(
+		expect(goalBrief({ id: 0, goal: goals.mate }, position, 1)).toBe(
 			'Checkmate the black General in 1 move',
 		);
 		setLangOverride('vi');
-		expect(goalBrief({ id: 0, goal: goals.capture, moveLimit: 2 }, position)).toBe(
+		expect(goalBrief({ id: 0, goal: goals.capture }, position, 2)).toBe(
 			'Ăn quân Mã đen trong 2 nước',
 		);
-		expect(goalBrief({ id: 0, goal: goals.reach, moveLimit: 3 }, position)).toBe(
+		expect(goalBrief({ id: 0, goal: goals.reach }, position, 3)).toBe(
 			'Đưa một quân đến điểm được đánh dấu trong 3 nước',
 		);
+	});
+	it('counts the moves red has left on a game resumed part way, not the level limit', () => {
+		setLangOverride('en');
+		const level = matchOf(143, { rung: 4 });
+		const brief = goalBrief(level, parseFen(level.fen), 79);
+		expect(brief).toContain('in 79 moves');
+		expect(brief).not.toContain(`${level.moveLimit}`);
 	});
 });
 

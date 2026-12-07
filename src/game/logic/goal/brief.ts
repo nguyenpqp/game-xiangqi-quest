@@ -91,17 +91,18 @@ function oddsList(odds: Odds): string {
 		.join(', ');
 }
 
-/** The goal card's line: the goal, naming the black piece to capture, and the moves it may take. */
+/** The goal card's line: the goal, naming the black piece to capture, and the moves red has left for it. */
 export function goalBrief(
-	level: Pick<Level, 'id' | 'goal' | 'moveLimit'>,
+	level: Pick<Level, 'id' | 'goal'>,
 	position: Position,
+	movesLeft: number,
 ): string {
-	const { goal, moveLimit } = level;
+	const { goal } = level;
 	const target = goal.type === 'capture' ? position.board[goal.square] : null;
 	const what = target
 		? t('board.goal.captureKind', { piece: t(`intro.${target.kind}.title`) })
 		: goalLabel(level);
-	return t('board.goal.within', { goal: what, count: moveLimit });
+	return t('board.goal.within', { goal: what, count: movesLeft });
 }
 
 /** The squares the goal points at: its square, the black General to check or mate, or every black piece to take. */

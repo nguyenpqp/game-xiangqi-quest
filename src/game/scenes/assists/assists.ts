@@ -124,7 +124,8 @@ export class Assists {
 
 	private async showGoal(): Promise<void> {
 		this.goalCard = 'open';
-		await showGoalCard(this.scene, this.level, this.host.state().position, this.top);
+		const { position, movesLeft } = this.host.state();
+		await showGoalCard(this.scene, this.level, position, movesLeft, this.top);
 		this.goalCard = 'closed';
 		this.host.goalClosed();
 		if (this.host.freeHint) this.host.say({ key: 'assist.freeHint' });
