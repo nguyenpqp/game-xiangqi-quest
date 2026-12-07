@@ -8,8 +8,9 @@ import {
 	outcome,
 	type Position,
 	parseFen,
+	START_FEN,
 } from '../xiangqi';
-import { evaluateEndgame } from './eval';
+import { evaluateEndgame, evaluateFullGame } from './eval';
 import { MIDDLE_GAME } from './fixtures';
 import { createBot, endgameBot, runToEnd, STRENGTHS } from './index';
 
@@ -69,5 +70,17 @@ describe('evaluateEndgame', () => {
 		const boxed = parseFen('4k4/9/9/3R5/9/9/9/9/9/4K4 w - - 0 1');
 		const loose = parseFen('4k4/9/9/9/9/9/9/9/3R5/4K4 w - - 0 1');
 		expect(evaluateEndgame(boxed)).toBeGreaterThan(evaluateEndgame(loose));
+	});
+});
+
+// A full game's Hint: no room on a full board, where it made e0e1 the first move; the endgame's full room once the
+// Chariots, Horses and Cannons are gone, where room is the mating plan.
+describe('evaluateFullGame', () => {
+	it('counts no room at the start and the full room in a bare endgame', () => {
+		const start = parseFen(START_FEN);
+		expect(evaluateFullGame(start)).toBe(evaluateEndgame(start, 0));
+		const bare = parseFen('3k5/3a5/9/9/9/9/9/9/4P4/4K4 w - - 0 1');
+		expect(evaluateFullGame(bare)).toBe(evaluateEndgame(bare));
+		expect(evaluateEndgame(bare)).not.toBe(evaluateEndgame(bare, 0));
 	});
 });
