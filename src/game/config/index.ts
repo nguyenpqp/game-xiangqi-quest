@@ -26,18 +26,12 @@ export {
 	type Strength,
 	TOP_STRENGTH,
 } from './level-types';
-export { endgameLevels, endlessLevels, levelById, sagaLevels } from './levels';
+export { levelById, sagaLevels } from './levels';
 export {
-	boardSceneOf,
-	isPickerGame,
-	MATCH_LEVELS,
-	MATCH_MODE,
+	endlessRung,
 	MATCH_MOVE_CAP,
-	matchLevel,
 	matchOf,
-	matchOpen,
 	matchRung,
-	PICKER_RUNGS,
 	PLAYOUT_FROM,
 	REPEAT_FROM,
 	RUNGS,

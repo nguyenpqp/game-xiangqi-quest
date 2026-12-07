@@ -7,12 +7,12 @@ import {
 	rankOf,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { drill } from './beginner.ts';
-import { homeOf, place } from './board.ts';
+import { place } from './board.ts';
 import { type Cast, castAt, homeIn, replyRank } from './cast.ts';
 import { CHARIOT } from './course/chariot.ts';
 import { bossRecipe } from './mates.ts';
 import { twoPrey } from './motifs.ts';
-import { jobs, sagaRecipe } from './plan.ts';
+import { sagaRecipe } from './plan.ts';
 import { type Layout, type Lessoned, piece, type Recipe } from './recipe.ts';
 import { rngOf, seedOf } from './rng.ts';
 import { Solver } from './solver.ts';
@@ -94,21 +94,6 @@ describe('the kinds a row lets on its board', () => {
 		expect(made.length).toBeGreaterThan(0);
 		for (const l of made)
 			expect(l.pieces.some((p) => p.side === 'black' && p.kind === 'soldier')).toBe(true);
-	});
-
-	it('lets the endless recipes stand every kind anywhere it can', () => {
-		const kinds: Kind[] = [
-			'general',
-			'advisor',
-			'elephant',
-			'horse',
-			'chariot',
-			'cannon',
-			'soldier',
-		];
-		for (const job of jobs().filter((j) => j.name.startsWith('endless')))
-			for (const side of ['red', 'black'] as const)
-				for (const k of kinds) expect(homeIn(job.recipe.cast, side, k)).toEqual(homeOf(side, k));
 	});
 });
 

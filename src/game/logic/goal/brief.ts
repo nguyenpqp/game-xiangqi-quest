@@ -44,7 +44,7 @@ export const TOPIC_SEP = ' · ';
 
 /**
  * The goal card's small line over the goal: on a saga level what its row teaches, by the row's role; vs the bot
- * the bot's level, after black's missing pieces on an odds game; nothing on the endless bank.
+ * the bot's level, after black's missing pieces on an odds game.
  * `row` is the level's own unless a test gives one.
  */
 export function cardTopic(

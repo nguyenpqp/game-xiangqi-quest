@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { endgameLevels, type Level } from '../../config';
+import { type Level, levelById, PLAYOUT_FROM } from '../../config';
 import { endgameBot, endgameSeed, runToEnd } from '../bot';
 import { startRound } from '../round-state';
 import { startTrackCheck } from './hint';
 import { startHint } from './index';
 
 describe('Hint and the off-track tip on an endgame', () => {
-	const level = endgameLevels[0] as Level;
+	const level = levelById(PLAYOUT_FROM) as Level;
 
 	// An endgame stores no line; the hint is the engine the bank was proven with, playing red.
 	it('hints the strongest endgame bot move for red', () => {

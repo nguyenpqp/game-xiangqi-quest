@@ -2,14 +2,15 @@ import { setLangOverride } from '@zp/nibble/library/i18n';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
 	CURRICULUM,
-	endgameLevels,
-	endlessLevels,
 	type Goal,
 	type Level,
 	type LevelRow,
 	learnLevelOf,
+	levelById,
 	matchOf,
+	PLAYOUT_FROM,
 	rowOf,
+	sagaLevels,
 } from '../../config';
 import { t } from '../../i18n';
 import { parseFen, parseMoveKey } from '../xiangqi';
@@ -76,15 +77,14 @@ describe('goalSquares: the flags of the card stand where the goal is', () => {
 });
 
 describe('the endgame names the bot level the player faces', () => {
-	const endgame = endgameLevels[2] as Level;
-	const puzzle = endlessLevels[0] as Level;
+	const endgame = levelById(PLAYOUT_FROM + 2) as Level;
+	const puzzle = sagaLevels.find((l) => l.kind === 'puzzle') as Level;
 
 	it('shows the level above the board and on the card, and leaves a puzzle as it was', () => {
 		setLangOverride('en');
 		expect(infoLabel(endgame)).toBe(`Checkmate the bot · Difficulty ${endgame.bot}/5`);
 		expect(cardTopic(endgame)).toBe(`Endgame vs the bot · Difficulty ${endgame.bot} of 5`);
-		expect(infoLabel(puzzle)).toBe('Checkmate the black General');
-		expect(cardTopic(puzzle)).toBeNull();
+		expect(infoLabel(puzzle)).toBe(goalLabel(puzzle));
 	});
 });
 

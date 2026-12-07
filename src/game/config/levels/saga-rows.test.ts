@@ -13,7 +13,7 @@ import { CURRICULUM, type LevelRow, learnLevelOf, movesRange, rowOf } from '../c
 import type { Level } from '../level-types';
 import { kindsOn } from '../piece-meetings';
 import type { Play } from '../playout';
-import { endlessLevels, sagaLevels } from './index';
+import { sagaLevels } from './index';
 
 const PIECES: readonly Kind[] = [
 	'chariot',
@@ -59,7 +59,6 @@ describe('each saga level against its curriculum row', () => {
 			expect(level.minMoves, `level ${level.id}`).toBeLessThanOrEqual(hi);
 			expect(level.moveLimit, `level ${level.id}`).toBe(level.minMoves + SLACK[row.role]);
 		}
-		for (const level of endlessLevels) expect(level.moveLimit).toBe(level.minMoves + 1);
 	});
 
 	// The Opening's boss wins material on a board a few moves from the start, where a mate is out of reach.
@@ -129,7 +128,6 @@ describe('each saga level against its curriculum row', () => {
 		const taught = sagaLevels.filter((l) => l.teach).map((l) => [l.id, l.teach]);
 		const openers = CHAPTERS.filter((c) => PIECES.includes(c.topic as Kind));
 		expect(taught).toEqual(openers.map((c) => [c.first, c.topic]));
-		expect(endlessLevels.some((l) => l.teach)).toBe(false);
 	});
 
 	// SPEC D15: a partner piece, like the Chariot that takes past a refused Elephant, is always one the player has learned.

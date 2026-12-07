@@ -36,7 +36,8 @@ commit. What is built, in progress or open lives in [STATUS.md](STATUS.md).
      Rulebook all read it. The user approved this ("ok").
   2. Recipes and proofs in `scripts/levels/` (`course/<topic>.ts`, `motifs*.ts`, `proofs*.ts`). Each row has
      a recipe. `verify.ts` proves that the level shows the row's rules in the row's move range.
-  3. Generated data: `pnpm levels` writes `src/game/config/levels/saga.ts` and `endless.ts`. Never edit these.
+  3. Generated data: `pnpm levels` writes `src/game/config/levels/saga.ts`, `pnpm endgames` the saga's endgame rows
+     (`playouts.ts`). Never edit these. Endless levels are full games built from their id (§8): no bank.
 - `verify.ts` (`problemsOf`) rejects any level that breaks a rule below. A full run of the 100-row bank took about 16 min on
   one worker. `pnpm check` lints `scripts/` but does not typecheck or test it: run `tsc -p scripts/levels` and the
   scripts vitest config. [LEVELS.md](LEVELS.md) describes the pipeline and its commands.
@@ -93,11 +94,12 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
   nothing else new (L10, L23, L34, L46, L60, L69, L79, L89, L99, L110).
 - Anchors: Hint L7, Undo L8, Scan L45 (`horse.hidden`). Free danger marks end at L44 (`DANGER_UNTIL`, derived
   from Scan). The idle hint ends at L50, the Horse boss (`IDLE_HINT_UNTIL`, derived from the Horse chapter).
-  "Play the bot" opens after the Mate-in-1 boss, L100.
 - The user chose to reset saved progress for the 112 levels, not to keep the level count. The code resets only
-  the fail streaks: the profile save is version 5 since A whole game moved the endless ids to 143 (version 4 at
+  the fail streaks: the profile save was version 5 when A whole game moved the endless ids to 143 (version 4 at
   133 for the Middle game, version 3 at 123 for the Opening), and its
-  migration drops `failStreaks`, whose keys name the old levels, and keeps `gamesPlayed`. Progress, stars, boosters and Seen are the kit's records, and the kit has no
+  migration drops `failStreaks`, whose keys name the old levels, and keeps `gamesPlayed`. Version 6 (endless full
+  games, §8) drops only the streaks above L142, which counted fails on the old endless puzzles and endgames, and adds
+  the kept game. Progress, stars, boosters and Seen are the kit's records, and the kit has no
   call that lowers them. No build was deployed, so only development devices hold a save: clear those by hand.
 - Boss moves: 4 to 5 in chapters 1 to 8, mate in 2 on L100, mate in 3 on L112. No row below a boss needs more
   moves than the boss's fewest.
@@ -209,7 +211,7 @@ pattern (§4.2) changed D1, D3, D5, D6, D8, D12, D26 and D27, and moved the leve
 - D7 `check.pin` is taught in the Check chapter (L85).
 - D8 The General's own refused step onto an attacked point is not gated. `general.face` is one rule, taught at L77.
   Before L77, a red General capture that the facing rule refuses is gated (§4.3).
-- D9 Spare moves by role: learn 2, familiar 2, combine 1, review 1, boss 2, endless 1 (§5).
+- D9 Spare moves by role: learn 2, familiar 2, combine 1, review 1, boss 2 (§5).
 - D10 Combine and review rows have one key move. Fork themes, team themes, and themes where the target cannot
   run on 3 moves or more (`cannon.twoScreens`) keep several (`MANY_KEYS` in `scripts/levels/roles.ts`). Before the
   Check chapter, a first move that gives check counts as a key only when it wins in the fewest moves (`keyMoves`).
@@ -358,32 +360,28 @@ step back from the end of a game to its start.
   draft 2 → rung 3 (0.4), draft 3 → rung 4 (0.2). Each is within 0.1 of the draft's rate, L140, L141 and L142 stay
   three steps, and the boss plays the rung endless was to start on (draft §3.2). Rung 3 for L136–L140 would leave the
   review no step above them.
-- **Endgame rows.** `pnpm endgames` makes them, with the endless bank (`scripts/levels/endgame.ts`,
+- **Endgame rows.** `pnpm endgames` makes them (`scripts/levels/endgame.ts`,
   `src/game/config/levels/playouts.ts`): its four material classes, the Hint's mate in 5 to 14 against the row's
   Strength, and a move limit of half again. L135 draws from the class whose defence holds a Cannon. A saga row also
   proves that the Hint mates inside the limit at every weaker Strength, since the stuck rule may lower its bot.
 - **Odds card.** On L136–L139 the goal card names black's missing pieces before the bot: "Bot without 2 Chariots,
   2 Cannons, 2 Horses · Difficulty 2 of 12". The bot alone would hide why the game is easier.
 - **Full-game rows** are built from the row (`matchOf`): the start less black's odds, a cap of 100 red moves, a draw
-  after it, no revive, and Home asks first. 3 stars for a win in 40 red moves or fewer with no Hint. `match-ladder
+  after it, no revive, and Home keeps the game (§8). 3 stars for a win in 40 red moves or fewer with no Hint. `match-ladder
   odds` plays the Hint's engine (rung 12) against each row's bot and exits 1 unless it wins every game. Measured at
   seed offset 3000, 50 games a row: 350 wins of 350, no cap or repeat draw, median 15 to 18.5 red moves a row, the
   longest 35 (Node, this PC, rung 12 at 38 ms a move). The stuck rule's rung 1 is the ladder's 12-1 pair: 100 of 100.
 - **Repeat rules** (§8) hold on every full game and on the saga endgames from L134 (`REPEAT_FROM`, one row after the
-  first play-out). L133 brings the round alone. The endless endgames keep no repeat rules: their bank was proven
-  without them, and R14 removes it.
-- **Stuck rule** (draft §3.3), on every saga play-out with a fail streak: every 2 fails in a row on the level lower
+  first play-out). L133 brings the round alone.
+- **Stuck rule** (draft §3.3), on every play-out with a fail streak, endless full games included: every 2 fails in a row on the level lower
   its bot one step (Strength or rung), down to 1; 2 more fails there make the Hint free on that level
   (a tip says so on every try while it is free).
   The Hint button there shows the kit's "Free" mark, and a tap shows the Hint with no gate and no change to the
   wallet, whatever the wallet holds.
   A win clears the streak. The goal card shows the bot in play. A free Hint still gives 1 star. The fail guide
   (first move after 2 fails, every move after 3) is off on full games and saga play-outs: the stuck rule eases them
-  instead. The picker's game keeps no streak, so no stuck rule. Endless play-outs (ids above `SAGA_SIZE`) keep their
-  bot: only the saga rows are proven to mate at every weaker Strength. Their fail guide stays on, led by the endgame
-  Hint. R14 reworks endless.
-- A full game of the saga plays in the saga's mode: Progress and stars move, its region's painting is behind it. The
-  picker's game (`isPickerGame`) keeps its own mode and the palace.
+  instead: a full game has no stored line to guide.
+- A full game of the saga plays in the saga's mode: Progress and stars move, its region's painting is behind it.
 - The ledger counts a round kind's first use (L133 endgame, L136 full game) and the repeat rules (L134) as new
   things. A Strength or a rung is a number on one bot, not a bot style.
 - The Rulebook has no page for this chapter: it teaches no rule or idea.
@@ -405,7 +403,7 @@ step back from the end of a game to its start.
 - Tapping a red piece shows its legal targets. Only legal moves are possible, less a move that leaves black
   held (§4.3).
 - Fail: the move limit runs out, or black is held with no other red move left (§4.3, no revive). Move limit = shortest solution + the spare moves of the level's role:
-  2 on learn, familiar and boss levels, 1 on combine and review levels and in endless. An easy level must
+  2 on learn, familiar and boss levels, 1 on combine and review levels. An easy level must
   not fail on one slip. One free revive adds 2 moves.
 - Stars: 3 = minimum moves and no Hint, 2 = no Hint, 1 = solved.
 - Tips: check cue (in check, red pieces with a move red may play get a green ring); off-track warning; piece
@@ -457,46 +455,51 @@ step back from the end of a game to its start.
 
 ## 8. Endless (L143+)
 
-- A pregenerated, verified bank shipped in the build.
-- Background: a random chapter scene per level, never the same as the level before; stable for a given level.
-- Every other endless level is a "Tàn cuộc" endgame against the bot. Red
-  starts with a winning edge; goal = checkmate within a move limit; lose = mated or out of moves; difficulty
-  1–5 rotates and shows on the goal card; stars by moves used; Hint = the bot's best move for red. A side with
-  no legal move loses, and the game says so.
-- After the endgames: a "Play the bot" button on the map: a full game, the player picks 1 of 5
-  levels. The user asked for both: "ok làm hướng B", "sau đó làm A". A full game after L200
-  was rejected: rounds too long for a casual portal, and few players reach it.
-- "Play the bot" details, decided with Fable (the user gave these decisions to Fable; the plan is
-  `.nstack/plans/play-the-bot.md`):
-  - Gate: the button shows once the boss of the `mate1` chapter is cleared (L100), keyed on the chapter,
-    not a level number (`MATCH_OPENS_AFTER`). This replaces "open from L100": check, mate and "no legal move
-    loses" are all taught by then. Before the gate the button is not drawn. It sits under Settings and pulses
-    until the first tap.
-  - Picker: 5 rows (Novice, Easy, Medium, Hard, Master) with the stars won at each; all 5 open from the start;
-    the lowest level with no win glows. A tap starts the game.
-  - Rules: the standard start, the player is red and moves first, no colour choice. A side with no legal move
-    loses. A cap of 100 red moves ends the game as a draw (the kit shows it as a fail with a "Draw" note). No
-    revive. Home asks "Leave the game? It is not saved."
-  - Repeat rules, a simple form of the real ones (the user approved `.nstack/notes/r12-r13-draft.md` §1: "ok theo
-    đề xuất"). A position is the board and the side to move. When a move makes a position for the third time,
-    each side's moves in the loop since its last occurrence are judged: a side that gave check with every move
-    checks. Only the mover checks: the move is banned, and the board does not offer it. A tap on its point says
-    "Perpetual check is banned". Only the other side checks: the move is free. Both sides check, or neither: the
-    game is a draw, a fail with a "Draw" note. A side whose every legal move is banned loses. The bot and the Hint
-    never play a banned move, and a bot not behind on material keeps off a drawing move while it has another. A
-    tip warns at the second occurrence, and an Intro card shows the rules before the first full game. Undo takes an
-    occurrence back. The chase rule (R12b) is not built yet: a chase loop is a draw. Puzzles keep no repeat rules;
-    the endgames keep them from L134 on in the saga, and not in endless (§4.7).
-  - The kit keeps the picker's full game in its own Console mode `bot` (level 1 to 5 = the bot's level): saga
-    progress and stars never change. Boosters stay one wallet; Hint is the top rung's move. No booster lesson, idle
-    hint or fail streak in the picker's game. The saga's full games (§4.7) play in the saga's mode. Stars: 3 for a win in 40 red moves or fewer, 2 above, 1 with a Hint.
-  - The full-game bot has 12 rungs (`RUNG_LIMITS`; the user approved 12 in the R12-R13 draft, Q9): depth 1 to 4,
-    at most 6 000 nodes a move, and a random move rate. Depth 4 rarely finishes inside 6 000 nodes, so only the
-    top rung sits above depth 3; the others step by the rate. The picker's levels 1 to 5 play rungs 3, 7, 9, 10
-    and 12, and the goal card shows the rung out of 12. A new random seed per game.
-    `scripts/levels/match-ladder.ts` shows each rung beats the one below and the top rung mates rung 1 inside the
-    cap.
-  - No resume: a game lives in memory and is lost when the system closes the app.
+- Every endless level is a full game from the standard start (R14). The user: "tôi muốn màn endless thì bàn chơi hoàn
+  chỉnh"; the user approved `.nstack/notes/r12-r13-draft.md` §3 ("ok theo đề xuất"). This replaces two earlier
+  decisions: the endless puzzle bank with its "Tàn cuộc" endgames, and "a full game after L200 was rejected: rounds too
+  long for a casual portal".
+- The level: `levelById(id)` past L142 builds it (`matchOf`), with no bank. Kind `match`, goal mate, the player is red
+  and moves first, a new random seed per game. A cap of 100 red moves, then a draw. The repeat rules hold. Only a win
+  clears the level; a loss and a draw are a fail with a note. No revive. It plays in the saga's mode, so Progress and
+  the map's Endless node move on. The scene is a random chapter painting, never the one of the level before.
+- Stars as on every full game: 3 for a win in 40 red moves or fewer with no Hint, 2 with no Hint, 1 with a Hint.
+  Hint is the top rung's move for red; Undo and Scan as on any level. No booster lesson, no idle hint.
+- **The curve** (`endlessRung`): rung `min(12, 4 + floor((id - 143) / 3))`, three levels a rung, flat at the top from
+  L167. Draft §3.2 said "from rung 3", the rung its L142 boss played. R13 mapped draft rungs 1, 2, 3 to 2, 3, 4 (§4.7),
+  so endless starts on L142's rung, 4, which `endlessRung` reads from L142's row. The draft's top at L170 becomes L167:
+  the retuned ladder has one rung fewer above the start. Measured with `match-ladder endless` (seed offset 4000, 50
+  games a rung; `.nstack/notes/rung-ladder.md`): the Hint's engine as red wins 47 to 50 of 50 against rungs 4 to 9
+  (median 15 to 26.5 red moves), 36 against rung 10, 14 against rung 11 and 2 against rung 12. At equal strength the
+  engine favours black (rung 12 against itself: red won 1 of 10), so from L164 the Hint alone does not win and the
+  stuck rule carries the player down. Open: the cause, and whether the top should stop at a rung the player can beat.
+- **Stuck rule** (§4.7) holds on endless as on the saga: 2 fails in a row lower the rung one step, down to 1, and 2 more
+  fails there make the Hint free on that level. Endless fails count in the profile's `failStreaks`. The fail guide is
+  off: a full game has no stored line. The top rung mates rung 1 inside the cap in 100 of 100 games (§8 ladder pair
+  12-1), so the free Hint leaves a win.
+- **Resume** (draft §3.6, the user's Q6). The profile keeps the full game in play (`game`: level, seed, moves, Hint
+  used), written on each red turn, after an Undo and after a Hint; cleared when the game ends and by the restart key.
+  A tap on the level plays the moves again through the round's own rules, with no search, and the game goes on where
+  it stood. A kept game that does not replay (another build, a hand edit) starts a new game. Home keeps the game, so it
+  asks nothing. The map writes "Continue" under the node a tap resumes. Every full game keeps its game this way, the
+  saga's L136–L142 too. One slot: a new full game replaces the kept one.
+- Repeat rules, a simple form of the real ones (the user approved `.nstack/notes/r12-r13-draft.md` §1: "ok theo
+  đề xuất"). A position is the board and the side to move. When a move makes a position for the third time,
+  each side's moves in the loop since its last occurrence are judged: a side that gave check with every move
+  checks. Only the mover checks: the move is banned, and the board does not offer it. A tap on its point says
+  "Perpetual check is banned". Only the other side checks: the move is free. Both sides check, or neither: the
+  game is a draw, a fail with a "Draw" note. A side whose every legal move is banned loses. The bot and the Hint
+  never play a banned move, and a bot not behind on material keeps off a drawing move while it has another. A
+  tip warns at the second occurrence, and an Intro card shows the rules before the first full game. Undo takes an
+  occurrence back. The chase rule (R12b) is not built yet: a chase loop is a draw. Puzzles keep no repeat rules;
+  the endgames keep them from L134 on.
+- The full-game bot has 12 rungs (`RUNG_LIMITS`; the user approved 12 in the R12-R13 draft, Q9): depth 1 to 4, at most
+  6 000 nodes a move, and a random move rate. Depth 4 rarely finishes inside 6 000 nodes, so only the top rung sits
+  above depth 3; the others step by the rate. The goal card shows the rung out of 12.
+  `scripts/levels/match-ladder.ts` shows each rung beats the one below and the top rung mates rung 1 inside the cap.
+- **Removed** (draft §3.5, the user's Q4 and Q5): the "Play the bot" button, its picker of 5 levels, the Console mode
+  `bot`, the endless puzzle bank and the 40-start endgame bank. Endless is the one path to a full game. No build was
+  deployed, so mode `bot` holds records only on a test device, where the kit keeps them unread.
 
 ## 9. Saga map
 
@@ -515,7 +518,7 @@ step back from the end of a game to its start.
   diagram and one line; locked rules show their chapter; a tap replays the rule's learn level. The rule
   registry lives in `src/game/config/rules.ts`; the curriculum fills each rule's learn level. The Rulebook lists
   the chapters in map order, so the Soldier's rules come second.
-- The map has 142 level nodes, then the Endless node. Its 13 regions follow the chapter order of §4.2. The Opening's
+- The map has 142 level nodes, then the Endless node, its name under the dais, where the marker never covers it. Its 13 regions follow the chapter order of §4.2. The Opening's
   region is Dawn Camp ("Trại Bình Minh"), an army camp at first light. Its pale painting keys nearer the paper
   (`scripts/region-art.py`). The Middle game's region is Border River ("Sông Giới"), a stone bridge over a wide river
   under storm clouds, with rain and glints on the water. A whole game's region is Lantern Citadel ("Thành Hoa Đăng"):
@@ -536,7 +539,7 @@ step back from the end of a game to its start.
 ## 12. Out of scope
 
 - Cờ úp (hidden pieces), online 1v1, local 2-player.
-- Shop, daily rewards, lobby, skins. Resume of an unfinished round.
+- Shop, daily rewards, lobby, skins. Resume of an unfinished puzzle round (a full game resumes, §8).
 
 ## 13. How we work on this repo
 

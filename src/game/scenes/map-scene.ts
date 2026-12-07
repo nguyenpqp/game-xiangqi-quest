@@ -1,10 +1,11 @@
-import type { GameContext, MenuScreen } from '@zp/nibble';
+import type { GameContext } from '@zp/nibble';
 import { applyHostCamera, designView, safeView } from '@zp/nibble/library/platform';
 import { nudge } from '@zp/nibble/phaser';
 import { type GameObjects, type Input, Scene } from 'phaser';
-import { matchOpen, sagaStanding, TOUCH_FX } from '../config';
+import { sagaStanding, TOUCH_FX } from '../config';
+import type { Profile } from '../persistence';
 import { installDebugHook } from './debug-hook';
-import { isOpen, levelOfNode } from './level-route';
+import { isOpen, levelOfNode, resumeNode } from './level-route';
 import { MapAmbience } from './map-ambience';
 import { drawButtons, type Pinned, placeButtons } from './map-buttons';
 import { BossCutscene } from './map-cutscene';
@@ -15,7 +16,6 @@ import { type Block, drawBackground, drawRegions } from './map-regions';
 import { drawStanding, placeStanding } from './map-standing';
 import type { StoneTap } from './map-stone';
 import { MapMarker } from './map-walk';
-import { MATCH_SEEN, openPicker } from './match-picker';
 import { warmResult } from './result-jump-art';
 import { sagaProgress } from './saga-progress';
 import { SCENE_BOARD, SCENE_MAP, SCENE_OPENING, SCENE_RULEBOOK } from './scene-keys';
@@ -28,7 +28,10 @@ const MIN_SPEED = 0.1;
 /** Rows beyond the view that stay drawn, so a block never pops in at the edge. */
 const VIEW_MARGIN = 150;
 
-type MapContext = Pick<GameContext, 'menu' | 'progress' | 'buttons' | 'home' | 'settings' | 'seen'>;
+type MapContext = Pick<
+	GameContext<undefined, Profile>,
+	'menu' | 'progress' | 'buttons' | 'home' | 'settings' | 'seen' | 'save'
+>;
 
 export class MapScene extends Scene {
 	private readonly ctx: MapContext;
@@ -41,8 +44,7 @@ export class MapScene extends Scene {
 	private speed = 0;
 	private downAt: number | null = null;
 	private dragged = false;
-	private phase: 'idle' | 'cutscene' | 'walking' | 'picking' | 'leaving' = 'idle';
-	private menu: MenuScreen | null = null;
+	private phase: 'idle' | 'cutscene' | 'walking' | 'leaving' = 'idle';
 	/** The level Next asked for: it starts once the walk ends. */
 	private playAfter: number | null = null;
 	private marker: MapMarker | null = null;
@@ -69,7 +71,7 @@ export class MapScene extends Scene {
 			return;
 		}
 		applyHostCamera(this);
-		this.menu = this.ctx.menu({ hud: false });
+		this.ctx.menu({ hud: false });
 		this.baseScroll = this.cameras.main.scrollY;
 		this.speed = 0;
 		this.downAt = null;
@@ -77,6 +79,11 @@ export class MapScene extends Scene {
 
 		const progress = sagaProgress(this.ctx);
 		const here = markerNode(progress.next, (id) => this.ctx.seen.has(id));
+		const mapProgress = {
+			next: progress.next,
+			stars: (id: number) => progress.stars(id),
+			resume: this.resume(progress.next),
+		};
 		const { blocks, bg } = drawBackground(this);
 		this.ambience = new MapAmbience(this, bg);
 		this.blocks = [...blocks, ...drawRegions(this, bg.scale)];
@@ -84,7 +91,7 @@ export class MapScene extends Scene {
 		for (let segment = 0; segment < SEGMENT_COUNT; segment++) {
 			const { top, bottom } = segmentSpan(segment);
 			const path = drawPath(this, segment);
-			const drawn = drawNodes(this, segment, progress, here, (id, face) => this.tap(id, face));
+			const drawn = drawNodes(this, segment, mapProgress, here, (id, face) => this.tap(id, face));
 			for (const [id, node] of drawn.nodes) nodes.set(id, node);
 			this.blocks.push({ top, bottom, object: path }, { top, bottom, object: drawn.box });
 		}
@@ -93,9 +100,6 @@ export class MapScene extends Scene {
 			this.ctx,
 			() => this.dragged || this.phase === 'leaving',
 			() => this.openRulebook(),
-			matchOpen(progress.next)
-				? { pulse: !this.ctx.seen.has(MATCH_SEEN), run: () => this.openMatch() }
-				: null,
 		);
 		this.standing = drawStanding(
 			this,
@@ -203,21 +207,6 @@ export class MapScene extends Scene {
 		this.time.delayedCall(TOUCH_FX.leaveMs, () => this.scene.start(SCENE_RULEBOOK));
 	}
 
-	/** The picker over the map; its pick starts a full game at that level. */
-	private openMatch(): void {
-		if (this.phase !== 'idle' || !this.menu) return;
-		this.phase = 'picking';
-		openPicker(this, this.menu, this.ctx, {
-			pick: (match) => {
-				this.phase = 'leaving';
-				this.time.delayedCall(TOUCH_FX.leaveMs, () => this.scene.start(SCENE_BOARD, { match }));
-			},
-			closed: () => {
-				this.phase = 'idle';
-			},
-		});
-	}
-
 	private scrollTo(offset: number): void {
 		this.offset = clampOffset(offset);
 		this.cameras.main.scrollY = this.baseScroll + this.offset;
@@ -238,6 +227,10 @@ export class MapScene extends Scene {
 		}
 	}
 
+	private resume(next: number): number | null {
+		return resumeNode(this.ctx.save.get().game?.level ?? null, next);
+	}
+
 	private describe(): unknown {
 		const progress = sagaProgress(this.ctx);
 		const { next } = progress;
@@ -248,7 +241,7 @@ export class MapScene extends Scene {
 			marker: this.marker?.node ?? null,
 			offset: this.offset,
 			standing: sagaStanding(next, (id) => progress.stars(id)),
-			match: matchOpen(next),
+			resume: this.resume(next),
 			shown: this.blocks.filter((b) => b.object.visible).length,
 			blocks: this.blocks.length,
 		};

@@ -30,8 +30,7 @@ import {
 	type AssistHost,
 	armIdleHint,
 	type BoardRound,
-	type RoundRecord,
-	roundRecord,
+	RoundRecord,
 	streakOf,
 } from './round-assists';
 import { Teach } from './teach';
@@ -42,7 +41,7 @@ type Show = 'arrow' | 'ring' | 'hand';
 
 export class Assists {
 	private readonly guide: Guidance;
-	readonly record: RoundRecord | null;
+	readonly record: RoundRecord;
 	private readonly idle: IdleHintHandle | null;
 	private readonly teach = new Teach();
 	private readonly lessons: BoosterLessons;
@@ -76,7 +75,7 @@ export class Assists {
 		this.top = top;
 		this.host = host;
 		this.guide = failGuide(level, streakOf(ctx, level), host.lostOnMoves);
-		this.record = roundRecord(ctx, level);
+		this.record = new RoundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
 		this.boosterRow = showsBoosterRow(level);

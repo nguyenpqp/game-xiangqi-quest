@@ -75,7 +75,7 @@ function retaken(plies: readonly Ply[]): boolean {
  * a rule its stored line shows before it is taught, a capture before its capture row, black doing what the
  * player has not learned on the line, a rule of the row it does not show, a review that shows fewer than 2 rules
  * in goal form, black doing it on the fastest play, a hidden rule its fastest play meets before it is taught.
- * An endless level has no row and falls short of nothing.
+ * A level with no row falls short of nothing.
  */
 export function* rowProblems(level: Level): Generator<string> {
 	const row = rowOf(level.id);

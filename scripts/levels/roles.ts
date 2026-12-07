@@ -38,13 +38,13 @@ const MANY_KEYS: ReadonlySet<Theme> = new Set<Theme>([
 	'general.combine',
 ]);
 
-/** moveLimit = minMoves + slack, by the level's row; the endless bank keeps one. */
+/** moveLimit = minMoves + slack, by the level's row. */
 export const slackOf = (id: number): number => {
 	const row = rowOf(id);
 	return row ? SLACK[row.role] : 1;
 };
 
-/** One key move: every mate puzzle, the endless ones too, and each combine and review level but a fork or team theme. */
+/** One key move: every mate puzzle, and each combine and review level but a fork or team theme. */
 export function needsUniqueKey(id: number, kind: Level['kind'], goal: Goal['type']): boolean {
 	if (kind !== 'puzzle') return false;
 	if (goal === 'mate') return true;

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
 	CURRICULUM,
-	endlessLevels,
 	type Level,
 	type LevelRow,
 	learnLevelOf,
+	SAGA_SIZE,
 } from '../../src/game/config/index.ts';
 import { applyMove, parseFen, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
 import { isFairStart } from './board.ts';
@@ -95,8 +95,8 @@ describe('rowProblems: the gates of taught before met', () => {
 		expect(problemsAt(LATE_BOT_CHECK, idOf('boss', 'general'))).toContain(early);
 	});
 
-	it('finds nothing to say about an endless level, which has no row', () => {
-		expect(problemsAt(BOT_CHECKS, (endlessLevels[0] as Level).id)).toEqual([]);
+	it('finds nothing to say about a level with no row', () => {
+		expect(problemsAt(BOT_CHECKS, SAGA_SIZE + 1)).toEqual([]);
 	});
 });
 

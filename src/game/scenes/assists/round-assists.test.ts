@@ -8,20 +8,13 @@ import {
 	type Level,
 	learnLevelOf,
 	levelById,
-	matchLevel,
+	SAGA_SIZE,
 } from '../../config';
 import { t } from '../../i18n';
 import { playMove, type RoundState, startRound } from '../../logic/round-state';
-import { parseMoveKey } from '../../logic/xiangqi';
+import { parseFen, parseMoveKey } from '../../logic/xiangqi';
 import { boosters, profile } from '../../persistence';
-import {
-	armIdleHint,
-	freeHintState,
-	RoundRecord,
-	roundRecord,
-	streakOf,
-	tapFreeHint,
-} from './round-assists';
+import { armIdleHint, freeHintState, RoundRecord, streakOf, tapFreeHint } from './round-assists';
 
 const game = defineGame({
 	gameSlug: GAME_SLUG,
@@ -164,12 +157,14 @@ describe('the fail streak', () => {
 		expect(streakOf(again.run.ctx, level(5))).toBe(0);
 	});
 
-	// The stuck rule eases a saga play-out by its streak; the picker's game stays apart from the saga.
-	it("is kept for a saga full game, and for no game of the picker's", async () => {
+	// The stuck rule eases a play-out by its streak: an endless full game must count its fails as a saga one does.
+	it('counts the fails of a saga full game and of an endless one', async () => {
 		const { run } = await boot();
-		const saga = level(chapterOn('game').last);
-		expect(roundRecord(run.ctx, saga)).not.toBeNull();
-		expect(roundRecord(run.ctx, matchLevel(1))).toBeNull();
+		for (const full of [level(chapterOn('game').last), levelById(SAGA_SIZE + 1) as Level]) {
+			const mated = { ...startRound(full), position: parseFen('3k5/9/9/9/9/9/9/9/r8/r3K4 w') };
+			new RoundRecord(run.ctx, full).ended(mated);
+			expect(streakOf(run.ctx, full)).toBe(1);
+		}
 	});
 });
 

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import { chapterOn } from './chapters';
-import { endlessLevels, sagaLevels } from './levels';
+import { chapterOn, SAGA_SIZE } from './chapters';
+import type { Level } from './level-types';
+import { levelById, sagaLevels } from './levels';
 import { kindsOn, meetsAt } from './piece-meetings';
 import { WELCOME_LEVEL } from './welcome-level';
 
@@ -26,5 +27,6 @@ it('meets each kind no later than its chapter, pieces on the welcome board there
 });
 
 it('meets nothing on an endless level, where every kind is known', () => {
-	for (const level of endlessLevels) expect(meetsAt(level)).toEqual([]);
+	for (const id of [SAGA_SIZE + 1, SAGA_SIZE + 50])
+		expect(meetsAt(levelById(id) as Level)).toEqual([]);
 });

@@ -2,15 +2,14 @@ import type { GameContext, LevelRound } from '@zp/nibble';
 import { applyHostCamera } from '@zp/nibble/library/platform';
 import { type GameObjects, Scene } from 'phaser';
 import {
-	boardSceneOf,
 	CAPTURE_SHAKE,
 	FINAL_SHAKE,
 	isWelcome,
 	type Level,
 	matchRung,
 	pieceStage,
-	type Strength,
 	sagaLevels,
+	sceneOf,
 	versusBot,
 } from '../config';
 import { t } from '../i18n';
@@ -43,7 +42,8 @@ import { BoardFx } from './board-fx';
 import { PieceLayer } from './board-pieces';
 import { CheckCue } from './check-cue';
 import { installDebugHook } from './debug-hook';
-import { type BoardData, beginMatch, boardLevel, matchSeed } from './match-round';
+import { type BoardData, boardLevel } from './level-route';
+import { dropGame, keepGame, startLevel } from './match-round';
 import { reportVerdict } from './round-report';
 import { RoundTips } from './round-tips';
 import { SCENE_BOARD } from './scene-keys';
@@ -57,8 +57,6 @@ type BoardContext = AssistContext & Pick<GameContext<undefined, Profile>, 'begin
 export class BoardScene extends Scene {
 	private readonly ctx: BoardContext;
 	private level: Level = sagaLevels[0] as Level;
-	/** The picker's level of a full game started from the picker; null on any other round. */
-	private picked: Strength | null = null;
 	private thinking: GameObjects.Text | null = null;
 	private state: RoundState = startRound(this.level);
 	private round: BoardRound | null = null;
@@ -88,7 +86,7 @@ export class BoardScene extends Scene {
 	/** Chapter 1's painting loads at boot; another chapter's loads the first time one of its levels starts. */
 	preload(): void {
 		const data = (this.sys.settings.data ?? {}) as BoardData;
-		const { key, url } = sceneImage(boardSceneOf(boardLevel(data)).image);
+		const { key, url } = sceneImage(sceneOf(boardLevel(data).id).image);
 		if (!this.textures.exists(key)) this.load.image(key, url);
 	}
 
@@ -98,8 +96,7 @@ export class BoardScene extends Scene {
 		const base = boardLevel(data);
 		const { level, freeHint } = eased(base, streakOf(this.ctx, base));
 		this.level = level;
-		this.picked = data.match ?? null;
-		this.state = startRound(this.level, this.fullGame ? matchSeed() : this.level.id);
+		this.state = startLevel(this.ctx, this.level);
 		this.bot = null;
 		this.animating = false;
 		this.over = false;
@@ -109,7 +106,7 @@ export class BoardScene extends Scene {
 
 		const stage = pieceStage(this.level.id);
 		bakePieces(this, stage);
-		const chapter = boardSceneOf(this.level);
+		const chapter = sceneOf(this.level.id);
 		drawBackground(this, chapter);
 		const infoY = hud.layout().bottom + 30;
 		this.top = infoY + INFO_HEIGHT - 30;
@@ -125,10 +122,7 @@ export class BoardScene extends Scene {
 		this.checkCue = new CheckCue(this, this.top, (tip, urgent) => this.tips?.say(tip, urgent));
 		this.thinking = this.fullGame ? drawThinking(this, this.top) : null;
 		this.showMovesLeft();
-		const busy = () => this.busy();
-		this.round = this.picked
-			? beginMatch(this, this.ctx, this.picked, busy)
-			: beginRound(this, this.ctx, this.level.id, busy, this.fullGame);
+		this.round = beginRound(this, this.ctx, this.level.id, () => this.busy(), this.fullGame);
 		const lostOnMoves = this.lostOnMoves === this.level.id;
 		this.lostOnMoves = null;
 		this.assists = new Assists(this, this.ctx, this.round, this.level, this.top, {
@@ -152,7 +146,8 @@ export class BoardScene extends Scene {
 	/** The HUD's restart key: a new round of this level, which `begin` records as a quit of this one. */
 	private restartLevel(): void {
 		if (this.over || this.animating || this.ctx.paused) return;
-		this.scene.restart(this.picked ? { match: this.picked } : { level: this.level.id });
+		dropGame(this.ctx, this.level.id);
+		this.scene.restart({ level: this.level.id });
 	}
 
 	override update(_time: number, delta: number): void {
@@ -230,6 +225,7 @@ export class BoardScene extends Scene {
 
 	private restore(state: RoundState): void {
 		this.state = state;
+		keepGame(this.ctx, state);
 		this.select(null);
 		this.pieces?.draw(state.position);
 		this.placeMarker(state.goal);
@@ -273,6 +269,7 @@ export class BoardScene extends Scene {
 				trail,
 			});
 		} else {
+			keepGame(this.ctx, this.state);
 			this.assists?.onRedTurn();
 			this.checkCue?.show(this.state);
 			this.tips?.onRedTurn(this.state);
@@ -284,6 +281,7 @@ export class BoardScene extends Scene {
 		playSfx(ended === 'won' ? SFX.win : SFX.lose);
 		this.tips?.clear();
 		this.over = true;
+		dropGame(this.ctx, this.level.id);
 		if (isWelcome(this.level.id)) {
 			const won = ended === 'won';
 			void endWelcome(
@@ -295,7 +293,7 @@ export class BoardScene extends Scene {
 			);
 			return;
 		}
-		this.assists?.record?.ended(this.state);
+		this.assists?.record.ended(this.state);
 		if (ended === 'outOfMoves') this.lostOnMoves = this.level.id;
 		const report = (celebration?: Promise<void>) =>
 			reportVerdict(this.round as LevelRound, this.state, () => this.revived(), celebration);
@@ -318,7 +316,7 @@ export class BoardScene extends Scene {
 	private revived(): void {
 		this.fx?.clearLoss();
 		this.state = revive(this.state);
-		this.assists?.record?.revived();
+		this.assists?.record.revived();
 		this.lostOnMoves = null;
 		this.over = false;
 		this.showMovesLeft();
@@ -332,8 +330,7 @@ export class BoardScene extends Scene {
 	private describe(): unknown {
 		return {
 			level: this.level.id,
-			match: this.picked,
-			scene: boardSceneOf(this.level).topic,
+			scene: sceneOf(this.level.id).topic,
 			fen: toFen(this.state.position),
 			turn: this.state.position.turn,
 			inCheck: inCheck(this.state.position, 'red'),

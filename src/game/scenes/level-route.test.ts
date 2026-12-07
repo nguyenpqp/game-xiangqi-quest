@@ -1,18 +1,11 @@
 import { defineGame } from '@zp/nibble';
 import { fakeUi, runGame } from '@zp/nibble/testing';
 import { expect, it } from 'vitest';
-import {
-	endgameLevels,
-	endlessLevels,
-	GAME_SLUG,
-	SAGA_SIZE,
-	sagaLevels,
-	WELCOME_LEVEL,
-} from '../config';
+import { GAME_SLUG, SAGA_SIZE, sagaLevels, WELCOME_LEVEL } from '../config';
 import { t } from '../i18n';
 import { playMove, startRound, verdict } from '../logic/round-state';
-import { legalMoves, parseMoveKey } from '../logic/xiangqi';
-import { isOpen, levelOfNode, playableLevel } from './level-route';
+import { legalMoves, parseMoveKey, START_FEN } from '../logic/xiangqi';
+import { isOpen, levelOfNode, playableLevel, resumeNode } from './level-route';
 import { ENDLESS_NODE } from './map-layout';
 
 async function boot() {
@@ -44,29 +37,31 @@ it('plays a saga node as its own level and the Endless node as the next walked i
 	expect(levelOfNode(ENDLESS_NODE, ENDLESS_NODE + 1)).toBe(ENDLESS_NODE + 1);
 });
 
-// Endless play must feel like real chess without losing the short puzzle rhythm: every other step is an endgame.
-it('alternates an endless puzzle with an endgame vs the bot after the saga, each bank in order and again past its end', () => {
-	const first = endlessLevels[0];
-	expect(playableLevel(ENDLESS_NODE)).toEqual({ ...first, id: ENDLESS_NODE });
-	expect(playableLevel(ENDLESS_NODE + 1)).toEqual({ ...endgameLevels[0], id: ENDLESS_NODE + 1 });
-	expect(playableLevel(ENDLESS_NODE + 2)?.fen).toBe(endlessLevels[1]?.fen);
-	expect(playableLevel(ENDLESS_NODE + 3)?.fen).toBe(endgameLevels[1]?.fen);
-	const puzzleWrap = ENDLESS_NODE + 2 * endlessLevels.length;
-	expect(playableLevel(puzzleWrap - 2)?.fen).toBe(endlessLevels.at(-1)?.fen);
-	expect(playableLevel(puzzleWrap)?.fen).toBe(first?.fen);
-	expect(playableLevel(puzzleWrap)?.id).toBe(puzzleWrap);
-	const endgameWrap = ENDLESS_NODE + 1 + 2 * endgameLevels.length;
-	expect(playableLevel(endgameWrap - 2)?.fen).toBe(endgameLevels.at(-1)?.fen);
-	expect(playableLevel(endgameWrap)?.fen).toBe(endgameLevels[0]?.fen);
+// "tôi muốn màn endless thì bàn chơi hoàn chỉnh": every endless level is a whole game from the start, and the bot
+// climbs from the saga boss's rung one step every 3 levels, so Next never runs out and never stops getting harder
+// until the top.
+it('serves every endless id as a full game from the start, its bot one rung up every 3 levels, flat at the top', () => {
+	const boss = sagaLevels.at(-1);
+	const rungs = Array.from({ length: 30 }, (_, i) => playableLevel(ENDLESS_NODE + i)?.bot);
+	expect(rungs.slice(0, 7)).toEqual([4, 4, 4, 5, 5, 5, 6]);
+	expect(rungs[0]).toBe(boss?.bot);
+	expect(rungs.indexOf(12)).toBe(24);
+	expect(playableLevel(ENDLESS_NODE + 500)).toMatchObject({
+		id: ENDLESS_NODE + 500,
+		kind: 'match',
+		fen: START_FEN,
+		goal: { type: 'mate' },
+		bot: 12,
+	});
 });
 
-it('rotates the bot from Strength 1 to 5 across the endgames, and keeps the rotation past the bank end', () => {
-	const strengths = Array.from(
-		{ length: 12 },
-		(_, i) => playableLevel(ENDLESS_NODE + 1 + 2 * i)?.bot,
-	);
-	expect(strengths).toEqual([1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2]);
-	expect(playableLevel(ENDLESS_NODE + 1 + 2 * endgameLevels.length)?.bot).toBe(1);
+// "Continue" must sit on the node a tap would resume, or the player taps it and starts a new game.
+it('marks the node that resumes a kept game: its own saga node, or Endless for the next endless level', () => {
+	expect(resumeNode(null, 150)).toBeNull();
+	expect(resumeNode(140, 150)).toBe(140);
+	expect(resumeNode(150, 150)).toBe(ENDLESS_NODE);
+	expect(resumeNode(149, 150)).toBeNull();
+	expect(resumeNode(140, 120)).toBeNull();
 });
 
 it('serves the welcome at 0 and the saga as it is, and refuses other ids below 1', () => {

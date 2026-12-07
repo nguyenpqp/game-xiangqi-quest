@@ -7,7 +7,7 @@ import type {
 	ScoreRound,
 	TutorialObject,
 } from '@zp/nibble';
-import { isPickerGame, type Level } from '../../config';
+import type { Level } from '../../config';
 import { hasIdleHint, IDLE_HINT_MS, type Tip } from '../../logic/assist';
 import { type RoundState, stars, verdict } from '../../logic/round-state';
 import { failStreak, type Profile, withFailStreak } from '../../persistence';
@@ -102,10 +102,6 @@ export function tapFreeHint(
 	use();
 	return 'used';
 }
-
-/** The round's record; none on the picker's full game, which keeps no fail streak and gives no 3-star Hint. */
-export const roundRecord = (ctx: AssistContext, level: Level): RoundRecord | null =>
-	isPickerGame(level) ? null : new RoundRecord(ctx, level);
 
 /** The idle hint of the early levels; null on later levels. */
 export function armIdleHint(

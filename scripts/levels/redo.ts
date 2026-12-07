@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { endlessLevels, type Level, sagaLevels } from '../../src/game/config/index.ts';
+import { type Level, sagaLevels } from '../../src/game/config/index.ts';
 import { sagaJob } from './plan.ts';
 import { collect, createPool } from './pool.ts';
 import { problemsOf } from './verify.ts';
@@ -17,7 +17,7 @@ const args = process.argv.slice(2);
 const keepBoard = args.includes('--keep-board');
 const ids = args.filter((a) => a !== '--keep-board').map(Number);
 const kept = sagaLevels.filter((l) => !keepBoard || !ids.includes(l.id));
-const used = new Set([...kept, ...endlessLevels].map((l) => l.fen));
+const used = new Set(kept.map((l) => l.fen));
 const pool = createPool(1);
 const fresh: Level[] = [];
 try {

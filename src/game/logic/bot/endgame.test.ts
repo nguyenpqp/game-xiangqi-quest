@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endgameLevels, type Level, type Strength } from '../../config';
+import { type Level, levelById, PLAYOUT_FROM, type Strength } from '../../config';
 import {
 	applyMove,
 	legalMoves,
@@ -49,10 +49,10 @@ describe('endgame bot strengths', () => {
 	});
 });
 
-// The bank proves each start with one play-out; the bot must play it the same on every walk of the bank.
+// The generator proves each start with one play-out; the bot must play it the same whatever id serves the start.
 describe('endgame seeds', () => {
-	it('plays the same reply whatever level id the walk serves the start at', () => {
-		const level = endgameLevels[0] as Level;
+	it('plays the same reply whatever level id serves the start', () => {
+		const level = levelById(PLAYOUT_FROM) as Level;
 		const start = parseFen(level.fen);
 		const red = legalMoves(start)[0] as Move;
 		const pos = applyMove(start, red).position;

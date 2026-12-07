@@ -25,7 +25,11 @@ const STONE = (variant: number) => `ui/map-path-stone-${variant}`;
 const STONE_SCALE = 0.85;
 const STAR_SIZE = 28;
 const STAR_GAP = 29;
+/** The stars' row under a node's centre, as a share of its height. */
+const STAR_ROW = 0.45;
 const STAR_OFF = { tint: 0x5c4a3a, alpha: 0.7 };
+/** Text sizes of the labels under a node, and the air above the "Continue" one. */
+const LABEL = { endless: 34, resume: 26, gap: 4 } as const;
 /** How much a far node fades into the haze: alpha is 1 at depth 1 and `1 - HAZE * (1 - depth)` beyond. */
 const HAZE = 0.5;
 const NUMBER_COLOR = { open: '#781e14', locked: '#8c8273' } as const;
@@ -33,6 +37,8 @@ const NUMBER_COLOR = { open: '#781e14', locked: '#8c8273' } as const;
 export interface MapProgress {
 	readonly next: number;
 	stars(level: number): number;
+	/** The node whose tap goes on with a kept full game (`resumeNode`); null when none. */
+	readonly resume: number | null;
 }
 
 export function drawPath(scene: Scene, segment: number): GameObjects.Container {
@@ -90,8 +96,14 @@ export function drawNodes(
 		if (kind.flag) root.add(gateFlag(scene, width, height, open));
 		if (!open) root.add(lockedMist(scene, width));
 		box.add(root);
-		if (id === ENDLESS_NODE) {
-			labels.push(label(scene, x, y - (height / 2) * depth - 22, t('map.endless'), 34));
+		// Labels go under the node: the marker stands on its back edge, over anything above it.
+		const endless = id === ENDLESS_NODE;
+		const under = y + (endless ? ground : height * STAR_ROW + STAR_SIZE / 2) * depth;
+		if (endless)
+			labels.push(label(scene, x, under + LABEL.endless / 2, t('map.endless'), LABEL.endless));
+		if (id === progress.resume) {
+			const top = under + (endless ? LABEL.endless : 0) + LABEL.gap;
+			labels.push(label(scene, x, top + LABEL.resume / 2, t('map.continue'), LABEL.resume));
 		}
 		nodes.set(id, { root, stand: { x, y: y + height * kind.stand * depth } });
 	}
@@ -162,7 +174,7 @@ function levelMarks(
 	const seal = clearedSeal(scene, width, faceY);
 	const slots = Array.from({ length: STARS_PER_LEVEL }, (_, i) => {
 		const star = scene.add
-			.image((i - 1) * STAR_GAP, height * 0.45, STAR)
+			.image((i - 1) * STAR_GAP, height * STAR_ROW, STAR)
 			.setDisplaySize(STAR_SIZE, STAR_SIZE);
 		return i < stars ? star : star.setTint(STAR_OFF.tint).setAlpha(STAR_OFF.alpha);
 	});

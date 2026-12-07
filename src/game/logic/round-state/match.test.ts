@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { type Level, levelById, MATCH_MOVE_CAP, matchLevel } from '../../config';
+import { type Level, levelById, MATCH_MOVE_CAP, SAGA_SIZE } from '../../config';
 import { applyMove, parseFen, parseMoveKey, type Seen, seenAt } from '../xiangqi';
 import { playMove, type RoundState, startRound, undo, verdict } from './index';
 
+/** The first endless level: a full game. */
+const GAME = levelById(SAGA_SIZE + 1) as Level;
+
 /** Red to have just moved, black to move, from `fen` with `movesLeft` red moves left. */
 const after = (fen: string, movesLeft: number): RoundState => ({
-	...startRound(matchLevel(2)),
+	...startRound(GAME),
 	position: parseFen(fen),
 	movesLeft,
 });
@@ -17,7 +20,7 @@ const MATED = 'R3k4/R8/9/9/9/9/9/9/9/3K5 b - - 0 1';
 
 describe('a full game', () => {
 	it('gives red the cap in moves', () => {
-		expect(startRound(matchLevel(1)).movesLeft).toBe(MATCH_MOVE_CAP);
+		expect(startRound(GAME).movesLeft).toBe(MATCH_MOVE_CAP);
 	});
 
 	// The cap ends a game that never repeats and never mates; the round reports it as a draw.
@@ -31,13 +34,13 @@ describe('a full game', () => {
 	});
 
 	it('keeps the seed it starts with, so the bot of one game differs from the next', () => {
-		expect(startRound(matchLevel(1), 123).seed).toBe(123);
-		expect(startRound(matchLevel(1)).seed).toBe(matchLevel(1).id);
+		expect(startRound(GAME, 123).seed).toBe(123);
+		expect(startRound(GAME).seed).toBe(GAME.id);
 	});
 });
 
 /** A full game from `fen` with `line` played. */
-const played = (fen: string, line: readonly string[], level: Level = matchLevel(2)): RoundState =>
+const played = (fen: string, line: readonly string[], level: Level = GAME): RoundState =>
 	line.reduce((state, key) => playMove(state, parseMoveKey(key)), startRound({ ...level, fen }));
 
 /** Both Generals shuffle: d0-d1 for red, f9-f8 for black. */
@@ -51,7 +54,7 @@ const idle = (key: string): Seen => ({ key, check: false });
  * while the other side never checked.
  */
 function onlyBanned(fen: string, only: string): RoundState {
-	const state = startRound({ ...matchLevel(2), fen });
+	const state = startRound({ ...GAME, fen });
 	const banned = seenAt(applyMove(state.position, parseMoveKey(only)).position);
 	const trail = [idle('s'), banned, idle('o1'), { key: 'm', check: true }, idle('o2')];
 	return {

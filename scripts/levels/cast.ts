@@ -19,22 +19,6 @@ export const castAt = (id: number): Cast => ({
 	blackMoves: blackMovesAt(id),
 });
 
-/** Every kind: the record makes a new `Kind` fail typecheck here until it is listed. */
-const ALL_KINDS: ReadonlySet<Kind> = new Set(
-	Object.keys({
-		general: 0,
-		advisor: 0,
-		elephant: 0,
-		horse: 0,
-		chariot: 0,
-		cannon: 0,
-		soldier: 0,
-	} satisfies Record<Kind, 0>) as Kind[],
-);
-
-/** Every kind on both sides, each free to move: the endless recipes. */
-export const EVERY: Cast = { red: ALL_KINDS, black: ALL_KINDS, blackMoves: ALL_KINDS };
-
 /** The points a `side` piece of `kind` may start on; none when the cast leaves the kind out. */
 export function homeIn(cast: Cast, side: Side, kind: Kind): Square[] {
 	if (!cast[side].has(kind)) return [];

@@ -2,24 +2,21 @@ import { defineGame, type LevelRound } from '@zp/nibble';
 import { fakeUi, runGame } from '@zp/nibble/testing';
 import type { Scene } from 'phaser';
 import { describe, expect, it } from 'vitest';
-import {
-	boosterLessonAt,
-	GAME_MODE,
-	GAME_SLUG,
-	MATCH_MODE,
-	matchLevel,
-	type Strength,
-} from '../config';
+import { boosterLessonAt, GAME_MODE, GAME_SLUG, type Level, levelById, SAGA_SIZE } from '../config';
 import { t } from '../i18n';
-import { type RoundState, startRound, verdict } from '../logic/round-state';
-import { parseFen } from '../logic/xiangqi';
+import {
+	markHintUsed,
+	playMove,
+	type RoundState,
+	startRound,
+	undo,
+	verdict,
+} from '../logic/round-state';
+import { parseFen, parseMoveKey } from '../logic/xiangqi';
 import { boosters, profile } from '../persistence';
-import { roundRecord } from './assists/round-assists';
-import { beginMatch } from './match-round';
-import { jumpOf } from './result-jump';
+import { dropGame, keepGame, resumeRound, startLevel } from './match-round';
 import { reportVerdict } from './round-report';
 import { sagaProgress } from './saga-progress';
-import { SCENE_MAP } from './scene-keys';
 import { beginRound, endWelcome } from './welcome-round';
 
 /** Black to move, mated: two red Chariots hold ranks 9 and 8. */
@@ -29,10 +26,17 @@ const RED_MATED = '3k5/9/9/9/9/9/9/9/r8/r3K4 w - - 0 1';
 /** Black to move with a full army left: no mate. */
 const OPEN = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR b - - 0 1';
 
-/** A full game at `d` that stands as `fen` with `movesLeft` red moves left. */
-function game(d: Strength, fen: string, movesLeft = 50): RoundState {
-	return { ...startRound(matchLevel(d), 1), position: parseFen(fen), movesLeft };
+/** The first endless level: a full game. */
+const ENDLESS = levelById(SAGA_SIZE + 1) as Level;
+
+/** The endless full game standing as `fen` with `movesLeft` red moves left. */
+function game(fen: string, movesLeft = 50): RoundState {
+	return { ...startRound(ENDLESS, 1), position: parseFen(fen), movesLeft };
 }
+
+/** The board's round of the endless full game. */
+const beginEndless = (ctx: Parameters<typeof beginRound>[1]): LevelRound =>
+	beginRound(fakeBoard().scene, ctx, ENDLESS.id, () => false, true) as LevelRound;
 
 /** The part of a Phaser scene a round drives: it records where the board went. */
 function fakeBoard() {
@@ -47,19 +51,21 @@ function fakeBoard() {
 	return { scene, went };
 }
 
+/** The game with this one's Save and boosters, and no scenes. */
+const withSave = () =>
+	defineGame({
+		gameSlug: GAME_SLUG,
+		mode: GAME_MODE,
+		strings: t,
+		ui: fakeUi(),
+		start: () => null,
+		save: profile,
+		boosters,
+	});
+
 /** A player who cleared saga levels 1 to 3 with 3, 2 and 1 stars and has every booster unlocked. */
 async function sagaPlayer() {
-	const run = await runGame(
-		defineGame({
-			gameSlug: GAME_SLUG,
-			mode: GAME_MODE,
-			strings: t,
-			ui: fakeUi(),
-			start: () => null,
-			save: profile,
-			boosters,
-		}),
-	);
+	const run = await runGame(withSave());
 	// Beginning the Scan lesson unlocks the last booster; leaving it is a quit that clears nothing.
 	run.ctx.begin({ level: boosterLessonAt('scan'), play: () => undefined });
 	for (const [level, stars] of [
@@ -83,43 +89,25 @@ async function sagaPlayer() {
 	return { run, saga };
 }
 
-describe('a full game vs the bot', () => {
-	// The bot's mode keeps its own Progress: a full game must never open, close or re-star a saga level.
-	it('leaves saga progress, stars, the booster wallet and the Save as they were', async () => {
-		const { run, saga } = await sagaPlayer();
-		const before = saga();
-		expect(before.next).toBe(4);
-		expect(before.wallet.every((s) => s.kind === 'owned')).toBe(true);
-
-		const { scene } = fakeBoard();
-		const round = beginMatch(scene, run.ctx, 5, () => false);
-		expect(['hint', 'undo', 'scan'].map((id) => run.ctx.boosters.state(id))).toEqual(before.wallet);
-		const won = game(5, BLACK_MATED);
+describe('an endless full game', () => {
+	// Endless plays in the saga's own mode: a win clears the walked id, so the map's Endless node moves on.
+	it('clears its level in the saga`s Progress on a win', async () => {
+		const { run } = await sagaPlayer();
+		const round = beginEndless(run.ctx);
+		const won = game(BLACK_MATED);
 		expect(verdict(won)).toBe('won');
-		// A first 3-star win of a saga level gives a Hint; a full game must not.
-		roundRecord(run.ctx, won.level)?.ended(won);
 		reportVerdict(round, won, () => undefined);
 		await run.settle();
-
 		expect(run.ui.open('result')?.host.outcome).toBe('cleared');
-		expect(saga()).toEqual(before);
-		expect(run.ctx.progress.of(MATCH_MODE).stars(5)).toBe(3);
+		expect(sagaProgress(run.ctx).stars(ENDLESS.id)).toBe(3);
+		expect(run.ctx.progress.of(GAME_MODE).cleared(ENDLESS.id)).toBe(true);
 	});
 
-	// After a full game, bare `ctx.progress` is the bot's: a map that read it would draw the saga locked.
-	it('makes bare ctx.progress the bot`s, while sagaProgress still reads the saga', async () => {
-		const { run } = await sagaPlayer();
-		const round = beginMatch(fakeBoard().scene, run.ctx, 2, () => false);
-		reportVerdict(round, game(2, BLACK_MATED), () => undefined);
-		await run.settle();
-		expect(sagaProgress(run.ctx).next).toBe(4);
-		expect(run.ctx.progress.next).not.toBe(4);
-	});
-
+	// Two more moves mean nothing in a game of a hundred: a loss and a draw end with no revive gate.
 	it('ends a loss and a draw on the failed result, with no revive gate', async () => {
 		const { run } = await sagaPlayer();
-		const lost = beginMatch(fakeBoard().scene, run.ctx, 3, () => false);
-		reportVerdict(lost, game(3, RED_MATED), () => undefined);
+		const lost = beginEndless(run.ctx);
+		reportVerdict(lost, game(RED_MATED), () => undefined);
 		await run.settle();
 		expect(run.ui.open('reward')).toBeUndefined();
 		expect(run.ui.open('result')?.host.outcome).toBe('failed');
@@ -127,47 +115,75 @@ describe('a full game vs the bot', () => {
 		run.ui.tap('result', 'home');
 		await run.settle();
 
-		const drawn = beginMatch(fakeBoard().scene, run.ctx, 3, () => false);
-		const capped = game(3, OPEN, 0);
+		const drawn = beginEndless(run.ctx);
+		const capped = game(OPEN, 0);
 		expect(verdict(capped)).toBe('outOfMoves');
 		reportVerdict(drawn, capped, () => undefined);
 		await run.settle();
 		expect(run.ui.open('reward')).toBeUndefined();
 		expect(run.ui.open('result')?.host.notes).toEqual([t('match.draw')]);
 	});
+});
 
-	it('names the bot`s level in place of "Level n"', async () => {
-		const { run } = await sagaPlayer();
-		beginMatch(fakeBoard().scene, run.ctx, 4, () => false);
-		expect(run.ui.open('hud')?.host.levelText?.text).toBe(t('match.label', { level: 10, top: 12 }));
+/** Central Cannon, Horse up on both sides: red to move. */
+const OPENING = ['h2e2', 'h9g7', 'h0g2', 'b9c7'];
+const opened = (): RoundState =>
+	OPENING.reduce((s, key) => playMove(s, parseMoveKey(key)), startRound(ENDLESS, 42));
+const kept = (state: RoundState) => ({
+	level: state.level.id,
+	seed: state.seed,
+	moves: state.history,
+	hintUsed: state.hintUsed,
+});
+
+// A phone may close the app at any time: the game must come back as it stood, Undo and the Hint's cost included.
+describe('a full game played again from the Save', () => {
+	it('comes back to the same board, trail, seed, moves left and Hint use', () => {
+		const state = markHintUsed(opened());
+		const back = resumeRound(ENDLESS, kept(state));
+		expect(back).toMatchObject({
+			position: state.position,
+			trail: state.trail,
+			seed: 42,
+			movesLeft: state.movesLeft,
+			redMoves: 2,
+			hintUsed: true,
+		});
+		expect(back && undo(back).position).toEqual(undo(state).position);
 	});
 
-	// Next climbs the levels; past the top there is no level 6, so it goes home to the map.
-	it.each([
-		[2, ['restart', { match: 3 }]],
-		[5, [SCENE_MAP, {}]],
-	] as const)('after a win at %i, Next goes to %j', async (d, to) => {
+	// A kept game from another build or a hand edit must start a new game, never a broken board.
+	it('is refused for another level, an illegal move, or black to move', () => {
+		const saved = kept(opened());
+		expect(resumeRound(levelById(SAGA_SIZE + 2) as Level, saved)).toBeNull();
+		expect(resumeRound(ENDLESS, { ...saved, moves: ['h2e2', 'a9a5'] })).toBeNull();
+		expect(resumeRound(ENDLESS, { ...saved, moves: ['h2e2'] })).toBeNull();
+		expect(resumeRound(ENDLESS, { ...saved, moves: [] })).toMatchObject({ redMoves: 0 });
+	});
+});
+
+// A full game lasts minutes and a phone closes apps in the background: the Save keeps it on red's turn.
+describe('a kept full game', () => {
+	it('comes back on the next session where it stood, and a new game starts once it is dropped', async () => {
 		const { run } = await sagaPlayer();
-		const { scene, went } = fakeBoard();
-		const round: LevelRound = beginMatch(scene, run.ctx, d, () => false);
-		reportVerdict(round, game(d, BLACK_MATED), () => undefined);
-		await run.settle();
-		run.ui.tap('result', 'next');
-		await run.settle();
-		expect(went).toEqual([to]);
+		const first = startLevel(run.ctx, ENDLESS);
+		const state = ['h2e2', 'h9g7'].reduce((s, k) => playMove(s, parseMoveKey(k)), first);
+		keepGame(run.ctx, state);
+		const again = await runGame(withSave(), { storage: run.ports.stored() });
+		const back = startLevel(again.ctx, ENDLESS);
+		expect(back.position).toEqual(state.position);
+		expect(back.seed).toBe(first.seed);
+		dropGame(again.ctx, SAGA_SIZE + 2);
+		expect(startLevel(again.ctx, ENDLESS).position).toEqual(state.position);
+		dropGame(again.ctx, ENDLESS.id);
+		expect(startLevel(again.ctx, ENDLESS).history).toEqual([]);
 	});
 
-	// A saga replay of level 1 offers a jump to level 4; bot level 1 shares the number, never the offer.
-	it('shows no "Highest level" button left over from a saga replay', async () => {
+	it('is not resumed on another level', async () => {
 		const { run } = await sagaPlayer();
-		const { scene } = fakeBoard();
-		beginRound(scene, run.ctx, 1, () => false);
-		const round = beginMatch(scene, run.ctx, 1, () => false);
-		reportVerdict(round, game(1, BLACK_MATED), () => undefined);
-		await run.settle();
-		const result = run.ui.open('result')?.host;
-		expect(result?.level).toBe(1);
-		expect(result && jumpOf(result)).toBeNull();
+		const state = playMove(startLevel(run.ctx, ENDLESS), parseMoveKey('h2e2'));
+		keepGame(run.ctx, playMove(state, parseMoveKey('h9g7')));
+		expect(startLevel(run.ctx, levelById(SAGA_SIZE + 2) as Level).history).toEqual([]);
 	});
 });
 

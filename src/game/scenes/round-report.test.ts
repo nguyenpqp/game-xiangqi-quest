@@ -1,7 +1,7 @@
 import { defineGame, type LevelRound } from '@zp/nibble';
 import { fakeUi, runGame } from '@zp/nibble/testing';
 import { expect, it } from 'vitest';
-import { endgameLevels, GAME_SLUG, type Level, levelById } from '../config';
+import { GAME_SLUG, type Level, levelById, PLAYOUT_FROM } from '../config';
 import { t } from '../i18n';
 import { chooseMoveSync } from '../logic/bot';
 import {
@@ -138,7 +138,7 @@ it('adds no stuck note to a capture win that also leaves black no legal move (le
 // An endgame has no draw: the move limit ends it, and the note tells a beginner that only mate in time wins.
 it('tells an endgame player out of moves that the bot held out', async () => {
 	const { run, round } = await boot();
-	const level = endgameLevels[0] as Level;
+	const level = levelById(PLAYOUT_FROM) as Level;
 	const start = startRound(level);
 	const quiet = legalMoves(start.position).find((m) => verdict(playMove(start, m)) === null);
 	const state = { ...playMove(start, quiet as NonNullable<typeof quiet>), movesLeft: 0 };

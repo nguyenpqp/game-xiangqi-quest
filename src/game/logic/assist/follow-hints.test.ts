@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endgameLevels, endlessLevels, type Level, sagaLevels } from '../../config';
+import { type Level, sagaLevels } from '../../config';
 import { chooseMoveSync } from '../bot';
 import { playMove, startRound, verdict } from '../round-state';
 import { startHint } from './index';
@@ -27,9 +27,7 @@ function followHints(level: Level) {
 // The 3-fail guide and a Hint from the first move must never lead a beginner into a loss; an endgame seeds its bot
 // and hint from its start, so this one play-out holds on every walk of the bank.
 describe('following every hint from the first move', () => {
-	it.each(
-		[...sagaLevels, ...endlessLevels, ...endgameLevels].map((l) => [l.kind, l.id, l] as const),
-	)(
+	it.each(sagaLevels.map((l) => [l.kind, l.id, l] as const))(
 		'wins the %s at level %i within its move limit',
 		(_, __, level) => {
 			const { end, redMoves } = followHints(level);

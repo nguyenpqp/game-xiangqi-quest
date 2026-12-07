@@ -1,5 +1,4 @@
 import {
-	ENDGAME_MOVES,
 	type Level,
 	type LevelRow,
 	movesRange,
@@ -19,12 +18,9 @@ import {
 	toFen,
 } from '../../src/game/logic/xiangqi/index.ts';
 import { BLACK_HALF, flip, isFairStart, type Placement, place } from './board.ts';
-import { FIRST_ENDLESS_ID } from './plan.ts';
 import { rngOf, seedOf } from './rng.ts';
 import { BudgetExceeded, Solver } from './solver.ts';
 
-/** Starts in the bank; a multiple of 5, so each start keeps the one Strength it was proven at. */
-export const ENDGAME_COUNT = 40;
 const QUICK_MATE = 3;
 const BLACK_THREAT = 2;
 const SOLVER_BUDGET = 200_000;
@@ -46,32 +42,20 @@ const CLASSES: readonly { red: Kind[]; black: Kind[] }[] = [
 	{ red: ['chariot', 'horse', 'advisor'], black: ['advisor', 'advisor', 'elephant'] },
 ];
 
-/** Endgame `k` of the bank is served first at the k-th even step of the endless walk: 102, 104, ... */
-export const idOf = (k: number): number => FIRST_ENDLESS_ID + 1 + 2 * k;
 const moveLimitOf = (minMoves: number): number => minMoves + Math.ceil(minMoves / 2);
 
 /**
  * What an endgame's start must be: its id and Strength, the red moves its Hint may need, the one attacker black's
- * defence holds, and its attempts' seed. A saga row `eases`: the stuck rule may lower its bot to any weaker Strength,
- * so the Hint must mate inside the move limit at each of them too.
+ * defence holds, and its attempts' seed. The stuck rule may lower its bot to any weaker Strength, so the Hint must mate
+ * inside the move limit at each of them too.
  */
 export interface EndgameSpec {
 	readonly id: number;
 	readonly strength: Strength;
 	readonly moves: readonly [number, number];
 	readonly attacker?: Kind;
-	readonly eases: boolean;
 	readonly seed: string;
 }
-
-/** Endgame `k` of the endless bank. */
-export const endlessSpec = (k: number): EndgameSpec => ({
-	id: idOf(k),
-	strength: ((k % 5) + 1) as Strength,
-	moves: ENDGAME_MOVES,
-	eases: false,
-	seed: `endgame-${k}`,
-});
 
 /** The spec of a saga endgame row, as the row says; null when the row is no endgame. */
 export function sagaSpec(row: LevelRow): EndgameSpec | null {
@@ -83,7 +67,6 @@ export function sagaSpec(row: LevelRow): EndgameSpec | null {
 		strength,
 		moves: movesRange(row),
 		...(attacker ? { attacker } : {}),
-		eases: true,
 		seed: `playout-${id}`,
 	};
 }
@@ -137,7 +120,7 @@ function proof(fen: string, spec: EndgameSpec): number | string {
 	if (red === null) return `the hint does not mate within ${most}`;
 	if (red < fewest) return `the hint mates in ${red}, under ${fewest}`;
 	const level = levelOf(spec, fen, red);
-	for (let s = spec.eases ? spec.strength - 1 : 0; s >= 1; s--)
+	for (let s = spec.strength - 1; s >= 1; s--)
 		if (playOut({ ...level, bot: s as Strength }) === null)
 			return `the hint does not mate within ${level.moveLimit} at the eased Strength ${s}`;
 	return red;

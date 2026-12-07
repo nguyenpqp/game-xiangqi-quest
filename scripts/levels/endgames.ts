@@ -1,11 +1,11 @@
-import { CURRICULUM, ENDGAME_MOVES, type Level } from '../../src/game/config/index.ts';
+import { CURRICULUM, type Level } from '../../src/game/config/index.ts';
 import { writeBank } from './bank-file.ts';
-import { ENDGAME_COUNT, type EndgameSpec, endlessSpec, sagaSpec } from './endgame.ts';
+import { type EndgameSpec, sagaSpec } from './endgame.ts';
 import { createPool, type Pool } from './pool.ts';
 
 /**
- * Generates the endgames alone, with no change to the puzzle banks, and verifies them before it writes them: the
- * saga's endgame rows (playouts.ts), then the endless bank (endgames.ts).
+ * Generates the saga's endgame rows alone (playouts.ts), with no change to the puzzle bank, and verifies them before it
+ * writes them.
  * Run: pnpm endgames [threads]
  */
 const HEADER =
@@ -42,9 +42,7 @@ const started = performance.now();
 const threads = Number(process.argv[2]);
 const pool = createPool(threads > 0 ? threads : 2);
 try {
-	const sagaSpecs = CURRICULUM.flatMap((r) => sagaSpec(r) ?? []);
-	const endlessSpecs = Array.from({ length: ENDGAME_COUNT }, (_, k) => endlessSpec(k));
-	const specs = [...sagaSpecs, ...endlessSpecs];
+	const specs = CURRICULUM.flatMap((r) => sagaSpec(r) ?? []);
 	const all = await generate(pool, specs);
 	if (new Set(all.map((l) => l.fen)).size !== all.length) throw new Error('a start repeats');
 	const problems = (
@@ -53,16 +51,7 @@ try {
 		)
 	).flat();
 	if (problems.length > 0) throw new Error(`endgames failed verification:\n${problems.join('\n')}`);
-	const saga = all.slice(0, sagaSpecs.length);
-	const bank = all.slice(sagaSpecs.length);
-	writeBank('playouts.ts', 'PLAYOUTS', HEADER, saga);
-	writeBank('endgames.ts', 'ENDGAMES', HEADER, bank);
-	for (let s = 1; s <= 5; s++) {
-		const moves = bank.filter((l) => l.bot === s).map((l) => l.minMoves);
-		console.log(
-			`strength ${s}: hint mates in ${moves.join(' ')} (allowed ${ENDGAME_MOVES.join('..')})`,
-		);
-	}
+	writeBank('playouts.ts', 'PLAYOUTS', HEADER, all);
 	console.log(
 		`time: ${((performance.now() - started) / 1000).toFixed(1)} s on ${pool.size} threads`,
 	);

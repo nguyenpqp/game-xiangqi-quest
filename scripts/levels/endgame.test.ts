@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { endgameLevels, type Level, SAGA_SIZE } from '../../src/game/config/index.ts';
+import {
+	type Level,
+	type LevelRow,
+	levelById,
+	PLAYOUT_FROM,
+	rowOf,
+} from '../../src/game/config/index.ts';
 import { parseFen, toFen } from '../../src/game/logic/xiangqi/index.ts';
-import { ENDGAME_COUNT, endgameProblems, endlessSpec, idOf, mirror } from './endgame.ts';
+import { type EndgameSpec, endgameProblems, mirror, sagaSpec } from './endgame.ts';
 
 describe('endgame bank rules', () => {
-	// The game walks puzzle, endgame, puzzle...: endgame k is first served at the saga's end + 2 + 2k.
-	it('numbers endgame k as the first walk serves it', () => {
-		expect([idOf(0), idOf(1)]).toEqual([SAGA_SIZE + 2, SAGA_SIZE + 4]);
-		expect(endgameLevels.length).toBe(ENDGAME_COUNT);
-	});
-
 	// The black-threat check asks the solver, which only plays red, about black's chances.
 	it('mirrors a position into the same one with colours swapped, red to move', () => {
 		const pos = parseFen('3k1a3/4a4/b8/9/3PC4/9/2c6/3A5/4K2R1/5A3 w - - 0 1');
@@ -21,9 +21,10 @@ describe('endgame bank rules', () => {
 	});
 
 	it('passes the first stored start and flags one whose minMoves no longer matches its play-outs', () => {
-		const first = endgameLevels[0] as Level;
-		expect(endgameProblems(first, endlessSpec(0))).toEqual([]);
+		const first = levelById(PLAYOUT_FROM) as Level;
+		const spec = sagaSpec(rowOf(PLAYOUT_FROM) as LevelRow) as EndgameSpec;
+		expect(endgameProblems(first, spec)).toEqual([]);
 		const changed = { ...first, minMoves: first.minMoves + 1, moveLimit: first.moveLimit + 1 };
-		expect(endgameProblems(changed, endlessSpec(0)).length).toBeGreaterThan(0);
+		expect(endgameProblems(changed, spec).length).toBeGreaterThan(0);
 	}, 30_000);
 });

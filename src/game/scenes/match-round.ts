@@ -1,60 +1,50 @@
-import type { GameContext, LevelRound } from '@zp/nibble';
-import type { Scene } from 'phaser';
-import {
-	type Level,
-	MATCH_LEVELS,
-	MATCH_MODE,
-	matchLevel,
-	PICKER_RUNGS,
-	type Strength,
-	sagaLevels,
-	TOP_RUNG,
-} from '../config';
-import { playableLevel } from './level-route';
-import { clearJump } from './result-jump';
-import { SCENE_MAP } from './scene-keys';
+import type { GameContext } from '@zp/nibble';
+import type { Level } from '../config';
+import { markHintUsed, playMove, type RoundState, startRound, verdict } from '../logic/round-state';
+import { allowedMoves, moveKey, parseMoveKey } from '../logic/xiangqi';
+import { type KeptGame, type Profile, withGame } from '../persistence';
 
-/** A full game has no revive, and Home asks first: the game is not saved. */
-export const FULL_GAME_ROUND = { revives: 0, homeConfirm: 'match.leave' } as const;
+/** A full game has no revive: two more moves mean nothing in a game of a hundred. Home keeps it (`keepGame`). */
+export const FULL_GAME_ROUND = { revives: 0 } as const;
 
-/** What the board scene starts with: a level id, or a full game at the bot's level `match`. */
-export interface BoardData {
-	readonly level?: number;
-	readonly match?: Strength;
-}
-
-/** The level `data` names; an unknown one plays saga level 1. */
-export function boardLevel(data: BoardData): Level {
-	if (data.match !== undefined) return matchLevel(data.match);
-	return playableLevel(data.level ?? 1) ?? (sagaLevels[0] as Level);
-}
+type SaveContext = Pick<GameContext<undefined, Profile>, 'save'>;
 
 /** A new seed per game, so two games at one level play out differently. */
-export const matchSeed = (): number => Math.floor(Math.random() * 0x7fffffff);
+const matchSeed = (): number => Math.floor(Math.random() * 0x7fffffff);
 
 /**
- * Begins a full game vs the bot at level `d`: a level round in the bot's own mode, so the kit keeps its stars apart and
- * the saga's Progress never moves. Replay plays `d` again; Next after a win plays `d + 1`, or the map after the top
- * level. No revive: two more moves mean nothing in a game of a hundred.
+ * `kept` played again on `level`, red to move and the game still on; null when it is another level's game or a move
+ * is not one the round allows (a Save from another build, or a hand edit).
  */
-export function beginMatch(
-	scene: Scene,
-	ctx: Pick<GameContext, 'begin'>,
-	d: Strength,
-	busy: () => boolean,
-): LevelRound {
-	const map = () => scene.scene.start(SCENE_MAP, {});
-	clearJump();
-	return ctx.begin({
-		mode: MATCH_MODE,
-		level: d,
-		label: { key: 'match.label', params: { level: PICKER_RUNGS[d], top: TOP_RUNG } },
-		...FULL_GAME_ROUND,
-		play: (next) =>
-			MATCH_LEVELS.includes(next as Strength)
-				? scene.scene.restart({ match: next as Strength })
-				: map(),
-		home: map,
-		busy,
-	});
+export function resumeRound(level: Level, kept: KeptGame): RoundState | null {
+	if (kept.level !== level.id) return null;
+	let state = startRound(level, kept.seed);
+	for (const key of kept.moves) {
+		const { from } = parseMoveKey(key);
+		const move = allowedMoves(state.trail, state.position, from).find((m) => moveKey(m) === key);
+		if (!move) return null;
+		state = playMove(state, move);
+	}
+	if (verdict(state) || state.position.turn !== 'red') return null;
+	return kept.hintUsed ? markHintUsed(state) : state;
 }
+
+/**
+ * The round `level` starts with. A full game: the one the Save keeps for it, played again to where it stood, else a
+ * new game with a new seed. Any other level: its own round.
+ */
+export function startLevel(ctx: SaveContext, level: Level): RoundState {
+	if (level.kind !== 'match') return startRound(level);
+	const kept = ctx.save.get().game;
+	return (kept && resumeRound(level, kept)) ?? startRound(level, matchSeed());
+}
+
+/** Keeps a full game in the Save on red's turn: a phone may close the app in the background at any time. */
+export function keepGame(ctx: SaveContext, { level, seed, history, hintUsed }: RoundState): void {
+	if (level.kind !== 'match') return;
+	ctx.save.update((p) => withGame(p, { level: level.id, seed, moves: history, hintUsed }));
+}
+
+/** The full game of `level` ended, or starts again: nothing to go on with. Another level's kept game stays. */
+export const dropGame = (ctx: SaveContext, level: number): void =>
+	ctx.save.update((p) => (p.game?.level === level ? withGame(p, null) : p));

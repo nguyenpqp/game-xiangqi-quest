@@ -28,6 +28,7 @@ export const t = defineStrings({
 		'round.held':
 			'The bot can move only pieces that stand still on this level. The round stops here.',
 		'map.endless': 'Endless',
+		'map.continue': 'Continue',
 		'map.chapter': 'Chapter {n}',
 		'map.standing.chapter': 'Chapter {n} · {name}',
 		'map.standing.toBoss': {
@@ -170,6 +171,7 @@ export const t = defineStrings({
 		'round.revive': '+2 nước đi',
 		'round.held': 'Bot chỉ còn quân đứng yên ở màn này. Ván dừng tại đây.',
 		'map.endless': 'Vô tận',
+		'map.continue': 'Tiếp tục',
 		'map.chapter': 'Chương {n}',
 		'map.standing.chapter': 'Chương {n} · {name}',
 		'map.standing.toBoss': {

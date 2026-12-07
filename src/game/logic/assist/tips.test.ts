@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blackMovesAt, endlessLevels, type Level, matchLevel } from '../../config';
+import { blackMovesAt, type Level, matchOf } from '../../config';
 import { playMove, type RoundState, startRound } from '../round-state';
 import { applyMove, parseFen, parseMoveKey } from '../xiangqi';
 import { startTrackCheck, type Track } from './hint';
@@ -7,6 +7,18 @@ import { DANGER_TIP_HOLD_MS } from './tip-hold';
 import { lockedTip, RoundTipRules, tapTip } from './tips';
 
 const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
+
+/** A mate in 2 with one spare move, once the first endless puzzle. */
+const MATE_IN_2: Level = {
+	id: 143,
+	kind: 'puzzle',
+	fen: '1N1k2b2/7R1/7Cb/9/9/9/9/3r5/3c5/5K3 w - - 0 1',
+	goal: { type: 'mate' },
+	moveLimit: 3,
+	minMoves: 2,
+	bot: 'line',
+	solution: ['b9c7', 'd9e9', 'h8e8'],
+};
 const QUIET = parseFen('3k5/9/9/9/9/9/9/2N6/9/R3K4 w - - 0 1');
 const IN_CHECK = parseFen('3k5/9/9/9/9/9/9/R3r4/9/4K4 w - - 0 1');
 
@@ -76,7 +88,7 @@ function shown(rules: RoundTipRules): string[] {
 
 // A beginner must hear what went wrong as it happens, and what to do about it.
 describe('the round tips', () => {
-	const mateIn2 = endlessLevels[0] as Level;
+	const mateIn2 = MATE_IN_2;
 	const black = { ...IN_CHECK, turn: 'black' as const };
 	const takesChariot = { from: at('e2'), to: at('a2') };
 
@@ -128,7 +140,7 @@ describe('the round tips', () => {
 
 // "Can't win" must be proven: a false alarm sends a player who could still win back to Undo.
 describe('the off-track check', () => {
-	const mateIn2 = endlessLevels[0] as Level;
+	const mateIn2 = MATE_IN_2;
 
 	it('finds the win that takes every move left, past the hint search depth', () => {
 		expect(track(offLine(mateIn2, 2))).toBe('win');
@@ -169,7 +181,7 @@ describe('the off-track check', () => {
 const sketch = (line: readonly string[]): RoundState =>
 	line.reduce(
 		(state, key) => playMove(state, parseMoveKey(key)),
-		startRound({ ...matchLevel(1), fen: '4k4/9/9/9/9/9/9/9/9/R2K5 w' }),
+		startRound({ ...matchOf(143, { rung: 1 }), fen: '4k4/9/9/9/9/9/9/9/9/R2K5 w' }),
 	);
 
 // A player who checks to and fro must hear, before the third time, that it will be refused, and why when it is.

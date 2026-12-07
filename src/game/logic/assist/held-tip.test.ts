@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endlessLevels, type Level } from '../../config';
+import { type Level, sagaLevels } from '../../config';
 import { startRound } from '../round-state';
 import { parseMoveKey } from '../xiangqi';
 import { heldTip } from './tips';
@@ -10,7 +10,7 @@ const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
 describe('a tap on a move the round refuses because it leaves black held', () => {
 	// After a1a8 the General on e9 has no step, and the still Soldier on c6 has black's only legal move.
 	const state = startRound({
-		...(endlessLevels[0] as Level),
+		...(sagaLevels[3] as Level),
 		id: 4,
 		fen: '4k4/9/9/2p6/9/9/9/9/R4R3/3K5 w - - 0 1',
 	});
@@ -24,7 +24,7 @@ describe('a tap on a move the round refuses because it leaves black held', () =>
 	it('names it for a piece only when each of its moves is refused', () => {
 		// The General on e9 is boxed already. The Soldier's one step keeps it so; a Chariot can lift the box.
 		const boxed = startRound({
-			...(endlessLevels[0] as Level),
+			...(sagaLevels[3] as Level),
 			id: 4,
 			fen: '4k4/R8/9/2p6/9/9/8P/9/5R3/3K5 w - - 0 1',
 		});

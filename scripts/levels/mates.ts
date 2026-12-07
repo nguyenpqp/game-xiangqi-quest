@@ -2,30 +2,11 @@ import type { Topic } from '../../src/game/config/index.ts';
 import { type Kind, type Square, square } from '../../src/game/logic/xiangqi/index.ts';
 import { BLACK_HALF, homeOf, type Placement, RED_HALF, rect } from './board.ts';
 import { allowed } from './cast.ts';
-import { type Draft, generals, type Layout, type Lessoned, near, piece } from './recipe.ts';
+import { generals, type Layout, type Lessoned, near, piece } from './recipe.ts';
 import type { Rng } from './rng.ts';
 
 const ATTACKERS: readonly Kind[] = ['chariot', 'horse', 'cannon', 'soldier'];
 const DEFENDERS: readonly Kind[] = ['advisor', 'elephant'];
-
-function attackLayout(rng: Rng): Layout {
-	const pieces = generals();
-	for (let k = rng.int(3); k > 0; k--) pieces.push(piece('black', rng.pick(DEFENDERS)));
-	for (let k = 1 + rng.int(2); k > 0; k--)
-		pieces.push(piece('black', rng.pick(ATTACKERS), rect(0, 8, 4, 9)));
-	for (let k = 2 + rng.int(2); k > 0; k--)
-		pieces.push(piece('red', rng.pick(ATTACKERS), rect(1, 7, 0, 3)));
-	for (let k = rng.int(2); k > 0; k--) pieces.push(piece('red', rng.pick(DEFENDERS)));
-	return { pieces };
-}
-
-export const mateRecipe = (lo: number, hi: number): Draft => ({
-	kind: 'puzzle',
-	goal: 'mate',
-	layout: attackLayout,
-	moves: [lo, hi],
-	budget: 400_000,
-});
 
 type Shape = (rng: Rng) => Placement[];
 const sq = (f: number, r: number) => square(f, r);

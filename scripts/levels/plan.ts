@@ -6,7 +6,6 @@ import {
 	movesRange,
 	type PuzzleLevel,
 	rowOf,
-	SAGA_SIZE,
 	type Topic,
 	twinAt,
 } from '../../src/game/config/index.ts';
@@ -14,7 +13,7 @@ import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import type { Kind } from '../../src/game/logic/xiangqi/index.ts';
 import { blackStartOf } from './board.ts';
 import { boosterRuleOf } from './booster.ts';
-import { castAt, EVERY, type ReplyRank, replyRank } from './cast.ts';
+import { castAt, type ReplyRank, replyRank } from './cast.ts';
 import { ADVISOR } from './course/advisor.ts';
 import { CANNON } from './course/cannon.ts';
 import { CHARIOT } from './course/chariot.ts';
@@ -28,7 +27,7 @@ import { MIDDLE, middleReply } from './course/middle.ts';
 import { OPENING, openingReply } from './course/opening.ts';
 import { SOLDIER } from './course/soldier.ts';
 import { TAUGHT_AT } from './early.ts';
-import { BOSS_TOPICS, bossRecipe, mateRecipe } from './mates.ts';
+import { BOSS_TOPICS, bossRecipe } from './mates.ts';
 import {
 	type Draft,
 	type Lessoned,
@@ -46,8 +45,6 @@ export interface Job {
 	recipe: Recipe;
 	count: number;
 }
-
-export const FIRST_ENDLESS_ID = SAGA_SIZE + 1;
 
 const COURSES = [
 	CHARIOT,
@@ -120,22 +117,18 @@ const withTwin = (layout: Lessoned['layout'], kind: Kind): Lessoned['layout'] =>
 	};
 };
 
-/** A saga row draws its kinds from the row and ranks its stored replies (`replyRank`); endless keeps every kind. */
-function finish(id: number, draft: Draft, row?: LevelRow): Recipe {
+/** A saga row draws its kinds from the row and ranks its stored replies (`replyRank`). */
+function finish(id: number, draft: Draft, row: LevelRow): Recipe {
 	const rule = boosterRuleOf(id);
-	const cast = row ? castAt(id) : EVERY;
+	const cast = castAt(id);
 	return {
 		...draft,
 		cast,
 		replies: repliesAt(id),
 		movers: blackMovesAt(id),
-		...(row
-			? {
-					prove: (level: Omit<PuzzleLevel, 'id'>) => fitsRow({ id, ...level }),
-					rankReply: REAL_REPLIES[row.topic] ?? replyRank(cast, row.bot === 'flee'),
-				}
-			: {}),
-		...(row?.bot ? { bot: row.bot } : {}),
+		prove: (level: Omit<PuzzleLevel, 'id'>) => fitsRow({ id, ...level }),
+		rankReply: REAL_REPLIES[row.topic] ?? replyRank(cast, row.bot === 'flee'),
+		...(row.bot ? { bot: row.bot } : {}),
 		slack: slackOf(id),
 		unique: needsUniqueKey(id, draft.kind, draft.goal),
 		...(id < TAUGHT_AT || quietMiddle(id) ? { checkFree: true } : {}),
@@ -162,25 +155,13 @@ export function sagaRecipe(id: number): Recipe | null {
 	);
 }
 
-export const ENDLESS_POOLS: readonly { minMoves: number; count: number }[] = [
-	{ minMoves: 2, count: 90 },
-	{ minMoves: 3, count: 90 },
-	{ minMoves: 4, count: 20 },
-];
-
 /** Saga level `id`'s job, its attempts seeded `saga-<id>-<i>`; null while its row names no recipe. */
 export function sagaJob(id: number): Job | null {
 	const recipe = sagaRecipe(id);
 	return recipe ? { name: `saga-${id}`, recipe, count: 1 } : null;
 }
 
-/** A job for each saga row that names a recipe, then the endless pools. */
+/** A job for each saga row that names a recipe. */
 export function jobs(): Job[] {
-	const saga = CURRICULUM.flatMap(({ id }) => sagaJob(id) ?? []);
-	const endless = ENDLESS_POOLS.map(({ minMoves, count }) => ({
-		name: `endless-${minMoves}`,
-		recipe: finish(FIRST_ENDLESS_ID, mateRecipe(minMoves, minMoves)),
-		count,
-	}));
-	return [...saga, ...endless];
+	return CURRICULUM.flatMap(({ id }) => sagaJob(id) ?? []);
 }

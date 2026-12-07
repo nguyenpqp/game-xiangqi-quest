@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	endgameLevels,
-	type Level,
-	matchLevel,
-	matchOf,
-	SAGA_SIZE,
-	sagaLevels,
-	versusBot,
-} from '../../config';
+import { type Level, levelById, matchOf, SAGA_SIZE, sagaLevels, versusBot } from '../../config';
 import { failGuide } from '.';
 import { eased } from './stuck';
 
@@ -44,28 +36,27 @@ describe('the stuck rule', () => {
 		expect(eased(puzzle, 9)).toEqual({ level: puzzle, freeHint: false });
 	});
 
-	// Only the saga rows are proven to mate at every weaker Strength; an eased endless endgame could leave no win.
-	it('eases the last saga play-out but leaves an endless one as it is', () => {
+	// An endless full game is as stuck-prone as a saga one: the rule lowers its rung too, and the top rung's
+	// Hint mates rung 1 (the ladder's 12-1 pair), so the bottom of the rule still leaves a win.
+	it('eases the last saga play-out and an endless full game alike', () => {
 		const last = sagaLevels[SAGA_SIZE - 1] as Level;
 		expect(versusBot(eased(last, 2).level)).toBe((versusBot(last) as number) - 1);
-		const endless = endgameLevels.find((l) => (versusBot(l) ?? 0) > 1);
-		if (!endless) throw new Error('no endless endgame above Strength 1');
-		expect(eased(endless, 99)).toEqual({ level: endless, freeHint: false });
+		const endless = levelById(SAGA_SIZE + 40) as Level;
+		expect(versusBot(endless)).toBe(12);
+		expect(eased(endless, 2).level).toMatchObject({ kind: 'match', bot: 11 });
+		expect(eased(endless, 99)).toMatchObject({ level: { bot: 1 }, freeHint: true });
 	});
 });
 
-// The stuck rule leaves an endless endgame as it is, so the fail guide, which the endgame Hint drives, must still help.
+// A play-out has no stored line for the fail guide to play: the stuck rule eases it instead.
 describe('the fail guide on a play-out', () => {
-	it('guides every move of an endless endgame after 3 fails, but not of a saga play-out', () => {
-		const endless = endgameLevels.find((l) => l.kind === 'endgame' && l.id > SAGA_SIZE);
-		if (!endless) throw new Error('no endless endgame');
-		expect(failGuide(endless, 3)).toBe('everyMove');
+	it('is off on a saga endgame and on every full game, the endless ones included', () => {
 		expect(failGuide(endgameAt(3), 3)).toBe('none');
+		expect(failGuide(matchOf(142, { rung: 4 }), 3)).toBe('none');
+		expect(failGuide(levelById(SAGA_SIZE + 1) as Level, 3)).toBe('none');
 	});
 
-	it("keeps the guide on a puzzle and off every full game, the picker's included", () => {
+	it('stays on a puzzle', () => {
 		expect(failGuide(sagaLevels[0] as Level, 3)).toBe('everyMove');
-		expect(failGuide(matchOf(142, { rung: 4 }), 3)).toBe('none');
-		expect(failGuide(matchLevel(1), 3)).toBe('none');
 	});
 });
