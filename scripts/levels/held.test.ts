@@ -18,13 +18,13 @@ import { legalMoves, moveKey, parseFen, parseMoveKey } from '../../src/game/logi
 import { MAX_REFUSED_FIRST, reachesHeld, refusedFirstMoves } from './held.ts';
 import { problemsOf } from './verify.ts';
 
-const deadEnd = (level: Level): boolean =>
+const deadEnd = (level: Level, extraMoves = 0): boolean =>
 	reachesHeld(
 		parseFen(level.fen),
 		level.goal,
 		repliesAt(level.id),
 		blackMovesAt(level.id),
-		level.moveLimit,
+		level.moveLimit + extraMoves,
 	);
 
 const refused = (level: Level): number =>
@@ -67,16 +67,8 @@ it('bounds the first moves a level refuses, as the round counts them', () => {
 
 // A held end may cost only the last revive move, where the round fails anyway.
 it('reaches no held end after a revive with a red move to spare', () => {
-	for (const level of [WELCOME_LEVEL, ...sagaLevels]) {
-		const held = reachesHeld(
-			parseFen(level.fen),
-			level.goal,
-			repliesAt(level.id),
-			blackMovesAt(level.id),
-			level.moveLimit + REVIVE_MOVES - 1,
-		);
-		expect({ id: level.id, held }).toEqual({ id: level.id, held: false });
-	}
+	for (const level of [WELCOME_LEVEL, ...sagaLevels])
+		expect(deadEnd(level, REVIVE_MOVES - 1), `level ${level.id}`).toBe(false);
 }, 600_000);
 
 // The black General is boxed by its own still Advisors, and the still Soldier can move: whatever red plays, black is held, and no refusal can help.
