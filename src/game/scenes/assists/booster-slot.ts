@@ -5,7 +5,7 @@ import type Phaser from 'phaser';
 import { t } from '../../i18n';
 import { pressSpring, wirePress } from '../press-fx';
 import { type BoosterId, boosterCard } from './booster-info';
-import type { AssistContext } from './round-assists';
+import { type AssistContext, freeHintState, tapFreeHint } from './round-assists';
 
 /**
  * In the kit's 128 px bottom row: an 88 px button lifted 18 px leaves room under its "Level N" pill for the name,
@@ -21,33 +21,44 @@ const WOOD = 0x7a4a24;
 
 /**
  * A booster's slot for `hud.layBottomRow`: the kit's button, its name under it, and an "i" key that opens the
- * booster's card. A tap on a locked button opens the card too, since it does nothing else.
+ * booster's card. A tap on a locked button opens the card too, since it does nothing else. The stuck rule's free Hint
+ * (`free`) is the game's own button: its tap never reaches the kit's wallet, gate or refund.
  */
 export function boosterSlot(
 	scene: Phaser.Scene,
 	ctx: AssistContext,
 	id: BoosterId,
-	use: (handle: BoosterHandle) => void,
+	use: (handle?: BoosterHandle) => void,
 	canUse: () => boolean,
+	free: boolean,
 ): Phaser.GameObjects.Container {
 	const showInfo = () => {
 		if (!ctx.paused) void ctx.introduce(boosterCard(id, ctx.boosters.state(id)));
 	};
-	const button = boosterButton(scene, id, {
-		boosters: ctx.boosters,
-		icon: `ui/booster-${id}`,
-		size: BUTTON.size,
-		use: (handle) => {
-			// The kit dips the art on a press; the slot's bounce is on the button's root, which the kit leaves alone.
-			bounce.up();
-			use(handle);
-		},
-		canUse,
-		refused: (why: Exclude<BoosterTap, 'used'>) => {
-			if (why === 'locked') showInfo();
-			else nudge(scene, button);
-		},
-	}).setY(BUTTON.y);
+	const used = (handle?: BoosterHandle) => {
+		// The kit dips the art on a press; the slot's bounce is on the button's root, which the kit leaves alone.
+		bounce.up();
+		use(handle);
+	};
+	const refused = (why: Exclude<BoosterTap, 'used'>) => {
+		if (why === 'locked') showInfo();
+		else nudge(scene, button);
+	};
+	const look = { icon: `ui/booster-${id}`, size: BUTTON.size };
+	const button = boosterButton(
+		scene,
+		id,
+		free
+			? {
+					...look,
+					state: () => freeHintState(ctx),
+					onTap: () => {
+						const why = tapFreeHint(ctx, canUse, used);
+						if (why !== 'used') refused(why);
+					},
+				}
+			: { ...look, boosters: ctx.boosters, use: used, canUse, refused },
+	).setY(BUTTON.y);
 	const bounce = pressSpring(scene, button);
 	const name = makeText(scene, {
 		y: NAME.y,

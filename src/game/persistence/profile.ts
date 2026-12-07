@@ -4,11 +4,9 @@ export interface Profile {
 	readonly gamesPlayed: number;
 	/** Fails in a row per level id, since the level's last win; a level at 0 has no entry. */
 	readonly failStreaks: Readonly<Record<string, number>>;
-	/** The level ids whose stuck rule gave a Hint since their last win: one gift a streak. */
-	readonly freeHints: readonly number[];
 }
 
-const DEFAULT_PROFILE: Profile = { gamesPlayed: 0, failStreaks: {}, freeHints: [] };
+const DEFAULT_PROFILE: Profile = { gamesPlayed: 0, failStreaks: {} };
 
 function nonNegativeInt(value: unknown, fallback: number): number {
 	return typeof value === 'number' && Number.isFinite(value) && value >= 0
@@ -26,17 +24,12 @@ function streaks(value: unknown): Profile['failStreaks'] {
 	return out;
 }
 
-function levelIds(value: unknown): readonly number[] {
-	return Array.isArray(value) ? value.filter((n) => Number.isInteger(n) && n > 0) : [];
-}
-
 /** Saved data is untrusted (an old release, a hand edit): a bad field falls back alone, so the rest is kept. */
 function parseProfile(raw: unknown): Profile {
 	const saved = (raw ?? {}) as Partial<Record<keyof Profile, unknown>>;
 	return {
 		gamesPlayed: nonNegativeInt(saved.gamesPlayed, DEFAULT_PROFILE.gamesPlayed),
 		failStreaks: streaks(saved.failStreaks),
-		freeHints: levelIds(saved.freeHints),
 	};
 }
 
@@ -54,13 +47,5 @@ export function failStreak(p: Profile, level: number): number {
 
 export function withFailStreak(p: Profile, level: number, count: number): Profile {
 	const { [level]: _, ...rest } = p.failStreaks;
-	if (count > 0) return { ...p, failStreaks: { ...rest, [level]: count } };
-	return { ...p, failStreaks: rest, freeHints: p.freeHints.filter((id) => id !== level) };
+	return { ...p, failStreaks: count > 0 ? { ...rest, [level]: count } : rest };
 }
-
-export const hadFreeHint = (p: Profile, level: number): boolean => p.freeHints.includes(level);
-
-export const withFreeHint = (p: Profile, level: number): Profile => ({
-	...p,
-	freeHints: [...p.freeHints, level],
-});

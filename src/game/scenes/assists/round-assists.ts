@@ -1,4 +1,6 @@
 import type {
+	BoosterState,
+	BoosterTap,
 	GameContext,
 	IdleHintHandle,
 	LevelRound,
@@ -8,13 +10,7 @@ import type {
 import { isPickerGame, type Level } from '../../config';
 import { hasIdleHint, IDLE_HINT_MS, type Tip } from '../../logic/assist';
 import { type RoundState, stars, verdict } from '../../logic/round-state';
-import {
-	failStreak,
-	hadFreeHint,
-	type Profile,
-	withFailStreak,
-	withFreeHint,
-} from '../../persistence';
+import { failStreak, type Profile, withFailStreak } from '../../persistence';
 
 /** What the assists use of the kit's `ctx`; free of Phaser, so `runGame` tests it in Node. */
 export type AssistContext = Pick<
@@ -85,14 +81,26 @@ export class RoundRecord {
 	}
 }
 
+/** The slot of the stuck rule's free Hint (`eased`): the kit's "Free" mark once unlocked, whatever the wallet holds. */
+export function freeHintState(ctx: AssistContext): BoosterState {
+	const kit = ctx.boosters.state('hint');
+	return kit.kind === 'locked' ? kit : { kind: 'shake' };
+}
+
 /**
- * The stuck rule's free Hint (`eased`): its tap is refunded on the level, and a player who owns none gets one to tap.
- * That one is given once a streak, so leaving the level and coming back gives no second Hint.
+ * A tap on the stuck rule's free Hint: `use` runs with no gate and the wallet as it was, or the tap comes to what the
+ * kit's tap would say.
  */
-export function giveFreeHint(ctx: AssistContext, level: Level): void {
-	if (hadFreeHint(ctx.save.get(), level.id) || ctx.boosters.state('hint').kind === 'owned') return;
-	ctx.save.update((p) => withFreeHint(p, level.id));
-	ctx.boosters.grant('hint', 1, 'stuck');
+export function tapFreeHint(
+	ctx: AssistContext,
+	canUse: () => boolean,
+	use: () => void,
+): BoosterTap {
+	if (ctx.paused) return 'paused';
+	if (ctx.boosters.state('hint').kind === 'locked') return 'locked';
+	if (!canUse()) return 'no-target';
+	use();
+	return 'used';
 }
 
 /** The round's record; none on the picker's full game, which keeps no fail streak and gives no 3-star Hint. */

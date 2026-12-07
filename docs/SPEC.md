@@ -97,7 +97,7 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
 - The user chose to reset saved progress for the 112 levels, not to keep the level count. The code resets only
   the fail streaks: the profile save is version 5 since A whole game moved the endless ids to 143 (version 4 at
   133 for the Middle game, version 3 at 123 for the Opening), and its
-  migration drops `failStreaks`, whose keys name the old levels, and keeps `gamesPlayed`; `freeHints` starts empty. Progress, stars, boosters and Seen are the kit's records, and the kit has no
+  migration drops `failStreaks`, whose keys name the old levels, and keeps `gamesPlayed`. Progress, stars, boosters and Seen are the kit's records, and the kit has no
   call that lowers them. No build was deployed, so only development devices hold a save: clear those by hand.
 - Boss moves: 4 to 5 in chapters 1 to 8, mate in 2 on L100, mate in 3 on L112. No row below a boss needs more
   moves than the boss's fewest.
@@ -372,14 +372,15 @@ step back from the end of a game to its start.
 - **Repeat rules** (§8) hold on every full game and on the saga endgames from L134 (`REPEAT_FROM`, one row after the
   first play-out). L133 brings the round alone. The endless endgames keep no repeat rules: their bank was proven
   without them, and R14 removes it.
-- **Stuck rule** (draft §3.3), on every play-out with a fail streak: every 2 fails in a row on the level lower its
-  bot one step (Strength or rung), down to 1; 2 more fails there make the Hint free on that level
+- **Stuck rule** (draft §3.3), on every saga play-out with a fail streak: every 2 fails in a row on the level lower
+  its bot one step (Strength or rung), down to 1; 2 more fails there make the Hint free on that level
   (a tip says so on every try while it is free).
-  Each Hint tap there is refunded; a player with no Hint gets 1, once a streak (the profile's `freeHints`), so
-  leaving and coming back gives no second one.
+  The Hint button there shows the kit's "Free" mark, and a tap shows the Hint with no gate and no change to the
+  wallet, whatever the wallet holds.
   A win clears the streak. The goal card shows the bot in play. A free Hint still gives 1 star. The fail guide
   (first move after 2 fails, every move after 3) is off on play-outs: it needs a stored line. The picker's game keeps
-  no streak, so no stuck rule. The eased endless endgames are not proven.
+  no streak, so no stuck rule. Endless play-outs (ids above `SAGA_SIZE`) keep their bot: only the saga rows are
+  proven to mate at every weaker Strength. R14 reworks endless.
 - A full game of the saga plays in the saga's mode: Progress and stars move, its region's painting is behind it. The
   picker's game (`isPickerGame`) keeps its own mode and the palace.
 - The ledger counts a round kind's first use (L133 endgame, L136 full game) and the repeat rules (L134) as new

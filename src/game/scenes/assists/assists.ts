@@ -29,7 +29,6 @@ import {
 	type AssistHost,
 	armIdleHint,
 	type BoardRound,
-	giveFreeHint,
 	type RoundRecord,
 	roundRecord,
 	streakOf,
@@ -83,7 +82,6 @@ export class Assists {
 		this.record = roundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
-		if (host.freeHint) giveFreeHint(ctx, level);
 		this.boosterRow = showsBoosterRow(level);
 		this.boosterLessons = this.boosterRow && teaching;
 		const use = {
@@ -207,13 +205,13 @@ export class Assists {
 			(id !== 'hint' ||
 				this.lessons.isTrial('hint') ||
 				(this.found ?? this.pending)?.show !== 'arrow');
-		const run = (handle: BoosterHandle) => {
+		const run = (handle?: BoosterHandle) => {
 			this.input();
 			use();
-			if (id === 'hint' && this.host.freeHint) handle.refund();
-			this.lessons.used(id, handle);
+			if (handle) this.lessons.used(id, handle);
 		};
-		return boosterSlot(this.scene, this.ctx, id, run, canUse);
+		const free = id === 'hint' && this.host.freeHint;
+		return boosterSlot(this.scene, this.ctx, id, run, canUse, free);
 	}
 
 	private useHint(): void {

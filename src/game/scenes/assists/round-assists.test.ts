@@ -13,8 +13,15 @@ import {
 import { t } from '../../i18n';
 import { playMove, type RoundState, startRound } from '../../logic/round-state';
 import { parseMoveKey } from '../../logic/xiangqi';
-import { boosters, profile, withFailStreak } from '../../persistence';
-import { armIdleHint, giveFreeHint, RoundRecord, roundRecord, streakOf } from './round-assists';
+import { boosters, profile } from '../../persistence';
+import {
+	armIdleHint,
+	freeHintState,
+	RoundRecord,
+	roundRecord,
+	streakOf,
+	tapFreeHint,
+} from './round-assists';
 
 const game = defineGame({
 	gameSlug: GAME_SLUG,
@@ -100,20 +107,40 @@ describe('boosters', () => {
 		expect(await tapped).toBe('used');
 		expect(used).toEqual([1]);
 	});
-	// A Hint the stuck rule gives lands in the wallet; given again on each visit, it would be a Hint for nothing.
-	it("give a stuck level's free Hint once a streak, even when the player spent it elsewhere", async () => {
+	// The tip says the Hint is free: a gate or a price on its tap breaks that word, and a refund of a paid tap would
+	// leave the player a Hint for nothing.
+	it("runs a stuck level's free Hint with no gate and no wallet change, empty or full", async () => {
 		const { run, begin } = await boot();
-		const stuck = level(chapterOn('game').first);
-		begin(HINT_AT);
+		begin(chapterOn('game').first);
+		let used = 0;
+		const tap = () =>
+			tapFreeHint(
+				run.ctx,
+				() => true,
+				() => void used++,
+			);
+		expect(freeHintState(run.ctx)).toEqual({ kind: 'shake' });
+		expect(tap()).toBe('used');
+		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 3 });
 		for (let i = 0; i < 3; i++) await run.ctx.boosters.tap('hint', () => undefined);
-		giveFreeHint(run.ctx, stuck);
-		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 1 });
-		await run.ctx.boosters.tap('hint', () => undefined);
-		giveFreeHint(run.ctx, stuck);
-		expect(run.ctx.boosters.state('hint').kind).toBe('shake');
-		run.ctx.save.update((p) => withFailStreak(p, stuck.id, 0));
-		giveFreeHint(run.ctx, stuck);
-		expect(run.ctx.boosters.state('hint')).toEqual({ kind: 'owned', count: 1 });
+		const empty = run.ctx.boosters.state('hint');
+		expect(tap()).toBe('used');
+		await run.settle();
+		expect(run.ui.open('reward')).toBeUndefined();
+		expect(run.ctx.boosters.state('hint')).toEqual(empty);
+		expect(used).toBe(2);
+	});
+
+	it("refuses a stuck level's free Hint while nothing is there to hint, as the kit's tap would", async () => {
+		const { run, begin } = await boot();
+		begin(chapterOn('game').first);
+		expect(
+			tapFreeHint(
+				run.ctx,
+				() => false,
+				() => undefined,
+			),
+		).toBe('no-target');
 	});
 });
 
