@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Level, matchOf, sagaLevels } from '../../config';
+import { endgameLevels, type Level, matchOf, SAGA_SIZE, sagaLevels, versusBot } from '../../config';
 import { eased } from './stuck';
 
 const endgameAt = (strength: number): Level => {
@@ -33,5 +33,14 @@ describe('the stuck rule', () => {
 	it('leaves a puzzle as it is: its fail guide plays the stored line', () => {
 		const puzzle = sagaLevels[0] as Level;
 		expect(eased(puzzle, 9)).toEqual({ level: puzzle, freeHint: false });
+	});
+
+	// Only the saga rows are proven to mate at every weaker Strength; an eased endless endgame could leave no win.
+	it('eases the last saga play-out but leaves an endless one as it is', () => {
+		const last = sagaLevels[SAGA_SIZE - 1] as Level;
+		expect(versusBot(eased(last, 2).level)).toBe((versusBot(last) as number) - 1);
+		const endless = endgameLevels.find((l) => (versusBot(l) ?? 0) > 1);
+		if (!endless) throw new Error('no endless endgame above Strength 1');
+		expect(eased(endless, 99)).toEqual({ level: endless, freeHint: false });
 	});
 });
