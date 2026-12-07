@@ -79,9 +79,9 @@ function room(pos: Position, side: Side, g: Square, enemy: ReadonlySet<Square>):
 
 /**
  * `evaluate` for an endgame, where material alone gives the stronger side no plan: it also counts the room each
- * General has and how close each side's attackers stand to the enemy General.
+ * General has, `roomWeight` per point, and how close each side's attackers stand to the enemy General.
  */
-export function evaluateEndgame(pos: Position): number {
+export function evaluateEndgame(pos: Position, roomWeight = ROOM): number {
 	const me = pos.turn;
 	const them = opponent(me);
 	const mine = attackedBy(pos, me);
@@ -102,9 +102,16 @@ export function evaluateEndgame(pos: Position): number {
 	return (
 		score +
 		MOBILITY * (mine.size - theirs.size) +
-		ROOM * (room(pos, me, myGeneral, theirs) - room(pos, them, theirGeneral, mine))
+		(roomWeight &&
+			roomWeight * (room(pos, me, myGeneral, theirs) - room(pos, them, theirGeneral, mine)))
 	);
 }
+
+/**
+ * `evaluateEndgame` with no room: on a full board a General walled in by its own Advisors is safe, not near mate, and
+ * the room made the General's step up (e0e1) the full-game Hint's first move.
+ */
+export const evaluateFullGame = (pos: Position): number => evaluateEndgame(pos, 0);
 
 /** Captures first, the most valuable victim first; other moves keep their order. */
 export function orderMoves(pos: Position, moves: Move[]): Move[] {

@@ -1,6 +1,6 @@
 import type { Rung, Strength } from '../../config';
 import { allowedMoves, type Move, noRepeat, type Position, repeatOf, type Trail } from '../xiangqi';
-import { evaluateEndgame, material } from './eval';
+import { evaluateEndgame, evaluateFullGame, material } from './eval';
 import { seeded } from './rng';
 import { type BotRun, type Keep, movesOf, Search } from './search';
 
@@ -14,6 +14,8 @@ interface Limits {
 	readonly blunder: number;
 	/** Whether the search plays captures on past its depth. */
 	readonly quiesce?: boolean;
+	/** Scores a position from the view of the side to move; `evaluateEndgame` by default. */
+	readonly score?: (pos: Position) => number;
 }
 
 /**
@@ -31,8 +33,8 @@ export const STRENGTHS: Readonly<Record<Strength, Limits>> = {
  * The full-game bot per rung. The endgame table stops near depth 3 on a full board at 3 to 5, so a full game has its
  * own. Depth 4 rarely finishes inside `MOVE_BUDGET`, so only one rung sits above depth 3; the rest step by the random
  * move rate. Only the top rung, which is also the Hint, plays captures on past its depth: without it, it opens with a
- * losing exchange and the first mover loses most games against its equal. `match-ladder` shows that each rung beats
- * the one below.
+ * losing exchange and the first mover loses most games against its equal. It scores with `evaluateFullGame`.
+ * `match-ladder` shows that each rung beats the one below.
  */
 export const RUNG_LIMITS: Readonly<Record<Rung, Limits>> = {
 	1: { budget: 400, maxDepth: 1, blunder: 0.8 },
@@ -46,7 +48,7 @@ export const RUNG_LIMITS: Readonly<Record<Rung, Limits>> = {
 	9: { budget: 1_500, maxDepth: 2, blunder: 0 },
 	10: { budget: 4_500, maxDepth: 3, blunder: 0.1 },
 	11: { budget: 4_500, maxDepth: 3, blunder: 0 },
-	12: { budget: MOVE_BUDGET, maxDepth: 4, blunder: 0, quiesce: true },
+	12: { budget: MOVE_BUDGET, maxDepth: 4, blunder: 0, quiesce: true, score: evaluateFullGame },
 };
 
 /**
@@ -54,7 +56,7 @@ export const RUNG_LIMITS: Readonly<Record<Rung, Limits>> = {
  * while not behind on material, keep off a move that draws by repetition if they have another.
  */
 function tableBot(
-	{ budget, maxDepth, blunder, quiesce }: Limits,
+	{ budget, maxDepth, blunder, quiesce, score = evaluateEndgame }: Limits,
 	position: Position,
 	seed: number,
 	trail: Trail,
@@ -70,7 +72,7 @@ function tableBot(
 		const move = moves[Math.floor(random() * moves.length)] as Move;
 		return { nodes: 0, step: () => move };
 	}
-	return new Search(position, budget, maxDepth, random, evaluateEndgame, moves, quiesce);
+	return new Search(position, budget, maxDepth, random, score, moves, quiesce);
 }
 
 /** The endgame bot at `strength` for the side to move; at 5 it is also red's endgame hint. */
