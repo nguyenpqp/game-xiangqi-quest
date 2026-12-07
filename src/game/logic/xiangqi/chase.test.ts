@@ -20,6 +20,11 @@ describe('chasedBy', () => {
 		expect(chased('3k5/9/n8/9/4r4/9/9/9/9/R3K4 w', 'e0f0')).toEqual([]);
 	});
 
+	// An escape from check that also frees a pinned Chariot gives it a real new attack.
+	it('names a loose Horse a pinned Chariot attacks once the General steps out of check and the pin', () => {
+		expect(chased('5k3/9/4r4/9/9/9/9/n3R4/6n2/4K4 w', 'e0d0')).toEqual([at('a2')]);
+	});
+
 	// A block that frees a pinned Chariot gives it a real new attack.
 	it('names a loose Horse a Chariot attacks once a block frees it from a pin', () => {
 		expect(chased('3k5/9/4r4/9/9/9/2N6/n3R4/9/4K4 w', 'c3e4')).toEqual([at('a2')]);
