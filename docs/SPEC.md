@@ -469,10 +469,10 @@ step back from the end of a game to its start.
   L167. Draft §3.2 said "from rung 3", the rung its L142 boss played. R13 mapped draft rungs 1, 2, 3 to 2, 3, 4 (§4.7),
   so endless starts on L142's rung, 4, which `endlessRung` reads from L142's row. The draft's top at L170 becomes L167:
   the retuned ladder has one rung fewer above the start. Measured with `match-ladder endless` (seed offset 4000, 50
-  games a rung; `.nstack/notes/rung-ladder.md`): the Hint's engine as red wins 47 to 50 of 50 against rungs 4 to 9
-  (median 15 to 26.5 red moves), 36 against rung 10, 14 against rung 11 and 2 against rung 12. At equal strength the
-  engine favours black (rung 12 against itself: red won 1 of 10), so from L164 the Hint alone does not win and the
-  stuck rule carries the player down. Open: the cause, and whether the top should stop at a rung the player can beat.
+  games a rung; `.nstack/notes/rung-ladder.md`): the Hint's engine as red wins 47 to 50 of 50 against rungs 4 to 10
+  (median 16 to 33 red moves), 44 against rung 11, and 15 against rung 12 (20 losses, 15 draws), its equal. Red and
+  black now score about even at equal strength (rung 12 against itself, 40 games: red 14, black 16, draw 10). From
+  L167 the Hint alone wins about a third of games, and the stuck rule carries the player down.
 - **Stuck rule** (§4.7) holds on endless as on the saga: 2 fails in a row lower the rung one step, down to 1, and 2 more
   fails there make the Hint free on that level. Endless fails count in the profile's `failStreaks`. The fail guide is
   off: a full game has no stored line. The top rung mates rung 1 inside the cap in 100 of 100 games (§8 ladder pair
@@ -497,7 +497,11 @@ step back from the end of a game to its start.
   the endgames keep them from L134 on.
 - The full-game bot has 12 rungs (`RUNG_LIMITS`; the user approved 12 in the R12-R13 draft, Q9): depth 1 to 4, at most
   6 000 nodes a move, and a random move rate. Depth 4 rarely finishes inside 6 000 nodes, so only the top rung sits
-  above depth 3; the others step by the rate. The goal card shows the rung out of 12.
+  above depth 3; the others step by the rate. Only the top rung, which also gives the Hint, plays captures on past its
+  depth until none is left (a quiescence search): without it, it opened every game with a Cannon for a Horse, whose
+  recapture it did not see, and the first mover lost 9 of 10 games against its equal. The other rungs keep the old
+  search: with captures on every rung, depth 1 beat depth 2 and rung 10 lost to rung 9. The goal card shows the rung
+  out of 12.
   `scripts/levels/match-ladder.ts` shows each rung beats the one below and the top rung mates rung 1 inside the cap.
 - **Removed** (draft §3.5, the user's Q4 and Q5): the "Play the bot" button, its picker of 5 levels, the Console mode
   `bot`, the endless puzzle bank and the 40-start endgame bank. Endless is the one path to a full game. No build was

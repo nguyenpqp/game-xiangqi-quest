@@ -80,6 +80,19 @@ describe('the full-game bot', () => {
 	});
 });
 
+/** The top rung's first move from the start position, with red (`w`) or black (`b`) to move. */
+const opening = (turn: 'w' | 'b', seed: number): string =>
+	moveKey(runToEnd(matchBot(parseFen(START_FEN.replace(' w ', ` ${turn} `)), TOP_RUNG, seed)));
+
+describe('the full-game bot looks past a capture to the reply', () => {
+	it('at the top rung opens without giving a Cannon for a Horse, as red and as black', () => {
+		for (const seed of [1, 2, 3]) {
+			expect(['h2h9', 'b2b9']).not.toContain(opening('w', seed));
+			expect(['h7h0', 'b7b0']).not.toContain(opening('b', seed));
+		}
+	});
+});
+
 /** A full game at the bot's rung `d` from `fen` after `line`: the board, the moves and the trail the round keeps. */
 interface Game {
 	readonly level: Level;

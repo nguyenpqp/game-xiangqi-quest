@@ -1,4 +1,11 @@
-import { applyMove, legalMoves, type Move, outcome, type Position } from '../xiangqi';
+import {
+	applyMove,
+	legalCaptures,
+	legalMoves,
+	type Move,
+	outcome,
+	type Position,
+} from '../xiangqi';
 import { evaluate, orderMoves } from './eval';
 import { shuffle } from './rng';
 
@@ -65,6 +72,8 @@ export class Search implements BotRun {
 	private readonly random: () => number;
 	/** Scores a position from the view of the side to move. */
 	private readonly score: (pos: Position) => number;
+	/** Past the iteration's depth, play captures until none is left or standing still scores better. */
+	private readonly quiesce: boolean;
 
 	constructor(
 		root: Position,
@@ -74,6 +83,7 @@ export class Search implements BotRun {
 		score: (pos: Position) => number = evaluate,
 		/** The moves the root chooses among; deeper plies play every legal move. */
 		rootMoves: Move[] = legalMoves(root),
+		quiesce = false,
 	) {
 		this.root = root;
 		this.budget = budget;
@@ -81,6 +91,7 @@ export class Search implements BotRun {
 		this.random = random;
 		this.score = score;
 		this.rootMoves = rootMoves;
+		this.quiesce = quiesce;
 	}
 
 	step(maxNodes: number): Move | null {
@@ -125,8 +136,9 @@ export class Search implements BotRun {
 		}
 		const child = applyMove(f.pos, f.moves[f.next++] as Move).position;
 		this.nodes++;
-		if (this.depth - ply === 1) {
-			this.report(f, -(outcome(child) ? lost(ply + 1) : this.score(child)));
+		// A capture past the depth comes from a quiescence frame, which only ever plays captures.
+		if (this.depth - ply <= 1) {
+			this.leaf(f, ply, child);
 			return;
 		}
 		const moves = legalMoves(child);
@@ -141,6 +153,28 @@ export class Search implements BotRun {
 			alpha: -f.beta,
 			beta: -f.alpha,
 			best: -Infinity,
+		});
+	}
+
+	/** Scores `child`, made from `f` on the last ply of the iteration or past it, from `f`'s side. */
+	private leaf(f: Frame, ply: number, child: Position): void {
+		if (outcome(child)) {
+			this.report(f, -lost(ply + 1));
+			return;
+		}
+		const standPat = this.score(child);
+		const captures = this.quiesce && standPat < -f.alpha ? legalCaptures(child) : [];
+		if (captures.length === 0) {
+			this.report(f, -standPat);
+			return;
+		}
+		this.stack.push({
+			pos: child,
+			moves: orderMoves(child, captures),
+			next: 0,
+			alpha: Math.max(-f.beta, standPat),
+			beta: -f.alpha,
+			best: standPat,
 		});
 	}
 

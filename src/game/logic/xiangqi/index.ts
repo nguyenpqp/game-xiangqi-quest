@@ -17,6 +17,7 @@ export {
 	applyMove,
 	attackedBy,
 	inCheck,
+	legalCaptures,
 	legalMoves,
 	type MoveResult,
 	type Outcome,

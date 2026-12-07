@@ -20,7 +20,7 @@ export interface MoveResult {
 /**
  * Appends the legal moves of `side`'s piece on `from` to `out`, up to `limit` moves in all. `cells`
  * is a scratch copy of the board: each move is made and taken back in place. `general` is the
- * square of `side`'s general.
+ * square of `side`'s general. With `captures`, only moves that take a piece.
  */
 function pushLegal(
 	cells: (Piece | null)[],
@@ -30,6 +30,7 @@ function pushLegal(
 	buf: Square[],
 	out: Move[],
 	limit: number,
+	captures: boolean,
 ): void {
 	const p = cells[from];
 	if (!p || p.side !== side) return;
@@ -38,6 +39,7 @@ function pushLegal(
 	for (let i = 0; i < buf.length; i++) {
 		const to = buf[i] as Square;
 		const captured = cells[to] ?? null;
+		if (captures && !captured) continue;
 		cells[to] = p;
 		cells[from] = null;
 		const legal = !generalAttackedAt(cells, side, p.kind === 'general' ? to : general);
@@ -50,14 +52,14 @@ function pushLegal(
 	}
 }
 
-function collect(pos: Position, from: Square | undefined, limit: number): Move[] {
+function collect(pos: Position, from: Square | undefined, limit: number, captures = false): Move[] {
 	const cells = pos.board.slice();
 	const general = generalSquare(cells, pos.turn);
 	const buf: Square[] = [];
 	const out: Move[] = [];
 	const [lo, hi] = from === undefined ? [0, SQUARES] : [from, from + 1];
 	for (let sq = lo; sq < hi && out.length < limit; sq++) {
-		pushLegal(cells, pos.turn, general, sq, buf, out, limit);
+		pushLegal(cells, pos.turn, general, sq, buf, out, limit, captures);
 	}
 	return out;
 }
@@ -65,6 +67,10 @@ function collect(pos: Position, from: Square | undefined, limit: number): Move[]
 export function legalMoves(pos: Position, from?: Square): Move[] {
 	return collect(pos, from, Number.POSITIVE_INFINITY);
 }
+
+/** The legal moves that take a piece, in `legalMoves` order. */
+export const legalCaptures = (pos: Position): Move[] =>
+	collect(pos, undefined, Number.POSITIVE_INFINITY, true);
 
 /** Plays `move` without checking it is legal; the turn passes to the other side. */
 export function applyMove(pos: Position, move: Move): MoveResult {
