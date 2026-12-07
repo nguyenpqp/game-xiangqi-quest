@@ -1,15 +1,6 @@
-import { generalSquare } from './check';
 import { applyMove, inCheck, legalCaptures, legalMoves } from './rules';
 import { ownHalf, pushTargets } from './targets';
-import {
-	type Kind,
-	type Move,
-	opponent,
-	type Position,
-	rankOf,
-	SQUARES,
-	type Square,
-} from './types';
+import { type Kind, type Move, type Position, rankOf, SQUARES, type Square } from './types';
 
 const CHASERS: ReadonlySet<Kind> = new Set(['chariot', 'cannon', 'horse']);
 
@@ -17,26 +8,26 @@ const CHASERS: ReadonlySet<Kind> = new Set(['chariot', 'cannon', 'horse']);
 const attacks = (pos: Position): Move[] =>
 	legalCaptures(pos).filter((m) => CHASERS.has(pos.board[m.from]?.kind as Kind));
 
-/** `pos` with the pieces that give check to the side to move taken off, so only pins still limit its captures. */
-function withoutCheckers(pos: Position): Position {
-	const general = generalSquare(pos.board, pos.turn);
-	const board = pos.board.slice();
+/** The captures of a Chariot, Cannon or Horse of the side to move by their kind's rule, check and pins ignored. */
+function reach(pos: Position): Move[] {
+	const out: Move[] = [];
 	const buf: Square[] = [];
-	for (let sq = 0; sq < SQUARES; sq++) {
-		if (pos.board[sq]?.side !== opponent(pos.turn)) continue;
+	for (let from = 0; from < SQUARES; from++) {
+		const p = pos.board[from];
+		if (p?.side !== pos.turn || !CHASERS.has(p.kind)) continue;
 		buf.length = 0;
-		pushTargets(pos.board, sq, buf, true);
-		if (buf.includes(general)) board[sq] = null;
+		pushTargets(pos.board, from, buf, false);
+		for (const to of buf) if (pos.board[to]) out.push({ from, to });
 	}
-	return { board, turn: pos.turn };
+	return out;
 }
 
 /**
  * The `from>to` attacks of the mover before `move`, the moved piece at its new square. In check its only legal captures
- * answer the check, so its attacks then ignore the check: an escape does not make old attacks new.
+ * answer the check, so its threats then ignore check and pins: an escape does not make old threats new.
  */
 function threats(before: Position, move: Move): Set<string> {
-	const pairs = attacks(inCheck(before, before.turn) ? withoutCheckers(before) : before);
+	const pairs = inCheck(before, before.turn) ? reach(before) : attacks(before);
 	return new Set(pairs.map(({ from, to }) => `${from === move.from ? move.to : from}>${to}`));
 }
 

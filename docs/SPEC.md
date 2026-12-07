@@ -499,7 +499,8 @@ step back from the end of a game to its start.
     a Soldier on its own half. No piece can take back on its square, unless a Cannon or a Horse attacks a Chariot.
     The piece cannot take the attacker. The move gives no check.
   - An attack is a legal capture, so a pinned piece attacks nothing. In check, an attack before the move ignores the
-    check. The General and the Soldiers may chase forever.
+    check and pins: a General that steps out of check and out of a pin at once frees no new attack. The General and
+    the Soldiers may chase forever.
   - The bot and the Hint never play a banned move. A bot not behind on material keeps off a drawing move while it
     has another. A tip warns at the second occurrence, and an Intro card shows the rules before the first full game.
     Undo takes an occurrence back. Puzzles keep no repeat rules; the endgames keep them from L134 on.
