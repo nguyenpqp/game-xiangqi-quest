@@ -371,7 +371,8 @@ step back from the end of a game to its start.
   first play-out). L133 brings the round alone. The endless endgames keep no repeat rules: their bank was proven
   without them, and R14 removes it.
 - **Stuck rule** (draft §3.3), on every play-out with a fail streak: every 2 fails in a row on the level lower its
-  bot one step (Strength or rung), down to 1; 2 more fails there make the Hint free on that level (a tip says so).
+  bot one step (Strength or rung), down to 1; 2 more fails there make the Hint free on that level
+  (a tip says so on every try while it is free).
   Each Hint tap there is refunded; a player with no Hint gets 1, once a streak (the profile's `freeHints`), so
   leaving and coming back gives no second one.
   A win clears the streak. The goal card shows the bot in play. A free Hint still gives 1 star. The fail guide
