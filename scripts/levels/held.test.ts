@@ -67,9 +67,10 @@ it('bounds the first moves a level refuses, as the round counts them', () => {
 // A held end may cost only the last revive move, where the round fails anyway. The rows here search fast; the whole
 // bank takes minutes, and HELD_SWEEP=1 checks it.
 it('reaches no held end after a revive with a red move to spare', () => {
-	const rows = process.env.HELD_SWEEP
-		? sagaLevels
-		: [2, 3, 4, 6, 9, 10, 11].map((id) => levelById(id) as Level);
+	const rows =
+		process.env.HELD_SWEEP === '1'
+			? sagaLevels
+			: [2, 3, 4, 6, 9, 10, 11].map((id) => levelById(id) as Level);
 	for (const level of [WELCOME_LEVEL, ...rows])
 		expect(deadEnd(level, HELD_PAST_LIMIT), `level ${level.id}`).toBe(false);
 }, 600_000);

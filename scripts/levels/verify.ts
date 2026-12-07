@@ -81,7 +81,7 @@ export function problemsOf(level: Level): string[] {
 	if (refused > MAX_REFUSED_FIRST)
 		out.push(`the round refuses ${refused} red first moves, more than ${MAX_REFUSED_FIRST}`);
 	if (legal) out.push(...rowProblems(level));
-	// Searched last and on a sound level only: it walks every red play within the move limit.
+	// Searched last and on a sound level only: it walks every red play within the move limit and a revive.
 	if (
 		out.length === 0 &&
 		reachesHeld(
