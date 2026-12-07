@@ -107,11 +107,20 @@ export function evaluateEndgame(pos: Position, roomWeight = ROOM): number {
 	);
 }
 
+/** The Chariots, Horses and Cannons of both sides at the start. */
+const FULL_ARMY = 2 * 2 * (VALUE.chariot + VALUE.horse + VALUE.cannon);
+
 /**
- * `evaluateEndgame` with no room: on a full board a General walled in by its own Advisors is safe, not near mate, and
- * the room made the General's step up (e0e1) the full-game Hint's first move.
+ * `evaluateEndgame` whose room weighs in only as the Chariots, Horses and Cannons come off: on a full board a General
+ * walled in by its own Advisors is safe, not near mate, and a full room made the General's step up (e0e1) the
+ * full-game Hint's first move.
  */
-export const evaluateFullGame = (pos: Position): number => evaluateEndgame(pos, 0);
+export function evaluateFullGame(pos: Position): number {
+	let army = 0;
+	for (const p of pos.board)
+		if (p && p.kind !== 'soldier' && ATTACKER[p.kind]) army += VALUE[p.kind];
+	return evaluateEndgame(pos, ROOM * (1 - army / FULL_ARMY));
+}
 
 /** Captures first, the most valuable victim first; other moves keep their order. */
 export function orderMoves(pos: Position, moves: Move[]): Move[] {

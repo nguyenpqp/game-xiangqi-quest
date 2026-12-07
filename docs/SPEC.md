@@ -369,8 +369,8 @@ step back from the end of a game to its start.
 - **Full-game rows** are built from the row (`matchOf`): the start less black's odds, a cap of 100 red moves, a draw
   after it, no revive, and Home keeps the game (§8). 3 stars for a win in 40 red moves or fewer with no Hint. `match-ladder
   odds` plays the Hint's engine (rung 12) against each row's bot and exits 1 unless it wins every game. Measured at
-  seed offset 2000, 20 games a row: 140 wins of 140, no cap or repeat draw, median 13.5 to 20 red moves a row, the
-  longest 32 (Node, this PC, rung 12 at 61 ms a move). The stuck rule's rung 1 is the ladder's 12-1 pair: 100 of 100.
+  seed offset 2000, 20 games a row: 140 wins of 140, no cap or repeat draw, median 13 to 20 red moves a row (Node,
+  this PC, rung 12 at about 60 ms a move). The stuck rule's rung 1 is the ladder's 12-1 pair: 100 of 100.
 - **Repeat rules** (§8) hold on every full game and on the saga endgames from L134 (`REPEAT_FROM`, one row after the
   first play-out). L133 brings the round alone.
 - **Stuck rule** (draft §3.3), on every play-out with a fail streak, endless full games included: every 2 fails in a row on the level lower
@@ -469,9 +469,9 @@ step back from the end of a game to its start.
   L167. Draft §3.2 said "from rung 3", the rung its L142 boss played. R13 mapped draft rungs 1, 2, 3 to 2, 3, 4 (§4.7),
   so endless starts on L142's rung, 4, which `endlessRung` reads from L142's row. The draft's top at L170 becomes L167:
   the retuned ladder has one rung fewer above the start. Measured with `match-ladder endless` (seed offset 4000, 50
-  games a rung; `.nstack/notes/rung-ladder.md`): the Hint's engine as red wins 45 to 50 of 50 against rungs 4 to 10
-  (median 16 to 36.5 red moves), 37 against rung 11 (2 losses, 11 draws), and 14 against rung 12 (12 losses, 24
-  draws). Rung 12 against rung 11: 94.5 of 100. From L167 the Hint alone wins about a quarter of games, and the stuck
+  games a rung; `.nstack/notes/rung-ladder.md`): the Hint's engine as red wins 46 to 50 of 50 against rungs 4 to 10
+  (median 16 to 35.5 red moves), 41 against rung 11 (2 losses, 7 draws), and 15 against rung 12 (11 losses, 24
+  draws). Rung 12 against rung 11: 93 of 100. From L167 the Hint alone wins under a third of games, and the stuck
   rule carries the player down.
 - **Stuck rule** (§4.7) holds on endless as on the saga: 2 fails in a row lower the rung one step, down to 1, and 2 more
   fails there make the Hint free on that level. Endless fails count in the profile's `failStreaks`. The fail guide is
@@ -501,10 +501,11 @@ step back from the end of a game to its start.
   above depth 3; the others step by the rate. Only the top rung, which also gives the Hint, plays captures on past its
   depth until none is left (a quiescence search): without it, it opened every game with a Cannon for a Horse, whose
   recapture it did not see, and the first mover lost 9 of 10 games against its equal. The other rungs keep the old
-  search: with captures on every rung, depth 1 beat depth 2 and rung 10 lost to rung 9. The top rung also scores with
-  no General's room (`evaluateFullGame`): the endgame score counts a General walled in by its own Advisors as near
-  mate, so it opened with the General (e0e1) on 11 of 20 seeds. The other rungs and the endgame bots keep the room
-  term. The goal card shows the rung out of 12.
+  search: with captures on every rung, depth 1 beat depth 2 and rung 10 lost to rung 9. The top rung also scores a
+  General's room only as the Chariots, Horses and Cannons come off (`evaluateFullGame`): the endgame score counts a
+  General walled in by its own Advisors as near mate, so it opened with the General (e0e1) on 11 of 20 seeds. With no
+  room at all it drew more of its late games. The other rungs and the endgame bots keep the full room term. The goal
+  card shows the rung out of 12.
   `scripts/levels/match-ladder.ts` shows each rung beats the one below and the top rung mates rung 1 inside the cap.
 - **Removed** (draft §3.5, the user's Q4 and Q5): the "Play the bot" button, its picker of 5 levels, the Console mode
   `bot`, the endless puzzle bank and the 40-start endgame bank. Endless is the one path to a full game. No build was
