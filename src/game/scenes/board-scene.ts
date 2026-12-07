@@ -97,6 +97,7 @@ export class BoardScene extends Scene {
 		const { level, freeHint } = eased(base, streakOf(this.ctx, base));
 		this.level = level;
 		this.state = startLevel(this.ctx, this.level);
+		keepGame(this.ctx, this.state);
 		this.bot = null;
 		this.animating = false;
 		this.over = false;
@@ -137,6 +138,8 @@ export class BoardScene extends Scene {
 			info: [info.goal, info.moves],
 		});
 		installDebugHook(this, () => this.describe());
+		// A game kept as red's move landed: the bot's reply comes, as it would have.
+		if (this.state.position.turn === 'black') this.advance();
 		this.game.events.on(RESTART_EVENT, this.restartLevel, this);
 		this.events.once('shutdown', () =>
 			this.game.events.off(RESTART_EVENT, this.restartLevel, this),
@@ -238,6 +241,8 @@ export class BoardScene extends Scene {
 		const before = this.state.position;
 		const taken = before.board[move.to];
 		this.state = playMove(this.state, move);
+		// Kept before the reply plays: a Home tap during it must not take the move back.
+		keepGame(this.ctx, this.state);
 		this.tips?.onMove(before, move, this.state.trail);
 		this.checkCue?.clear();
 		this.assists?.onMove(move);

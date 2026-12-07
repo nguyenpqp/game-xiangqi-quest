@@ -153,11 +153,12 @@ describe('a full game played again from the Save', () => {
 	});
 
 	// A kept game from another build or a hand edit must start a new game, never a broken board.
-	it('is refused for another level, an illegal move, or black to move', () => {
+	it('is refused for another level or an illegal move, and stops with black to move', () => {
 		const saved = kept(opened());
 		expect(resumeRound(levelById(SAGA_SIZE + 2) as Level, saved)).toBeNull();
 		expect(resumeRound(ENDLESS, { ...saved, moves: ['h2e2', 'a9a5'] })).toBeNull();
-		expect(resumeRound(ENDLESS, { ...saved, moves: ['h2e2'] })).toBeNull();
+		// Kept as red's move landed: the scene plays the bot's seeded reply, the one the player saw.
+		expect(resumeRound(ENDLESS, { ...saved, moves: ['h2e2'] })?.position.turn).toBe('black');
 		expect(resumeRound(ENDLESS, { ...saved, moves: [] })).toMatchObject({ redMoves: 0 });
 	});
 });

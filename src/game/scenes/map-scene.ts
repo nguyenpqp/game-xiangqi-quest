@@ -2,7 +2,7 @@ import type { GameContext } from '@zp/nibble';
 import { applyHostCamera, designView, safeView } from '@zp/nibble/library/platform';
 import { nudge } from '@zp/nibble/phaser';
 import { type GameObjects, type Input, Scene } from 'phaser';
-import { sagaStanding, TOUCH_FX } from '../config';
+import { levelById, sagaStanding, TOUCH_FX } from '../config';
 import type { Profile } from '../persistence';
 import { installDebugHook } from './debug-hook';
 import { isOpen, levelOfNode, resumeNode } from './level-route';
@@ -16,6 +16,7 @@ import { type Block, drawBackground, drawRegions } from './map-regions';
 import { drawStanding, placeStanding } from './map-standing';
 import type { StoneTap } from './map-stone';
 import { MapMarker } from './map-walk';
+import { resumeRound } from './match-round';
 import { warmResult } from './result-jump-art';
 import { sagaProgress } from './saga-progress';
 import { SCENE_BOARD, SCENE_MAP, SCENE_OPENING, SCENE_RULEBOOK } from './scene-keys';
@@ -227,8 +228,11 @@ export class MapScene extends Scene {
 		}
 	}
 
+	/** "Continue" only over a kept game that loads: one from another build starts new, so it gets no label. */
 	private resume(next: number): number | null {
-		return resumeNode(this.ctx.save.get().game?.level ?? null, next);
+		const kept = this.ctx.save.get().game;
+		const level = kept && levelById(kept.level);
+		return kept && level && resumeRound(level, kept) ? resumeNode(kept.level, next) : null;
 	}
 
 	private describe(): unknown {

@@ -56,7 +56,13 @@ export const repeatRules = (level: Level): boolean =>
 export const versusBot = (level: Level): Rung | null => endgameStrength(level) ?? matchRung(level);
 
 /** The saga boss's rung: endless starts on it, one step below the next (SPEC §8). */
-const ENDLESS_FROM_RUNG = ((CURRICULUM.at(-1) as LevelRow).play as MatchPlay).rung;
+const ENDLESS_FROM_RUNG = bossRung(CURRICULUM.at(-1));
+
+function bossRung(row: LevelRow | undefined): Rung {
+	if (row?.play?.kind !== 'match')
+		throw new Error('The last saga level must be a full game: endless starts on its rung');
+	return row.play.rung;
+}
 
 /** Endless levels in a row on one rung before the next: one a rung would reach the top in a few games. */
 const LEVELS_PER_RUNG = 3;

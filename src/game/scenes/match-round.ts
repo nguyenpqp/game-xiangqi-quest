@@ -13,8 +13,9 @@ type SaveContext = Pick<GameContext<undefined, Profile>, 'save'>;
 const matchSeed = (): number => Math.floor(Math.random() * 0x7fffffff);
 
 /**
- * `kept` played again on `level`, red to move and the game still on; null when it is another level's game or a move
- * is not one the round allows (a Save from another build, or a hand edit).
+ * `kept` played again on `level`, the game still on; null when it is another level's game, a game that ended, or a move
+ * is not one the round allows (a Save from another build, or a hand edit). With black to move, the bot's seeded reply
+ * is the one the player already saw.
  */
 export function resumeRound(level: Level, kept: KeptGame): RoundState | null {
 	if (kept.level !== level.id) return null;
@@ -25,7 +26,7 @@ export function resumeRound(level: Level, kept: KeptGame): RoundState | null {
 		if (!move) return null;
 		state = playMove(state, move);
 	}
-	if (verdict(state) || state.position.turn !== 'red') return null;
+	if (verdict(state)) return null;
 	return kept.hintUsed ? markHintUsed(state) : state;
 }
 
@@ -39,7 +40,7 @@ export function startLevel(ctx: SaveContext, level: Level): RoundState {
 	return (kept && resumeRound(level, kept)) ?? startRound(level, matchSeed());
 }
 
-/** Keeps a full game in the Save on red's turn: a phone may close the app in the background at any time. */
+/** Keeps a full game in the Save as it starts and after each move: a phone may close the app at any time. */
 export function keepGame(ctx: SaveContext, { level, seed, history, hintUsed }: RoundState): void {
 	if (level.kind !== 'match') return;
 	ctx.save.update((p) => withGame(p, { level: level.id, seed, moves: history, hintUsed }));
