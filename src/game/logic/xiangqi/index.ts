@@ -4,12 +4,14 @@ export { type Refusal, refusalOf, type SafetyRefusal, safetyRefusals } from './r
 export {
 	allowedMoves,
 	type Ban,
+	banOf,
 	drawnByRepeat,
 	noRepeat,
 	type Repeat,
 	repeatOf,
 	repeatWarning,
 	type Seen,
+	seenAfter,
 	seenAt,
 	type Trail,
 } from './repetition';

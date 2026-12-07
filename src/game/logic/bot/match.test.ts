@@ -11,6 +11,7 @@ import {
 	parseMoveKey,
 	type Seen,
 	START_FEN,
+	seenAfter,
 	seenAt,
 } from '../xiangqi';
 import { MIDDLE_GAME } from './fixtures';
@@ -105,8 +106,8 @@ function game(d: Rung, fen: string, line: readonly string[]): Game {
 	let position = parseFen(fen);
 	const trail = [seenAt(position)];
 	for (const key of line) {
+		trail.push(seenAfter(position, parseMoveKey(key)));
 		position = applyMove(position, parseMoveKey(key)).position;
-		trail.push(seenAt(position));
 	}
 	return { level: { ...matchOf(0, { rung: d }), fen }, position, history: line, trail };
 }
@@ -155,3 +156,21 @@ describe('the full-game bot under the repeat rules', () => {
 		expect(botMove(only, 0)).toBe('f9f8');
 	});
 });
+
+/** Black's Chariot follows a loose red Horse between c2 and a3; its next a9c9 is the third same chase. */
+const CHASE = '1r1k5/9/9/9/9/9/9/2N6/9/4K4 b';
+const CHASES = ['c9a9', 'a3c2', 'a9c9', 'c2a3'];
+
+// The bot plays under the rules it holds the player to: it never chases one piece a third time.
+it('never plays a banned chase at any rung, its random move included', () => {
+	const state = game(1, CHASE, ['b9c9', 'c2a3', ...CHASES, ...CHASES.slice(0, 2)]);
+	const allowed = allowedMoves(state.trail, state.position).map(moveKey);
+	expect(allowed).not.toContain('a9c9');
+	const unruled = RUNGS.flatMap((d) =>
+		SEEDS.map((seed) => moveKey(runToEnd(matchBot(state.position, d, seed)))),
+	);
+	expect(unruled).toContain('a9c9');
+	for (const d of RUNGS)
+		for (const seed of SEEDS)
+			expect(allowed).toContain(botMove({ ...state, level: matchOf(0, { rung: d }) }, seed));
+}, 60_000);

@@ -5,6 +5,7 @@ import {
 	applyMove,
 	attackedBy,
 	type Ban,
+	banOf,
 	inCheck,
 	type Kind,
 	legalMoves,
@@ -13,7 +14,6 @@ import {
 	type Refusal,
 	type Repeat,
 	refusalOf,
-	repeatOf,
 	repeatWarning,
 	type Square,
 	safetyRefusals,
@@ -71,8 +71,8 @@ export function tapTip(
 	const why = refusalOf(position, { from: selected, to: sq });
 	switch (why) {
 		case null: {
-			const ban = repeatOf(trail, position, { from: selected, to: sq });
-			return ban === 'perpetualCheck' ? { key: `assist.why.${ban}` } : null;
+			const ban = banOf(trail, position, { from: selected, to: sq });
+			return ban ? { key: `assist.why.${ban}` } : null;
 		}
 		case 'ownPiece':
 			return null;
@@ -89,12 +89,14 @@ export function tapTip(
 }
 
 /**
- * The tip for a tap on a red piece with no allowed move: the repeat rules ban every legal one; out of check, the
+ * The tip for a tap on a red piece with no allowed move: the repeat rules ban every legal one, named by the first one's ban; out of check, the
  * General rule that pins it, if one does.
  */
 export function lockedTip(position: Position, sq: Square, trail: Trail): Tip | null {
-	if (legalMoves(position, sq).length > 0 && allowedMoves(trail, position, sq).length === 0)
-		return { key: 'assist.why.perpetualCheck' };
+	const first = legalMoves(position, sq)[0];
+	const ban =
+		first && allowedMoves(trail, position, sq).length === 0 ? banOf(trail, position, first) : null;
+	if (ban) return { key: `assist.why.${ban}` };
 	if (inCheck(position, 'red')) return null;
 	const why = safetyRefusals(position, sq)[0]?.why;
 	return why ? { key: `assist.why.${why}` } : null;

@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { blackMovesAt, type Level, matchOf } from '../../config';
 import { playMove, type RoundState, startRound } from '../round-state';
-import { applyMove, parseFen, parseMoveKey } from '../xiangqi';
+import { applyMove, parseFen, parseMoveKey, type Seen } from '../xiangqi';
 import { startTrackCheck, type Track } from './hint';
 import { DANGER_TIP_HOLD_MS } from './tip-hold';
 import { lockedTip, RoundTipRules, tapTip } from './tips';
+
+/** A hand-built trail entry: position `key`, reached by a move that chased nothing. */
+const seen = (key: string, check = false): Seen => ({ key, check, chased: [], move: null });
 
 const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
 
@@ -115,7 +118,7 @@ describe('the round tips', () => {
 	// Black can close the loop too: S A B C S D E F S draws on black's move, so red must hear it when black repeats.
 	it('warn of a draw when black makes a position the second time', () => {
 		const rules = new RoundTipRules();
-		const trail = ['S', 'A', 'B', 'C', 'S'].map((key) => ({ key, check: false }));
+		const trail = ['S', 'A', 'B', 'C', 'S'].map((key) => seen(key));
 		rules.onMove(black, { from: at('e2'), to: at('e1') }, trail);
 		expect(shown(rules)).toEqual(['assist.repeat.draw']);
 	});
@@ -124,7 +127,7 @@ describe('the round tips', () => {
 	it('give no perpetual-check warning after black checks into a position the second time', () => {
 		const rules = new RoundTipRules();
 		const checks = [false, false, true, false, true];
-		const trail = ['S', 'A', 'B', 'C', 'S'].map((key, i) => ({ key, check: checks[i] as boolean }));
+		const trail = ['S', 'A', 'B', 'C', 'S'].map((key, i) => seen(key, checks[i]));
 		rules.onMove(black, { from: at('e2'), to: at('e1') }, trail);
 		expect(shown(rules)).toEqual([]);
 	});

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { type Level, levelById, MATCH_MOVE_CAP, SAGA_SIZE } from '../../config';
-import { applyMove, parseFen, parseMoveKey, type Seen, seenAt } from '../xiangqi';
-import { playMove, type RoundState, startRound, undo, verdict } from './index';
+import { applyMove, moveKey, parseFen, parseMoveKey, type Seen, seenAt } from '../xiangqi';
+import { openMoves, playMove, type RoundState, startRound, undo, verdict } from './index';
+
+/** A hand-built trail entry: position `key`, reached by a move that chased nothing. */
+const seen = (key: string, check = false): Seen => ({ key, check, chased: [], move: null });
+
+/** Red's Chariot follows a loose black Horse between c7 and a6, up to red's third same chase (a0c0). */
+const CHASE_FEN = '4k4/9/2n6/9/9/9/9/9/9/1R1K5 w';
+const CHASE_LINE = ['b0c0', 'c7a6', 'c0a0', 'a6c7', 'a0c0', 'c7a6', 'c0a0', 'a6c7'];
 
 /** The first endless level: a full game. */
 const GAME = levelById(SAGA_SIZE + 1) as Level;
@@ -47,7 +54,7 @@ const played = (fen: string, line: readonly string[], level: Level = GAME): Roun
 const KINGS = '5k3/9/9/9/9/9/9/9/9/3K5 w';
 const SHUFFLE = ['d0d1', 'f9f8', 'd1d0', 'f8f9'];
 
-const idle = (key: string): Seen => ({ key, check: false });
+const idle = (key: string): Seen => seen(key);
 
 /**
  * A hand-built trail for `fen`: the one move of the side to move, `only`, would close a third loop of its checks
@@ -56,10 +63,10 @@ const idle = (key: string): Seen => ({ key, check: false });
 function onlyBanned(fen: string, only: string): RoundState {
 	const state = startRound({ ...GAME, fen });
 	const banned = seenAt(applyMove(state.position, parseMoveKey(only)).position);
-	const trail = [idle('s'), banned, idle('o1'), { key: 'm', check: true }, idle('o2')];
+	const trail = [idle('s'), banned, idle('o1'), seen('m', true), idle('o2')];
 	return {
 		...state,
-		trail: [...trail, banned, idle('o3'), { key: 'm2', check: true }, seenAt(state.position)],
+		trail: [...trail, banned, idle('o3'), seen('m2', true), seenAt(state.position)],
 	};
 }
 
@@ -94,4 +101,12 @@ describe('a full game under the repeat rules', () => {
 		expect(state.trail).toEqual([]);
 		expect(verdict(state)).toBeNull();
 	});
+});
+
+// The round must record what each move chased, or the chase rule could never ban anything in play.
+it('bans the third chase of one piece in a full game', () => {
+	const state = played(CHASE_FEN, CHASE_LINE);
+	expect(openMoves(state).map(moveKey)).not.toContain('a0c0');
+	expect(openMoves(state).map(moveKey)).toContain('a0b0');
+	expect(verdict(state)).toBeNull();
 });

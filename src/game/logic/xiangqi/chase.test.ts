@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { chasedBy } from './chase';
+import { parseFen, parseMoveKey } from './fen';
+
+const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
+const chased = (fen: string, key: string): number[] => chasedBy(parseFen(fen), parseMoveKey(key));
+
+// The chase rule bans only a real threat to win a piece: a guarded piece, a trade or a check is no chase.
+describe('chasedBy', () => {
+	it('names a loose Horse a Chariot newly attacks', () => {
+		expect(chased('4k4/9/2n6/9/9/9/9/9/9/1R1K5 w', 'b0c0')).toEqual([at('c7')]);
+	});
+
+	it('names a piece a line opened by another move newly lets a Chariot attack', () => {
+		expect(chased('4k4/9/n8/9/9/9/9/9/N8/R2K5 w', 'a1b3')).toEqual([at('a7')]);
+	});
+
+	it('names nothing when the Horse has a guard', () => {
+		expect(chased('2r1k4/9/2n6/9/9/9/9/9/9/1R1K5 w', 'b0c0')).toEqual([]);
+	});
+
+	// A Cannon or a Horse wins a Chariot even when the Chariot has a guard.
+	it('names a guarded Chariot a Cannon attacks', () => {
+		expect(chased('4k4/4n4/2r6/9/9/9/2P6/9/9/1C1K5 w', 'b0c0')).toEqual([at('c7')]);
+	});
+
+	// Two Chariots that face each other offer a trade.
+	it('names nothing when the target can take the attacker', () => {
+		expect(chased('4k4/9/2r6/9/9/9/9/9/9/1R1K5 w', 'b0c0')).toEqual([]);
+	});
+
+	it('names no Soldier on its own half, and one across the river', () => {
+		expect(chased('4k4/9/9/2p6/9/9/9/9/9/1R1K5 w', 'b0c0')).toEqual([]);
+		expect(chased('4k4/9/9/9/9/2p6/9/9/9/1R1K5 w', 'b0c0')).toEqual([at('c4')]);
+	});
+
+	// As in the real rules, the General and the Soldiers may attack forever.
+	it('names nothing a Soldier or the General attacks', () => {
+		expect(chased('4k4/9/2n6/1P7/9/9/9/9/9/3K5 w', 'b6c6')).toEqual([]);
+		expect(chased('4k4/9/9/9/9/9/9/3n5/9/3K5 w', 'd0d1')).toEqual([]);
+	});
+
+	// A check outranks a chase: the move is a check, and judged as one.
+	it('names nothing when the move gives check', () => {
+		expect(chased('n3k4/9/9/9/9/9/9/9/9/1R1K5 w', 'b0b9')).toEqual([]);
+	});
+});

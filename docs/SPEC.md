@@ -488,14 +488,19 @@ step back from the end of a game to its start.
   the saga's L136–L142 too. One slot: a new full game replaces the kept one.
 - Repeat rules, a simple form of the real ones (the user approved `.nstack/notes/r12-r13-draft.md` §1: "ok theo
   đề xuất"). A position is the board and the side to move. When a move makes a position for the third time,
-  each side's moves in the loop since its last occurrence are judged: a side that gave check with every move
-  checks. Only the mover checks: the move is banned, and the board does not offer it. A tap on its point says
-  "Perpetual check is banned". Only the other side checks: the move is free. Both sides check, or neither: the
-  game is a draw, a fail with a "Draw" note. A side whose every legal move is banned loses. The bot and the Hint
-  never play a banned move, and a bot not behind on material keeps off a drawing move while it has another. A
-  tip warns at the second occurrence, and an Intro card shows the rules before the first full game. Undo takes an
-  occurrence back. The chase rule (R12b) is not built yet: a chase loop is a draw. Puzzles keep no repeat rules;
-  the endgames keep them from L134 on.
+  each side's moves in the loop since its last occurrence are judged. A side that gave check with every move
+  checks; a side whose every move chased one same enemy piece chases; any other side is idle. Check ranks above
+  chase, chase above idle. The mover ranks higher: the move is banned, and the board does not offer it. A tap on
+  its point says "Perpetual check is banned" or "Perpetual chase is banned". The other side ranks higher: the move
+  is free. Equal ranks: the game is a draw, a fail with a "Draw" note. A side whose every legal move is banned
+  loses. A move chases a piece (the narrow form, draft §1.1) when after it a Chariot, Cannon or Horse of the mover
+  newly attacks the piece, a line the move opened included; the piece is not the General nor a Soldier on its own
+  half; no piece can take back on its square, unless it is a Chariot attacked by a Cannon or a Horse; the piece
+  cannot take the attacker; and the move gives no check. An attack is a legal capture, so a pinned piece attacks
+  nothing. The General and the Soldiers may chase forever. The bot and the Hint never play a banned move, and a
+  bot not behind on material keeps off a drawing move while it has another. A tip warns at the second
+  occurrence, and an Intro card shows the rules before the first full game. Undo takes an occurrence back.
+  Puzzles keep no repeat rules; the endgames keep them from L134 on.
 - The full-game bot has 12 rungs (`RUNG_LIMITS`; the user approved 12 in the R12-R13 draft, Q9): depth 1 to 4, at most
   6 000 nodes a move, and a random move rate. Depth 4 rarely finishes inside 6 000 nodes, so only the top rung sits
   above depth 3; the others step by the rate. Only the top rung, which also gives the Hint, plays captures on past its

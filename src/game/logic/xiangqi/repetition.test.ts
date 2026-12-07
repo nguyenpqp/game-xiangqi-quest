@@ -6,6 +6,7 @@ import {
 	repeatOf,
 	repeatWarning,
 	type Seen,
+	seenAfter,
 	seenAt,
 	type Trail,
 } from './repetition';
@@ -18,8 +19,8 @@ function walk(fen: string, line: readonly string[]): { position: Position; trail
 	const trail = [seenAt(position)];
 	for (const key of line) {
 		expect(legalMoves(position).map(moveKey)).toContain(key);
+		trail.push(seenAfter(position, parseMoveKey(key)));
 		position = applyMove(position, parseMoveKey(key)).position;
-		trail.push(seenAt(position));
 	}
 	return { position, trail };
 }
@@ -29,8 +30,12 @@ const keys = (position: Position, trail: Trail): string[] =>
 
 /** Red's Chariot checks from a9 and a8 while the black General steps between e9 and e8. */
 const CHECK_LOOP = ['a8a9', 'e9e8', 'a9a8', 'e8e9'];
-const idle = (key: string): Seen => ({ key, check: false });
-const checking = (key: string): Seen => ({ key, check: true });
+const idle = (key: string): Seen => ({ key, check: false, chased: [], move: null });
+const checking = (key: string): Seen => ({ key, check: true, chased: [], move: null });
+
+/** Red's Chariot follows a loose black Horse between c7 and a6, up to red's third same chase (a0c0). */
+const CHASE_FEN = '4k4/9/2n6/9/9/9/9/9/9/1R1K5 w';
+const CHASE_LINE = ['b0c0', 'c7a6', 'c0a0', 'a6c7', 'a0c0', 'c7a6', 'c0a0', 'a6c7'];
 
 describe('the repeat rules', () => {
 	// A player who checks to and fro forever would never lose: the third same check is not on offer.
@@ -61,7 +66,7 @@ describe('the repeat rules', () => {
 
 	// Hand-built trail: a loop of checks by both sides is fair to both, so the third occurrence is a draw.
 	it('draw on the third occurrence when both sides checked through the loop', () => {
-		const loop = ['A', 'B', 'C', 'D'].map((key) => ({ key, check: true }));
+		const loop = ['A', 'B', 'C', 'D'].map(checking);
 		const trail: Seen[] = [...loop, ...loop, loop[0] as Seen];
 		expect(drawnByRepeat(trail.slice(0, 5))).toBe(false);
 		expect(drawnByRepeat(trail)).toBe(true);
@@ -101,5 +106,67 @@ describe('the repeat rules', () => {
 		];
 		expect(allowedMoves(trail, position)).toEqual([]);
 		expect(allowedMoves(trail.slice(0, 5), position)).toEqual([only]);
+	});
+});
+
+/** A hand-built entry: the move `from`-`to` into `key`, chasing the pieces on `chased`. */
+const by = (key: string, from: number, to: number, chased: number[] = [], check = false): Seen => ({
+	key,
+	check,
+	chased,
+	move: { from, to },
+});
+
+describe('the chase rule', () => {
+	// A player who chases one loose piece to and fro forever would never let the game end.
+	it('bans the third chase of one piece when the other side only fled', () => {
+		const { position, trail } = walk(CHASE_FEN, CHASE_LINE);
+		expect(repeatOf(trail, position, parseMoveKey('a0c0'))).toBe('perpetualChase');
+		expect(keys(position, trail)).not.toContain('a0c0');
+		expect(keys(position, trail)).toContain('a0b0');
+	});
+
+	it('warns the chaser at the second occurrence', () => {
+		const { trail } = walk(CHASE_FEN, CHASE_LINE.slice(0, 5));
+		expect(repeatWarning(trail)).toBe('perpetualChase');
+	});
+
+	// The fleeing side has no other way to keep its piece: its step into the third occurrence is free.
+	it('lets the chased side step into a third occurrence', () => {
+		const { position, trail } = walk(CHASE_FEN, CHASE_LINE.slice(0, 7));
+		expect(repeatOf(trail, position, parseMoveKey('a6c7'))).toBeNull();
+	});
+
+	// Hand-built: red's piece 30-31 and black's piece 10-11 each flee and attack the other in turn. Equal blame.
+	it('draws a loop where both sides chased', () => {
+		const loop = [
+			by('B', 30, 31, [10]),
+			by('C', 10, 11, [31]),
+			by('D', 31, 30, [11]),
+			by('A', 11, 10, [30]),
+		];
+		const trail: Seen[] = [idle('A'), ...loop, ...loop];
+		expect(drawnByRepeat(trail.slice(0, 8))).toBe(false);
+		expect(drawnByRepeat(trail)).toBe(true);
+	});
+
+	// Hand-built: an attack on one piece, then on another, threatens nothing for good: both idle, a draw.
+	it('counts attacks on different pieces as no chase', () => {
+		const loop = [by('B', 30, 31, [10]), by('C', 40, 41), by('D', 31, 30, [12]), by('A', 41, 40)];
+		const trail: Seen[] = [idle('A'), ...loop, ...loop];
+		expect(drawnByRepeat(trail)).toBe(true);
+	});
+
+	// Hand-built: red checks every move while black chases; the check is the higher class, so red must change.
+	it('ranks a check above a chase', () => {
+		const loop = [
+			by('B', 30, 31, [], true),
+			by('C', 10, 11, [31]),
+			by('D', 31, 30, [], true),
+			by('A', 11, 10, [30]),
+		];
+		expect(drawnByRepeat([idle('A'), ...loop, ...loop])).toBe(false);
+		expect(repeatWarning([idle('A'), ...loop])).toBeNull();
+		expect(repeatWarning([idle('A'), ...loop, ...loop.slice(0, 3)])).toBe('perpetualCheck');
 	});
 });

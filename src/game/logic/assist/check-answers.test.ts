@@ -7,10 +7,14 @@ import {
 	type Position,
 	parseFen,
 	parseMoveKey,
+	type Seen,
 	seenAt,
 	type Trail,
 } from '../xiangqi';
 import { checkAnswers as answersOf } from './check-answers';
+
+/** A hand-built trail entry: position `key`, reached by a move that chased nothing. */
+const seen = (key: string, check = false): Seen => ({ key, check, chased: [], move: null });
 
 const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
 const play = (fen: string, ...keys: string[]) =>
@@ -52,10 +56,10 @@ describe('checkAnswers', () => {
 		const trail: Trail = [
 			seenAt(pos),
 			checked,
-			{ key: 'a', check: false },
+			seen('a'),
 			checked,
-			{ key: 'b', check: false },
-			{ key: 'c', check: true },
+			seen('b'),
+			seen('c', true),
 			seenAt(pos),
 		];
 		expect(new Set(checkAnswers(pos))).toEqual(new Set([at('a5'), at('i2')]));

@@ -14,8 +14,8 @@ import { playMove, startRound, verdict } from '../../src/game/logic/round-state/
 
 /**
  * Plays full games, rung against rung, under the round's own rules: red moves first, a side with no move it may play
- * loses, a third occurrence of a position is a draw unless one side checked throughout (its third check is banned),
- * and the game is a draw after red's `MATCH_MOVE_CAP`th move. Tunes `RUNG_LIMITS`: each rung must beat the one below.
+ * loses, a third occurrence of a position is a draw unless one side's loop ranks higher (check above chase above
+ * idle: its third check or chase is banned), and the game is a draw after red's `MATCH_MOVE_CAP`th move. Tunes `RUNG_LIMITS`: each rung must beat the one below.
  * `odds` plays the top rung as red against each full game of A whole game, as its row sets it: the Hint must win
  * every game, or the run exits 1. `endless` plays it against each rung of the endless curve, from the first level on it.
  * Run: node --import ./scripts/levels/hooks.ts scripts/levels/match-ladder.ts [games] [seed offset] [rungs | odds |

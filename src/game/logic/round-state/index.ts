@@ -14,6 +14,7 @@ import {
 	type Position,
 	parseFen,
 	type Square,
+	seenAfter,
 	seenAt,
 	type Trail,
 } from '../xiangqi';
@@ -79,7 +80,7 @@ export function playMove(state: RoundState, move: Move): RoundState {
 		lastMove: move,
 		goal: followTarget(state.goal, move),
 		history: [...state.history, moveKey(move)],
-		trail: state.trail.length > 0 ? [...state.trail, seenAt(position)] : state.trail,
+		trail: state.trail.length > 0 ? [...state.trail, seenAfter(state.position, move)] : state.trail,
 		movesLeft: red ? state.movesLeft - 1 : state.movesLeft,
 		redMoves: red ? state.redMoves + 1 : state.redMoves,
 		undo: red ? [...state.undo, snapshot(state)] : state.undo,
