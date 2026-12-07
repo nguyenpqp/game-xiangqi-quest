@@ -96,7 +96,29 @@ it('a full game names its rung out of 12', () => {
 	expect(cardTopic(game)).toBe('Full game vs the bot · Difficulty 7 of 12');
 });
 
+const matchCard = (row: LevelRow | undefined) =>
+	row?.play?.kind === 'match' ? cardTopic(matchOf(row.id, row.play)) : null;
+
+// An odds game is easier only because black starts short of pieces: a card that names just the bot hides why.
+it('an odds game names what black is missing, and an even game does not', () => {
+	setLangOverride('en');
+	const games = CURRICULUM.filter((r) => r.play?.kind === 'match');
+	const odds = games.filter((r) => r.play?.kind === 'match' && r.play.odds);
+	expect(matchCard(odds[0])).toBe(
+		'Bot without 2 Chariots, 2 Cannons, 2 Horses · Difficulty 2 of 12',
+	);
+	expect(matchCard(odds.at(-1))).toBe('Bot without a Chariot · Difficulty 2 of 12');
+	expect(matchCard(games[odds.length])).toBe('Full game vs the bot · Difficulty 2 of 12');
+});
+
 const saga = (id: number) => ({ id }) as Level;
+
+// "Lesson: Boss: ..." reads as a stutter: the boss line stands alone.
+it('a boss card says Boss once', () => {
+	setLangOverride('en');
+	const boss = CURRICULUM.find((r) => r.role === 'boss' && !r.play);
+	expect(cardTopic(saga(boss?.id ?? 0))).toBe('Boss: use all you learned');
+});
 
 describe('the goal card names what a saga level teaches', () => {
 	it('names the rule with the Rulebook name on its learn and practice levels', () => {

@@ -5,6 +5,7 @@ import {
 	type Level,
 	type LevelRow,
 	matchRung,
+	type Odds,
 	type RuleId,
 	rowOf,
 	TOP_RUNG,
@@ -43,7 +44,8 @@ export const TOPIC_SEP = ' · ';
 
 /**
  * The goal card's small line over the goal: on a saga level what its row teaches, by the row's role; vs the bot
- * the bot's level; nothing on the endless bank. `row` is the level's own unless a test gives one.
+ * the bot's level, after black's missing pieces on an odds game; nothing on the endless bank.
+ * `row` is the level's own unless a test gives one.
  */
 export function cardTopic(
 	level: Level,
@@ -52,6 +54,9 @@ export function cardTopic(
 	const strength = endgameStrength(level);
 	if (strength) return t('board.goalCard.endgame', { level: strength, top: TOP_STRENGTH });
 	const rung = matchRung(level);
+	const odds = row?.play?.kind === 'match' ? row.play.odds : undefined;
+	if (rung && odds)
+		return t('match.cardOdds', { pieces: oddsList(odds), level: rung, top: TOP_RUNG });
 	if (rung) return t('match.card', { level: rung, top: TOP_RUNG });
 	if (!row) return null;
 	if (row.role === 'learn' && row.shows)
@@ -73,8 +78,17 @@ export function cardTopic(
 					.join(TOPIC_SEP),
 			});
 		case 'boss':
-			return t('board.goalCard.lesson', { lesson: t('learn.boss') });
+			return t('learn.boss');
 	}
+}
+
+/** Black's missing pieces, a kind once with its count: "2 Chariots, a Horse". */
+function oddsList(odds: Odds): string {
+	const counts = new Map<Kind, number>();
+	for (const kind of odds) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+	return [...counts]
+		.map(([kind, count]) => t('match.oddsPiece', { count, piece: t(`intro.${kind}.title`) }))
+		.join(', ');
 }
 
 /** The goal card's line: the goal, naming the black piece to capture, and the moves it may take. */
