@@ -25,7 +25,7 @@ export const GAME_VI: Record<keyof typeof GAME_EN, string> = {
 	'learn.game.full': 'Ván đầy đủ',
 	'intro.endgame.title': 'Chơi đến cùng',
 	'intro.endgame.text':
-		'Không có đáp án cố định: bot sẽ đánh trả. Hãy chiếu hết bot trước khi hết nước đi. Gợi ý chỉ một nước đi mạnh.',
+		'Không có đáp án cố định: bot sẽ đánh trả. Hãy chiếu hết bot trước khi hết nước đi. Gợi ý sẽ chỉ cho bạn một nước đi mạnh.',
 	'intro.match.title': 'Ván đầy đủ',
 	'intro.match.text':
 		'Bạn có đủ quân ngay từ đầu. Hãy chiếu hết trong 100 nước, nếu không ván cờ sẽ hòa.',
