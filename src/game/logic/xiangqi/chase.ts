@@ -8,22 +8,27 @@ const CHASERS: ReadonlySet<Kind> = new Set(['chariot', 'cannon', 'horse']);
 const attacks = (pos: Position): Move[] =>
 	legalCaptures(pos).filter((m) => CHASERS.has(pos.board[m.from]?.kind as Kind));
 
-/**
- * The `from>to` pairs where a Chariot, Cannon or Horse of the side to move threatens an enemy piece before `move`, check
- * and pins ignored, with the moved piece at its new square: a side in check still threatened what it attacked.
- */
-function threats(before: Position, move: Move): Set<string> {
-	const out = new Set<string>();
+/** The captures of a Chariot, Cannon or Horse of the side to move by their kind's rule, check and pins ignored. */
+function reach(pos: Position): Move[] {
+	const out: Move[] = [];
 	const buf: Square[] = [];
 	for (let from = 0; from < SQUARES; from++) {
-		const p = before.board[from];
-		if (p?.side !== before.turn || !CHASERS.has(p.kind)) continue;
+		const p = pos.board[from];
+		if (p?.side !== pos.turn || !CHASERS.has(p.kind)) continue;
 		buf.length = 0;
-		pushTargets(before.board, from, buf, false);
-		const at = from === move.from ? move.to : from;
-		for (const to of buf) if (before.board[to]) out.add(`${at}>${to}`);
+		pushTargets(pos.board, from, buf, false);
+		for (const to of buf) if (pos.board[to]) out.push({ from, to });
 	}
 	return out;
+}
+
+/**
+ * The `from>to` attacks of the mover before `move`, the moved piece at its new square. In check its only legal captures
+ * answer the check, so its threats then ignore check: an escape does not make old threats new.
+ */
+function threats(before: Position, move: Move): Set<string> {
+	const pairs = inCheck(before, before.turn) ? reach(before) : attacks(before);
+	return new Set(pairs.map(({ from, to }) => `${from === move.from ? move.to : from}>${to}`));
 }
 
 /** No piece of the target's side can legally take back on `to` after `capture`. */
@@ -32,7 +37,7 @@ const unguarded = (pos: Position, capture: Move): boolean =>
 
 /**
  * The squares, after `move`, of the enemy pieces it chases: the narrow form of the chase rule in SPEC §8. An attack is a
- * legal capture, so a pinned piece attacks nothing; a new attack is one the mover did not threaten before, pins ignored.
+ * legal capture, so a pinned piece attacks nothing. A new attack is one the mover did not make before (`threats`).
  */
 export function chasedBy(before: Position, move: Move): Square[] {
 	const after = applyMove(before, move).position;

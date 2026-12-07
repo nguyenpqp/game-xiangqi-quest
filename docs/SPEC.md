@@ -490,18 +490,19 @@ step back from the end of a game to its start.
   đề xuất"). A position is the board and the side to move. When a move makes a position for the third time,
   each side's moves in the loop since its last occurrence are judged. A side that gave check with every move
   checks; a side whose every move chased one same enemy piece chases; any other side is idle. Check ranks above
-  chase, chase above idle. The mover ranks higher: the move is banned, and the board does not offer it. A tap on
-  its point says "Perpetual check is banned" or "Perpetual chase is banned". The other side ranks higher: the move
-  is free. Equal ranks: the game is a draw, a fail with a "Draw" note. A side whose every legal move is banned
-  loses. A chase is the narrow form of draft §1.1. After the move, a Chariot, Cannon or Horse of the mover attacks
-  an enemy piece that it did not threaten before. A line the move opened counts. The piece is not the General, and
-  not a Soldier on its own half. No piece can take back on its square, unless a Cannon or a Horse attacks a
-  Chariot. The piece cannot take the attacker. The move gives no check. An attack is a legal capture, so a pinned
-  piece attacks nothing. A threat before the move ignores check and pins. The General and the Soldiers may chase
-  forever. The bot and the Hint never play a banned move, and a
-  bot not behind on material keeps off a drawing move while it has another. A tip warns at the second
-  occurrence, and an Intro card shows the rules before the first full game. Undo takes an occurrence back.
-  Puzzles keep no repeat rules; the endgames keep them from L134 on.
+  chase, chase above idle.
+  - The mover ranks higher: the move is banned, and the board does not offer it. A tap on its point says "Perpetual
+    check is banned" or "Perpetual chase is banned". The other side ranks higher: the move is free. Equal ranks: the
+    game is a draw, a fail with a "Draw" note. A side whose every legal move is banned loses.
+  - A chase is the narrow form of draft §1.1. After the move, a Chariot, Cannon or Horse of the mover attacks an
+    enemy piece that it did not attack before. A line the move opened counts. The piece is not the General, and not
+    a Soldier on its own half. No piece can take back on its square, unless a Cannon or a Horse attacks a Chariot.
+    The piece cannot take the attacker. The move gives no check.
+  - An attack is a legal capture, so a pinned piece attacks nothing. In check, an attack before the move ignores the
+    check. The General and the Soldiers may chase forever.
+  - The bot and the Hint never play a banned move. A bot not behind on material keeps off a drawing move while it
+    has another. A tip warns at the second occurrence, and an Intro card shows the rules before the first full game.
+    Undo takes an occurrence back. Puzzles keep no repeat rules; the endgames keep them from L134 on.
 - The full-game bot has 12 rungs (`RUNG_LIMITS`; the user approved 12 in the R12-R13 draft, Q9): depth 1 to 4, at most
   6 000 nodes a move, and a random move rate. Depth 4 rarely finishes inside 6 000 nodes, so only the top rung sits
   above depth 3; the others step by the rate. Only the top rung, which also gives the Hint, plays captures on past its
