@@ -10,7 +10,7 @@ export const MATCH_EN = {
 	'match.label': 'Bot · Difficulty {level}/{top}',
 	'match.card': 'Full game vs the bot · Difficulty {level} of {top}',
 	'match.cardOdds': 'Bot without {pieces} · Difficulty {level} of {top}',
-	'match.oddsPiece': { one: 'a {piece}', other: '{count} {piece}s' },
+	'match.oddsPiece': { one: '{count} {piece}', other: '{count} {piece}s' },
 	'match.thinking': 'The bot is thinking…',
 	'match.leave': 'Leave the game? It is not saved.',
 	'match.draw': 'Draw! 100 moves and no checkmate.',

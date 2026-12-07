@@ -107,7 +107,7 @@ it('an odds game names what black is missing, and an even game does not', () => 
 	expect(matchCard(odds[0])).toBe(
 		'Bot without 2 Chariots, 2 Cannons, 2 Horses · Difficulty 2 of 12',
 	);
-	expect(matchCard(odds.at(-1))).toBe('Bot without a Chariot · Difficulty 2 of 12');
+	expect(matchCard(odds.at(-1))).toBe('Bot without 1 Chariot · Difficulty 2 of 12');
 	expect(matchCard(games[odds.length])).toBe('Full game vs the bot · Difficulty 2 of 12');
 });
 

@@ -82,7 +82,7 @@ export function cardTopic(
 	}
 }
 
-/** Black's missing pieces, a kind once with its count: "2 Chariots, a Horse". */
+/** Black's missing pieces, a kind once with its count: "2 Chariots, 1 Horse". */
 function oddsList(odds: Odds): string {
 	const counts = new Map<Kind, number>();
 	for (const kind of odds) counts.set(kind, (counts.get(kind) ?? 0) + 1);

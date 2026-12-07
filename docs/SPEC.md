@@ -362,6 +362,8 @@ step back from the end of a game to its start.
   `src/game/config/levels/playouts.ts`): its four material classes, the Hint's mate in 5 to 14 against the row's
   Strength, and a move limit of half again. L135 draws from the class whose defence holds a Cannon. A saga row also
   proves that the Hint mates inside the limit at every weaker Strength, since the stuck rule may lower its bot.
+- **Odds card.** On L136–L139 the goal card names black's missing pieces before the bot: "Bot without 2 Chariots,
+  2 Cannons, 2 Horses · Difficulty 2 of 12". The bot alone would hide why the game is easier.
 - **Full-game rows** are built from the row (`matchOf`): the start less black's odds, a cap of 100 red moves, a draw
   after it, no revive, and Home asks first. 3 stars for a win in 40 red moves or fewer with no Hint. `match-ladder
   odds` plays the Hint's engine (rung 12) against each row's bot and exits 1 unless it wins every game. Measured at
