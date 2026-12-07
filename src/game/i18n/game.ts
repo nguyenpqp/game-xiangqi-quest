@@ -18,8 +18,7 @@ export const GAME_EN = {
 export const GAME_VI: Record<keyof typeof GAME_EN, string> = {
 	'map.region.game': 'Thành Hoa Đăng',
 	'cutscene.game.title': 'Một ván đầy đủ',
-	'cutscene.game':
-		'Giờ không còn đáp án cố định. Hãy đấu với bot từ nước đi đầu tiên đến khi chiếu hết.',
+	'cutscene.game': 'Không có đáp án sẵn. Đấu với bot từ nước đầu đến khi chiếu hết.',
 	'learn.game.finish': 'Hoàn thành ván cờ',
 	'learn.game.odds': 'Ván đầy đủ, bot thiếu quân',
 	'learn.game.full': 'Ván đầy đủ',
