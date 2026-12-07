@@ -135,15 +135,16 @@ export class RoundTipRules {
 
 	/**
 	 * `move` was played on `before`, giving `trail`; gives the position after a black capture, for the scene to flash.
-	 * A red move into a position for the second time warns of the third.
+	 * A move into a position for the second time warns of the third; after black's, only of a draw.
 	 */
 	onMove(before: Position, move: Move, trail: Trail): Position | null {
+		const warning = repeatWarning(trail);
 		if (before.turn === 'red') {
 			this.clear();
-			const warning = repeatWarning(trail);
 			if (warning) this.queue.say({ key: `assist.repeat.${warning}` });
 			return null;
 		}
+		if (warning === 'draw') this.queue.say({ key: 'assist.repeat.draw' });
 		const { position, captured } = applyMove(before, move);
 		if (captured?.side !== 'red') return null;
 		this.lost = true;

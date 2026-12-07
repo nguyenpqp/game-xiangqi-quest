@@ -100,6 +100,14 @@ describe('the round tips', () => {
 		expect(shown(rules)).toEqual([]);
 	});
 
+	// Black can close the loop too: S A B C S D E F S draws on black's move, so red must hear it when black repeats.
+	it('warn of a draw when black makes a position the second time', () => {
+		const rules = new RoundTipRules();
+		const trail = ['S', 'A', 'B', 'C', 'S'].map((key) => ({ key, check: false }));
+		rules.onMove(black, { from: at('e2'), to: at('e1') }, trail);
+		expect(shown(rules)).toEqual(['assist.repeat.draw']);
+	});
+
 	it('drop every tip, and the lost piece, once red moves', () => {
 		const rules = new RoundTipRules();
 		rules.onMove(black, takesChariot, []);
