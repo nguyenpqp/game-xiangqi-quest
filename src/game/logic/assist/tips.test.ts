@@ -8,7 +8,7 @@ import { lockedTip, RoundTipRules, tapTip } from './tips';
 
 const at = (iccs: string): number => parseMoveKey(`${iccs}${iccs}`).from;
 
-/** A mate in 2 with one spare move, once the first endless puzzle. */
+/** A mate in 2 with one spare move. */
 const MATE_IN_2: Level = {
 	id: 143,
 	kind: 'puzzle',

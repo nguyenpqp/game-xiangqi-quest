@@ -386,7 +386,7 @@ export const CURRICULUM: readonly LevelRow[] = (
 	.flatMap(([topic, rows]) => rows.map((row) => ({ ...row, topic })))
 	.map((row, i) => ({ ...row, id: i + 1 }));
 
-/** Undefined for level 0 and the endless bank. */
+/** Undefined for level 0 and the endless levels. */
 export const rowOf = (id: number): LevelRow | undefined => CURRICULUM[id - 1];
 
 const LEARN_AT = new Map(
