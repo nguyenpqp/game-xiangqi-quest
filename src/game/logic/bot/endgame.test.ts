@@ -73,7 +73,7 @@ describe('evaluateEndgame', () => {
 	});
 });
 
-// A full game's Hint: no room on a full board, where it made e0e1 the first move; the endgame's full room once the
+// A full game's Hint: no room on a full board, where a walled-in General is safe; the endgame's full room once the
 // Chariots, Horses and Cannons are gone, where room is the mating plan.
 describe('evaluateFullGame', () => {
 	it('counts no room at the start and the full room in a bare endgame', () => {

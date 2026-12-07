@@ -369,8 +369,8 @@ step back from the end of a game to its start.
 - **Full-game rows** are built from the row (`matchOf`): the start less black's odds, a cap of 100 red moves, a draw
   after it, no revive, and Home keeps the game (§8). 3 stars for a win in 40 red moves or fewer with no Hint. `match-ladder
   odds` plays the Hint's engine (rung 12) against each row's bot and exits 1 unless it wins every game. Measured at
-  seed offset 2000, 20 games a row: 140 wins of 140, no cap or repeat draw, median 13 to 20 red moves a row (Node,
-  this PC, rung 12 at about 60 ms a move). The stuck rule's rung 1 is the ladder's 12-1 pair: 100 of 100.
+  seed offset 3000, 50 games a row: 350 wins of 350, no cap or repeat draw, median 14 to 19 red moves a row, the
+  longest 31 (Node, this PC, rung 12 at 50 ms a move). The stuck rule's rung 1 is the ladder's 12-1 pair: 100 of 100.
 - **Repeat rules** (§8) hold on every full game and on the saga endgames from L134 (`REPEAT_FROM`, one row after the
   first play-out). L133 brings the round alone.
 - **Stuck rule** (draft §3.3), on every play-out with a fail streak, endless full games included: every 2 fails in a row on the level lower
@@ -471,8 +471,8 @@ step back from the end of a game to its start.
   the retuned ladder has one rung fewer above the start. Measured with `match-ladder endless` (seed offset 4000, 50
   games a rung; `.nstack/notes/rung-ladder.md`): the Hint's engine as red wins 46 to 50 of 50 against rungs 4 to 10
   (median 16 to 35.5 red moves), 41 against rung 11 (2 losses, 7 draws), and 15 against rung 12 (11 losses, 24
-  draws). Rung 12 against rung 11: 93 of 100. From L167 the Hint alone wins under a third of games, and the stuck
-  rule carries the player down.
+  draws), its equal: red and black score about even. Rung 12 against rung 11: 93 of 100. From L167 the Hint alone
+  wins under a third of games, and the stuck rule carries the player down.
 - **Stuck rule** (§4.7) holds on endless as on the saga: 2 fails in a row lower the rung one step, down to 1, and 2 more
   fails there make the Hint free on that level. Endless fails count in the profile's `failStreaks`. The fail guide is
   off: a full game has no stored line. The top rung mates rung 1 inside the cap in 100 of 100 games (§8 ladder pair
