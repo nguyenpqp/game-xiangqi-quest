@@ -3,7 +3,7 @@
 What is built, what is in progress, and what is open. The decisions behind each part live in
 [SPEC.md](SPEC.md). Update this file in the commit that merges a branch, and when an agent starts or stops.
 
-Last update: 2026-12-07, `fix/held-pale` merged (the held bound covers a revive; chapter 1 and 5 regions read over the map).
+Last update: 2026-12-07, `feat/teach-chapters` merged (chapters 11–13: the opening, the middle game, a whole game; endless from L143).
 
 ## On main
 
@@ -39,6 +39,7 @@ Last update: 2026-12-07, `fix/held-pale` merged (the held bound covers a revive;
 | Ink-wash see-through board: ink grid on faint paper, chapter accent on the frame and river; `res/img/board.png` removed (feat/ink-board) | §5 | Seen in the browser 2026-12-03 at 540x960 before the 112-level saga: L5, L28, L42, L60, L88, L95, a Chariot selected, the Hint arrow. After the rebase onto it, 2026-12-04: L1 (Chariot selected, move dots), L30, L100. River text uses the device font, not yet seen on a Nibi phone |
 | The black characters: a still black twin of the new kind on the first 4 rows of the Cannon, Horse, Elephant and Advisor chapters (L25–28, L37–40, L51–54, L63–66), both sides on the Intro card; a held black kind never moves, and the round refuses a red move that leaves black held, with the tip `assist.why.held`; a level refuses at most 1 red first move, and L9 is made again under that bound (feat/black-glyphs) | §4 | Checks 2026-12-04: `pnpm check` 5/5, scripts vitest 152, rules-audit clean, no row reaches a held end within its move limit, 17 rows differ from before the branch (the 16 twin rows and L9). Played in the browser at 720x1280: L9 through its Hint and Undo lessons, off-line first moves g2d2, f1e1, g2a2 and g2h2, each ending as a win or out of moves, never `held`; a refused g5g8 shows no mark and its tip. |
 | The held check covers a revive: the generator and verify refuse a held end within the move limit plus a revive's moves but the last (`HELD_PAST_LIMIT`); `HELD_SWEEP=1` sweeps the whole bank. The chapter 1 and chapter 5 regions get a colour gain (`PALE` in `scripts/region-art.py`) (fix/held-pale) | §4 | Checks 2026-12-07: `pnpm check` 5/5, scripts vitest 153 in about 10 s, a full sweep at the raised bound finds no held row, no level data changed. Regions seen at 1:1 over the map background in a preview, not yet in the game |
+| Three teaching chapters, L113–L142: 11 Opening (Dawn Camp, idea rows open.cannon/horse/chariot/guard), 12 Middle game (Border River, mid.loose/value/checkTake/discover, 22–26 pieces), 13 A whole game (Lantern Citadel: endgames L133–L135 at Strength 1–3, full games L136–L142 at rungs 2, 2, 2, 2, 2, 3, 4 with odds on L136–L139); the stuck rule on saga play-outs (bot one step lower per 2 fails, then a free Hint through the kit's own-booster form); repeat rules from L134; odds named on the goal card; endless from L143; profile save v5 (feat/teach-chapters) | §4.7, §4.2 | Checks 2026-12-07: `pnpm check` 5/5, scripts vitest 167, rules-audit clean on 142 levels, L1–L112 byte-identical, `match-ladder odds` 350/350 Hint wins. Played in the browser 2026-12-04..07 at 405x720 and 450x800, en and vi: L113–L142 each won (bosses L122, L132, L142), Intro cards and their replays, cutscenes after L112, L122, L132, the stuck rule on L134, no revive and the Home prompt on L136 and L142, a v4 save, the vi cards and Rulebook Ideas. Not played: L7/L8 again and the ch01/ch05 regions in the game; a device whose Progress passed L112 on the old main shows L113+ as cleared (clear the old save on 127.0.0.1:5173) |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
@@ -59,10 +60,11 @@ Last update: 2026-12-07, `fix/held-pale` merged (the held bound covers a revive;
 - The kit HUD shows "SCORE 0" on level 0.
 - `git stash` holds "general.safe intro at L62" from before v3. v3 teaches the pin at L73 (D7): drop it or keep
   it, the user's choice.
-- Not run: the headless sim (`nibble nibi-login` needed), speed and memory on a real phone. The 10 map region
-  images take about 16 MB of GPU memory at boot.
+- Not run: the headless sim (`nibble nibi-login` needed), speed and memory on a real phone. The 13 map region
+  images take about 21 MB of GPU memory at boot (inferred from the 10-image figure).
 - The bot seed formula `level.id + history.length` is copied in four places (board-scene, early.ts, booster.ts, hidden-rules.ts).
 - In the boss cutscene the opened chapter's own boss gate sits under the top progress scroll (seen after L12, L24, L36).
+- The repeat tip misses one case: black checks through the first loop and the second loop is quiet, so the game draws with no tip (`repeatWarning` judges only the first loop).
 - A warning on a pinned piece before the tap: offered, not chosen. Revisit after the user plays the tip.
 - Modes `bot` and `welcome`: the kit sends each as its exact string and the Server stores under it (kit
   `define-game.md` "Mode"); no Console doc has a step to register a mode. Check their ranks on Portal dev after the first deploy.
