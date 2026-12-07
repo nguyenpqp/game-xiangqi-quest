@@ -3,7 +3,7 @@
 What is built, what is in progress, and what is open. The decisions behind each part live in
 [SPEC.md](SPEC.md). Update this file in the commit that merges a branch, and when an agent starts or stops.
 
-Last update: 2026-12-04, `feat/black-glyphs` merged (the black characters: a still twin, the held rule).
+Last update: 2026-12-07, `fix/held-pale` merged (the held bound covers a revive; chapter 1 and 5 regions read over the map).
 
 ## On main
 
@@ -38,6 +38,7 @@ Last update: 2026-12-04, `feat/black-glyphs` merged (the black characters: a sti
 | 12-rung full-game bot (`RUNG_LIMITS`), a match level from a rung plus odds, `match-ladder` with a sign test; the picker keeps 5 levels on rungs 3, 7, 9, 10, 12 (feat/rung-table) | §8 | Ladder 2026-12-04, 100 games a pair: each rung beats the one below (5v4 and 12v11 at 59%); notes in `.nstack/notes/rung-ladder.md`. Seen in the browser at 540x960, en and vi: picker, goal line and card n/12, endgame 132 at 5/5, rung 12 replies in about 0.4 s. Bot time on a phone not measured |
 | Ink-wash see-through board: ink grid on faint paper, chapter accent on the frame and river; `res/img/board.png` removed (feat/ink-board) | §5 | Seen in the browser 2026-12-03 at 540x960 before the 112-level saga: L5, L28, L42, L60, L88, L95, a Chariot selected, the Hint arrow. After the rebase onto it, 2026-12-04: L1 (Chariot selected, move dots), L30, L100. River text uses the device font, not yet seen on a Nibi phone |
 | The black characters: a still black twin of the new kind on the first 4 rows of the Cannon, Horse, Elephant and Advisor chapters (L25–28, L37–40, L51–54, L63–66), both sides on the Intro card; a held black kind never moves, and the round refuses a red move that leaves black held, with the tip `assist.why.held`; a level refuses at most 1 red first move, and L9 is made again under that bound (feat/black-glyphs) | §4 | Checks 2026-12-04: `pnpm check` 5/5, scripts vitest 152, rules-audit clean, no row reaches a held end within its move limit, 17 rows differ from before the branch (the 16 twin rows and L9). Played in the browser at 720x1280: L9 through its Hint and Undo lessons, off-line first moves g2d2, f1e1, g2a2 and g2h2, each ending as a win or out of moves, never `held`; a refused g5g8 shows no mark and its tip. |
+| The held check covers a revive: the generator and verify refuse a held end within the move limit plus a revive's moves but the last (`HELD_PAST_LIMIT`); `HELD_SWEEP=1` sweeps the whole bank. The chapter 1 and chapter 5 regions get a colour gain (`PALE` in `scripts/region-art.py`) (fix/held-pale) | §4 | Checks 2026-12-07: `pnpm check` 5/5, scripts vitest 153 in about 10 s, a full sweep at the raised bound finds no held row, no level data changed. Regions seen at 1:1 over the map background in a preview, not yet in the game |
 | docs: SPEC.md, STATUS.md | | |
 
 ## In progress
