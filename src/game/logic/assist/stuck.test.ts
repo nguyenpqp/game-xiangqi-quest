@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { endgameLevels, type Level, matchOf, SAGA_SIZE, sagaLevels, versusBot } from '../../config';
+import {
+	endgameLevels,
+	type Level,
+	matchLevel,
+	matchOf,
+	SAGA_SIZE,
+	sagaLevels,
+	versusBot,
+} from '../../config';
 import { failGuide } from '.';
 import { eased } from './stuck';
 
@@ -53,5 +61,11 @@ describe('the fail guide on a play-out', () => {
 		if (!endless) throw new Error('no endless endgame');
 		expect(failGuide(endless, 3)).toBe('everyMove');
 		expect(failGuide(endgameAt(3), 3)).toBe('none');
+	});
+
+	it("keeps the guide on a puzzle and off every full game, the picker's included", () => {
+		expect(failGuide(sagaLevels[0] as Level, 3)).toBe('everyMove');
+		expect(failGuide(matchOf(142, { rung: 4 }), 3)).toBe('none');
+		expect(failGuide(matchLevel(1), 3)).toBe('none');
 	});
 });

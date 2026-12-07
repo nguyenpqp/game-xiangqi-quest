@@ -108,6 +108,15 @@ describe('the round tips', () => {
 		expect(shown(rules)).toEqual(['assist.repeat.draw']);
 	});
 
+	// The perpetual-check warning tells its mover to change; after black's check it would tell red to stop the bot.
+	it('give no perpetual-check warning after black checks into a position the second time', () => {
+		const rules = new RoundTipRules();
+		const checks = [false, false, true, false, true];
+		const trail = ['S', 'A', 'B', 'C', 'S'].map((key, i) => ({ key, check: checks[i] as boolean }));
+		rules.onMove(black, { from: at('e2'), to: at('e1') }, trail);
+		expect(shown(rules)).toEqual([]);
+	});
+
 	it('drop every tip, and the lost piece, once red moves', () => {
 		const rules = new RoundTipRules();
 		rules.onMove(black, takesChariot, []);
