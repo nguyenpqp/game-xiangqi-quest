@@ -12,7 +12,7 @@ import {
 import { isFairStart, place } from './board.ts';
 import { homeIn } from './cast.ts';
 import { checkFree, keyMoves } from './early.ts';
-import { MAX_REFUSED_FIRST, reachesHeld, refusedFirstMoves } from './held.ts';
+import { HELD_PAST_LIMIT, MAX_REFUSED_FIRST, reachesHeld, refusedFirstMoves } from './held.ts';
 import type { Layout, Recipe } from './recipe.ts';
 import { type Rng, rngOf, seedOf } from './rng.ts';
 import { afterRed, BudgetExceeded, Solver } from './solver.ts';
@@ -135,7 +135,8 @@ export function attempt(recipe: Recipe, seed: string): Candidate | null {
 			if (!extra) continue;
 			const full = { ...level, ...extra };
 			if (recipe.prove && !recipe.prove(full)) continue;
-			return reachesHeld(position, goal, recipe.replies, recipe.movers, moveLimit, recipe.budget)
+			const heldMoves = moveLimit + HELD_PAST_LIMIT;
+			return reachesHeld(position, goal, recipe.replies, recipe.movers, heldMoves, recipe.budget)
 				? null
 				: { level: full, effort };
 		}

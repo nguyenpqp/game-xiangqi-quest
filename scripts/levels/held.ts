@@ -1,6 +1,6 @@
 import type { Goal } from '../../src/game/config/index.ts';
 import type { Replies } from '../../src/game/logic/bot/index.ts';
-import { followTarget, holdsStill } from '../../src/game/logic/round-state/index.ts';
+import { followTarget, holdsStill, REVIVE_MOVES } from '../../src/game/logic/round-state/index.ts';
 import {
 	applyMove,
 	type Kind,
@@ -38,6 +38,12 @@ export function refusedFirstMoves(
 	const held = moves.filter((m) => afterMove(goal, start, m, replies).held).length;
 	return held < moves.length ? held : 0;
 }
+
+/**
+ * The red moves past the limit that `reachesHeld` searches: a revive adds REVIVE_MOVES, and a held end on the last
+ * of them costs nothing, since the round fails there anyway.
+ */
+export const HELD_PAST_LIMIT = REVIVE_MOVES - 1;
 
 /**
  * Whether red, within `moves` red moves and against any of `replies`, can reach a position where each of its moves

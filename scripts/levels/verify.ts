@@ -14,7 +14,7 @@ import { isFairStart } from './board.ts';
 import { boosterRuleOf } from './booster.ts';
 import { canStallBlack, endsAsTaught } from './build.ts';
 import { checkFree, keyMoves, solutionChecks, TAUGHT_AT } from './early.ts';
-import { MAX_REFUSED_FIRST, reachesHeld, refusedFirstMoves } from './held.ts';
+import { HELD_PAST_LIMIT, MAX_REFUSED_FIRST, reachesHeld, refusedFirstMoves } from './held.ts';
 import { needsUniqueKey, slackOf } from './roles.ts';
 import { mateEndOf, rowProblems, startsInCheck } from './row-checks.ts';
 import { Solver } from './solver.ts';
@@ -84,7 +84,13 @@ export function problemsOf(level: Level): string[] {
 	// Searched last and on a sound level only: it walks every red play within the move limit.
 	if (
 		out.length === 0 &&
-		reachesHeld(start, level.goal, replies, blackMovesAt(level.id), level.moveLimit)
+		reachesHeld(
+			start,
+			level.goal,
+			replies,
+			blackMovesAt(level.id),
+			level.moveLimit + HELD_PAST_LIMIT,
+		)
 	)
 		out.push('red can reach a position where each of its moves leaves black held');
 	return out.map((p) => `level ${level.id}: ${p}`);

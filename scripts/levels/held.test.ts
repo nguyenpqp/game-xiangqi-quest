@@ -10,12 +10,11 @@ import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import {
 	openMoves,
 	playMove,
-	REVIVE_MOVES,
 	startRound,
 	verdict,
 } from '../../src/game/logic/round-state/index.ts';
 import { legalMoves, moveKey, parseFen, parseMoveKey } from '../../src/game/logic/xiangqi/index.ts';
-import { MAX_REFUSED_FIRST, reachesHeld, refusedFirstMoves } from './held.ts';
+import { HELD_PAST_LIMIT, MAX_REFUSED_FIRST, reachesHeld, refusedFirstMoves } from './held.ts';
 import { problemsOf } from './verify.ts';
 
 const deadEnd = (level: Level, extraMoves = 0): boolean =>
@@ -65,10 +64,14 @@ it('bounds the first moves a level refuses, as the round counts them', () => {
 	}
 });
 
-// A held end may cost only the last revive move, where the round fails anyway.
+// A held end may cost only the last revive move, where the round fails anyway. The rows here search fast; the whole
+// bank takes minutes, and HELD_SWEEP=1 checks it.
 it('reaches no held end after a revive with a red move to spare', () => {
-	for (const level of [WELCOME_LEVEL, ...sagaLevels])
-		expect(deadEnd(level, REVIVE_MOVES - 1), `level ${level.id}`).toBe(false);
+	const rows = process.env.HELD_SWEEP
+		? sagaLevels
+		: [2, 3, 4, 6, 9, 10, 11].map((id) => levelById(id) as Level);
+	for (const level of [WELCOME_LEVEL, ...rows])
+		expect(deadEnd(level, HELD_PAST_LIMIT), `level ${level.id}`).toBe(false);
 }, 600_000);
 
 // The black General is boxed by its own still Advisors, and the still Soldier can move: whatever red plays, black is held, and no refusal can help.

@@ -161,10 +161,11 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
     The welcome and L37 refuse 1 each, and every other row 0.
   - When every red move leaves black held, red plays one and the round ends as `held` (`verdict`): a fail with
     the note `round.held`, no revive, and the red pieces stay standing. On the welcome the board starts again.
-    The generator and the verify refuse a level that can reach such a position within its move limit
-    (`reachesHeld` in `scripts/levels/held.ts`). No stored level does, nor the welcome.
-    On a revive, L7 and L8 can reach it only on the last move, where the round fails anyway, and a test fixes
-    that (`scripts/levels/held.test.ts`).
+    The generator and the verify refuse a level that can reach such a position within its move limit plus a
+    revive's moves but the last (`reachesHeld` and `HELD_PAST_LIMIT` in `scripts/levels/held.ts`). A held end on
+    the last revive move costs nothing: the round fails there anyway. L7 and L8 reach one there, and no stored
+    level, nor the welcome, reaches one sooner. A test checks the rows that search fast, or the whole stored
+    bank with `HELD_SWEEP=1` (`scripts/levels/held.test.ts`).
 - The black kinds that move, by level (`blackMovesAt`): each kind from the first combine row of its chapter,
   after every rule of that kind is taught. Chariot L7, Soldier L21, Cannon L29, Horse L43, Elephant L59,
   Advisor L67. The black General's quiet step is the neutral reply; it captures nothing before L75, the
