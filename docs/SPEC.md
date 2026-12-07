@@ -493,11 +493,12 @@ step back from the end of a game to its start.
   chase, chase above idle. The mover ranks higher: the move is banned, and the board does not offer it. A tap on
   its point says "Perpetual check is banned" or "Perpetual chase is banned". The other side ranks higher: the move
   is free. Equal ranks: the game is a draw, a fail with a "Draw" note. A side whose every legal move is banned
-  loses. A move chases a piece (the narrow form, draft §1.1) when after it a Chariot, Cannon or Horse of the mover
-  newly attacks the piece, a line the move opened included; the piece is not the General nor a Soldier on its own
-  half; no piece can take back on its square, unless it is a Chariot attacked by a Cannon or a Horse; the piece
-  cannot take the attacker; and the move gives no check. An attack is a legal capture, so a pinned piece attacks
-  nothing. The General and the Soldiers may chase forever. The bot and the Hint never play a banned move, and a
+  loses. A chase is the narrow form of draft §1.1. After the move, a Chariot, Cannon or Horse of the mover attacks
+  an enemy piece that it did not threaten before. A line the move opened counts. The piece is not the General, and
+  not a Soldier on its own half. No piece can take back on its square, unless a Cannon or a Horse attacks a
+  Chariot. The piece cannot take the attacker. The move gives no check. An attack is a legal capture, so a pinned
+  piece attacks nothing. A threat before the move ignores check and pins. The General and the Soldiers may chase
+  forever. The bot and the Hint never play a banned move, and a
   bot not behind on material keeps off a drawing move while it has another. A tip warns at the second
   occurrence, and an Intro card shows the rules before the first full game. Undo takes an occurrence back.
   Puzzles keep no repeat rules; the endgames keep them from L134 on.

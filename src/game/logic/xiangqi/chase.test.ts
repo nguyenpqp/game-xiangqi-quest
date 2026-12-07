@@ -15,6 +15,11 @@ describe('chasedBy', () => {
 		expect(chased('4k4/9/n8/9/9/9/9/9/N8/R2K5 w', 'a1b3')).toEqual([at('a7')]);
 	});
 
+	// A side in check has no legal capture but the answer to the check: its old threats are still not new.
+	it('names nothing the mover attacked before while in check', () => {
+		expect(chased('3k5/9/n8/9/4r4/9/9/9/9/R3K4 w', 'e0f0')).toEqual([]);
+	});
+
 	it('names nothing when the Horse has a guard', () => {
 		expect(chased('2r1k4/9/2n6/9/9/9/9/9/9/1R1K5 w', 'b0c0')).toEqual([]);
 	});
