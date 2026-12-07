@@ -163,7 +163,7 @@ describe('a full game played again from the Save', () => {
 	});
 });
 
-// A full game lasts minutes and a phone closes apps in the background: the Save keeps it on red's turn.
+// A full game lasts minutes and a phone closes apps in the background: the Save keeps it after each move.
 describe('a kept full game', () => {
 	it('comes back on the next session where it stood, and a new game starts once it is dropped', async () => {
 		const { run } = await sagaPlayer();

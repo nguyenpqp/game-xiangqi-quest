@@ -241,7 +241,7 @@ export class BoardScene extends Scene {
 		const before = this.state.position;
 		const taken = before.board[move.to];
 		this.state = playMove(this.state, move);
-		// Kept before the reply plays: a Home tap during it must not take the move back.
+		// Kept before the move's animation and the reply: a Home tap during them must not take red's move back.
 		keepGame(this.ctx, this.state);
 		this.tips?.onMove(before, move, this.state.trail);
 		this.checkCue?.clear();
