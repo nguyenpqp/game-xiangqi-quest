@@ -1,10 +1,12 @@
 import {
 	CURRICULUM,
+	endlessRung,
 	MATCH_MOVE_CAP,
 	matchOf,
 	type Odds,
 	RUNGS,
 	type Rung,
+	SAGA_SIZE,
 	TOP_RUNG,
 } from '../../src/game/config/index.ts';
 import { matchBot, runToEnd } from '../../src/game/logic/bot/index.ts';
@@ -15,8 +17,9 @@ import { playMove, startRound, verdict } from '../../src/game/logic/round-state/
  * loses, a third occurrence of a position is a draw unless one side checked throughout (its third check is banned),
  * and the game is a draw after red's `MATCH_MOVE_CAP`th move. Tunes `RUNG_LIMITS`: each rung must beat the one below.
  * `odds` plays the top rung as red against each full game of A whole game, as its row sets it: the Hint must win
- * every game, or the run exits 1.
- * Run: node --import ./scripts/levels/hooks.ts scripts/levels/match-ladder.ts [games] [seed offset] [rungs | odds]
+ * every game, or the run exits 1. `endless` plays it against each rung of the endless curve, from the first level on it.
+ * Run: node --import ./scripts/levels/hooks.ts scripts/levels/match-ladder.ts [games] [seed offset] [rungs | odds |
+ * endless]
  * `rungs` lists pairs, comma-separated: `n` plays rung n against n - 1, `a-b` rung a against b. Default: each rung
  * against the one below, then the top rung against rung 1, which must mate inside the cap.
  */
@@ -93,13 +96,26 @@ function pair(strong: Rung, weak: Rung, games: number, offset: number): number {
 	return win;
 }
 
+/** A full game the Hint's engine plays red in: its level, the bot's rung and black's odds. */
+type HintRow = { readonly id: number; readonly rung: Rung; readonly odds?: Odds };
+
 /** The full games of A whole game, each row's rung and odds. */
-const ROWS = CURRICULUM.flatMap((r) => (r.play?.kind === 'match' ? [{ id: r.id, ...r.play }] : []));
+const ROWS: HintRow[] = CURRICULUM.flatMap((r) =>
+	r.play?.kind === 'match' ? [{ id: r.id, ...r.play }] : [],
+);
+
+/** The first endless level of each rung of the curve, up to the top. */
+function endlessRows(): HintRow[] {
+	const first = new Map<Rung, number>();
+	for (let id = SAGA_SIZE + 1; !first.has(TOP_RUNG); id++)
+		if (!first.has(endlessRung(id))) first.set(endlessRung(id), id);
+	return [...first].map(([rung, id]) => ({ id, rung }));
+}
 
 /** `games` games of the top rung as red, the Hint's engine, against each row's bot; false if one is not a win. */
-function oddsGames(games: number, offset: number): boolean {
+function hintGames(rows: readonly HintRow[], games: number, offset: number): boolean {
 	let all = true;
-	for (const row of ROWS) {
+	for (const row of rows) {
 		const played = Array.from({ length: games }, (_, g) =>
 			play(TOP_RUNG, row.rung, (offset + g) * SEED_STEP, row.odds),
 		);
@@ -123,10 +139,12 @@ console.log(
 		'+ win, - loss, = cap draw, ~ repeat draw for the stronger rung (red in odds); r/b its colour',
 );
 if (which === 'odds') {
-	if (!oddsGames(games, offset)) {
+	if (!hintGames(ROWS, games, offset)) {
 		console.log(`FAIL: rung ${TOP_RUNG} did not mate a row's bot inside the cap in every game`);
 		process.exitCode = 1;
 	}
+} else if (which === 'endless') {
+	hintGames(endlessRows(), games, offset);
 } else {
 	const pairs = which
 		? which.split(',').map((item) => {
