@@ -501,7 +501,8 @@ step back from the end of a game to its start.
   gate with a waving flag.
 - A top progress scroll: chapter and place, total stars, levels left to the Boss.
 - After a win the marker walks to the next node; after each boss a short cutscene plays. Its camera pans up to
-  frame every level of the chapter the boss opens, with the "Next to learn" card over it, then pans back. The
+  frame every level of the chapter the boss opens, with the "Next to learn" card over it, then pans back. While it
+  plays, the title scrolls of later chapters stay hidden, so none hangs half under the top scroll. The
   Horse chapter (14 levels) is taller than the frame: the camera shows its first level at the bottom and the
   levels that fit above it.
 - After Next on a replayed older level, the map opens on the level about to start.

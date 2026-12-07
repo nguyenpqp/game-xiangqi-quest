@@ -135,6 +135,7 @@ export class MapScene extends Scene {
 		this.scrollTo(focus);
 		const walk = () => {
 			this.cutscene = null;
+			this.scrollTo(this.offset);
 			if (plan.walkFrom === null) {
 				this.idle();
 				return;
@@ -228,8 +229,12 @@ export class MapScene extends Scene {
 		placeButtons(this.pinned, safe);
 		if (this.standing) placeStanding(this.standing, safe);
 		this.ambience?.follow(view, this.offset);
+		// The boss scene frames one chapter: a later chapter's title would hang half under the pinned scroll.
+		const lastTitle = this.cutscene?.opens ?? Infinity;
 		for (const block of this.blocks) {
-			block.object.setVisible(block.bottom >= top && block.top <= bottom);
+			const near = block.bottom >= top && block.top <= bottom;
+			const later = block.titleOf !== undefined && block.titleOf > lastTitle;
+			block.object.setVisible(near && !later);
 		}
 	}
 

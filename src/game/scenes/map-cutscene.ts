@@ -1,7 +1,7 @@
 import type { ViewRect } from '@zp/nibble/library/platform';
 import { makeText } from '@zp/nibble/library/ui';
 import { type GameObjects, type Input, type Scene, type Tweens } from 'phaser';
-import { type Chapter, chapterOf, pieceStage, type Topic } from '../config';
+import { CHAPTERS, type Chapter, chapterOf, pieceStage, type Topic } from '../config';
 import { t } from '../i18n';
 import type { Kind, Piece } from '../logic/xiangqi';
 import { bakePieces, pieceFrame } from '../view';
@@ -25,6 +25,8 @@ const RIPPLE_RADIUS = 60;
  * it pans back. A tap anywhere skips to the end. The map drives the camera through `scrollTo`, so its culling stays right.
  */
 export class BossCutscene {
+	/** The index of the chapter the boss opens. */
+	readonly opens: number;
 	private readonly scene: Scene;
 	private readonly root: GameObjects.Container;
 	private readonly card: GameObjects.Container;
@@ -57,6 +59,7 @@ export class BossCutscene {
 		});
 		const title = label(scene, 0, -CARD.height / 2 - 70, t('cutscene.cleared'), 52);
 		const next = chapterOf(boss + 1) as Chapter;
+		this.opens = CHAPTERS.indexOf(next);
 		this.card = drawCard(scene, next).setAlpha(0).setScale(0.9);
 		const hint = label(scene, 0, CARD.y + CARD.height / 2 + 50, t('cutscene.skip'), 26);
 		wirePress(scene, skip, pressSpring(scene, hint));

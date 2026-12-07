@@ -34,6 +34,8 @@ export interface Block {
 	readonly top: number;
 	readonly bottom: number;
 	readonly object: GameObjects.Components.Visible;
+	/** On a chapter's title scroll: the chapter's index. */
+	readonly titleOf?: number;
 }
 
 /** How the background tile is laid: its scale, its shown height, and its art's width. */
@@ -149,5 +151,5 @@ function title(scene: Scene, index: number, topic: Topic): Block {
 		.setScale(depth)
 		.setDepth(MAP_DEPTH.title);
 	const reach = h * depth;
-	return { top: spot.y - reach, bottom: spot.y + reach, object: box };
+	return { top: spot.y - reach, bottom: spot.y + reach, object: box, titleOf: index };
 }
