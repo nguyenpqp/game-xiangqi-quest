@@ -10,6 +10,7 @@ import { repliesAt } from '../../src/game/logic/bot/index.ts';
 import {
 	openMoves,
 	playMove,
+	REVIVE_MOVES,
 	startRound,
 	verdict,
 } from '../../src/game/logic/round-state/index.ts';
@@ -63,6 +64,20 @@ it('bounds the first moves a level refuses, as the round counts them', () => {
 		expect(round).toBeLessThanOrEqual(MAX_REFUSED_FIRST);
 	}
 });
+
+// A held end may cost only the last revive move, where the round fails anyway.
+it('reaches no held end after a revive with a red move to spare', () => {
+	for (const level of [WELCOME_LEVEL, ...sagaLevels]) {
+		const held = reachesHeld(
+			parseFen(level.fen),
+			level.goal,
+			repliesAt(level.id),
+			blackMovesAt(level.id),
+			level.moveLimit + REVIVE_MOVES - 1,
+		);
+		expect({ id: level.id, held }).toEqual({ id: level.id, held: false });
+	}
+}, 600_000);
 
 // The black General is boxed by its own still Advisors, and the still Soldier can move: whatever red plays, black is held, and no refusal can help.
 it('refuses a level where every red move leaves black held', () => {

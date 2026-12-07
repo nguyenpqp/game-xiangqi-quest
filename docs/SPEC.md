@@ -163,6 +163,8 @@ hợp 2 thứ hoặc phải đi 2 nước". The user chose the full size: 112 le
     the note `round.held`, no revive, and the red pieces stay standing. On the welcome the board starts again.
     The generator and the verify refuse a level that can reach such a position within its move limit
     (`reachesHeld` in `scripts/levels/held.ts`). No stored level does, nor the welcome.
+    On a revive, L7 and L8 can reach it only on the last move, where the round fails anyway, and a test fixes
+    that (`scripts/levels/held.test.ts`).
 - The black kinds that move, by level (`blackMovesAt`): each kind from the first combine row of its chapter,
   after every rule of that kind is taught. Chariot L7, Soldier L21, Cannon L29, Horse L43, Elephant L59,
   Advisor L67. The black General's quiet step is the neutral reply; it captures nothing before L75, the
