@@ -107,9 +107,10 @@ export function evaluateEndgame(pos: Position, roomWeight = ROOM): number {
 	);
 }
 
-const ARMY: readonly Kind[] = ['chariot', 'horse', 'cannon'];
+/** The kinds a side starts with two of that weigh the room in a full game. */
+const ARMY: ReadonlySet<Kind> = new Set(['chariot', 'horse', 'cannon']);
 /** Two of each `ARMY` kind a side, both sides: the value at the start. */
-const FULL_ARMY = 2 * 2 * ARMY.reduce((sum, kind) => sum + VALUE[kind], 0);
+const FULL_ARMY = 2 * 2 * [...ARMY].reduce((sum, kind) => sum + VALUE[kind], 0);
 
 /**
  * `evaluateEndgame` whose room weighs in only as the Chariots, Horses and Cannons come off: on a full board a General
@@ -117,7 +118,7 @@ const FULL_ARMY = 2 * 2 * ARMY.reduce((sum, kind) => sum + VALUE[kind], 0);
  */
 export function evaluateFullGame(pos: Position): number {
 	let army = 0;
-	for (const p of pos.board) if (p && ARMY.includes(p.kind)) army += VALUE[p.kind];
+	for (const p of pos.board) if (p && ARMY.has(p.kind)) army += VALUE[p.kind];
 	return evaluateEndgame(pos, ROOM * (1 - army / FULL_ARMY));
 }
 

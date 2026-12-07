@@ -76,11 +76,15 @@ describe('evaluateEndgame', () => {
 // A full game's Hint: no room on a full board, where a walled-in General is safe; the endgame's full room once the
 // Chariots, Horses and Cannons are gone, where room is the mating plan.
 describe('evaluateFullGame', () => {
-	it('counts no room at the start and the full room in a bare endgame', () => {
+	it('counts no room at the start, part of it with a Chariot each, and the full room in a bare endgame', () => {
 		const start = parseFen(START_FEN);
 		expect(evaluateFullGame(start)).toBe(evaluateEndgame(start, 0));
 		const bare = parseFen('3k5/3a5/9/9/9/9/9/9/4P4/4K4 w - - 0 1');
 		expect(evaluateFullGame(bare)).toBe(evaluateEndgame(bare));
 		expect(evaluateEndgame(bare)).not.toBe(evaluateEndgame(bare, 0));
+		const rooks = parseFen('r2k5/3a5/9/9/9/9/9/9/4P4/R3K4 w - - 0 1');
+		const [none, full] = [evaluateEndgame(rooks, 0), evaluateEndgame(rooks)];
+		expect(evaluateFullGame(rooks)).toBeGreaterThan(Math.min(none, full));
+		expect(evaluateFullGame(rooks)).toBeLessThan(Math.max(none, full));
 	});
 });
