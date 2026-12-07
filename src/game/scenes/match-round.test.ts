@@ -180,6 +180,15 @@ describe('a kept full game', () => {
 		expect(startLevel(again.ctx, ENDLESS).history).toEqual([]);
 	});
 
+	// A Home tap during the mating move's animation must leave the move to play again, not a game that no longer loads.
+	it('is not written once the game has ended: the Save keeps the move before', async () => {
+		const { run } = await sagaPlayer();
+		const state = playMove(startLevel(run.ctx, ENDLESS), parseMoveKey('h2e2'));
+		keepGame(run.ctx, state);
+		keepGame(run.ctx, game(BLACK_MATED));
+		expect(startLevel(run.ctx, ENDLESS).position).toEqual(state.position);
+	});
+
 	it('is not resumed on another level', async () => {
 		const { run } = await sagaPlayer();
 		const state = playMove(startLevel(run.ctx, ENDLESS), parseMoveKey('h2e2'));

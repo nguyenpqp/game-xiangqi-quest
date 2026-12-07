@@ -16,7 +16,7 @@ import { type Block, drawBackground, drawRegions } from './map-regions';
 import { drawStanding, placeStanding } from './map-standing';
 import type { StoneTap } from './map-stone';
 import { MapMarker } from './map-walk';
-import { resumeRound } from './match-round';
+import { keptRound } from './match-round';
 import { warmResult } from './result-jump-art';
 import { sagaProgress } from './saga-progress';
 import { SCENE_BOARD, SCENE_MAP, SCENE_OPENING, SCENE_RULEBOOK } from './scene-keys';
@@ -230,9 +230,11 @@ export class MapScene extends Scene {
 
 	/** "Continue" only over a kept game that loads: one from another build starts new, so it gets no label. */
 	private resume(next: number): number | null {
-		const kept = this.ctx.save.get().game;
-		const level = kept && levelById(kept.level);
-		return kept && level && resumeRound(level, kept) ? resumeNode(kept.level, next) : null;
+		const id = this.ctx.save.get().game?.level ?? null;
+		const node = resumeNode(id, next);
+		// The replay costs a move generation per ply: only a node a tap would resume pays it.
+		const level = node === null || id === null ? undefined : levelById(id);
+		return level && keptRound(this.ctx, level) ? node : null;
 	}
 
 	private describe(): unknown {

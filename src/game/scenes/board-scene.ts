@@ -243,9 +243,8 @@ export class BoardScene extends Scene {
 		const before = this.state.position;
 		const taken = before.board[move.to];
 		this.state = playMove(this.state, move);
-		// Kept before the move's animation and the reply: a Home tap during them must not take red's move back. A move
-		// that ends the game is not kept, so a Home tap before its end is reported leaves the move to play again.
-		if (!verdict(this.state)) keepGame(this.ctx, this.state);
+		// Kept before the move's animation and the reply: a Home tap during them must not take red's move back.
+		keepGame(this.ctx, this.state);
 		this.tips?.onMove(before, move, this.state.trail);
 		this.checkCue?.clear();
 		this.assists?.onMove(move);
@@ -277,7 +276,6 @@ export class BoardScene extends Scene {
 				trail,
 			});
 		} else {
-			keepGame(this.ctx, this.state);
 			this.assists?.onRedTurn();
 			this.checkCue?.show(this.state);
 			this.tips?.onRedTurn(this.state);
