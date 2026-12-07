@@ -47,9 +47,12 @@ describe('the save of xiangqi-quest', () => {
 		},
 	);
 
-	// A broken kept game must not throw on the board: it reads as no game, and the rest of the save stays.
-	it('reads a broken kept game as none', async () => {
-		const kept = { level: 150, seed: -1, moves: ['h2e2'], hintUsed: false };
+	// A broken kept game must not throw on the map or the board: it reads as no game, and the rest of the save stays.
+	it.each([
+		{ seed: -1, moves: ['h2e2'] },
+		...['zz', '', 'h2e2x', 'H7E7'].map((key) => ({ seed: 7, moves: ['h2e2', key] })),
+	])('reads a broken kept game as none: %j', async ({ seed, moves }) => {
+		const kept = { level: 150, seed, moves, hintUsed: false };
 		const data = { gamesPlayed: 2, failStreaks: {}, game: kept };
 		const storage = { [SAVE_KEY]: JSON.stringify({ v: 6, data }) };
 		const run = await runGame(game, { storage });

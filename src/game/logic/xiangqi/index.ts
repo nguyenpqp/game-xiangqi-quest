@@ -1,5 +1,5 @@
 export { generalSquare } from './check';
-export { moveKey, parseFen, parseMoveKey, START_FEN, toFen } from './fen';
+export { isMoveKey, moveKey, parseFen, parseMoveKey, START_FEN, toFen } from './fen';
 export { type Refusal, refusalOf, type SafetyRefusal, safetyRefusals } from './refusal';
 export {
 	allowedMoves,

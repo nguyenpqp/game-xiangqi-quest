@@ -89,8 +89,10 @@ export function moveKey(m: Move): MoveKey {
 	return iccs(m.from) + iccs(m.to);
 }
 
+export const isMoveKey = (key: string): key is MoveKey => /^[a-i][0-9][a-i][0-9]$/.test(key);
+
 export function parseMoveKey(key: MoveKey): Move {
-	if (!/^[a-i][0-9][a-i][0-9]$/.test(key)) throw new Error(`Not an ICCS move: '${key}'`);
+	if (!isMoveKey(key)) throw new Error(`Not an ICCS move: '${key}'`);
 	const at = (i: number) =>
 		square(FILE_LETTERS.indexOf(key[i] as string), RANKS - 1 - Number(key[i + 1]));
 	return { from: at(0), to: at(2) };

@@ -1,5 +1,6 @@
 import type { SaveDefinition } from '@zp/nibble';
 import { SAGA_SIZE } from '../config';
+import { isMoveKey } from '../logic/xiangqi';
 
 /** A full game in play as the Save keeps it: enough to play it again move by move, with no search. */
 export interface KeptGame {
@@ -37,12 +38,12 @@ function streaks(value: unknown): Profile['failStreaks'] {
 
 const whole = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
 
-/** The kept game's shape; its moves are checked when it is played again (`resumeRound`). */
+/** The kept game's shape, each move an ICCS key; the moves are checked as it is played again (`resumeRound`). */
 function parseGame(value: unknown): KeptGame | null {
 	const { level, seed, moves, hintUsed } = (value ?? {}) as Partial<
 		Record<keyof KeptGame, unknown>
 	>;
-	const keys = Array.isArray(moves) && moves.every((m) => typeof m === 'string');
+	const keys = Array.isArray(moves) && moves.every((m) => typeof m === 'string' && isMoveKey(m));
 	return whole(level) && whole(seed) && keys && typeof hintUsed === 'boolean'
 		? { level, seed, moves: moves as string[], hintUsed }
 		: null;

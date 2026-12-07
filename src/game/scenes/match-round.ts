@@ -13,12 +13,12 @@ type SaveContext = Pick<GameContext<undefined, Profile>, 'save'>;
 const matchSeed = (): number => Math.floor(Math.random() * 0x7fffffff);
 
 /**
- * `kept` played again on `level`, the game still on; null when it is another level's game, a game that ended, or a move
- * is not one the round allows (a Save from another build, or a hand edit). With black to move, the bot's seeded reply
- * is the one the player already saw.
+ * `kept` played again on `level`, the game still on; null when `level` is no full game, it is another level's game, a
+ * game that ended, or a move is not one the round allows (a Save from another build, or a hand edit). With black to
+ * move, the bot's seeded reply is the one the player already saw.
  */
 export function resumeRound(level: Level, kept: KeptGame): RoundState | null {
-	if (kept.level !== level.id) return null;
+	if (level.kind !== 'match' || kept.level !== level.id) return null;
 	let state = startRound(level, kept.seed);
 	for (const key of kept.moves) {
 		const { from } = parseMoveKey(key);
