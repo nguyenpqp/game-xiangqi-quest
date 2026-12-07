@@ -15,3 +15,10 @@ export function eased(level: Level, fails: number): { level: Level; freeHint: bo
 	if (bot === null || steps === 0 || level.id > SAGA_SIZE) return { level, freeHint: false };
 	return { level: { ...level, bot: Math.max(1, bot - steps) } as Level, freeHint: steps >= bot };
 }
+
+/**
+ * A round the fail guide leads: one with a stored line, or an endless endgame, which the stuck rule leaves as it is and
+ * the endgame Hint guides.
+ */
+export const guided = (level: Level): boolean =>
+	versusBot(level) === null || (level.kind === 'endgame' && level.id > SAGA_SIZE);

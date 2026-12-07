@@ -378,9 +378,10 @@ step back from the end of a game to its start.
   The Hint button there shows the kit's "Free" mark, and a tap shows the Hint with no gate and no change to the
   wallet, whatever the wallet holds.
   A win clears the streak. The goal card shows the bot in play. A free Hint still gives 1 star. The fail guide
-  (first move after 2 fails, every move after 3) is off on play-outs: it needs a stored line. The picker's game keeps
-  no streak, so no stuck rule. Endless play-outs (ids above `SAGA_SIZE`) keep their bot: only the saga rows are
-  proven to mate at every weaker Strength. R14 reworks endless.
+  (first move after 2 fails, every move after 3) is off on full games and saga play-outs: the stuck rule eases them
+  instead. The picker's game keeps no streak, so no stuck rule. Endless play-outs (ids above `SAGA_SIZE`) keep their
+  bot: only the saga rows are proven to mate at every weaker Strength. Their fail guide stays on, led by the endgame
+  Hint. R14 reworks endless.
 - A full game of the saga plays in the saga's mode: Progress and stars move, its region's painting is behind it. The
   picker's game (`isPickerGame`) keeps its own mode and the palace.
 - The ledger counts a round kind's first use (L133 endgame, L136 full game) and the repeat rules (L134) as new

@@ -1,11 +1,12 @@
 import type { BoosterHandle, IdleHintHandle } from '@zp/nibble';
 import { TutorialHand } from '@zp/nibble/phaser';
 import type Phaser from 'phaser';
-import { isShowRow, isWelcome, type Level, versusBot } from '../../config';
+import { isWelcome, type Level } from '../../config';
 import {
 	dangerTargets,
+	failGuide,
 	type Guidance,
-	guidance,
+	guided,
 	scan,
 	showsBoosterRow,
 	showsDanger,
@@ -74,16 +75,12 @@ export class Assists {
 		this.level = level;
 		this.top = top;
 		this.host = host;
-		// A round against the bot from the first move has no stored line to guide: the stuck rule eases it instead.
-		const teaching = versusBot(level) === null;
-		this.guide = teaching
-			? guidance(streakOf(ctx, level), host.lostOnMoves, isShowRow(level.id))
-			: 'none';
+		this.guide = failGuide(level, streakOf(ctx, level), host.lostOnMoves);
 		this.record = roundRecord(ctx, level);
 		this.hand = this.guide === 'everyMove' ? new TutorialHand(scene, 'assist.hand') : null;
 		this.hand?.image.setDepth(HAND_DEPTH);
 		this.boosterRow = showsBoosterRow(level);
-		this.boosterLessons = this.boosterRow && teaching;
+		this.boosterLessons = this.boosterRow && guided(level);
 		const use = {
 			hint: () => this.useHint(),
 			undo: () => this.useUndo(),

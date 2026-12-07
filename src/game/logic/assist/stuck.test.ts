@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { endgameLevels, type Level, matchOf, SAGA_SIZE, sagaLevels, versusBot } from '../../config';
+import { failGuide } from '.';
 import { eased } from './stuck';
 
 const endgameAt = (strength: number): Level => {
@@ -42,5 +43,15 @@ describe('the stuck rule', () => {
 		const endless = endgameLevels.find((l) => (versusBot(l) ?? 0) > 1);
 		if (!endless) throw new Error('no endless endgame above Strength 1');
 		expect(eased(endless, 99)).toEqual({ level: endless, freeHint: false });
+	});
+});
+
+// The stuck rule leaves an endless endgame as it is, so the fail guide, which the endgame Hint drives, must still help.
+describe('the fail guide on a play-out', () => {
+	it('guides every move of an endless endgame after 3 fails, but not of a saga play-out', () => {
+		const endless = endgameLevels.find((l) => l.kind === 'endgame' && l.id > SAGA_SIZE);
+		if (!endless) throw new Error('no endless endgame');
+		expect(failGuide(endless, 3)).toBe('everyMove');
+		expect(failGuide(endgameAt(3), 3)).toBe('none');
 	});
 });

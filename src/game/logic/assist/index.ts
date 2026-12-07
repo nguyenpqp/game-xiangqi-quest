@@ -1,11 +1,18 @@
-import { BOOSTER_ROW_FROM_LEVEL, boosterLessonAt, chapterOn, type Level } from '../../config';
+import {
+	BOOSTER_ROW_FROM_LEVEL,
+	boosterLessonAt,
+	chapterOn,
+	isShowRow,
+	type Level,
+} from '../../config';
 import { type RoundState, undo } from '../round-state';
 import { attackedBy, type Move, type Position, type Square } from '../xiangqi';
 import { standsAttacked } from './hint';
+import { guided } from './stuck';
 
 export { checkAnswers } from './check-answers';
 export { startHint } from './hint';
-export { eased } from './stuck';
+export { eased, guided } from './stuck';
 export { DANGER_TIP_HOLD_MS, isDangerTip } from './tip-hold';
 export { attackedSquares, heldTip, lockedTip, RoundTipRules, type Tip, tapTip } from './tips';
 
@@ -31,6 +38,10 @@ export function guidance(failStreak: number, lostOnMoves = false, show = false):
 	if (show || failStreak >= GUIDE_AFTER) return 'everyMove';
 	return failStreak >= SHOW_FIRST_MOVE_AFTER || lostOnMoves ? 'firstMove' : 'none';
 }
+
+/** The guide on a try of `level`: none on a round the stuck rule eases instead (`guided`). */
+export const failGuide = (level: Level, failStreak: number, lostOnMoves = false): Guidance =>
+	guided(level) ? guidance(failStreak, lostOnMoves, isShowRow(level.id)) : 'none';
 
 export function dangerTargets(position: Position, moves: readonly Move[]): Square[] {
 	return moves.filter((m) => standsAttacked(position, m)).map((m) => m.to);
