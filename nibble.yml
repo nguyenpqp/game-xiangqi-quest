@@ -3,11 +3,11 @@
 listing:
   en:
     displayName: "Xiangqi Quest"
-    shortDescription: "Learn Chinese chess from zero, one piece at a time, through short puzzles you solve in a few moves."
-    description: "Xiangqi Quest teaches Chinese chess (Xiangqi) to players who have never played it. Each level gives you a goal and a few moves: capture a piece, reach a point, give check or checkmate the black General. Tap a piece to see where it can go. New pieces arrive one at a time with a short guide. Each chapter ends with a boss level against the computer. The pieces start as pictures and slowly turn into real Hán characters, so by the end you can read a real board."
+    shortDescription: "Learn Chinese chess from zero, one piece at a time, through short puzzles, then play whole games against a computer that grows stronger."
+    description: "Xiangqi Quest teaches Chinese chess (Xiangqi) to players who have never played it. 142 levels in 13 chapters take you from your first piece to a whole game. New pieces arrive one at a time with a short guide, then you learn check and checkmate. Later chapters teach the opening and the middle game, and the last chapter has you play whole games against the computer. Tap a piece to see where it can go. Each chapter ends with a boss level. The pieces start as pictures and slowly turn into real Hán characters, so by the end you can read a real board. After level 142, the game goes on with endless full games against a computer that grows stronger."
     features:
       - "Learn from zero: one new piece at a time, each with a short guide"
-      - "112 levels where every puzzle is checked for a solution, then an endless run of checkmate puzzles"
+      - "142 levels in 13 chapters, every puzzle checked for a solution, then endless full games against a computer that grows stronger"
       - "Hint, Undo and Scan help you when you are stuck"
       - "Pieces change from pictures to real Hán characters as you play"
     loadingTips:
@@ -16,11 +16,11 @@ listing:
       - "From level 4, hold Show icons to see the pictures on the pieces again."
   vi:
     displayName: "Hành Trình Cờ Tướng"
-    shortDescription: "Học cờ tướng từ con số không, từng quân một, qua các câu đố ngắn chỉ cần giải trong vài nước đi."
-    description: "Hành Trình Cờ Tướng dạy cờ tướng cho người chưa từng chơi. Mỗi màn có một mục tiêu và vài nước đi: ăn một quân, đi tới một điểm, chiếu hoặc chiếu bí Tướng đen. Chạm vào quân cờ để xem nó đi được đến đâu. Quân mới xuất hiện từng quân một, kèm hướng dẫn ngắn. Mỗi chương kết thúc bằng một màn trùm, đấu với máy. Lúc đầu quân cờ là hình ảnh, rồi dần dần chuyển thành chữ Hán thật. Đến cuối, bạn đã đọc được một bàn cờ thật."
+    shortDescription: "Học cờ tướng từ con số không, từng quân một, qua các câu đố ngắn, rồi đấu những ván đầy đủ với bot ngày càng mạnh."
+    description: "Hành Trình Cờ Tướng dạy cờ tướng cho người chưa từng chơi. 142 màn trong 13 chương đưa bạn từ quân cờ đầu tiên đến một ván đầy đủ. Quân mới xuất hiện từng quân một, kèm hướng dẫn ngắn, rồi bạn học chiếu và chiếu hết. Các chương sau dạy khai cuộc và trung cuộc, còn chương cuối cho bạn đấu những ván đầy đủ với bot. Chạm vào quân cờ để xem nó đi được đến đâu. Mỗi chương kết thúc bằng một màn Boss. Lúc đầu quân cờ là hình ảnh, rồi dần dần chuyển thành chữ Hán thật. Đến cuối, bạn đã đọc được một bàn cờ thật. Sau màn 142, trò chơi tiếp tục với những ván đầy đủ không hồi kết, đấu với bot ngày càng mạnh."
     features:
       - "Học từ con số không: mỗi lần một quân mới, có hướng dẫn ngắn"
-      - "112 màn, mỗi câu đố đều được kiểm tra là có lời giải, sau đó là chuỗi câu đố chiếu bí không hồi kết"
+      - "142 màn trong 13 chương, mỗi câu đố đều được kiểm tra là có lời giải, sau đó là những ván đầy đủ không hồi kết với bot ngày càng mạnh"
       - "Gợi ý, Đi lại và Quét giúp bạn khi bị kẹt"
       - "Quân cờ đổi từ hình ảnh sang chữ Hán thật khi bạn chơi"
     loadingTips:
