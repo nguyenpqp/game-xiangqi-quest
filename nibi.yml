@@ -17,9 +17,13 @@ permissions:
 # Written by `nibble deploy` from nibble.yml: edit nibble.yml, not this block.
 catalog:
   displayName: Xiangqi Quest
-  shortDescription: "TODO: one line that sells the game"
+  shortDescription: Learn Chinese chess from zero, one piece at a time, through short puzzles, then play whole games against a computer that grows stronger.
   publisherName: ZPS
   tags:
+    - puzzle
+    - board
+    - strategy
+    - educational
     - casual
   artwork:
     icon: res/icon.png
