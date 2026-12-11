@@ -17,7 +17,7 @@ listing:
   vi:
     displayName: "Hành Trình Cờ Tướng"
     shortDescription: "Học cờ tướng từ con số không, từng quân một, qua các câu đố ngắn, rồi đấu những ván đầy đủ với bot ngày càng mạnh."
-    description: "Hành Trình Cờ Tướng dạy cờ tướng cho người chưa từng chơi. 142 màn trong 13 chương đưa bạn từ quân cờ đầu tiên đến một ván đầy đủ. Quân mới xuất hiện từng quân một, kèm hướng dẫn ngắn, rồi bạn học chiếu và chiếu hết. Các chương sau dạy khai cuộc và trung cuộc, còn chương cuối cho bạn đấu những ván đầy đủ với bot. Chạm vào quân cờ để xem nó đi được đến đâu. Mỗi chương kết thúc bằng một màn Boss. Lúc đầu quân cờ là hình ảnh, rồi dần dần chuyển thành chữ Hán thật. Đến cuối, bạn đã đọc được một bàn cờ thật. Sau màn 142, trò chơi tiếp tục với những ván đầy đủ không hồi kết, đấu với bot ngày càng mạnh."
+    description: "Hành Trình Cờ Tướng là một saga hơn 140 màn, đưa bạn từ con số không đến ván cờ tướng đầu tiên. Bạn đi qua 13 chương, mỗi chương là một vùng đất mới, kết thúc bằng một màn Boss. Mỗi màn chỉ dạy một điều nhỏ: một quân mới, một luật mới, một mẹo mới. Lúc đầu quân cờ có hình dễ nhớ, rồi dần chuyển thành chữ Hán thật. Bị kẹt thì có Gợi ý, Đi lại và Quét giúp bạn. Câu đố ngắn, vui, chơi vài phút là xong. Cuối hành trình, bạn đọc được bàn cờ thật và đấu những ván đầy đủ với bot ngày càng mạnh. Vừa giải trí, vừa rèn tư duy."
     features:
       - "Học từ con số không: mỗi lần một quân mới, có hướng dẫn ngắn"
       - "142 màn trong 13 chương, mỗi câu đố đều được kiểm tra là có lời giải, sau đó là những ván đầy đủ không hồi kết với bot ngày càng mạnh"
