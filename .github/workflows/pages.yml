@@ -25,6 +25,10 @@ jobs:
       - run: pnpm typecheck && pnpm test
       - run: pnpm exec vite build --outDir web-dist --emptyOutDir
       - run: find web-dist -name '*.map' -delete
+      # ?lang=vi|en on the public link: the kit reads the browser's language, its own ?lang is dev only.
+      - run: |
+          sed -i "s|<head>|<head><script>(()=>{const l=new URLSearchParams(location.search).get('lang');if(l==='vi'\|\|l==='en'){Object.defineProperty(navigator,'language',{get:()=>l});Object.defineProperty(navigator,'languages',{get:()=>[l]})}})()</script>|" web-dist/index.html
+          grep -q "get('lang')" web-dist/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web-dist
