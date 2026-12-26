@@ -12,6 +12,8 @@ commit. What is built, in progress or open lives in [STATUS.md](STATUS.md).
   The user: "tôi muốn làm game này như một app học chơi cờ luôn".
 - Priority: the friendliest possible game for beginners. Players who know Xiangqi may find early levels dull.
 - Languages: English and Vietnamese only. Every player-visible text goes through `t()` in both.
+- Public play outside the company: the browser build on GitHub Pages (the user's choice, 2026-12-26),
+  published by `.github/workflows/pages.yml` on every push to `main`. This is separate from a Nibble submit.
 - Submit: only on the user's explicit go-ahead. The user said "đừng submit" for the current self-review.
 
 ## 2. Constraints
