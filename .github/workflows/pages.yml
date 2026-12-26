@@ -24,6 +24,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck && pnpm test
       - run: pnpm exec vite build --outDir web-dist --emptyOutDir
+        env:
+          VITE_LEVEL_LINK: '1'
       - run: find web-dist -name '*.map' -delete
       # ?lang=vi|en on the public link: the kit reads the browser's language, its own ?lang is dev only.
       - run: |

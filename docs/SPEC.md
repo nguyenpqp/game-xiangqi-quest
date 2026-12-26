@@ -14,6 +14,7 @@ commit. What is built, in progress or open lives in [STATUS.md](STATUS.md).
 - Languages: English and Vietnamese only. Every player-visible text goes through `t()` in both.
 - Public play outside the company: the browser build on GitHub Pages (the user's choice, 2026-12-26),
   published by `.github/workflows/pages.yml` on every push to `main`. This is separate from a Nibble submit.
+  That build alone opens `?level=<n>`, so a link can go straight to a game against the bot (L143).
 - Submit: only on the user's explicit go-ahead. The user said "đừng submit" for the current self-review.
 
 ## 2. Constraints
